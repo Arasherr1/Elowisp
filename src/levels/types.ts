@@ -12,6 +12,7 @@ export type Level={
   exit:number
   secret:Position
   flower:Position
+  summit?:{ramp:number,arenaStart:number}
   weather?:{tail:number,head:number,secretFrom:number,thief:number}
   ferry?:{start:number,end:number,z:number}
 }

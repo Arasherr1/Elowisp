@@ -1,0 +1,48 @@
+import * as T from 'three'
+import { tuning as t } from '../game/tuning'
+import type { Summit } from '../game/summit'
+import { leaf } from './models/leaf'
+import { moth } from './models/moth'
+import { ramScene } from './ram'
+import { oval } from './art'
+
+export function summitView(level:Summit) {
+  const root=new T.Group()
+  const ram=ramScene()
+  const baby=moth(1.3),boss=moth()
+  baby.root.scale.setScalar(.28)
+  const blade=leaf(2.65)
+  const shadow=oval(0,t.arena+.035,0,1.1,.025,1.1,0x432446)
+  shadow.material.transparent=true
+  shadow.material.opacity=.68
+  const warning=new T.Mesh(new T.RingGeometry(1.02,1.14,24),new T.MeshBasicMaterial({color:0xff7d54}))
+  warning.rotation.x=-Math.PI/2
+  const tip=new T.Mesh(new T.RingGeometry(.26,.38,8),new T.MeshBasicMaterial({color:0xffeb7a}))
+  tip.rotation.x=-Math.PI/2
+  root.add(ram.root,blade,tip,baby.root,boss.root,shadow,warning)
+
+  function update(time:number){
+    const {ramp,boss:b}=level
+    ram.update(level.ram,time)
+    const height=ramp.lift*t.arena
+    blade.position.set(ramp.x+t.rampLength/2,height/2,0)
+    blade.rotation.z=Math.atan2(height,t.rampLength)
+    blade.scale.set(Math.hypot(t.rampLength,height)*.55,.38,1.12)
+    tip.position.set(ramp.tip,height+.087,0)
+    tip.rotation.y=-blade.rotation.z
+    baby.root.position.set(ramp.tip-1.2*(1-ramp.lift),height+.4+(1-ramp.lift)*(1.3+.3*Math.sin(3*time)),-.42)
+    baby.update(time,ramp.lift===1)
+    boss.root.position.set(b.x,b.y,b.z)
+    boss.root.rotation.x=b.phase==='stuck'?-.9:0
+    boss.update(time,b.phase==='stuck')
+    warning.visible=shadow.visible=b.phase==='warning'||b.phase==='dive'
+    if(warning.visible) {
+      shadow.position.set(b.target.x,t.arena+.052,b.target.z)
+      warning.position.copy(shadow.position)
+      warning.position.y+=.04
+      warning.scale.setScalar(1+b.remaining*.72)
+      warning.material.color.setHex(Math.cos(time*22)>0?0xff7955:0xffed85)
+    }
+  }
+  return {root,update}
+}

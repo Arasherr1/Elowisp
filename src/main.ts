@@ -1,3 +1,4 @@
+import { summit } from './levels/meadow-3'
 import { wind } from './levels/meadow-2'
 import './ui/base.css'
 import { Vector3, WebGLRenderer } from 'three'
@@ -25,7 +26,7 @@ const stage=home()
 const player=homePlayer()
 const input=new Input(document.querySelector('#ui')!)
 const params=new URLSearchParams(location.search)
-const levels=[river,wind]
+const levels=[river,wind,summit]
 let unlocked=1
 const frame=params.get('frame')
 input.enabled=frame===null
@@ -71,7 +72,7 @@ loop(dt=>{
     run.update(dt,move)
     input.hand(run.canPick)
     const p=run.player
-    camera.track(p.x,0,p.z,dt,snap)
+    camera.track(p.x,run.summit && p.x>16?tuning.arena:0,p.z,dt,snap)
     snap=false
     meadow.update(walking)
     if(run.complete)leave()

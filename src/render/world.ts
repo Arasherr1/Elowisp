@@ -1,3 +1,4 @@
+import { summitView } from './summit'
 import { windFX } from './wind'
 import { breeze } from './foliage'
 import * as T from 'three'
@@ -34,13 +35,15 @@ export function world(run:Run){
   actor.scale.setScalar(1.18)
   const weather=level.weather?windFX(level.weather.thief):undefined
   if(weather)scene.add(weather.root)
+  const peak=run.summit?summitView(run.summit):undefined
+  if(peak)scene.add(peak.root)
   const pads=run.buds.map(()=>lily())
   const ferry=leaf(2.9)
   ferry.scale.setScalar(.85)
   if(run.ferry)scene.add(ferry)
   const entry=gate(.68), exit=gate()
   entry.position.set(-1,0,-1)
-  exit.position.set(level.exit,0,-.28)
+  exit.position.set(level.exit,level.lands.at(-1)!.y,-.28)
   const conceal=leaf(2.1)
   conceal.scale.setScalar(1.29)
   conceal.rotation.x=.67
@@ -55,7 +58,7 @@ export function world(run:Run){
   const shadow=oval(0,.022,0,4,.014,2,0x393651)
   shadow.material.transparent=true
   shadow.material.opacity=.37
-  const stones=level.stones.map(x=>{
+  const stones=[...new Set(level.stones)].map(x=>{
     const ring=new T.Mesh(new T.RingGeometry(.43,.52,8),new T.MeshBasicMaterial({color:0xfff1aa}))
     ring.rotation.x=-Math.PI/2
     ring.position.set(x,run.floor({x,y:Infinity,z:0})+.043,0)
@@ -67,12 +70,14 @@ export function world(run:Run){
 
   function update(walking:boolean){
     const {player:p,light,eclipse,time}=run
+    peak?.update(time)
     breeze.gust.value=run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
     animate(actor,p,time,walking)
     spell.update(light,p)
     pads.forEach((pad,i)=>pad.update(run.buds[i],time))
     if(run.ferry)ferry.position.set(run.ferry.x,0,run.ferry.z)
+    conceal.visible=!peak
     conceal.rotation.x=run.revealed?.02:.67
     conceal.position.y=run.revealed?-.12:.72
     flower.visible=run.revealed&&!run.flower

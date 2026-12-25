@@ -16,3 +16,6 @@ Light pickup, placement, shield, dotted throw, recall, animated lilies, ferry, c
 
 ## 4 · Wind
 Added four-second wind cycle, grass and pollen response, tailwind and calm-only throws, a cloud crossing, peak-wind secret, thief and chase. Verified portrait scene near thief. A failed landing regression test caught missing flight destination state, now fixed. All checks passed, 22 tests including full Wind route. Stepping stones span the distance beyond the radius of the light. The thief startles the player into dropping the light before grabbing it. Three's uncompressed chunk now just exceeds Vite's 500 kB advisory (128 kB gzip). Next: moth.
+
+## 5 · Moth
+Stone ram windup, main and optional cracked walls, leaf seesaw, small moth, three telegraphed dives and final ride. All checks passed, 27 tests. The integrated route test uses real movement/throw inputs through both walls, flower, ramp, boss and exit. Verified the moth warning and shadow in a phone viewport. Stones 3, 4 and 5 correspond to the three rounds at the same arena position. Next: persistent forest state and planting.

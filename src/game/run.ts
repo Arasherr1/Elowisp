@@ -1,3 +1,4 @@
+import { Summit } from './summit'
 import { gust,landingAllowed } from './wind'
 import { Thief } from './thief'
 import type { Level } from '../levels/types'
@@ -22,6 +23,7 @@ export class Run {
   revealed=false
   complete=false
   stone=0
+  summit?:Summit
   wind=0
   thief?:Thief
   secretLit=false
@@ -32,6 +34,7 @@ export class Run {
     this.buds=level.buds.map(x=>new Bud(x))
     this.eclipse=new Eclipse(level.clouds)
     if(level.ferry)this.ferry=point(level.ferry.start,level.ferry.z)
+    if(level.summit)this.summit=new Summit(this)
     if(level.weather)this.thief=new Thief(level.weather.thief)
     if(stone>0){
       this.stone=clamp(stone,0,level.stones.length-1)
@@ -46,6 +49,7 @@ export class Run {
 
   restart(){
     const x=this.level.stones[this.stone]
+    this.summit?.restore()
     this.player.reset(point(x),this.floor(point(x,0,Infinity)))
     this.light.take(this.player)
     this.player.shieldTime=t.invulnerability
@@ -68,7 +72,7 @@ export class Run {
   }
 
   floor(pos:Position) {
-    let y=-Infinity
+    let y=this.summit?.ramp.floor(pos)??-Infinity
     for(const land of this.level.lands){
       if(land.y>pos.y+.1) continue
       const over=land.stone ? distance(pos,land)<=land.w/2 :
@@ -81,6 +85,8 @@ export class Run {
   }
 
   land(p:Position) {
+    const aimed=this.summit?.aim(p.x,p.z)
+    if(aimed)return aimed
     // Forgive near misses on small stones. The preview uses this same landing.
     if(this.ferry && distance(p,this.ferry)<1.35)return {...this.ferry}
     const target=this.level.lands.find(l=>l.stone && distance(p,l)<l.w*.72)
@@ -100,14 +106,23 @@ export class Run {
     if(this.complete)return
     this.time+=dt
     const {player:p,light,level}=this
-    if(p.update(dt,input,q=>this.floor(q)))this.sound('jump')
+    if(this.summit?.boss.phase==='ride') {
+      this.summit.update(dt)
+      return
+    }
+    if(p.update(dt,input,q=>{
+      this.summit?.ram.block(p)
+      return this.floor(q)
+    }))this.sound('jump')
     if(p.y<-.62){
       this.sound('hurt')
       this.restart()
       return
     }
     this.wind=level.weather?gust(this.time,p.x,level.weather):0
-    const event=light.update(dt,p,input,this.wind,q=>this.land(q))
+    const boss=this.summit?.boss
+    const locked=boss && boss.phase!=='idle'
+    const event=light.update(dt,p,locked?{...input,light:false,release:false}:input,this.wind,q=>this.land(q))
     if(event==='throw' && level.weather){
       this.secretLit=light.power>=.995 && p.x<=level.weather.secretFrom+.25 && this.wind>=t.drift-.01
     }
@@ -118,13 +133,14 @@ export class Run {
         this.ferry.x=Math.min(level.ferry!.end,this.ferry.x+t.ferrySpeed*dt)
         Object.assign(light.pos,this.ferry)
       }
-      if(event==='land' && distance(light.pos,level.secret)<.01 &&
+      if(!this.summit && event==='land' && distance(light.pos,level.secret)<.01 &&
         (!level.weather || this.secretLit))this.revealed=true
     }
     for(const b of this.buds) {
       const sound=b.update(dt,light)
       if(sound)this.sound(sound)
     }
+    this.summit?.update(dt)
     if(this.eclipse.update(dt,p,light,event==='land'))this.hit()
     if(this.revealed && !this.flower && distance(p,level.flower)<.82) {
       this.flower=true
@@ -132,11 +148,11 @@ export class Run {
     }
     if(p.grounded && light.mode==='held' && (!this.thief || this.thief.state==='gone' || p.x<this.thief.start)){
       const index=level.stones.findIndex(x=>Math.abs(x-p.x)<.65 && Math.abs(p.z)<.95)
-      if(index>this.stone){
+      if(index>this.stone && (!this.summit || index<3)){
         this.stone=index
         this.checkpoint()
       }
-      if(distance(p,point(level.exit))<.9)this.complete=true
+      if(!this.summit && distance(p,point(level.exit))<.9)this.complete=true
     }
   }
 }
