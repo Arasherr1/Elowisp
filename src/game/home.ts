@@ -30,7 +30,7 @@ export function plant(p:Player,data:SaveData,now=Date.now()) {
     data.planted.push({spot:spot.id,flower})
     if(!data.awakened.includes(spot.id))data.awakened.push(spot.id)
   }
-  data.plantedAt=Math.max(now,data.plantedAt+1)
+  data.plantedAt=Math.max(now,(data.plantedAt??0)+1)
   return true
 }
 

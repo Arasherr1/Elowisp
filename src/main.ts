@@ -1,4 +1,4 @@
-import { fresh } from './game/save'
+import { Saves } from './net/saves'
 import { summit } from './levels/meadow-3'
 import { wind } from './levels/meadow-2'
 import './ui/base.css'
@@ -22,7 +22,11 @@ const canvas = document.querySelector('canvas')!
 const renderer = new WebGLRenderer({canvas,antialias:false})
 renderer.setClearColor(0x0a0f1e)
 const camera=new View()
-const data=fresh()
+const params=new URLSearchParams(location.search)
+const debug=import.meta.env.DEV && (params.has('forest')||params.has('level'))
+const saves=new Saves(debug?sessionStorage:localStorage)
+const data=saves.data
+const save=()=>{if(!debug)void saves.save()}
 let stage=home(data)
 let waveAge=Infinity
 function rebuild(){
@@ -32,7 +36,6 @@ function rebuild(){
 }
 const player=homePlayer()
 const input=new Input(document.querySelector('#ui')!)
-const params=new URLSearchParams(location.search)
 const levels=[river,wind,summit]
 
 const frame=params.get('frame')
@@ -41,6 +44,11 @@ let t = Number(frame) || 0
 let run:Run|undefined
 let meadow:ReturnType<typeof world>|undefined
 let snap=false
+saves.onChange=()=>{if(!run)rebuild()}
+if(!debug && frame===null){
+  void saves.sync()
+  window.addEventListener('online',()=>void saves.sync())
+}
 
 function enter(level:Level,stone=0) {
   run=new Run(level,stone)
@@ -48,6 +56,7 @@ function enter(level:Level,stone=0) {
   current.checkpoint=()=>{
     data.checkpoint={level:level.id,stone:current.stone}
     rememberFlower(current)
+    save()
   }
   current.flower=data.flowers.includes(level.id)
   meadow=world(run)
@@ -65,6 +74,7 @@ function leave() {
     data.unlockedLevel=Math.max(data.unlockedLevel,run.level.number+1)
     data.checkpoint=null
     rememberFlower(run)
+    save()
     waveAge=0
     rebuild()
   }
@@ -114,6 +124,7 @@ loop(dt=>{
   const action=interaction(player,data)
   input.hand(action.hand)
   if(move.release && plant(player,data)){
+    save()
     waveAge=0
     rebuild()
   }

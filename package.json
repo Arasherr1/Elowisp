@@ -6,17 +6,22 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "deploy": "wrangler deploy",
-    "capture": "node scripts/capture.mjs"
+    "typecheck": "wrangler types worker/env.d.ts && tsc --noEmit && tsc -p worker",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "capture": "node scripts/capture.mjs",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "worker:dev": "npm run db:local && wrangler dev --local --port 8787",
+    "test:api": "node scripts/api-test.mjs"
   },
-  "dependencies": { "three": "~0.180.0" },
+  "dependencies": {
+    "three": "~0.180.0"
+  },
   "devDependencies": {
     "@types/three": "~0.180.0",
-    "typescript": "~5.9.3",
-    "vitest": "^4.0.0",
-    "vite": "^7.2.0",
     "playwright": "^1.56.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0",
+    "vitest": "^4.0.0",
     "wrangler": "^4.50.0"
   }
 }
