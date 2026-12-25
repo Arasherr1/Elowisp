@@ -1,3 +1,6 @@
+import { recordProgress } from './game/save'
+import { Menu } from './ui/menu'
+import { Soundscape } from './game/audio'
 import { Saves } from './net/saves'
 import { summit } from './levels/meadow-3'
 import { wind } from './levels/meadow-2'
@@ -24,7 +27,10 @@ renderer.setClearColor(0x0a0f1e)
 const camera=new View()
 const params=new URLSearchParams(location.search)
 const debug=import.meta.env.DEV && (params.has('forest')||params.has('level'))
-const saves=new Saves(debug?sessionStorage:localStorage)
+const saves=new Saves({
+  getItem:key=>(debug?sessionStorage:localStorage).getItem(key),
+  setItem:(key,value)=>(debug?sessionStorage:localStorage).setItem(key,value)
+})
 const data=saves.data
 const save=()=>{if(!debug)void saves.save()}
 let stage=home(data)
@@ -35,26 +41,40 @@ function rebuild(){
   stage.lights.material.uniforms.zoom.value=canvas.width/360
 }
 const player=homePlayer()
-const input=new Input(document.querySelector('#ui')!)
+const root=document.querySelector<HTMLElement>('#ui')!
+const input=new Input(root)
+const audio=new Soundscape()
 const levels=[river,wind,summit]
 
 const frame=params.get('frame')
-input.enabled=frame===null
+
 let t = Number(frame) || 0
 let run:Run|undefined
 let meadow:ReturnType<typeof world>|undefined
 let snap=false
 saves.onChange=()=>{if(!run)rebuild()}
-if(!debug && frame===null){
-  void saves.sync()
-  window.addEventListener('online',()=>void saves.sync())
+function begin(){
+  if(!debug)void saves.sync()
+  audio.play('open')
+  if(data.unlockedLevel===1)root.classList.add('learning')
 }
+function restart(){
+  if(run)run.restart()
+  else player.reset(tuning.homeSpawn)
+}
+const menu=new Menu(root,input,audio,saves,begin,restart,frame!==null?'frame':debug?'play':'title')
+window.addEventListener('online',()=>{if(!debug && menu.playing)void saves.sync()})
+window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
+window.addEventListener('keydown',()=>audio.unlock(),{once:true})
+document.addEventListener('visibilitychange',()=>audio.pause(menu.paused || document.hidden))
 
 function enter(level:Level,stone=0) {
   run=new Run(level,stone)
   const current=run
+  audio.play('gate')
+  current.sound=event=>audio.play(event)
   current.checkpoint=()=>{
-    data.checkpoint={level:level.id,stone:current.stone}
+    recordProgress(data,level.id,current.stone)
     rememberFlower(current)
     save()
   }
@@ -71,8 +91,8 @@ function rememberFlower(current:Run){
 
 function leave() {
   if(run) {
-    data.unlockedLevel=Math.max(data.unlockedLevel,run.level.number+1)
-    data.checkpoint=null
+    audio.play('gate')
+    recordProgress(data,run.level.id,null)
     rememberFlower(run)
     save()
     waveAge=0
@@ -100,18 +120,26 @@ function resize() {
   camera.resize(size.width,size.height)
   stage.lights.material.uniforms.zoom.value=size.width/360
   input.reset()
+  audio.pause(menu.paused || innerWidth>innerHeight || document.hidden)
 }
 resize()
 window.addEventListener('resize', resize)
 const focus=new Vector3()
 loop(dt=>{
+  const action=interaction(player,data)
+  menu.update(run ? Number(run.flower) : data.flowers.length-data.planted.length,!run&&action.plantable)
+  if(menu.paused)return
   if(frame===null)t+=dt
+  audio.update(!run?'night':run.eclipse.active?'cloud':'sun')
   const move=input.read()
   breeze.time.value=t
   const walking=!!(move.x || move.z)
+  if(walking)root.classList.remove('learning')
   if(run && meadow){
     run.update(dt,move)
     input.hand(run.canPick)
+    root.classList.toggle('aim-hint',run.light.mode==='held' && !move.light &&
+      run.level.number===1 && run.player.x>=3.8 && run.player.x<=5.65)
     const p=run.player
     camera.track(p.x,run.summit && p.x>16?tuning.arena:0,p.z,dt,snap)
     snap=false
@@ -119,29 +147,31 @@ loop(dt=>{
     if(run.complete)leave()
     else return
   }
-  player.update(dt,move,()=>homeSurface(player,data))
+  root.classList.remove('aim-hint')
+  if(player.update(dt,move,()=>homeSurface(player,data)))audio.play('jump')
   if(player.y<-.7)player.reset(tuning.homeSpawn)
-  const action=interaction(player,data)
   input.hand(action.hand)
   if(move.release && plant(player,data)){
+    audio.play(action.hand?'pickup':'place')
     save()
     waveAge=0
     rebuild()
   }
-  if(!move.release)spring(player,data)
+  if(menu.playing && !move.release && spring(player,data))audio.play('jump')
   waveAge+=dt
   stage.life.update(t,waveAge)
   camera.orbit(t)
   camera.follow(focus.set(player.x-tuning.homeSpawn.x,Math.min(1.4,Math.max(0,player.y-1.5)),player.z-tuning.homeSpawn.z),dt)
   animate(stage.actors,player,t,walking)
   stage.lights.material.uniforms.time.value=t
-  if(action.gate>=0){
+  if(menu.playing && action.gate>=0){
     const level=levels[action.gate]
     enter(level,data.checkpoint?.level===level.id?data.checkpoint.stone:0)
     camera.track(0,0,0,dt,true)
     meadow?.update(false)
   }
 },()=>{
+  if(menu.paused)return
   camera.updateMatrixWorld()
   const p=focus.copy(stage.actors.position)
   p.y+=.5

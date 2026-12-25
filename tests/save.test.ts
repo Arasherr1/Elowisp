@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest'
-import { fresh,isSave,merge,type SaveData } from '../src/game/save'
+import { fresh,isSave,merge,recordProgress,type SaveData } from '../src/game/save'
 
 const legacy:SaveData={
   v:1,unlockedLevel:2,checkpoint:{level:'meadow-1',stone:3},
@@ -52,4 +52,16 @@ it('keeps the furthest checkpoint until the gate for that level is cleared',()=>
   expect(merge(last,later).checkpoint).toEqual(last.checkpoint)
   expect(merge(fresh(),last).checkpoint).toEqual(last.checkpoint)
   expect(merge(last,{...fresh(),unlockedLevel:3}).checkpoint).toBeNull()
+})
+
+it('does not erase a later stone when replaying a previous gate',()=>{
+  const data={...fresh(),unlockedLevel:3}
+  recordProgress(data,'meadow-3',4)
+  recordProgress(data,'meadow-3',2)
+  recordProgress(data,'meadow-1',6)
+  recordProgress(data,'meadow-1',null)
+  expect(data.checkpoint).toEqual({level:'meadow-3',stone:4})
+  recordProgress(data,'meadow-3',null)
+  expect(data.checkpoint).toBeNull()
+  expect(data.unlockedLevel).toBe(4)
 })

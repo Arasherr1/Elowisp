@@ -12,6 +12,7 @@ try {
   page.on('pageerror',err=>errors.push(err.message))
   page.on('console',m=>{ if(m.type()==='error')errors.push(m.text()) })
   await page.goto(process.argv[2] || 'http://127.0.0.1:5173/')
+  await page.getByRole('button',{name:'Start',exact:true}).tap()
   const game=page.locator('canvas')
   const client=await page.context().newCDPSession(page)
   const touch=(type, ...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})

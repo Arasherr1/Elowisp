@@ -20,3 +20,16 @@
   content:""; position:absolute; inset:18px; border-radius:50%;
   background:#fff4d9cd; transform:translate(var(--dx,0),var(--dz,0));
 }
+.learning .move-zone::after {
+  content:""; position:absolute; left:32%;bottom:70px; width:68px;height:68px;
+  border:1px solid #fff7bb66;border-radius:50%;
+  background:radial-gradient(circle at 64% 36%,#fff9d695 0 11px,transparent 12px);
+  animation:nudge 1.7s infinite;
+}
+.aim-hint .Light::before {
+  content:"";position:absolute;right:70%;bottom:95%;width:74px;height:38px;
+  border:4px dotted #fff9d6;border-radius:70px 70px 0 0;border-bottom:0;
+  animation:nudge 1.7s infinite;
+}
+@keyframes nudge { 0%,100%{opacity:.45} 50%{opacity:1; transform:translate(5px,-5px)} }
+@media(prefers-reduced-motion:reduce){.learning .move-zone::after,.aim-hint .Light::before{animation:none}}

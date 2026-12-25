@@ -49,7 +49,7 @@ it('recalls a missed throw to the current player location after one second',()=>
   expect(light.mode).toBe('lost')
   p.x = 2
   expect(light.update(.1,p,idle,0,floor)).toBe('pickup')
-  expect(light.pos).toEqual({x:2,y:1.2,z:0})
+  expect(light.pos).toEqual({x:2,y:1.49,z:0})
 })
 
 it('opens only for grounded light, warns before closing and resets the warning on relight',()=>{

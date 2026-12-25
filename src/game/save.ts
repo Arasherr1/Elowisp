@@ -88,3 +88,13 @@ export function merge(local:SaveData,remote:SaveData):SaveData {
     plantedAt:latest.plantedAt??0
   }
 }
+
+// Replaying an earlier gate must not erase a later stone on another route.
+export function recordProgress(data:SaveData,level:string,stone:number|null) {
+  const current=data.checkpoint
+  const rank=(id:string)=>levels.find(l=>l.id===id)!.number
+  if(stone===null)data.unlockedLevel=Math.max(data.unlockedLevel,rank(level)+1)
+  if(current && rank(current.level)>rank(level))return
+  if(stone===null)data.checkpoint=null
+  else if(!current||current.level!==level||stone>current.stone)data.checkpoint={level,stone}
+}

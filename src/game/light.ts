@@ -8,7 +8,7 @@ type LightEvent = 'place' | 'pickup' | 'throw' | 'land'
 type Mode = 'held' | 'ground' | 'flight' | 'lost' | 'stolen'
 
 function held(p:Player):Position {
-  return {x:p.x, y:p.y + 1.2, z:p.z}
+  return {x:p.x, y:p.y + 1.49, z:p.z}
 }
 
 // Sample the same parabola for the dotted guide and the moving light.

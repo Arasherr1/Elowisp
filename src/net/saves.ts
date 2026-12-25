@@ -107,6 +107,7 @@ export class Saves {
 
   async recover(code:string) {
     await this.pending
+    if(this.queued)await this.sync()
     if(this.queued)throw new Error('Reconnect to sync your current game first.')
     const normalized=code.toUpperCase().replace(/[\s-]/g,'')
     try{
