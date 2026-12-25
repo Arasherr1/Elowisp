@@ -1,0 +1,68 @@
+import { clamp,distance,Player } from './player'
+import type { SaveData } from './save'
+import { tuning } from './tuning'
+
+export const gates=[{x:1.56,z:0},{x:-3.52,z:.18},{x:4,z:.2}]
+export const spots=[
+  {id:'mushroom-a',x:-1.64,z:.81},
+  {id:'mushroom-b',x:2.5,z:2.4},
+  {id:'leaf-a',x:-4,z:3.6},
+  {id:'leaf-b',x:4,z:3.6}
+]
+
+export const active=(data:SaveData,id:string)=>data.planted.some(p=>p.spot===id)
+export const homePlayer=()=>new Player(tuning.homeSpawn)
+
+function nearby(p:Player,data:SaveData){
+  if(!p.grounded || p.y!==0 || Math.abs(p.x)>4.45 || p.z<.05)return
+  const spot=spots.find(s=>distance(p,s)<tuning.grab)
+  if(spot && (active(data,spot.id) || data.flowers.length>data.planted.length))return spot
+}
+
+export function plant(p:Player,data:SaveData,now=Date.now()) {
+  const spot=nearby(p,data)
+  if(!spot)return false
+  if(active(data,spot.id)){
+    data.planted=data.planted.filter(v=>v.spot!==spot.id)
+  } else {
+    const flower=data.flowers.find(f=>!data.planted.some(v=>v.flower===f))
+    if(!flower)return false
+    data.planted.push({spot:spot.id,flower})
+    if(!data.awakened.includes(spot.id))data.awakened.push(spot.id)
+  }
+  data.plantedAt=Math.max(now,(data.plantedAt??0)+1)
+  return true
+}
+
+export function homeSurface(p:Player,data:SaveData) {
+  if(data.flowers.length){
+    const side=p.x<0?-1:1
+    const path=side<0?'leaf-a':'leaf-b'
+    const end=distance(p,{x:side*8,z:3.6})
+    if(end<1.22 || (Math.abs(p.x)<=8 && Math.abs(p.z-3.6)<.82 && active(data,path)))return 0
+    for(const s of spots.slice(0,2)){
+      if(!data.awakened.includes(s.id))continue
+      const near=distance(p,{x:s.x,z:-1.6})<1.12
+      if(near && p.y>=tuning.ledge-.1)return tuning.ledge
+    }
+  }
+  if(p.y>.01 && (Math.abs(p.x)>4.55 || p.z<0 || p.z>4.7))return -Infinity
+  if(Math.abs(p.x)>4.65 || p.z<-.1 || p.z>4.8)return -Infinity
+  p.x=clamp(p.x,-4.55,4.55)
+  p.z=clamp(p.z,.05,4.7)
+  return 0
+}
+
+export function interaction(p:Player,data:SaveData){
+  const spot=nearby(p,data)
+  const gate=gates.findIndex((g,i)=>i<data.unlockedLevel && distance(p,g)<.78 && p.grounded)
+  return {hand:!!spot && active(data,spot.id),plantable:!!spot,gate}
+}
+
+export function spring(p:Player,data:SaveData){
+  if(!p.grounded || p.y!==0)return false
+  const spot=spots.slice(0,2).find(s=>active(data,s.id) && distance(p,s)<.57)
+  if(!spot)return false
+  p.jump(tuning.spring)
+  return true
+}

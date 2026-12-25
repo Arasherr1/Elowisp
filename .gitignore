@@ -5,3 +5,4 @@ dist/
 .env.*
 .dev.vars
 .dev.vars.*
+worker/env.d.ts

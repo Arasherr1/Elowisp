@@ -1,0 +1,146 @@
+import * as T from 'three'
+import type { Ram } from '../game/ram'
+import { batch, random } from './art'
+
+function piece(geometry:T.BufferGeometry,color:number,x:number,y:number,z:number){
+  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({color}))
+  mesh.position.set(x,y,z)
+  return mesh
+}
+
+function stone(color:number,x:number,y:number,z:number,w:number,h:number,d:number,detail=0){
+  const geo=new T.IcosahedronGeometry(1,detail)
+  const normals=geo.attributes.normal
+  const rgb:number[]=[]
+  const tint=new T.Color(color)
+  for(let i=0;i<normals.count;i+=3){
+    const light=normals.getY(i)*.85 - normals.getX(i)*.4
+    const tone=light<-.3?.43:light>.36?1.21:.83
+    for(let j=0;j<3;j++)rgb.push(tint.r*tone,tint.g*tone,tint.b*tone)
+  }
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  return piece(geo.scale(w,h,d),color,x,y,z)
+}
+
+type Point=[number,number,number]
+// Narrowing sections make each horn curl from the brow to a bright point.
+function segment(color:number,p:Point,q:Point,a:number,b=a) {
+  const start=new T.Vector3(...p),end=new T.Vector3(...q)
+  const center=start.clone().lerp(end,.5)
+  const geometry=new T.CylinderGeometry(b,a,start.distanceTo(end)+.014,6,1,true)
+  const mesh=piece(geometry,color,center.x,center.y,center.z)
+  mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),end.sub(start).normalize())
+  return mesh
+}
+
+function wall(x:number,z:number,width:number,height:number) {
+  const root=new T.Group()
+  root.position.set(x,0,z)
+  const rand=random(967)
+  const chunks:T.Mesh[]=[], rubble:T.Mesh[]=[], glyphs:T.Mesh[]=[]
+  const face=width/2
+  const rows=Math.ceil(height/.56)
+  for(let i=0;i<rows;i++){
+    const count=Math.ceil(width/1.2)+i%2
+    const h=height/rows,d=width/count
+    for(let j=0;j<count;j++){
+      const y=(i+.5)*h,u=(j+.5)*d-face
+      const color=rand()>.48?0x77778b:0x68697e
+      chunks.push(
+        piece(new T.BoxGeometry(.91,h-.027,d-.022),color,0,y,u),
+        piece(new T.BoxGeometry(.928,.069,d-.02),0x9997a6,0,y+h*.5-.05,u),
+        piece(new T.BoxGeometry(.022,h-.023,d-.018),0x4e546e,.463,y,u),
+        piece(new T.BoxGeometry(.91,.018,d-.018),0xafabb1,0,y+h*.5-.01,u))
+    }
+  }
+  chunks.push(piece(new T.BoxGeometry(.86,height-.14,width-.035),0x393b56,0,height/2,0))
+  // Carry the fissure across both surfaces visible from the play camera.
+  const cracks:Point[]=[[-.37,.02,face],[.09,height*.33,face],[-.22,height*.6,face],
+    [.16,height*.82,face],[-.02,height,face],[.28,height,face*.52],
+    [-.29,height,-face*.23],[.17,height,-face*.66],[-.05,height,-face]]
+  for(let i=1;i<cracks.length;i++)chunks.push(segment(0x353148,cracks[i-1],cracks[i],.063))
+  chunks.push(segment(0x353148,cracks[3],[.46,height*.69,face],.05,.02))
+  for(let i=0;i<15;i++){
+    const u=rand()*width-face,r=.08+rand()*.14
+    chunks.push(stone(i%2?0x66774f:0x99b94c,.36+rand()*.085,height,u,r,r*.66,r))
+    rubble.push(stone(i%3?0x737587:0xaaaabb,(rand()-.5)*1.08,.025,u,r*1.38,r,r*1.2))
+  }
+  // Matching concentric marks on the masonry and the place to aim.
+  for(const ground of [true,false]){
+    for(const [i,color] of [0x634243,0xffac26,0xfff584,0x965e34,0xffe944,0xfffed8].entries()){
+      const r=[.46,.405,.347,.285,.197,.136][i]*(ground?1.15:.87)
+      const disk=new T.CircleGeometry(r,ground?16:4)
+      if(ground)disk.rotateX(-Math.PI/2)
+      glyphs.push(piece(disk,color,ground?-.91:0,ground?.026+i*.008:height*.52,ground?0:face+.085+i*.008))
+    }
+  }
+  const whole=batch(chunks),target=batch(glyphs),debris=batch(rubble)
+  root.add(whole,target,debris)
+  function update(broken:boolean,time:number){
+    whole.visible=target.visible=!broken
+    debris.visible=broken
+    target.material.color.setScalar(1.18+.3*Math.sin(4.5*time))
+  }
+  return {root,update}
+}
+
+export function ramScene(){
+  const root=new T.Group(),ramModel=new T.Group()
+  const main=wall(7.5,0,4,2.1), side=wall(5.3,-1.5,1.2,1.65)
+  const back=[
+    stone(0x494e63,-.13,.57,0,.66,.42,.39,1),
+    stone(0xa19fa8,-.63,.75,0,.23,.18,.16),
+    stone(0x84879c,.19,.72,0,.43,.48,.46,1)]
+  const crown=[
+    stone(0x444259,.11,.06,0,.423,.39,.35,1),
+    stone(0x776979,.408,-.085,0,.211,.196,.26,1),
+    stone(0x312e40,.493,-.076,0,.129,.133,.219),
+    stone(0xffd553,.32,.308,0,.111,.172,.146)]
+  const feet:T.Mesh[][]=[[],[]]
+  for(const sign of [-1,1]){
+    for(let i=0;i<3;i++)back.push(stone(i%2?0x898fa2:0xaaaabc,-.47+i*.24,.79,sign*.213,.26,.239,.22))
+    crown.push(stone(0xffb324,.386,.076,sign*.295,.134,.119,.085,1),
+      stone(0xffffa1,.418,.085,sign*.336,.088,.09,.073,1),
+      stone(0x464452,.301,.218,sign*.237,.153,.072,.113))
+    function horn(t:number):Point{
+      const a=t*6.4-.14,r=.366-.279*t
+      return [-.081+r*Math.cos(a),.13+r*Math.sin(a),sign*(.269+.279*t)]
+    }
+    for(let i=0;i<18;i++){
+      const color=i>14?0xffed99:i%3===0?0x8b6543:0xe5bd77
+      crown.push(segment(color,horn(i/18),horn((i+1)/18),.142-i*.007,.142-(i+1)*.007))
+    }
+    for(const front of [-1,1]){
+      const pair=feet[front===sign?1:0]
+      const x=front*.325-.1
+      pair.push(stone(0x57576d,x,.344,sign*.22,.164,.24,.138),
+        stone(0x373348,x,.12,sign*.22,.157,.173,.147))
+    }
+  }
+  const body=batch(back),head=batch(crown),legs=feet.map(batch)
+  ramModel.add(body,head,...legs)
+  root.add(ramModel,main.root,side.root)
+  function update(ram:Ram,time:number){
+    main.update(ram.broken,time)
+    side.update(ram.secret,time)
+    ramModel.position.set(ram.x,0,ram.z)
+    const winding=ram.phase==='windup',running=ram.phase==='charge'||ram.phase==='return'
+    if(winding || running){
+      const dx=ram.target.x-ram.x,dz=ram.target.z-ram.z
+      if(Math.hypot(dx,dz)>.15)ramModel.rotation.y=-Math.atan2(dz,dx)
+    }else ramModel.rotation.y=0
+    const stride=running?Math.sin(time*(ram.phase==='charge'?28:16)):0
+    const lift=running?Math.abs(stride)*.088:.023*Math.sin(time*3.5)
+    body.position.y=winding?-.15:lift
+    body.rotation.z=winding?-.14:stride*.04
+    head.position.set(.402+(winding?.04*Math.sin(time*42):0),winding?.514:.868+lift,0)
+    head.rotation.z=winding?-.59:running?-.35:-.08
+    head.material.color.setScalar(winding?1.44+.54*Math.cos(time*26):1)
+    for(const [i,pair] of legs.entries()){
+      const step=i?stride:-stride
+      pair.position.set(step*.17,Math.max(0,step)*.148,0)
+      pair.scale.y=winding?.7:1
+    }
+  }
+  return {root,update}
+}

@@ -1,0 +1,176 @@
+import * as T from 'three'
+import { active, spots } from '../game/home'
+import type { SaveData } from '../game/save'
+import { bayer,random } from './art'
+import { tuning } from '../game/tuning'
+import { breeze } from './foliage'
+
+type Point = [number,number,number]
+const tau = 2*Math.PI
+
+export function garden(data:SaveData) {
+  const root=new T.Group()
+  if(!data.flowers.length)return root
+  const rand=random(127)
+  const vertices:number[]=[],colors:number[]=[]
+  const lights:number[]=[],hues:number[]=[],sizes:number[]=[]
+  function glow(x:number,y:number,z:number,size:number,color:number){
+    lights.push(x,y,z)
+    sizes.push(size)
+    hues.push(color>>16,(color>>8)&255,color&255)
+  }
+  function face(color:number,...points:Point[]){
+    for(let i=1;i<points.length-1;i++){
+      for(const p of [points[0],points[i],points[i+1]]){
+        vertices.push(...p)
+        colors.push(color>>16,(color>>8)&255,color&255)
+      }
+    }
+  }
+
+  function sigil(x:number,z:number,r:number,awake:boolean){
+    const at=(a:number,d:number):Point=>[x+Math.sin(a)*d,.115,z+Math.cos(a)*d]
+    for(let i=0;i<8;i++){
+      const a=tau*i/8
+      face(awake?0xfced9b:0x77bba6,at(a-.33,r),at(a+.33,r),at(a+.33,r-.044),at(a-.33,r-.044))
+      const tip=at(a,r+.118)
+      face(awake?0xfff9b8:0xbcf3da,at(a-.084,r),tip,at(a+.084,r),at(a,r-.08))
+      if(awake)glow(...tip,.41,0xfde386)
+    }
+  }
+
+  function sprout(x:number,z:number){
+    for(const s of [-1,1]){
+      const base:Point=[x,.05,z],tip:Point=[x+s*.54,.49,z-.032]
+      const ridge:Point=[x+s*.23,.36,z]
+      const shoulder:Point=[x+s*.28,.27,z+.21]
+      face(0x35826a,base,ridge,tip,shoulder)
+      face(0x76ba65,base,ridge,tip,[x+s*.23,.23,z-.25])
+      face(0xb4e97b,ridge,tip,[x+s*.22,.328,z+.043])
+    }
+  }
+
+  function bloom(x:number,y:number,z:number,palette:number[]){
+    face(0xaccf6c,[x-.047,y-.37,z],[x+.047,y-.37,z],[x,y+.02,z])
+    for(let i=0;i<10;i++){
+      const a=tau*i/10
+      const petal=(r:number,h:number,b=0):Point=>[x+r*Math.cos(a+b),y+h,z+r*Math.sin(a+b)]
+      const base=petal(0,0),tip=petal(i%2?.24:.37,i%2?.29:.17)
+      const ridge=petal(.161,i%2?.21:.163)
+      face(palette[0],base,petal(.18,.072,-.56),tip,ridge)
+      face(palette[1],base,ridge,tip,petal(.18,.072,.56))
+      face(0xffffc9,petal(.087,.152),petal(.087,.152,.63),petal(0,.274))
+    }
+    glow(x,y+.175,z+.045,1.7,palette[1])
+  }
+
+  function bridge(sign:number,z:number){
+    for(let n=0;n<5;n++){
+      const x=sign*(4.83+n*.669), y=.028+(n%2)*.024
+      const at=(a:number,r:number,h:number):Point=>[x+.615*r*Math.sin(a),y+h,z+.907*r*Math.cos(a)]
+      for(let i=0;i<11;i++){
+        const a=tau*i/11,b=tau*(i+1)/11
+        const base=at(a,0,0), outer=at((a+b)/2,1,.089)
+        const left=at(a,.874,.04),right=at(b,.874,.04)
+        face(0x205b52,base,left,outer)
+        face(0x388466,base,outer,right)
+        face(0x8dc778,base,outer,at((a+b)/2+.075,.943,.091))
+        face(0x78ba6d,left,outer,at(a,.83,.058))
+        if(i%3===0)glow(...outer,.36,0xbef88b)
+      }
+    }
+  }
+
+  function island(x:number,y:number,z:number,r:number,crystal:number[]){
+    const at=(a:number,d:number,h:number):Point=>[x+Math.sin(a)*r*d,y+h,z+Math.cos(a)*r*d]
+    for(let i=0;i<24;i++){
+      const a=i*tau/24,b=(i+1)*tau/24
+      face(0x1c5047,[x,y,z],at(a,1,0),at(b,1,0))
+      face(i%2?0x222637:0x242e41,at(a,1,-.18),at(b,1,-.18),at(b,.56,-.79),at(a,.56,-.79))
+      face(0x141b2a,at(a,.56,-.79),at(b,.56,-.79),[x,y-1.4,z])
+      face(i%3?0x306550:0x497e53,at(a,1,0),at(b,1,0),at(b,1,-.18),at(a,1,-.18))
+      const [u,v,w]=at(a,.99,-.1)
+      face(0x173839,[u-.079,v,w+.025],[u+.079,v,w+.025],[u,v-.39-rand()*.52,w+.121])
+    }
+    for(let i=0;i<196;i++){
+      const [u,v,w]=at(rand()*tau,Math.sqrt(rand()),0)
+      const h=rand()*.13+.08
+      face([0x356956,0x55905b,0x193934][i%3],[u-.052,v,w],[u+.036,v,w],[u+.093,v+h,w])
+      if(i%13===0)glow(u,v+h,w,.23,crystal[1])
+    }
+    // A family of luminous quartz shards at the back of the landing.
+    for(const j of [-1,0,1]){
+      const u=x+j*.3,w=z-.658,h=j===0?.974:.596
+      const atShard=(a:number,lift:number):Point=>[u+.17*Math.sin(a)+j*lift*.21,y+lift,w+.15*Math.cos(a)]
+      for(let i=0;i<6;i++){
+        const a=tau*i/6,b=tau*(i+1)/6
+        face(crystal[i%2],atShard(a,0),atShard(a,h*.68),atShard(b,h*.68),atShard(b,0))
+        face(i%2?crystal[1]:0xfffada,atShard(a,h*.68),[u+j*h*.21,y+h,w],atShard(b,h*.68))
+      }
+      glow(u+j*h*.21,y+h,w,.973,crystal[1])
+    }
+  }
+
+  for(const {id,x,z} of spots){
+    const awake=data.awakened.includes(id)
+    const planted=active(data,id)
+    const mushroom=id.startsWith('mushroom')
+    sigil(x,z,mushroom?.632:.535,awake)
+    if(!mushroom){
+      sprout(x,z)
+      island(Math.sign(x)*8,0,z,1.22,[0x56a0a4,0x92ffd6])
+    }
+    if(awake){
+      glow(x,.22,z,2.65,0x87ffaf)
+      if(mushroom)island(x,tuning.ledge,-1.6,1.12,[0xac5e98,0xf699b4])
+    }
+    if(planted){
+      const flower=data.planted.find(item=>item.spot===id)?.flower
+      const petals=flower==='meadow-1'?[0x4ecfc8,0xcfffff]:flower==='meadow-2'?[0xffac36,0xfff479]:[0xeb6698,0xffbdce]
+      bloom(x,mushroom?(id==='mushroom-a'?1.2:.84):.4,z,petals)
+      if(!mushroom)bridge(Math.sign(x),z)
+    }
+  }
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  geometry.setAttribute('pigment',new T.Uint8BufferAttribute(colors,3,true))
+  root.add(new T.Mesh(geometry,new T.ShaderMaterial({
+    side:T.DoubleSide,
+    vertexShader:`
+      attribute vec3 pigment;
+      varying vec3 rgb;
+      void main(){
+        rgb=pigment;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`varying vec3 rgb;void main(){gl_FragColor=vec4(rgb,1.);}`
+  })))
+  if(lights.length){
+    const dots=new T.BufferGeometry()
+    dots.setAttribute('position',new T.Float32BufferAttribute(lights,3))
+    dots.setAttribute('hue',new T.Uint8BufferAttribute(hues,3,true))
+    dots.setAttribute('size',new T.Float32BufferAttribute(sizes,1))
+    root.add(new T.Points(dots,new T.ShaderMaterial({
+      uniforms:breeze,depthWrite:false,transparent:true,blending:T.AdditiveBlending,
+      vertexShader:`
+        attribute float size;
+        attribute vec3 hue;
+        uniform float time;
+        varying vec3 color;
+        void main(){
+          float phase=time*2.2+float(gl_VertexID)*.4;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          gl_PointSize=size*(645.+78.*sin(phase))/gl_Position.w;
+          color=hue*(size>2.?.29:.69);
+        }`,
+      fragmentShader:bayer+`
+        varying vec3 color;
+        void main(){
+          float r=length(gl_PointCoord-.5)*2.;
+          if(r>1.||pattern()>pow(1.-r,2.))discard;
+          gl_FragColor=vec4(color,1.-r);
+        }`
+    })))
+  }
+  return root
+}

@@ -1,0 +1,41 @@
+:root { --ivory:#fff6dd; --gold:#f5d491; --deep:#0b1625; }
+[hidden] {display:none!important}
+button,input {color:inherit; font:inherit; border:none; background:none; padding:0; border-radius:0;}
+button {cursor:pointer; min-height:56px; touch-action:none;}
+button:focus-visible,input:focus-visible {outline:2px solid #effab9; outline-offset:2px}
+.menu {position:absolute; inset:0; text-align:center; display:grid; place-items:center; color:var(--ivory);}
+.menu:not(.title) {background:#07101cef; box-shadow:0 0 0 90px #07101cef}
+.menu header {position:absolute; top:9%; width:100%; text-shadow:0 3px #0b1323,0 0 26px #64d7c141}
+.crown {display:block; margin:0 auto; width:min(43vw,184px); fill:#79b9a4}
+.menu h1,.menu h2 {font-weight:normal; margin:0}
+.menu h1 {font-size:min(18.4vw,10.8vh,88px); letter-spacing:-.035em; line-height:1; padding-right:.05em}
+.menu h2 {font-size:clamp(26px,8vw,34px); margin:4px auto 20px}
+.menu nav, .menu form {display:flex;flex-direction:column;align-items:center;gap:6px;width:min(85vw,306px)}
+.menu.title nav {position:absolute;bottom:max(0px,2%);gap:1px}
+.menu button,.menu input {font-size:18px; width:100%; line-height:1.15;}
+.menu button:not(.quiet),.menu input {
+  background:#183332; box-shadow:inset 0 0 0 1px #669887,inset 0 0 0 5px #122627;
+  border:1px solid #264e4f; border-radius:6px;
+}
+.menu button.primary {
+  background:#ffe9b6; box-shadow:inset 0 0 0 2px #ffeec9,inset 0 0 0 3px #af8f55,0 3px 0 #a27b50;
+  color:#253138; position:relative; font-size:21px; letter-spacing:.045em; border-color:#b79962;
+}
+.menu button.primary::before, .menu button.primary::after {
+  content:""; background:#a2834e; width:8px; height:13px;
+  clip-path:polygon(50% 0,65% 36%,100% 50%,65% 64%,50% 100%,35% 64%,0 50%,35% 36%);
+  position:absolute; left:17px; top:calc(50% - 6px);
+}
+.menu button.primary::after {left:auto;right:17px}
+.menu.title button.primary {width:min(54vw,242px)}
+.menu button.quiet {font-size:16px;letter-spacing:.02em;text-shadow:0 1px 4px #000}
+.menu button:active {transform:translateY(2px);filter:brightness(.9)}
+.menu output, .menu input {box-sizing:border-box; line-height:60px; user-select:text; -webkit-user-select:text; text-align:center; text-transform:uppercase; letter-spacing:2px; font:20px/60px monospace; color:var(--gold)}
+.menu input::placeholder {color:#91ae9e}
+.menu p {line-height:1.5; color:#c7ded8; margin:6px auto 15px; min-height:24px; max-width:26ch}
+.hud {position:absolute; inset:0; pointer-events:none;}
+.hud button,.flowers {position:absolute;top:10px; display:grid; place-items:center; background:#0a1927ac; border:1px solid #c9e9d448; border-radius:50%; color:var(--ivory)}
+.hud button {right:12px;width:56px;height:56px;pointer-events:auto}
+.flowers {left:16px;top:20px;width:60px;height:36px;border-radius:20px; color:#ffdcac;font-size:18px}
+.can-plant .Light {box-shadow:0 0 0 2px #ffe6ba,0 0 14px #ffd9639c; color:#ffebb1}
+@media(max-height:580px){.menu header{top:4%}.menu.title nav{bottom:0}.menu nav,.menu form{gap:3px}.menu .crown{width:120px}}

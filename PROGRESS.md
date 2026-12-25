@@ -1,0 +1,37 @@
+# Elowisp
+
+Read AGENTS.md and DESIGN.md before resuming. Each entry records the state at its commit. Every step runs npm run typecheck, npm test, npm run build and a mobile browser check. Use Node 22.12+ and npm ci. Run npm run dev, then npm run capture -- http://localhost:5173/ home.png (Chromium, default 360×640 at DPR 2).
+
+## 0 · Scaffold
+Vite, strict TypeScript, Three.js, Vitest, mobile shell, Playwright and Wrangler static deployment configured. All three checks passed, 1 test. Chromium portrait screenshot verified and deploy dry run passed. No earlier progress file. Working on a feature branch to keep main deployment under owner control. Next: home, then steps 2–9.
+
+## 1 · Home
+Built the procedural scene, integer pixel pipeline, fixed horizontal perspective, 12 s orbit, Bayer lighting, instanced grass, fireflies and shared brightness-driven models. All checks passed, 7 tests. Captured 360×640 at 2×, compared against both full frames and adjusted grass exposure, leaf tilt, silhouettes, framing and parallax in several iterations. [Home capture](docs/home.png) can be reproduced at /?frame=0. Similar, not a pixel copy: individual plants, shading and particles differ. Initial frame: 9 calls, 111,956 triangles on Chromium SwiftShader. Device FPS not measured. Next: movement through release checks.
+
+## 2 · Movement
+Player step, buffered jumps, coyote time, floating left joystick and multi-pointer jump/light controls, actor animation, occluder dithering and damped camera tracking. All checks passed, 10 tests. Playwright performed an actual drag then jump at 390×844; adjusted the neck during jumping and recaptured the controls. Keyboard alternative: WASD/arrows, Space, E. Walking uses the horizontal XZ plane with +Z toward the viewer. Next: light and the river.
+
+## 3 · River
+Light pickup, placement, shield, dotted throw, recall, animated lilies, ferry, cloud warning, crawler stun and hidden flower implemented. All checks passed, 17 tests including crossing the whole level with simulated controls; verified mobile captures at entrance and first checkpoint. Levels run left to right, with depth for aiming and secrets. Light snaps near stones. Hold E or the light button to charge along facing, drag on the button to aim, release to throw. A safe stone records progress while carrying light. Times are player-dependent, optimal river traversal is much faster than the 2–3 minute exploration target. Next: wind.
+
+## 4 · Wind
+Added four-second wind cycle, grass and pollen response, tailwind and calm-only throws, a cloud crossing, peak-wind secret, thief and chase. Verified portrait scene near thief. A failed landing regression test caught missing flight destination state, now fixed. All checks passed, 22 tests including full Wind route. Stepping stones span the distance beyond the radius of the light. The thief startles the player into dropping the light before grabbing it. Three's uncompressed chunk now just exceeds Vite's 500 kB advisory (128 kB gzip). Next: moth.
+
+## 5 · Moth
+Stone ram windup, main and optional cracked walls, leaf seesaw, small moth, three telegraphed dives and final ride. All checks passed, 27 tests. The integrated route test uses real movement/throw inputs through both walls, flower, ramp, boss and exit. Verified the moth warning and shadow in a phone viewport. Stones 3, 4 and 5 correspond to the three rounds at the same arena position. Next: persistent forest state and planting.
+
+## 6 · Living forest
+Three gates, cumulative forest lights, pollen, returning moth, and planting on two spring mushrooms and two leaf bridges are driven by one SaveData record. Moving a flower preserves both the unlocked forest and its previous awakened site. The light button plants the first available flower or removes the nearest planted one on the main bank. All checks passed, 33 tests including both bridges and ledges. Verified fully awake home at 360×640, 26 calls and 118,280 triangles. Captures freeze the page after two frames to avoid queuing software GPU work. Next: persist the in-memory record.
+
+## 7 · Saves
+With owner approval created Cloudflare D1 elowisp, bound DB in wrangler.jsonc and applied the non-destructive schema to the new database. Verified all four tables. Deploy applies idempotent migrations before Wrangler deployment. Strict Worker and browser type checks, 39 tests, build, dry run and 360×640 mobile check on local Worker passed. Ran npm run test:api on local D1 with actual simultaneous writes (200/409), auth, recovery, abuse limits and validation. Client caches tokens on this device, queues failed writes, retries with backoff and merges conflicts. For local development run npm run build and npm run worker:dev, then npm run dev in a second terminal. Next: menus/audio and production verification.
+
+## 8 · Menu and polish
+Added the [title](docs/title.png), pause, restart, recovery and audio controls, icon-only movement and aim hints, WebAudio environments and nine cues, installable manifest and icons. Raised the carried star for readability. Fixed replay overwriting later stones and queued saves preventing code recovery. Both TypeScript targets, 41 tests, build and dry run passed. Verified 360×640 and 390×844 title captures, mobile menu including mocked recovery, rotation, restart, and live local API plus touch movement. Restarted the old Vite process to pick up proxy settings after a local 404. Next: publish the approved release, verify and open a PR without merging.
+
+## 9 · Published release
+Published [Elowisp](https://elowisp.arasher1200.workers.dev/) with the owner's approval using the Cloudflare connection and the Wrangler bundle built from 4890ed7, with the D1 binding and nine static assets. No main branch merge or automatic build trigger was performed. Cloudflare Workers Builds is optional for future changes, see README.md. The first request during routing propagation returned 404, subsequent requests passed.
+
+Final checks: npm run typecheck, 41 Vitest tests, npm run build, read-only byte comparison of every published file (616,872 bytes total) and unauthenticated GET rejection passed. Public 360×640 frame 0 was byte-identical to [the local capture](docs/home.png). Verified Start, pause, retrieval of a private code, actual PUT, stale revision 409, fresh-token recovery after clearing browser storage and [restored river checkpoint](docs/river.png) on the public Worker. One anonymous QA player with one save remains on the new database. No original player data was deleted.
+
+All steps completed. The artwork is procedural and differences in individual leaves and pixels remain. Physical phone frame rate and typical human puzzle completion times need real-device playtesting. The Vite advisory on the 508 kB Three.js chunk remains (129 kB gzip).

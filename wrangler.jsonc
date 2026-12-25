@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "elowisp",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-03-01",
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] },
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "elowisp",
+    "database_id": "c4d832ca-d8fb-4612-baea-ea37537bfacb"
+  }]
+}

@@ -1,0 +1,62 @@
+import { afterEach,expect,it,vi } from 'vitest'
+import { Saves } from '../src/net/saves'
+import { fresh } from '../src/game/save'
+
+function storage(){
+  let value:string|null=null
+  return {getItem:()=>value,setItem:(_:string,data:string)=>{value=data}}
+}
+const created=()=>Response.json({token:'local-test',recoveryCode:'0123456789AB'})
+afterEach(()=>{vi.unstubAllGlobals();vi.useRealTimers()})
+
+it('persists a failed write across reloads and merges a 409 before retrying',async()=>{
+  vi.useFakeTimers()
+  const disk=storage()
+  const request=vi.fn().mockResolvedValueOnce(created()).mockRejectedValueOnce(new Error('offline'))
+  vi.stubGlobal('fetch',request)
+  const a=new Saves(disk)
+  a.data.flowers=['meadow-1']
+  await a.save()
+  const b=new Saves(disk)
+  expect(b.queued).toBe(true)
+  const data={...fresh(),unlockedLevel:3,flowers:['meadow-2']}
+  request.mockResolvedValueOnce(Response.json({revision:4,data},{status:409}))
+    .mockResolvedValueOnce(Response.json({revision:5,data:{...data,flowers:['meadow-1','meadow-2']}}))
+  await b.sync()
+  expect(b.queued).toBe(false)
+  const final=JSON.parse(request.mock.lastCall![1].body)
+  expect(final.baseRevision).toBe(4)
+  expect(final.data.flowers).toEqual(['meadow-1','meadow-2'])
+  expect(new Saves(disk).data.unlockedLevel).toBe(3)
+})
+
+it('keeps a second checkpoint queued while the first save is in flight',async()=>{
+  const request=vi.fn().mockResolvedValueOnce(created())
+  vi.stubGlobal('fetch',request)
+  const s=new Saves(storage())
+  await s.sync()
+  request.mockResolvedValueOnce(Response.json({revision:1,data:fresh()}))
+    .mockResolvedValueOnce(Response.json({revision:2,data:fresh()}))
+  const writing=s.save()
+  s.data.unlockedLevel=2
+  await s.save()
+  await writing
+  expect(request).toHaveBeenCalledTimes(3)
+  expect(JSON.parse(request.mock.lastCall![1].body).data.unlockedLevel).toBe(2)
+})
+
+it('syncs queued progress from a reload before accepting a recovery code',async()=>{
+  vi.useFakeTimers()
+  const disk=storage()
+  const req=vi.fn().mockResolvedValueOnce(created()).mockRejectedValueOnce(new Error('offline'))
+  vi.stubGlobal('fetch',req)
+  await new Saves(disk).save()
+  req.mockResolvedValueOnce(Response.json({revision:1,data:fresh()}))
+    .mockResolvedValueOnce(Response.json({token:'recovered'}))
+    .mockResolvedValueOnce(Response.json({revision:3,data:{...fresh(),unlockedLevel:3}}))
+  const b=new Saves(disk)
+  await b.recover('0123-4567-89ab')
+  expect(req.mock.calls.slice(2).map(c=>c[1].method)).toEqual(['PUT','POST','GET'])
+  expect(b.queued).toBe(false)
+  expect(b.data.unlockedLevel).toBe(3)
+})
