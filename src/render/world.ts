@@ -1,0 +1,89 @@
+import * as T from 'three'
+import { magic,lily } from './magic'
+import { meadow } from './meadow'
+import { gate } from './models/gate'
+import { wisp } from './models/wisp'
+import { leaf } from './models/leaf'
+import { batch,oval } from './art'
+import { animate } from './actor'
+import type { Run } from '../game/run'
+
+function crawler(){
+  return batch([oval(0,.25,0,.47,.3,.39,0x28223e),oval(-.3,.34,.29,.064,.099,.045,0xb3eddb),
+    oval(-.1,.34,.35,.061,.096,.04,0xb3eddb),oval(.26,.47,0,.14,.24,.12,0x443155),
+    ...[-.39,0,.39].map(x=>oval(x,.11,.17,.16,.12,.2,0x181628))])
+}
+
+export function blossom(){
+  const petals=Array.from({length:7},(_,i)=>{
+    const theta=i*Math.PI*2/7
+    const petal=oval(Math.sin(theta)*.19,.58+Math.cos(theta)*.19,0,.114,.182,.086,0xff95a8)
+    petal.rotation.z=-theta
+    return petal
+  })
+  return batch([...petals,oval(0,.58,.08,.155,.155,.12,0xfff29e),oval(0,.22,0,.036,.26,.031,0x407c54)])
+}
+
+export function world(run:Run){
+  const scene=new T.Scene()
+  scene.background=new T.Color(0xcbe9fc)
+  const actor=wisp(), spell=magic(), flower=blossom()
+  const {level}=run
+  actor.scale.setScalar(1.18)
+  const pads=run.buds.map(()=>lily())
+  const ferry=leaf(2.9)
+  ferry.scale.setScalar(.85)
+  if(run.ferry)scene.add(ferry)
+  const entry=gate(.68), exit=gate()
+  entry.position.set(-1,0,-1)
+  exit.position.set(level.exit,0,-.28)
+  const conceal=leaf(2.1)
+  conceal.scale.setScalar(1.29)
+  conceal.rotation.x=.67
+  conceal.position.set(level.flower.x,.72,level.flower.z+.35)
+  const shade=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    uniforms:{opacity:{value:0}},depthTest:false,depthWrite:false,transparent:true,
+    vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`uniform float opacity; void main(){gl_FragColor=vec4(.1,.12,.32,.46*opacity);}`
+  }))
+  shade.renderOrder=2
+  shade.frustumCulled=false
+  const shadow=oval(0,.022,0,4,.014,2,0x393651)
+  shadow.material.transparent=true
+  shadow.material.opacity=.37
+  const stones=level.stones.map(x=>{
+    const ring=new T.Mesh(new T.RingGeometry(.43,.52,8),new T.MeshBasicMaterial({color:0xfff1aa}))
+    ring.rotation.x=-Math.PI/2
+    ring.position.set(x,run.floor({x,y:Infinity,z:0})+.043,0)
+    return ring
+  })
+  const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},crawler)
+  scene.add(meadow(level.lands),actor,spell.root,flower,conceal,entry,exit,shade,shadow,
+    ...pads.map(p=>p.root),...crawlers,...stones)
+
+  function update(walking:boolean){
+    const {player:p,light,eclipse,time}=run
+    animate(actor,p,time,walking)
+    spell.update(light,p)
+    pads.forEach((pad,i)=>pad.update(run.buds[i],time))
+    if(run.ferry)ferry.position.set(run.ferry.x,0,run.ferry.z)
+    conceal.rotation.x=run.revealed?.02:.67
+    conceal.position.y=run.revealed?-.12:.72
+    flower.visible=run.revealed&&!run.flower
+    flower.position.copy(level.flower)
+    flower.position.y+=Math.sin(time*4)*.08
+    shade.material.uniforms.opacity.value=eclipse.shade
+    shadow.visible=eclipse.warning
+    shadow.position.x=p.x+6*(1-eclipse.shade)
+    crawlers.forEach((mesh,i)=>{
+      const enemy=eclipse.crawlers[i]
+      mesh.visible=!!enemy
+      if(!enemy)return
+      mesh.position.set(enemy.x,0,enemy.z)
+      mesh.scale.set(enemy.x>p.x?1:-1,enemy.stun>0?.44:1+Math.sin(time*8)*.13,1)
+      mesh.material.color.setScalar(enemy.stun>0?5:1)
+    })
+    stones.forEach((stone,i)=>stone.material.color.setHex(i<=run.stone?0xfffddd:0x8ca758))
+  }
+  return {scene,update}
+}

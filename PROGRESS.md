@@ -10,3 +10,6 @@ Built the procedural scene, integer pixel pipeline, fixed horizontal perspective
 
 ## 2 · Movement
 Player step, buffered jumps, coyote time, floating left joystick and multi-pointer jump/light controls, actor animation, occluder dithering and damped camera tracking. All checks passed, 10 tests. Playwright performed an actual drag then jump at 390×844; adjusted the neck during jumping and recaptured the controls. Keyboard alternative: WASD/arrows, Space, E. Walking uses the horizontal XZ plane with +Z toward the viewer. Next: light and the river.
+
+## 3 · River
+Light pickup, placement, shield, dotted throw, recall, animated lilies, ferry, cloud warning, crawler stun and hidden flower implemented. All checks passed, 17 tests including crossing the whole level with simulated controls; verified mobile captures at entrance and first checkpoint. Levels run left to right, with depth for aiming and secrets. Light snaps near stones. Hold E or the light button to charge along facing, drag on the button to aim, release to throw. A safe stone records progress while carrying light. Times are player-dependent, optimal river traversal is much faster than the 2–3 minute exploration target. Next: wind.

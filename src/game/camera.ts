@@ -40,6 +40,14 @@ export class View extends PerspectiveCamera {
     this.position.add(this.offset)
   }
 
+  track(x:number,y:number,z:number,dt:number,snap:boolean){
+    const pitch=MathUtils.degToRad(25)
+    const depth=d*1.54
+    const target=new Vector3(x+2.7,y+depth*Math.sin(pitch)+1.75,z+depth*Math.cos(pitch)-.82)
+    this.position.lerp(target,snap?1:1-Math.exp(-dt*tuning.follow))
+    this.rotation.set(-pitch,0,0)
+  }
+
   orbit(time: number) {
     const angle = (1 - Math.cos(time * 2 * Math.PI / tuning.orbit)) * .086
     this.position.copy(eye).sub(pivot).applyAxisAngle(this.up, angle).add(pivot)

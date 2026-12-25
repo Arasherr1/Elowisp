@@ -9,6 +9,12 @@ import { homePlayer, homeSurface } from './game/home'
 import { Input } from './game/input'
 import { tuning } from './game/tuning'
 import { animate } from './render/actor'
+import { Run } from './game/run'
+import { distance } from './game/player'
+import { river } from './levels/meadow-1'
+import { dispose } from './render/art'
+import { world } from './render/world'
+import type { Level } from './levels/types'
 
 const canvas = document.querySelector('canvas')!
 const renderer = new WebGLRenderer({canvas,antialias:false})
@@ -17,9 +23,29 @@ const camera=new View()
 const stage=home()
 const player=homePlayer()
 const input=new Input(document.querySelector('#ui')!)
-const frame = new URLSearchParams(location.search).get('frame')
+const params=new URLSearchParams(location.search)
+const frame=params.get('frame')
 input.enabled=frame===null
 let t = Number(frame) || 0
+let run:Run|undefined
+let meadow:ReturnType<typeof world>|undefined
+let snap=false
+
+function enter(level:Level,stone=0) {
+  run=new Run(level,stone)
+  meadow=world(run)
+  snap=true
+  input.reset()
+}
+
+function leave() {
+  if(meadow)dispose(meadow.scene)
+  meadow=run=undefined
+  player.reset(tuning.homeSpawn)
+  input.reset()
+}
+
+if(import.meta.env.DEV && params.has('level'))enter(river,Number(params.get('stone')))
 
 function resize() {
   const size = resolution(innerWidth, innerHeight, devicePixelRatio)
@@ -34,20 +60,37 @@ const focus=new Vector3()
 loop(dt=>{
   if(frame===null)t+=dt
   const move=input.read()
+  breeze.time.value=t
+  const walking=!!(move.x || move.z)
+  if(run && meadow){
+    run.update(dt,move)
+    input.hand(run.canPick)
+    const p=run.player
+    camera.track(p.x,0,p.z,dt,snap)
+    snap=false
+    meadow.update(walking)
+    if(run.complete)leave()
+    else return
+  }
   player.update(dt,move,()=>homeSurface(player))
   camera.orbit(t)
   camera.follow(focus.set(player.x-tuning.homeSpawn.x,0,player.z-tuning.homeSpawn.z),dt)
-  breeze.time.value=t
-  animate(stage.actors,player,t,!!(move.x || move.z))
+  animate(stage.actors,player,t,walking)
   stage.lights.material.uniforms.time.value=t
+  if(distance(player,{x:1.56,z:0})<.78){enter(river);camera.track(0,0,0,dt,true);meadow?.update(false)}
 },()=>{
   camera.updateMatrixWorld()
   const p=focus.copy(stage.actors.position)
   p.y+=.5
   p.project(camera)
   stage.trees.center.value.set((p.x+1)*canvas.width/2,(p.y+1)*canvas.height/2)
-  renderer.render(stage.scene,camera)
+  renderer.render(meadow?.scene??stage.scene,camera)
   const {calls,triangles}=renderer.info.render
   canvas.dataset.stats=calls+' calls / '+triangles+' triangles'
-  if(import.meta.env.DEV)canvas.dataset.player=JSON.stringify([player.x,player.y,player.z])
+  if(import.meta.env.DEV){
+    const actor=run?.player??player
+    canvas.dataset.player=JSON.stringify([actor.x,actor.y,actor.z])
+    canvas.dataset.level=run?.level.id??'home'
+    canvas.dataset.light=run?.light.mode??''
+  }
 })

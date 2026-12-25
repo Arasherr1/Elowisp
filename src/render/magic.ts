@@ -1,0 +1,191 @@
+import * as T from 'three'
+import type { Light, Bud } from '../game/light'
+import type { Player } from '../game/player'
+import { tuning } from '../game/tuning'
+import { bayer } from './art'
+
+function disk(fragment: string, billboard = false) {
+  const geometry = new T.PlaneGeometry(2,2)
+  if (!billboard) geometry.rotateX(-Math.PI/2)
+  const material = new T.ShaderMaterial({
+    transparent:true, depthWrite:false,
+    vertexShader:`
+      varying vec2 p;
+      void main(){
+        p = uv*2.-1.;
+        gl_Position = projectionMatrix * ${billboard
+          ? '(modelViewMatrix * vec4(0.,0.,0.,1.) + vec4(position.xy,0.,0.))'
+          : 'modelViewMatrix * vec4(position,1.)'};
+      }`,
+    fragmentShader:bayer+`
+      varying vec2 p;
+      void main(){
+        float r=length(p);
+        if(r>1.) discard;
+        float d=pattern();
+        ${fragment}
+      }`
+  })
+  return new T.Mesh(geometry,material)
+}
+
+export function magic() {
+  const root = new T.Group()
+  const shade = disk(`
+    if(d > 1.6-r) discard;
+    gl_FragColor=vec4(.12,.16,.18,.55);`)
+  const field = disk(`
+    if(r>.974) gl_FragColor=vec4(1.,1.,.84,.84);
+    else if (r>.936) gl_FragColor=vec4(1.,.68,.12,.44);
+    else {
+      if(d>.16+pow(1.-r,2.)) discard;
+      gl_FragColor=vec4(1.,.89,.44,.38);
+    }`)
+  const core = disk(`
+    vec2 q=abs(p);
+    float star=pow(q.x,.5)+pow(q.y,.5);
+    if(r<.145 || star<.73) gl_FragColor=vec4(1.,1.,.95,1.);
+    else if(r<.235) gl_FragColor=vec4(1.,.91,.35,1.);
+    else if(r<.289 || star<.88) gl_FragColor=vec4(.96,.55,.09,1.);
+    else {
+      if(d>1.66*pow(1.-r,2.)) discard;
+      gl_FragColor=vec4(1.,.97,.6,.81);
+    }`,true)
+  const target = disk(`
+    if(r>.88 || r<.18) gl_FragColor=vec4(1.,1.,.94,1.);
+    else if (r>.71 || r<.34) gl_FragColor=vec4(.26,.13,.11,.9);
+    else discard;`)
+  target.scale.setScalar(.48)
+  target.material.depthTest=false
+  const dots = new T.Points(new T.BufferGeometry(),new T.ShaderMaterial({
+    depthWrite:false,depthTest:false,transparent:true,
+    vertexShader:`
+      void main(){
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+        gl_PointSize = 5.;
+      }`,
+    fragmentShader:`
+      void main(){
+        float r=distance(gl_PointCoord,vec2(.5));
+        if(r>.5) discard;
+        gl_FragColor = r<.32 ? vec4(1.,1.,.88,1.) : vec4(.27,.12,.09,.68);
+      }`
+  }))
+  const trail = new T.BufferAttribute(new Float32Array(3*48),3)
+  dots.geometry.setAttribute('position',trail)
+  dots.frustumCulled=false
+  ;[field,shade,core,dots,target].forEach((mesh,i)=>{
+    mesh.renderOrder=5+i
+    root.add(mesh)
+  })
+
+  function update(light:Light, player:Player) {
+    const {mode,pos,path}=light
+    const held = mode==='held'
+    core.visible=mode!=='lost'
+    core.position.set(pos.x,pos.y+(mode==='ground'?.36:0),pos.z)
+    field.visible=held || mode==='ground'
+    field.position.set(pos.x,(held?player.y:pos.y)+.035,pos.z)
+    field.scale.setScalar(held ? tuning.shield : tuning.radius)
+    shade.visible=player.grounded
+    shade.position.set(player.x,player.y+.05,player.z)
+    shade.scale.set(.52,1,.37)
+    dots.visible=target.visible=path.length>0
+    if(!path.length) return
+    const end=path[path.length-1]
+    target.position.set(end.x,end.y+.06,end.z)
+    const n=Math.min(trail.count,path.length)
+    for(let i=0;i<n;i++){
+      const p=path[Math.floor(i*path.length/n)]
+      trail.setXYZ(i,p.x,p.y,p.z)
+    }
+    trail.needsUpdate=true
+    dots.geometry.setDrawRange(0,n-1)
+  }
+  return {root,update}
+}
+
+type Vertex = [number,number,number]
+export function lily(){
+  const root=new T.Group()
+  const positions:number[]=[], folded:number[]=[], colors:number[]=[]
+  function face(color:number, open:Vertex[], closed:Vertex[]=open){
+    for(let i=0;i<3;i++){
+      positions.push(...open[i])
+      folded.push(...closed[i])
+      colors.push(color>>16,(color>>8)&255,color&255)
+    }
+  }
+  const polar=(a:number,r:number,h:number):Vertex=>[Math.sin(a)*r,h,Math.cos(a)*r]
+  // A scalloped rim with a characteristic split and a vein on each lobe.
+  for(let i=0;i<15;i++){
+    const a=i*Math.PI/8-.27
+    const b=a+Math.PI/8
+    const center:Vertex=[0,.026,0]
+    const left=polar(a,.85,.01),right=polar(b,.85,.01)
+    const mid=polar((a+b)/2,.91,.04)
+    const vein=polar(a+.044,.82,.022)
+    const inner=polar((a+b)/2,.8,.045)
+    face(0xcce35a,[center,left,vein])
+    face(0x589849,[center,vein,inner])
+    face(0x82b84a,[center,inner,right])
+    face(0xa6ce4f,[inner,right,mid])
+    face(0xcce35a,[vein,inner,mid])
+    face(0x397c53,[left,mid,polar(a,.83,-.085)])
+    face(0x245c4c,[right,mid,polar(b,.83,-.085)])
+  }
+  // One set of petal faces interpolates from a tight pink bud to a bloom.
+  for(let i=0;i<13;i++){
+    const outer=i<8
+    const a=outer?i*Math.PI/4:i*Math.PI*.4
+    function petal(open:boolean) {
+      const shoulder=open?(outer?.35:.19):.19
+      const h=open?(outer?.13:.21):.22
+      const base:Vertex=[0,.045,0]
+      const left=polar(a-.45,shoulder,h),right=polar(a+.45,shoulder,h)
+      const tip=polar(a,open?(outer?.55:.31):.04,open?(outer?.21:.34):.54)
+      const ridge=polar(a,shoulder*.92,h+.09)
+      return [[base,left,ridge],[base,ridge,right],[ridge,left,tip],[ridge,tip,right],[left,right,tip]]
+    }
+    const open=petal(true),closed=petal(false)
+    const palette=outer?[0xa6366c,0xd74c7e,0xf697ad,0xffd0c6,0xd85688]
+      :[0xe56488,0xfa8999,0xffebdf,0xffc1bb,0xf26d94]
+    palette.forEach((color,j)=>face(color,open[j],closed[j]))
+    face(i%2?0xffc141:0xfff999,[polar(a,.127,.26),polar(a+.62,.127,.26),[0,.38,0]])
+  }
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  geometry.setAttribute('folded',new T.Float32BufferAttribute(folded,3))
+  geometry.setAttribute('paint',new T.Uint8BufferAttribute(colors,3,true))
+  const uniforms={openness:{value:0},brightness:{value:1}}
+  const material=new T.ShaderMaterial({
+    uniforms,side:T.DoubleSide,
+    vertexShader:`
+      attribute vec3 folded,paint;
+      varying vec3 rgb;
+      uniform float openness;
+      void main(){
+        rgb=paint;
+        vec3 p=mix(folded,position,openness);
+        if(position.y<.046) p.xz*=.46+.54*openness;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+      }`,
+    fragmentShader:bayer+`
+      uniform float brightness;
+      varying vec3 rgb;
+      void main(){
+        vec3 c=rgb*brightness;
+        if(brightness>1. && pattern()<.45) c=vec3(1.,.98,.79);
+        gl_FragColor=vec4(c,1.);
+      }`
+  })
+  root.add(new T.Mesh(geometry,material))
+  root.scale.set(tuning.budRadius/.9,1,tuning.budRadius/.9)
+  function update(bud:Bud,time:number){
+    const open=bud.openness
+    uniforms.openness.value=open
+    uniforms.brightness.value=bud.blinking && Math.sin(time*35)>0?1.28:.88+open*.12
+    root.position.set(bud.x,bud.y-(1-open)*(.49+.023*Math.sin(time*3+bud.x)),bud.z)
+  }
+  return {root,update}
+}
