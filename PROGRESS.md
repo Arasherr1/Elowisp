@@ -7,3 +7,6 @@ Vite, strict TypeScript, Three.js, Vitest, mobile shell, Playwright and Wrangler
 
 ## 1 · Home
 Built the procedural scene, integer pixel pipeline, fixed horizontal perspective, 12 s orbit, Bayer lighting, instanced grass, fireflies and shared brightness-driven models. All checks passed, 7 tests. Captured 360×640 at 2×, compared against both full frames and adjusted grass exposure, leaf tilt, silhouettes, framing and parallax in several iterations. [Home capture](docs/home.png) can be reproduced at /?frame=0. Similar, not a pixel copy: individual plants, shading and particles differ. Initial frame: 9 calls, 111,956 triangles on Chromium SwiftShader. Device FPS not measured. Next: movement through release checks.
+
+## 2 · Movement
+Player step, buffered jumps, coyote time, floating left joystick and multi-pointer jump/light controls, actor animation, occluder dithering and damped camera tracking. All checks passed, 10 tests. Playwright performed an actual drag then jump at 390×844; adjusted the neck during jumping and recaptured the controls. Keyboard alternative: WASD/arrows, Space, E. Walking uses the horizontal XZ plane with +Z toward the viewer. Next: light and the river.

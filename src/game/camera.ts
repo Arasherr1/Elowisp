@@ -34,6 +34,12 @@ export class View extends PerspectiveCamera {
     this.updateProjectionMatrix()
   }
 
+  private offset=new Vector3()
+  follow(player: Vector3,dt:number) {
+    this.offset.lerp(player,1-Math.exp(-dt*tuning.follow))
+    this.position.add(this.offset)
+  }
+
   orbit(time: number) {
     const angle = (1 - Math.cos(time * 2 * Math.PI / tuning.orbit)) * .086
     this.position.copy(eye).sub(pivot).applyAxisAngle(this.up, angle).add(pivot)
