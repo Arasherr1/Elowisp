@@ -28,3 +28,10 @@ With owner approval created Cloudflare D1 elowisp, bound DB in wrangler.jsonc an
 
 ## 8 · Menu and polish
 Added the [title](docs/title.png), pause, restart, recovery and audio controls, icon-only movement and aim hints, WebAudio environments and nine cues, installable manifest and icons. Raised the carried star for readability. Fixed replay overwriting later stones and queued saves preventing code recovery. Both TypeScript targets, 41 tests, build and dry run passed. Verified 360×640 and 390×844 title captures, mobile menu including mocked recovery, rotation, restart, and live local API plus touch movement. Restarted the old Vite process to pick up proxy settings after a local 404. Next: publish the approved release, verify and open a PR without merging.
+
+## 9 · Published release
+Published [Elowisp](https://elowisp.arasher1200.workers.dev/) with the owner's approval using the Cloudflare connection and the Wrangler bundle built from 4890ed7, with the D1 binding and nine static assets. No main branch merge or automatic build trigger was performed. Cloudflare Workers Builds is optional for future changes, see README.md. The first request during routing propagation returned 404, subsequent requests passed.
+
+Final checks: npm run typecheck, 41 Vitest tests, npm run build, read-only byte comparison of every published file (616,872 bytes total) and unauthenticated GET rejection passed. Public 360×640 frame 0 was byte-identical to [the local capture](docs/home.png). Verified Start, pause, retrieval of a private code, actual PUT, stale revision 409, fresh-token recovery after clearing browser storage and [restored river checkpoint](docs/river.png) on the public Worker. One anonymous QA player with one save remains on the new database. No original player data was deleted.
+
+All steps completed. The artwork is procedural and differences in individual leaves and pixels remain. Physical phone frame rate and typical human puzzle completion times need real-device playtesting. The Vite advisory on the 508 kB Three.js chunk remains (129 kB gzip).
