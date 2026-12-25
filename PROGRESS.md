@@ -4,3 +4,6 @@ Read AGENTS.md and DESIGN.md before resuming. Each entry records the state at it
 
 ## 0 · Scaffold
 Vite, strict TypeScript, Three.js, Vitest, mobile shell, Playwright and Wrangler static deployment configured. All three checks passed, 1 test. Chromium portrait screenshot verified and deploy dry run passed. No earlier progress file. Working on a feature branch to keep main deployment under owner control. Next: home, then steps 2–9.
+
+## 1 · Home
+Built the procedural scene, integer pixel pipeline, fixed horizontal perspective, 12 s orbit, Bayer lighting, instanced grass, fireflies and shared brightness-driven models. All checks passed, 7 tests. Captured 360×640 at 2×, compared against both full frames and adjusted grass exposure, leaf tilt, silhouettes, framing and parallax in several iterations. [Home capture](docs/home.png) can be reproduced at /?frame=0. Similar, not a pixel copy: individual plants, shading and particles differ. Initial frame: 9 calls, 111,956 triangles on Chromium SwiftShader. Device FPS not measured. Next: movement through release checks.
