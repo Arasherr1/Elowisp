@@ -1,3 +1,5 @@
+import { windFX } from './wind'
+import { breeze } from './foliage'
 import * as T from 'three'
 import { magic,lily } from './magic'
 import { meadow } from './meadow'
@@ -30,6 +32,8 @@ export function world(run:Run){
   const actor=wisp(), spell=magic(), flower=blossom()
   const {level}=run
   actor.scale.setScalar(1.18)
+  const weather=level.weather?windFX(level.weather.thief):undefined
+  if(weather)scene.add(weather.root)
   const pads=run.buds.map(()=>lily())
   const ferry=leaf(2.9)
   ferry.scale.setScalar(.85)
@@ -63,6 +67,8 @@ export function world(run:Run){
 
   function update(walking:boolean){
     const {player:p,light,eclipse,time}=run
+    breeze.gust.value=run.wind
+    if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
     animate(actor,p,time,walking)
     spell.update(light,p)
     pads.forEach((pad,i)=>pad.update(run.buds[i],time))

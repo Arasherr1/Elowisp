@@ -1,3 +1,5 @@
+import { gust,landingAllowed } from './wind'
+import { Thief } from './thief'
 import type { Level } from '../levels/types'
 import type { Input } from './input'
 import { Light,Bud } from './light'
@@ -21,6 +23,8 @@ export class Run {
   complete=false
   stone=0
   wind=0
+  thief?:Thief
+  secretLit=false
   sound:(id:Sound)=>void=()=>{}
   checkpoint:()=>void=()=>{}
 
@@ -28,6 +32,7 @@ export class Run {
     this.buds=level.buds.map(x=>new Bud(x))
     this.eclipse=new Eclipse(level.clouds)
     if(level.ferry)this.ferry=point(level.ferry.start,level.ferry.z)
+    if(level.weather)this.thief=new Thief(level.weather.thief)
     if(stone>0){
       this.stone=clamp(stone,0,level.stones.length-1)
       this.restart()
@@ -44,6 +49,10 @@ export class Run {
     this.player.reset(point(x),this.floor(point(x,0,Infinity)))
     this.light.take(this.player)
     this.player.shieldTime=t.invulnerability
+    if(this.level.weather){
+      this.thief=new Thief(this.level.weather.thief)
+      if(x>=this.thief.start)this.thief.state='gone'
+    }
     if(this.ferry)this.ferry.x=this.level.ferry!.start
     this.eclipse=new Eclipse(this.level.clouds)
     this.eclipse.next=this.level.clouds.filter(e=>e.x<x).length
@@ -75,7 +84,14 @@ export class Run {
     // Forgive near misses on small stones. The preview uses this same landing.
     if(this.ferry && distance(p,this.ferry)<1.35)return {...this.ferry}
     const target=this.level.lands.find(l=>l.stone && distance(p,l)<l.w*.72)
-    if(target)return point(target.x,target.z,target.y)
+    if(target){
+      const power=(this.light.charge-t.hold)/t.charge
+      if(!landingAllowed(this.level,this.player,target,this.wind,power)){
+        if(target.x===this.level.secret.x)return point(p.x,p.z)
+        return null
+      }
+      return point(target.x,target.z,target.y)
+    }
     const y=this.floor({...p,y:Infinity})
     return Number.isFinite(y)?point(p.x,p.z,y):null
   }
@@ -90,14 +106,20 @@ export class Run {
       this.restart()
       return
     }
+    this.wind=level.weather?gust(this.time,p.x,level.weather):0
     const event=light.update(dt,p,input,this.wind,q=>this.land(q))
+    if(event==='throw' && level.weather){
+      this.secretLit=light.power>=.995 && p.x<=level.weather.secretFrom+.25 && this.wind>=t.drift-.01
+    }
     if(event)this.sound(event)
+    if(this.thief?.update(dt,p,light)==='pickup')this.sound('pickup')
     if(light.mode==='ground'){
       if(this.ferry && distance(this.ferry,light.pos)<.8) {
         this.ferry.x=Math.min(level.ferry!.end,this.ferry.x+t.ferrySpeed*dt)
         Object.assign(light.pos,this.ferry)
       }
-      if(distance(light.pos,level.secret)<.9)this.revealed=true
+      if(event==='land' && distance(light.pos,level.secret)<.01 &&
+        (!level.weather || this.secretLit))this.revealed=true
     }
     for(const b of this.buds) {
       const sound=b.update(dt,light)
@@ -108,7 +130,7 @@ export class Run {
       this.flower=true
       this.sound('pickup')
     }
-    if(p.grounded && light.mode==='held'){
+    if(p.grounded && light.mode==='held' && (!this.thief || this.thief.state==='gone' || p.x<this.thief.start)){
       const index=level.stones.findIndex(x=>Math.abs(x-p.x)<.65 && Math.abs(p.z)<.95)
       if(index>this.stone){
         this.stone=index

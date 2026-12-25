@@ -55,6 +55,9 @@ export function magic() {
     if(r>.88 || r<.18) gl_FragColor=vec4(1.,1.,.94,1.);
     else if (r>.71 || r<.34) gl_FragColor=vec4(.26,.13,.11,.9);
     else discard;`)
+  target.material.uniforms.valid={value:true}
+  target.material.fragmentShader='uniform bool valid;\n'+target.material.fragmentShader
+    .replace('vec4(1.,1.,.94,1.)','(valid?vec4(1.,1.,.94,1.):vec4(1.,.32,.33,1.))')
   target.scale.setScalar(.48)
   target.material.depthTest=false
   const dots = new T.Points(new T.BufferGeometry(),new T.ShaderMaterial({
@@ -92,6 +95,7 @@ export function magic() {
     shade.scale.set(.52,1,.37)
     dots.visible=target.visible=path.length>0
     if(!path.length) return
+    target.material.uniforms.valid.value=light.valid
     const end=path[path.length-1]
     target.position.set(end.x,end.y+.06,end.z)
     const n=Math.min(trail.count,path.length)

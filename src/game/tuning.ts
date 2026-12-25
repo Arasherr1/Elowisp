@@ -7,6 +7,7 @@ export const tuning = {
   speed: 3.5, jumpHeight: 1.2, jumpLength: 2.2, coyote: .1, buffer: .1,
   rangeMin:2, rangeMax:7, hold:.25, charge:1, flight:.64, grab:1, radius:3, shield:2,
   recall:1, open:.3, close:1.5, blink:.5,
+  thiefSpeed:2.45, windPeriod:4, gustDuration:2, drift:2,
   dangerWarning:2, crawl:1.5, stun:3, invulnerability:1, budRadius:.9, ferrySpeed:1.42,
   follow: 6, homeSpawn: {x: .883, z: 1.24}
 }

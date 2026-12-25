@@ -23,11 +23,14 @@ function arc(a:Position, b:Position, u:number):Position {
 export class Light {
   mode:Mode = 'ground'
   charge = 0
+  power = 0
+  valid = false
   path:Position[] = []
   pos:Position
   private start:Position
   private end:Position
   private elapsed = 0
+  private destination:Position|null = null
 
   constructor(spawn:Position) {
     this.pos = this.start = this.end = {...spawn}
@@ -70,7 +73,7 @@ export class Light {
     if (this.mode === 'flight') {
       this.elapsed += dt
       if (this.elapsed >= t.flight) {
-        if (this.landAt(this.end,land)) return 'land'
+        if (this.landAt(this.end,()=>this.destination)) return 'land'
       } else this.pos = arc(this.start,this.end,this.elapsed/t.flight)
       return
     }
@@ -99,11 +102,14 @@ export class Light {
     }
 
     const power = clamp((this.charge - t.hold)/t.charge,0,1)
+    this.power=power
     const range = t.rangeMin + power*(t.rangeMax - t.rangeMin)
     const aim:Point = input.aimX || input.aimZ ? {x:input.aimX,z:input.aimZ} : p.facing
     const target = {x:p.x + aim.x*range + wind, y:p.y, z:p.z + aim.z*range}
     this.start = this.pos
-    this.end = {...(land(target) ?? target)}
+    this.destination=land(target)
+    this.valid=!!this.destination
+    this.end = {...(this.destination ?? target)}
     if (input.release) {
       this.cancel()
       this.mode = 'flight'

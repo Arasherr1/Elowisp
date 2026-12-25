@@ -1,3 +1,4 @@
+import { wind } from './levels/meadow-2'
 import './ui/base.css'
 import { Vector3, WebGLRenderer } from 'three'
 import { View } from './game/camera'
@@ -24,6 +25,8 @@ const stage=home()
 const player=homePlayer()
 const input=new Input(document.querySelector('#ui')!)
 const params=new URLSearchParams(location.search)
+const levels=[river,wind]
+let unlocked=1
 const frame=params.get('frame')
 input.enabled=frame===null
 let t = Number(frame) || 0
@@ -39,13 +42,15 @@ function enter(level:Level,stone=0) {
 }
 
 function leave() {
+  if(run)unlocked=Math.max(unlocked,run.level.number+1)
+  breeze.gust.value=0
   if(meadow)dispose(meadow.scene)
   meadow=run=undefined
   player.reset(tuning.homeSpawn)
   input.reset()
 }
 
-if(import.meta.env.DEV && params.has('level'))enter(river,Number(params.get('stone')))
+if(import.meta.env.DEV && params.has('level'))enter(levels[Number(params.get('level'))-1]??river,Number(params.get('stone')))
 
 function resize() {
   const size = resolution(innerWidth, innerHeight, devicePixelRatio)
@@ -77,7 +82,7 @@ loop(dt=>{
   camera.follow(focus.set(player.x-tuning.homeSpawn.x,0,player.z-tuning.homeSpawn.z),dt)
   animate(stage.actors,player,t,walking)
   stage.lights.material.uniforms.time.value=t
-  if(distance(player,{x:1.56,z:0})<.78){enter(river);camera.track(0,0,0,dt,true);meadow?.update(false)}
+  if(distance(player,{x:1.56,z:0})<.78){enter(levels[unlocked-1]??river);camera.track(0,0,0,dt,true);meadow?.update(false)}
 },()=>{
   camera.updateMatrixWorld()
   const p=focus.copy(stage.actors.position)
