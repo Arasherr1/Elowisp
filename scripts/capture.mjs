@@ -30,6 +30,8 @@ try {
   await page.evaluate(async () => {
     await document.fonts.ready
     for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame)
+    // Freeze the captured page before software WebGL queues more frames.
+    window.requestAnimationFrame = () => 0
   })
   console.log(path, await canvas.evaluate(({ width, height, dataset }) => ({
     width, height, dataset: { ...dataset },

@@ -19,3 +19,6 @@ Added four-second wind cycle, grass and pollen response, tailwind and calm-only 
 
 ## 5 · Moth
 Stone ram windup, main and optional cracked walls, leaf seesaw, small moth, three telegraphed dives and final ride. All checks passed, 27 tests. The integrated route test uses real movement/throw inputs through both walls, flower, ramp, boss and exit. Verified the moth warning and shadow in a phone viewport. Stones 3, 4 and 5 correspond to the three rounds at the same arena position. Next: persistent forest state and planting.
+
+## 6 · Living forest
+Three gates, cumulative forest lights, pollen, returning moth, and planting on two spring mushrooms and two leaf bridges are driven by one SaveData record. Moving a flower preserves both the unlocked forest and its previous awakened site. The light button plants the first available flower or removes the nearest planted one on the main bank. All checks passed, 33 tests including both bridges and ledges. Verified fully awake home at 360×640, 26 calls and 118,280 triangles. Captures freeze the page after two frames to avoid queuing software GPU work. Next: persist the in-memory record.

@@ -1,3 +1,4 @@
+import { fresh } from './game/save'
 import { summit } from './levels/meadow-3'
 import { wind } from './levels/meadow-2'
 import './ui/base.css'
@@ -7,12 +8,11 @@ import { loop } from './game/loop'
 import { resolution } from './render/pixel'
 import { home } from './render/home'
 import { breeze } from './render/foliage'
-import { homePlayer, homeSurface } from './game/home'
+import { homePlayer, homeSurface, interaction, plant, spring } from './game/home'
 import { Input } from './game/input'
 import { tuning } from './game/tuning'
 import { animate } from './render/actor'
 import { Run } from './game/run'
-import { distance } from './game/player'
 import { river } from './levels/meadow-1'
 import { dispose } from './render/art'
 import { world } from './render/world'
@@ -22,12 +22,19 @@ const canvas = document.querySelector('canvas')!
 const renderer = new WebGLRenderer({canvas,antialias:false})
 renderer.setClearColor(0x0a0f1e)
 const camera=new View()
-const stage=home()
+const data=fresh()
+let stage=home(data)
+let waveAge=Infinity
+function rebuild(){
+  dispose(stage.scene)
+  stage=home(data)
+  stage.lights.material.uniforms.zoom.value=canvas.width/360
+}
 const player=homePlayer()
 const input=new Input(document.querySelector('#ui')!)
 const params=new URLSearchParams(location.search)
 const levels=[river,wind,summit]
-let unlocked=1
+
 const frame=params.get('frame')
 input.enabled=frame===null
 let t = Number(frame) || 0
@@ -37,13 +44,30 @@ let snap=false
 
 function enter(level:Level,stone=0) {
   run=new Run(level,stone)
+  const current=run
+  current.checkpoint=()=>{
+    data.checkpoint={level:level.id,stone:current.stone}
+    rememberFlower(current)
+  }
+  current.flower=data.flowers.includes(level.id)
   meadow=world(run)
   snap=true
   input.reset()
 }
 
+function rememberFlower(current:Run){
+  const id=current.level.id
+  if(current.flower&&!data.flowers.includes(id))data.flowers.push(id)
+}
+
 function leave() {
-  if(run)unlocked=Math.max(unlocked,run.level.number+1)
+  if(run) {
+    data.unlockedLevel=Math.max(data.unlockedLevel,run.level.number+1)
+    data.checkpoint=null
+    rememberFlower(run)
+    waveAge=0
+    rebuild()
+  }
   breeze.gust.value=0
   if(meadow)dispose(meadow.scene)
   meadow=run=undefined
@@ -51,6 +75,13 @@ function leave() {
   input.reset()
 }
 
+if(import.meta.env.DEV && params.has('forest')){
+  data.unlockedLevel=4
+  data.flowers=levels.map(l=>l.id)
+  data.awakened=['mushroom-a','mushroom-b','leaf-a','leaf-b']
+  data.planted=data.flowers.map((flower,i)=>({flower,spot:data.awakened[i]}))
+  rebuild()
+}
 if(import.meta.env.DEV && params.has('level'))enter(levels[Number(params.get('level'))-1]??river,Number(params.get('stone')))
 
 function resize() {
@@ -78,12 +109,27 @@ loop(dt=>{
     if(run.complete)leave()
     else return
   }
-  player.update(dt,move,()=>homeSurface(player))
+  player.update(dt,move,()=>homeSurface(player,data))
+  if(player.y<-.7)player.reset(tuning.homeSpawn)
+  const action=interaction(player,data)
+  input.hand(action.hand)
+  if(move.release && plant(player,data)){
+    waveAge=0
+    rebuild()
+  }
+  if(!move.release)spring(player,data)
+  waveAge+=dt
+  stage.life.update(t,waveAge)
   camera.orbit(t)
-  camera.follow(focus.set(player.x-tuning.homeSpawn.x,0,player.z-tuning.homeSpawn.z),dt)
+  camera.follow(focus.set(player.x-tuning.homeSpawn.x,Math.min(1.4,Math.max(0,player.y-1.5)),player.z-tuning.homeSpawn.z),dt)
   animate(stage.actors,player,t,walking)
   stage.lights.material.uniforms.time.value=t
-  if(distance(player,{x:1.56,z:0})<.78){enter(levels[unlocked-1]??river);camera.track(0,0,0,dt,true);meadow?.update(false)}
+  if(action.gate>=0){
+    const level=levels[action.gate]
+    enter(level,data.checkpoint?.level===level.id?data.checkpoint.stone:0)
+    camera.track(0,0,0,dt,true)
+    meadow?.update(false)
+  }
 },()=>{
   camera.updateMatrixWorld()
   const p=focus.copy(stage.actors.position)

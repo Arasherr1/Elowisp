@@ -1,10 +1,12 @@
+import type { SaveData } from '../game/save'
+import { active } from '../game/home'
 import * as T from 'three'
 import { at, sizeAt, ground } from '../game/camera'
 import { batch, oval, random, bayer } from './art'
 import { leaf } from './models/leaf'
 import { rock, mushroom } from './models/props'
 
-export function woods() {
+export function woods(data:SaveData) {
   const rng = random(9)
   const backdrop: T.Mesh[] = []
   const foreground: T.Mesh[] = []
@@ -44,6 +46,7 @@ export function woods() {
     model.position.copy(p)
     model.rotation.set(angle,0,-tilt,'ZXY')
     model.scale.setScalar(radius)
+    if(data.unlockedLevel>1 && z<0 && y>260 && x<150)model.position.y+=1.4
     const layer = z>0 ? foreground:backdrop
     layer.push(model,stem(p,at(x-18,z>0?517:y+113,z-.7),radius*.028,z>0 ? 0x0d2224 : 0x0c131e))
   })
@@ -55,7 +58,9 @@ export function woods() {
     backdrop.push(shrub)
   }
   for (const [x,y,width,light] of [[119,420,43,1],[130,427,29,.6],[280,445,28,.79],[301,430,32,.61],[7,423,42,.73],[361,445,40,.84],[92,500,39,.59],[113,500,21,.7]]) {
-    const mesh=mushroom(light,x)
+    const id=x===119?'mushroom-a':x===280?'mushroom-b':''
+    const brightness=active(data,id)?1.78:data.awakened.includes(id)?1.35:light
+    const mesh=mushroom(brightness,x)
     mesh.position.copy(ground(x,y))
     mesh.scale.setScalar(sizeAt(mesh.position,width))
     if(light<.9)mesh.rotation.y=1
@@ -74,7 +79,7 @@ export function woods() {
     props.push(flower,stem(flower.position,new T.Vector3(p.x,0,p.z),.012,0x255242))
   }
   // A broken canopy casts broad shadows across the moss.
-  for (let i=0;i<115;i++) {
+  for (let i=0;i<78;i++) {
     const p=ground(rng()*388-14,460+rng()*56)
     const patch=oval(p.x,.068,p.z,.16+rng()*.66,.047,.36,[0x122c2d,0x163435,0x102427,0x1e4742][i%4])
     patch.rotation.y=rng()*3

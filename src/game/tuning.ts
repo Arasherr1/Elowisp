@@ -11,5 +11,6 @@ export const tuning = {
   ramDelay:1, ramSpeed:7, rampRaise:.65, rampHold:1, rampLength:4.5,
   thiefSpeed:2.45, windPeriod:4, gustDuration:2, drift:2,
   dangerWarning:2, crawl:1.5, stun:3, invulnerability:1, budRadius:.9, ferrySpeed:1.42,
+  ledge:1.85, spring:4.9,
   follow: 6, homeSpawn: {x: .883, z: 1.24}
 }
