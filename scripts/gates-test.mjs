@@ -29,11 +29,22 @@ async function start(unlockedLevel,checkpoint){
   await page.addInitScript(seed=>{
     localStorage.setItem('elowisp.v2',JSON.stringify({...seed,token:'b'.repeat(64),code:'ABCD2345WXYZ',queued:false}))
     localStorage.setItem('elowisp.settings.v1',JSON.stringify({quality:'high',muted:true}))
-    let frame,t=100
+    let frame,t=100,submitted=0
+    const pixel=new Uint8Array(4)
     window.requestAnimationFrame=fn=>{frame=fn;return 1}
-    window.advance=n=>{
-      while(n--)frame(t+=100)
-      return {...document.querySelector('canvas').dataset}
+    window.advance=async n=>{
+      const canvas=document.querySelector('canvas')
+      while(n--){
+        frame(t+=100)
+        // Bound the SwiftShader command queue and let pending save responses
+        // run between batches without changing the simulated game clock.
+        if(++submitted%4===0){
+          const gl=canvas.getContext('webgl2')
+          gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+          await new Promise(resolve=>setTimeout(resolve,0))
+        }
+      }
+      return {...canvas.dataset}
     }
   },remote)
   const tick=(n=1)=>page.evaluate(n=>window.advance(n),n)

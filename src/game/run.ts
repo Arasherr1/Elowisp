@@ -12,7 +12,7 @@ import { tuning as t } from './tuning'
 import { Eclipse } from './enemies'
 
 export type Controls=ReturnType<Input['read']>
-export type Sound='jump'|'pickup'|'throw'|'place'|'land'|'open'|'close'|'hurt'|'gate'|'spring'|'melt'|'crystal'
+export type Sound='jump'|'pickup'|'throw'|'place'|'land'|'open'|'close'|'hurt'|'gate'|'spring'|'melt'|'roots'|'crystal'
 const point=(x:number,z=0,y=0)=>({x,y,z})
 
 export class Run {
@@ -190,6 +190,7 @@ export class Run {
         : level.stones.findIndex(x=>Math.abs(x-p.x)<.65 && Math.abs(p.z)<.95)
       if(index>this.stone && (!this.summit || index<3)){
         this.stone=index
+        this.puzzle?.confirmRoot(index)
         this.checkpoint()
       }
       if(!this.summit && !this.puzzle?.map.heart && distance(p,this.exit)<.9)this.complete=true

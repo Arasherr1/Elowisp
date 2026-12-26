@@ -13,7 +13,7 @@ const cutaway = bayer.replace('pattern','veilPattern') + `
   }
 `
 
-export function sight(scene:T.Scene,actors:T.Group,sky:T.Object3D) {
+export function sight(scene:T.Scene,actors:T.Group,sky?:T.Object3D,occluders:T.Object3D=scene) {
   const body=new T.Vector4(), scout=new T.Vector4()
   const pos=new T.Vector3(),size=new T.Vector2()
   const player=actors.getObjectByName('player')!,companion=actors.getObjectByName('companion')!
@@ -51,6 +51,6 @@ export function sight(scene:T.Scene,actors:T.Group,sky:T.Object3D) {
       }
     })
   }
-  attach(scene)
+  attach(occluders)
   return attach
 }

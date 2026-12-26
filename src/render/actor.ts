@@ -1,4 +1,4 @@
-import { Group, MathUtils } from 'three'
+import { Group, MathUtils, type Mesh } from 'three'
 import type { Player } from '../game/player'
 import type { Light } from '../game/light'
 import { tuning } from '../game/tuning'
@@ -21,6 +21,12 @@ export function animate(actor:Group,p:Player,time:number,walking:boolean,light?:
   }
   const dt=MathUtils.clamp(step,0,.1)
   state.last=time
+  // Vary the interval using simulation time so pauses freeze the eyelids
+  // and rebuilding a scene at another detail level keeps the same expression.
+  const beat=Math.floor(time/4.5)
+  const blinkAt=beat*4.5+2.5+Math.sin(beat*2.4)
+  const eyes=(body as Mesh).morphTargetInfluences
+  if(eyes)eyes[0]=1-MathUtils.smoothstep(Math.abs(time-blinkAt),.012,.075)
   // The lower creature walks and jumps. The upper one lags behind world
   // displacement, gliding over its partner when the player changes direction.
   const decay=Math.exp(-7*dt)

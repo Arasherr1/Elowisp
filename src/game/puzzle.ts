@@ -60,6 +60,18 @@ export class Relay {
     return this.remaining>0 && this.remaining<t.warning
   }
 
+  // The last roots part only when the entire bridge can carry the player.
+  get passable(){
+    return this.solved || (this.spec.wallKind==='roots' ? this.growth===1 : this.warmth===1)
+  }
+
+  get phase(){
+    if(this.passable)return this.warning?'warning':'open'
+    if(this.warmth===1)return 'opening'
+    if(this.lit)return 'activation'
+    return this.warmth>0 || this.growth>0?'closing':'dormant'
+  }
+
   restore(cleared:boolean){
     this.mirrors=this.spec.circuit?.mirrors.map(m=>({...m}))??[]
     this.lit=this.charged=false
@@ -70,7 +82,7 @@ export class Relay {
   }
 
   update(dt:number,run:Run,waterfall=false){
-    const {circuit,wall,bridge,socket}=this.spec
+    const {circuit,wall,wallKind,bridge,socket}=this.spec
     const {light,player}=run
     const enabled=!this.spec.root || run.stone>=this.spec.root-1
     const lit=enabled && light.mode==='ground' && near(light.pos,socket,t.socketRadius)
@@ -90,14 +102,18 @@ export class Relay {
       if(lit){
         this.warmth=Math.min(1,this.warmth+dt/t.defrost)
         if(this.warmth===1 && !this.charged){
-          run.sound('melt')
+          run.sound(wallKind==='roots'?'roots':'melt')
           this.charged=true
           if(waterfall)run.revealed=true
         }
         this.remaining=t.refreeze
       }else{
-        // Never refreeze through the player, or shut the waterfall behind them.
-        const clear=waterfall ? player.z>wall.z+.66 : Math.abs(player.x-wall.x)>.64
+        // A recall during the crossing must leave the floor intact in either
+        // direction. Include the strip between the roots and the bridge.
+        const clear=waterfall ? player.z>wall.z+.66 :
+          wallKind==='roots' && bridge ? player.x<wall.x-.64 || player.x>bridge.to.x+.64 :
+          Math.abs(player.x-wall.x)>.64
+        if(wallKind==='roots' && this.warmth<1)this.remaining=0
         if(clear)this.remaining=Math.max(0,this.remaining-dt)
         if(!this.remaining){
           this.warmth=Math.max(0,this.warmth-dt/t.defrost)
@@ -166,10 +182,22 @@ export class Puzzle {
 
   get canInteract(){return !!this.nearby}
 
+  get passageHint(){
+    const active=this.relays.find(r=>r.lit)
+    if(!active)return ''
+    const {wall,wallKind,bridge}=active.spec
+    if(wall && !active.passable){
+      if(wallKind!=='roots')return 'Wait for the ice to melt.'
+      return active.phase==='activation'?'Let the light reach the roots.':'Wait for the roots to part.'
+    }
+    if(bridge && active.growth===1 && this.run.player.x<bridge.to.x)return 'Cross the glowing path  →'
+    return ''
+  }
+
   get hint(){
     const {player:p,light}=this.run
-    if(light.mode==='ground' && this.relays.some(r=>r.lit && r.spec.wall && r.warmth<1))
-      return 'Wait for the ice to melt.'
+    const passage=this.passageHint
+    if(passage)return passage
     if(light.mode==='ground' && this.relays.some(r=>r.lit && r.spec.circuit && !r.solved) && !this.canInteract)
       return 'Follow the beam. Turn each crystal toward the receiver.'
     if(this.run.canPick)return 'Tap the star to pick up your light.'
@@ -179,14 +207,28 @@ export class Puzzle {
       if(this.map.springs?.some(s=>near(s,light.pos,t.socketRadius)))return 'Step onto the glowing mushroom.'
       return 'Hold the star to call your light back.'
     }
+    // When pressed against the roots, the ring is just behind the player.
+    const root=this.relays.find(r=>r.spec.wallKind==='roots' && r.spec.root===this.roots+1)
+    if(root?.phase==='opening')return 'Wait for the roots to part.'
+    if(root?.phase==='warning')return 'The roots are closing. Light the ring again.'
+    if(root?.passable && root.spec.bridge)
+      return p.x<root.spec.bridge.to.x?'Cross the glowing path  →':'Carry the light to the next stone.'
     const next=this.targets.filter(q=>q.x>=p.x-.6).sort((a,b)=>a.x-b.x)[0]
+    const relay=root ?? this.relays.find(r=>r.spec.socket===next)
+    if(relay?.spec.wallKind==='roots')return 'Light the gold ring to wake the roots.'
     if(this.map.springs?.includes(next))return 'Light the mushroom, then steer as you spring up.'
-    const relay=this.relays.find(r=>r.spec.socket===next)
     if(relay?.spec.wall)return 'Leave the light by the ice to melt a passage.'
     if(relay?.spec.circuit)return 'Set the light on the gold ring to power the beam.'
     if(relay?.spec.bridge?.kind==='spirit')return 'Wake the sleeping spirit with your light.'
     if(relay?.spec.bridge)return 'Light the ring. Cross the roots before they fade.'
     return 'Carry the light to the gate.'
+  }
+
+  // Match a live checkpoint to the same cleared state as a restored save.
+  confirmRoot(stone:number){
+    for(const r of this.relays){
+      if(r.spec.root===stone && !r.solved)r.restore(true)
+    }
   }
 
   restore(spawn:Position){
@@ -230,7 +272,7 @@ export class Puzzle {
     const p=this.run.player
     for(const r of this.relays){
       const w=r.spec.wall
-      if(!w || r.solved || r.warmth>=1)continue
+      if(!w || r.passable)continue
       if(r===this.waterfall){
         if(Math.abs(p.x-w.x)<1.9)p.z=Math.max(w.z+.45,p.z)
       }else if(Math.abs(p.x-w.x)<.45)p.x=w.x+(this.previous.x<w.x?-.45:.45)

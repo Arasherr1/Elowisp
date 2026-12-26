@@ -11,12 +11,11 @@ export const tree=route({
   puzzle:{
     heart:pos(57,0,2.4),
     springs:[pos(4.7),pos(51,-1.65,2.4)],
-    ice:[bank(36.3,40.8,4.95,2.4)],
     steps:[
       {root:1,socket:pos(10.8,0,2.4),bridge:{from:pos(12,0,2.4),to:pos(17,0,2.4),kind:'vine'}},
       {root:2,socket:pos(20,0,2.4),circuit:{mirrors:[mirror(23,0,3,2.4),mirror(23,2,1,2.4)],
         receiver:pos(26,2,2.4)},bridge:{from:pos(29,0,2.4),to:pos(34,0,2.4),kind:'prism'}},
-      {root:3,socket:pos(40.2,0,2.4),wall:pos(41.35,0,2.4),
+      {root:3,socket:pos(40.2,0,2.4),wall:pos(41.35,0,2.4),wallKind:'roots',
         bridge:{from:pos(42,0,2.4),to:pos(48,0,2.4),kind:'vine'}}
     ]
   }

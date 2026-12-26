@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { livingRoots } from './models/roots'
 import { bayer,random } from './art'
 import type { Run } from '../game/run'
 import type { Position } from '../game/player'
@@ -229,8 +230,8 @@ function fire(){
       void main(){
         vec4 mv=modelViewMatrix*vec4(position.xyz,1.);
         gl_Position=projectionMatrix*mv;
-        gl_PointSize=540.*size/-mv.z;
-        hue=mod(float(gl_VertexID),3.);
+        gl_PointSize=540.*abs(size)/-mv.z;
+        hue=size<0.?1.:mod(float(gl_VertexID),3.);
       }`,
     fragmentShader:bayer+`
       varying float hue;
@@ -247,9 +248,10 @@ function fire(){
   let count=0
   return {
     points,
-    glow(x:number,y:number,z:number,size:number){
+    glow(x:number,y:number,z:number,size:number,amber=false){
+      if(count>=data.count)return
       data.setXYZ(count,x,y,z)
-      sizes.setX(count++,size)
+      sizes.setX(count++,amber?-size:size)
     },
     flush(){
       data.needsUpdate=sizes.needsUpdate=true
@@ -319,6 +321,7 @@ export function puzzles(run:Run){
       fixed.face(i%2===0?0x4f8ecb:0xc4f8ff,[u-.52,y+.07,v+.1],[u+.65,y+.07,v-.12],[u+.23,y+.07,v+.017])
     }
   }
+  let barrier:ReturnType<typeof livingRoots>|undefined
   for(const relay of puzzle.relays){
     const {socket:s,wall,bridge,circuit,root:order}=relay.spec
     socket(fixed,s)
@@ -356,7 +359,20 @@ export function puzzles(run:Run){
         for(let i=1;i<relay.beam.length;i++)ray(relay.beam[i-1],relay.beam[i])
       })
     }
-    if(wall){
+    if(wall && relay.spec.wallKind==='roots'){
+      const roots=livingRoots(relay)
+      barrier=roots
+      root.add(roots.mesh)
+      ticks.push(()=>{
+        roots.update()
+        if(!relay.lit || relay.solved || reduced)return
+        for(let i=0;i<8;i++){
+          const t=(run.time*.72+i/8)%1
+          const y=.25+Math.sin(t*Math.PI)*.49+relay.warmth*t*1.27*(1-relay.growth)
+          glow(s.x+(wall.x-s.x)*t,s.y+y,s.z+(i%2?1:-1)*t*1.72,.49,true)
+        }
+      })
+    }else if(wall){
       const falls=relay===puzzle.waterfall
       const model=place(iceWall(falls?3.04:5.86),wall)
       if(falls)model.rotation.y=Math.PI/2
@@ -430,11 +446,13 @@ export function puzzles(run:Run){
   }
 
   root.add(fixed.mesh(),effects.points)
-  function update(){
+  let reduced=false
+  function update(simple:boolean){
+    reduced=simple
     rays.count=0
     for(const tick of ticks)tick()
     rays.instanceMatrix.needsUpdate=true
     effects.flush()
   }
-  return {root,update}
+  return {root,update,barrier:barrier?.mesh}
 }
