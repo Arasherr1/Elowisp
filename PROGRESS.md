@@ -55,3 +55,7 @@ Clean npm ci, typecheck, 52 tests, build, touch, menu, dry run and release verif
 ## B · Rendering foundations
 
 Frame-zero comparison against the reference and baseline preserved the opening composition. Replaced distant cylindrical bark strokes with tapered strips, simplified fronds and introduced a cheaper distant leaf and grass detail tiers. The opening now costs 76,027 triangles at 10 draws. Added time-windowed automatic detail selection and proper shared resource and instance disposal. Typecheck, 54 tests, build and portrait check passed. Next, biome artwork and interaction feedback.
+
+## C · Original worlds
+
+Integrated the shared deterministic biome renderer. Compared the same River bank, Wind stones and Moth encounter side by side against the earlier release. Willow boughs, shoreline reflections, windmills and ochre flowers, fluted rock and evening light now differentiate the routes. Added light and landing trails, clearer invalid throws, contact and warning cues, broken stone seams and character follow-through. The existing routes and hidden flowers remain intact. Typecheck, 54 tests and build passed. River used 29 calls and 42,947 triangles and Wind used 33 calls and 51,263 triangles at the baseline checkpoints on Chromium. Next, adapt the controls, hints, soundscape and camera.

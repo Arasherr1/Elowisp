@@ -21,7 +21,23 @@ export function summitView(level:Summit) {
   tip.rotation.x=-Math.PI/2
   root.add(ram.root,blade,tip,baby.root,boss.root,shadow,warning)
 
-  function update(time:number){
+  // Four inward teeth indicate a dive. After impact, upward chevrons mark
+  // the jump window without relying on red versus green.
+  const indicator=new T.Group()
+  const tooth=new T.ConeGeometry(.205,.44,4)
+  const pigment=new T.MeshBasicMaterial({color:0xffedaa})
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2
+    const m=new T.Mesh(tooth,pigment)
+    m.rotation.order='YXZ'
+    m.rotation.y=a
+    m.rotation.x=-Math.PI/2
+    m.position.set(1.25*Math.sin(a),.09,1.25*Math.cos(a))
+    indicator.add(m)
+  }
+  const rise=new T.Mesh(new T.ConeGeometry(.23,.33,4),pigment)
+  root.add(indicator,rise)
+  function update(time:number,reduced=false){
     const {ramp,boss:b}=level
     ram.update(level.ram,time)
     const height=ramp.lift*t.arena
@@ -33,7 +49,15 @@ export function summitView(level:Summit) {
     baby.root.position.set(ramp.tip-1.2*(1-ramp.lift),height+.4+(1-ramp.lift)*(1.3+.3*Math.sin(3*time)),-.42)
     baby.update(time,ramp.lift===1)
     boss.root.position.set(b.x,b.y,b.z)
-    boss.root.rotation.x=b.phase==='stuck'?-.9:0
+    const wingBeat=reduced ? 0 : Math.sin(5*time)
+    if(b.phase==='warning')boss.root.position.y+=wingBeat*.076
+    boss.root.rotation.x=b.phase==='stuck'?-.9:b.phase==='dive'?.55:0
+    boss.root.rotation.z=b.phase==='ride'?wingBeat*.05:b.phase==='dive'?(b.round%2?-.26:.26):0
+    indicator.visible=b.phase==='warning'
+    indicator.position.set(b.target.x,t.arena+.09,b.target.z)
+    indicator.scale.setScalar(1+b.remaining*.72)
+    rise.visible=b.phase==='stuck'
+    rise.position.set(b.x,b.y+1.56+wingBeat*.11,b.z)
     boss.update(time,b.phase==='stuck')
     warning.visible=shadow.visible=b.phase==='warning'||b.phase==='dive'
     if(warning.visible) {
@@ -41,7 +65,7 @@ export function summitView(level:Summit) {
       warning.position.copy(shadow.position)
       warning.position.y+=.04
       warning.scale.setScalar(1+b.remaining*.72)
-      warning.material.color.setHex(Math.cos(time*22)>0?0xff7955:0xffed85)
+      warning.material.color.setHex(b.phase==='dive'?0xff7955:0xffed85)
     }
   }
   return {root,update}
