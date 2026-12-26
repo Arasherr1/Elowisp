@@ -1,3 +1,4 @@
+import { wake } from './biomes/water'
 import * as T from 'three'
 import type { Dawn } from '../game/dawn'
 import { pos } from '../levels/types'
@@ -42,7 +43,9 @@ function youngTree(detail:Detail){
 
 export function dawnView(d:Dawn,scene:T.Scene,actor:T.Group,detail:Detail){
   const light=optics(d,scene)
-  const skiff=leaf(3.36)
+  const skiff=leaf(1.05,23,false,true)
+  const bow=wake(1.18)
+  scene.add(bow)
   skiff.scale.set(1.17,.72,1.26)
   const frost=iceWall(1.63),wall=iceWall(3.43)
   frost.position.set(4.44,-.05,0)
@@ -101,6 +104,8 @@ export function dawnView(d:Dawn,scene:T.Scene,actor:T.Group,detail:Detail){
     frost.visible=d.heat<1 && !d.crossed
     frost.scale.y=.62*(1-d.heat)
     skiff.position.copy(d.boat)
+    bow.position.set(skiff.position.x,-.551,skiff.position.z)
+    bow.visible=d.heat>0 || d.crossed
     skiff.rotation.z=reduced?0:.027*Math.sin(time*3)
     wall.visible=!d.over && d.melt<1
     wall.scale.y=1-d.melt

@@ -148,13 +148,16 @@ export function lily(){
     const mid=polar((a+b)/2,.91,.04)
     const vein=polar(a+.044,.82,.022)
     const inner=polar((a+b)/2,.8,.045)
-    face(0xcce35a,[center,left,vein])
-    face(0x589849,[center,vein,inner])
-    face(0x82b84a,[center,inner,right])
+    face(0xc1de68,[center,left,vein])
+    face(0x357955,[center,vein,inner])
+    face(0x6da943,[center,inner,right])
     face(0xa6ce4f,[inner,right,mid])
-    face(0xcce35a,[vein,inner,mid])
+    face(0xc1de68,[vein,inner,mid])
     face(0x397c53,[left,mid,polar(a,.83,-.085)])
     face(0x245c4c,[right,mid,polar(b,.83,-.085)])
+    const fork=polar(a+.021,.51,.047)
+    face(0x87bf54,[fork,polar(a+.23,.75,.052),polar(a+.04,.6,.052)])
+    if(i%3===0)face(0xe6fcbb,[fork,polar(a+.089,.55,.064),polar(a+.12,.49,.058)])
   }
   // One set of petal faces interpolates from a tight pink bud to a bloom.
   for(let i=0;i<13;i++){
@@ -167,11 +170,12 @@ export function lily(){
       const left=polar(a-.45,shoulder,h),right=polar(a+.45,shoulder,h)
       const tip=polar(a,open?(outer?.55:.31):.04,open?(outer?.21:.34):.54)
       const ridge=polar(a,shoulder*.92,h+.09)
-      return [[base,left,ridge],[base,ridge,right],[ridge,left,tip],[ridge,tip,right],[left,right,tip]]
+      const lip=polar(a+.06,open?(outer?.47:.27):.085,open?(outer?.235:.37):.51)
+      return [[base,left,ridge],[base,ridge,right],[ridge,left,lip],[ridge,lip,right],[left,tip,lip],[lip,tip,right]]
     }
     const open=petal(true),closed=petal(false)
-    const palette=outer?[0xa6366c,0xd74c7e,0xf697ad,0xffd0c6,0xd85688]
-      :[0xe56488,0xfa8999,0xffebdf,0xffc1bb,0xf26d94]
+    const palette=outer?[0xa6366c,0xd74c7e,0xf697ad,0xffd0c6,0xd85688,0xffabd3]
+      :[0xe56488,0xfa8999,0xffebdf,0xffc1bb,0xf26d94,0xffdfc5]
     palette.forEach((color,j)=>face(color,open[j],closed[j]))
     face(i%2?0xffc141:0xfff999,[polar(a,.127,.26),polar(a+.62,.127,.26),[0,.38,0]])
   }
@@ -179,13 +183,13 @@ export function lily(){
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   geometry.setAttribute('folded',new T.Float32BufferAttribute(folded,3))
   geometry.setAttribute('paint',new T.Uint8BufferAttribute(colors,3,true))
-  const uniforms={openness:{value:0},brightness:{value:1},warning:{value:0}}
+  const uniforms={drift:{value:0},openness:{value:0},brightness:{value:1},warning:{value:0}}
   const material=new T.ShaderMaterial({
     uniforms,side:T.DoubleSide,
     vertexShader:`
       attribute vec3 folded,paint;
       varying vec3 rgb;
-      uniform float openness,warning;
+      uniform float openness,warning,drift;
       void main(){
         rgb=paint;
         // Fold only the flower in warning. The pad stays full width for as
@@ -193,6 +197,7 @@ export function lily(){
         float fold=folded.y>.05?warning*.78:0.;
         vec3 p=mix(folded,position,openness*(1.-fold));
         if(position.y<.046) p.xz*=.46+.54*openness;
+        p.y+=drift*position.x;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,
     fragmentShader:bayer+`
@@ -208,6 +213,7 @@ export function lily(){
   root.scale.set(tuning.budRadius/.9,1,tuning.budRadius/.9)
   function update(bud:Pick<Bud,'x'|'y'|'z'|'openness'|'blinking'>,time:number,reduced=false){
     const open=bud.openness
+    uniforms.drift.value=reduced?0:.033*Math.sin(time*2+bud.x)
     uniforms.openness.value=open
     uniforms.warning.value=bud.blinking?1:0
     uniforms.brightness.value=bud.blinking?1.12:.88+open*.12

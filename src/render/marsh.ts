@@ -1,3 +1,4 @@
+import { padRipples,wake } from './biomes/water'
 import * as T from 'three'
 import type { Marsh } from '../game/marsh'
 import type { Detail } from './quality'
@@ -11,7 +12,9 @@ import { leaf } from './models/leaf'
 import { ring } from './perch'
 
 export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
-  const boat=leaf(4.2)
+  const boat=leaf(1.09,23,false,true)
+  const bow=wake(1.15)
+  scene.add(bow)
   boat.scale.set(1.12,.61,1.25)
   const gold=ring(m.rows[2][1],.97)
   const pads=m.rows.flatMap((row,i)=>row.map(q=>{
@@ -20,6 +23,7 @@ export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
     pad.root.scale.set(1.16,1,1.16)
     return {pad,q,i}
   }))
+  const ripples=padRipples(scene,pads.map(item=>item.pad))
   const g=new Grove(1,detail,42,palettes[7])
   for(let i=0;i<110+detail*34;i++){
     const x=g.rand()*48-3
@@ -32,7 +36,11 @@ export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
     for(let i=0;i<12;i++){
       const a=i*Math.PI/6,b=a+Math.PI/6
       const rim=(a:number,y:number):[number,number,number]=>[q.x+.81*Math.cos(a),y,q.z+.81*Math.sin(a)]
+      const r=.81+.028*Math.sin(i*18)
       g.face(i%3?0x613d3c:0x372733,rim(a,-.58),rim(b,-.58),rim(b,.04),rim(a,.04))
+      g.face(i%3?0x91604b:0x51805b,rim(a,-.33),rim(a+.14,.025),rim(a+.27,.034))
+      g.face(i%2?0xd49a69:0xf0b66d,rim(a,.046),rim(b,.048),[q.x+r*.69*Math.cos(b),.055,q.z+r*.69*Math.sin(b)])
+      if(i%3===0)plant(g,q.x+.78*Math.cos(a),.045,q.z+.78*Math.sin(a),.18,'fern')
     }
     for(const [i,r] of [.82,.68,.59,.4,.28].entries())g.disk(q.x,.045+i*.006,q.z,r,r,i%2?0xb77a51:0x87503e)
   }
@@ -67,7 +75,10 @@ export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
       pad.update({...q,openness:left>0?1:0,blinking:left>0 && left<1.35},time,reduced)
       if(left>0 && left<1.35)pad.root.position.y-=(1.35-left)*.135
     }
+    ripples?.()
     boat.position.copy(m.boat)
+    bow.position.set(boat.position.x,-.551,boat.position.z)
+    boat.position.y+=.019*Math.sin(time*2.5)
     boat.rotation.z=.04*Math.sin(time*2)
   }
 }

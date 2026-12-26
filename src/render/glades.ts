@@ -1,3 +1,4 @@
+import { current } from './biomes/water'
 import * as T from 'three'
 import { Grove,polar,tau,type Point } from './biomes/mesh'
 import { tree,woodland } from './biomes/trees'
@@ -92,14 +93,17 @@ export function glades(unlocked:number,detail:Detail){
     const water=new T.Mesh(new T.PlaneGeometry(2*Math.max(...gates.map(g=>Math.abs(g.x)))+5,2.2),new T.ShaderMaterial({
       uniforms:breeze,transparent:true,depthWrite:false,
       vertexShader:`varying vec2 xy;void main(){xy=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader:bayer+`
+      fragmentShader:bayer+current+`
         uniform float time; varying vec2 xy;
         void main(){
           float t=xy.y+sin(xy.x*1.48)*.18;
           float d=abs(t);
-          float glint=sin(floor(t*17.)*4.+xy.x*6.-time*2.);
-          if(d>.91 || d+pattern()*.5>1.) discard;
-          gl_FragColor=vec4(glint>.87?vec3(.31,.76,.7):vec3(.05,.24,.32),.72);
+          vec3 w=waves(xy,time*.67,d);
+          float glint=w.y*.62+w.z*.38;
+          if(d>.91 || d+pattern()*.19>.97) discard;
+          vec3 c=glint>.83?vec3(.39,.71,.65):glint>.34?vec3(.11,.39,.41):vec3(.04,.17,.24);
+          if(w.x<-.32)c*=.7;
+          gl_FragColor=vec4(c,.74);
         }`
     }))
     water.rotation.x=-Math.PI/2

@@ -162,3 +162,9 @@ The first D typecheck caught a duplicate import, now removed. The client and Wor
 Started from 86c1a6d. Captured the original scenes locally at 390 × 705, including the back perch in Still Marsh, and profiled the eleven-gate tour. The new collectible uses 8 outer and 5 inner folded petals, a curled stem, a gold disk, stamens and a short release of petals. Its only inputs are existing route state and time. New and restored flowers, lots of small wildflowers and decorative lotus cups share folded shapes. Tree branches carry curved clusters with a seeded relief texture, drooping moss and stepped leaf colours. The opening keeps the reference framing and broad pleated leaves.
 
 Reviewed reveal, collection, River, both forest wings and the eleven route samples. Changed the petal gaps, reduced the amber canopy width, curved the main boughs and seated far trees in low vegetation. Typecheck, 233 tests and build passed. Next are the water and bank passes. The current reference capture script and comparison set will be included with the final QA notes.
+
+### Enchanted Nature · 2 · Living water
+
+The water plane samples a route-local depth, shelter and reflection field, plus a reusable ripple tile. Shore contacts, reeds and rocks contribute to the field as their geometry is built. No extra camera or render target. Added instanced lily ripples, a moving bow wave, leaf veins and a warmer cut surface on the marsh stumps. The home pool and restored stream share the wave function. Frost stays still. Decreased the length of highlights after the first River capture showed long continuous bands.
+
+Reviewed the riverbank, successful first crossing, ferry, marsh and night pools at 390 × 705. Typecheck, 235 tests and build passed. Added field and warning-state regressions. Next are sky, ambient lighting and the biome-specific atmosphere pass.

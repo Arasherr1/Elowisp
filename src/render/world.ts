@@ -1,3 +1,4 @@
+import { padRipples,wake } from './biomes/water'
 import { blossom } from './models/blossom'
 import { journeyView } from './journey'
 import { sight } from './sight'
@@ -47,14 +48,17 @@ export function world(run:Run,detail:Detail=2){
   const peak=run.summit?summitView(run.summit):undefined
   if(peak)scene.add(peak.root)
   const pads=run.buds.map(()=>lily())
+  const ripples=padRipples(scene,pads)
   // A single quiet ripple marks the next reachable tap, including wind windows.
   const hint=new T.Mesh(new T.RingGeometry(.92,1,32),
     new T.MeshBasicMaterial({color:0xfff5ba,transparent:true,depthWrite:false}))
   hint.rotation.x=-Math.PI/2
   scene.add(hint)
-  const ferry=leaf(2.9)
+  const ferry=leaf(1,17,false,true)
   ferry.scale.setScalar(.85)
-  if(run.ferry)scene.add(ferry)
+  const bow=run.ferry?wake(.85):undefined
+  if(bow)scene.add(ferry,bow)
+  const reflectedStar=new T.Vector3()
   const entry=gate(), exit=gate()
   entry.position.copy(opening)
   exit.position.copy(run.exit)
@@ -76,13 +80,14 @@ export function world(run:Run,detail:Detail=2){
   shadow.material.opacity=.37
   const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(stone)
   const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},crawler)
-  scene.add(meadow(level.lands,level.number,detail,morning),actor,spell.root,flower.root,conceal,entry,exit,shade,shadow,
+  scene.add(meadow(level.lands,level.number,detail,morning,reflectedStar),actor,spell.root,flower.root,conceal,entry,exit,shade,shadow,
     ...pads.map(p=>p.root),...crawlers,...stones.map(s=>s.ring))
 
   function update(walking:boolean,{reducedMotion,reducedEffects}:Pick<Preferences,'reducedMotion'|'reducedEffects'>){
     const reduced=reducedMotion || reducedEffects
     effects.update(reduced)
     const {player:p,light,eclipse,time}=run
+    reflectedStar.set(light.pos.x,light.pos.z,light.mode==='lost' || reduced?0:1)
     puzzle?.update(reduced)
     peak?.update(time,reduced)
     breeze.gust.value=run.wind
@@ -101,7 +106,9 @@ export function world(run:Run,detail:Detail=2){
       hint.material.opacity=.91*Math.sin(Math.PI*pulse)
     }
     pads.forEach((pad,i)=>pad.update(run.buds[i],time,reduced))
-    if(run.ferry){
+    ripples?.()
+    if(run.ferry && bow){
+      bow.position.set(run.ferry.x,-.553,run.ferry.z)
       ferry.position.set(run.ferry.x,reduced?0:.029*Math.sin(time*3),run.ferry.z)
       ferry.rotation.z=reduced?0:.041*Math.sin(time*2.3)
     }

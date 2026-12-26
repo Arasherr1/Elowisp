@@ -14,6 +14,7 @@ const types:Plant[][]=[
 ]
 export function plant(g:Grove,x:number,y:number,z:number,s:number,kind?:Plant){
   const {rand,p,id}=g
+  if(y<-.32)g.bed?.obstruction(x,z,s*.9,true)
   const list=types[id-1]
   kind??=list[Math.floor(rand()*list.length)]
   const [dark,mid,light,gloss]=p.grass

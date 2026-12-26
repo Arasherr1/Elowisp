@@ -1,3 +1,4 @@
+import type { Riverbed } from './water'
 import { Canopy } from './canopy'
 import * as T from 'three'
 import { bayer, random } from '../art'
@@ -28,6 +29,7 @@ export const gladeLight=`
 // the clusters means off-screen trees cost no vertices in a long level.
 export class Grove {
   private parts=new Map<string,{xyz:number[],rgb:number[]}>()
+  bed?:Riverbed
   readonly canopy=new Canopy()
   readonly p
   readonly rand

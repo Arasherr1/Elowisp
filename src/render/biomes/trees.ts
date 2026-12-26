@@ -51,6 +51,7 @@ export function bough(g:Grove,base:Point,elbow:Point,tip:Point,width:number,bark
 }
 
 export function crown(g:Grove,x:number,y:number,z:number,r:number,h:number,palette:number[],detail:boolean){
+  if(z< -6)g.bed?.reflect(x,z+(y+.58)*.95,r,h,y<.7?145:208)
   const phase=Math.sin(x*2.4+z-y*4.9)
   g.canopy.add(x,y,z,r*1.17,h*.93,palette)
   if(detail && g.quality){
@@ -68,6 +69,7 @@ const spirit=[0x0b1927,0x0e353b,0x18544e,0x2c8d73,0x7cfbd3]
 // silhouette per species. Small branchlets split before they meet the foliage.
 export function tree(g:Grove,x:number,y:number,z:number,height:number,kind:Tree) {
   const {p,rand,id}=g
+  g.bed?.reflect(x,z+height*.23,height*.067,height*.42,132)
   const conifer=kind==='pine'||kind==='cedar'||kind==='fir'||kind==='cypress'
   const swept=kind==='windswept'||kind==='acacia'
   const thin=kind==='birch'||kind==='poplar'

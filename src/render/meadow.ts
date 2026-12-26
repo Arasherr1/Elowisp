@@ -5,7 +5,8 @@ import { palettes } from './biomes/palette'
 import { grass } from './foliage'
 import { gladeLight, Grove, type Point, tau } from './biomes/mesh'
 import { plant } from './biomes/plants'
-import { skyAndWater } from './biomes/air'
+import { sky } from './biomes/air'
+import { Riverbed,water } from './biomes/water'
 import { landscape } from './biomes/landscape'
 import { shore } from './biomes/shore'
 import { stone as rock } from './biomes/rocks'
@@ -122,14 +123,16 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
   scene.add(patch)
 }
 
-export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2,dawn?:{value:number}):T.Group{
+export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2,dawn?:{value:number},star=new T.Vector3()):T.Group{
   const scene=new T.Group()
   const form=[1,3,5,6][levelNumber-8]??levelNumber
   const g=new Grove(form,quality,Math.max(...lands.map(l=>l.x+l.w/2)),palettes[levelNumber-1])
-  skyAndWater(g,scene,dawn)
+  sky(g,scene,dawn)
+  g.bed=new Riverbed(g.end,lands)
   landscape(g,scene)
   banks(g,lands,scene)
   shore(g,lands)
+  water(g,g.bed,scene,star,dawn)
   g.finish(scene,true)
   return scene
 }
