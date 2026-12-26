@@ -97,7 +97,7 @@ try{
 
   // Another device has completed three more levels and reached the last safe stone.
   remote={revision:4,data:{...legacy,unlockedLevel:7,checkpoint:{level:'meadow-7',stone:3},
-    flowers:names.map((_,i)=>'meadow-'+(i+1)),awakened:['mushroom-a','lantern-a'],
+    flowers:names.slice(0,7).map((_,i)=>'meadow-'+(i+1)),awakened:['mushroom-a','lantern-a'],
     planted:[...legacy.planted,{flower:'meadow-5',spot:'lantern-a'}],plantedAt:70}}
   await start()
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('elowisp.v2')).revision===4,null,{polling:100})
