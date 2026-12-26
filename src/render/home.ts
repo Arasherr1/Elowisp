@@ -63,6 +63,18 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
   if(explore || data.unlockedLevel>3)scene.add(glades(data.unlockedLevel,detail))
   const trees=woods(data,detail,explore)
   const actors=wisp()
+  const shade=new T.Mesh(new T.CircleGeometry(1,12),new T.MeshBasicMaterial({
+    color:0x0a1020,transparent:true,depthWrite:false,opacity:.57
+  }))
+  shade.rotation.x=-Math.PI/2
+  shade.scale.set(.32,.23,1)
+  shade.visible=false
+  actors.add(shade)
+  const body=actors.getObjectByName('player')!
+  function contact(grounded:boolean){
+    shade.visible=explore && grounded
+    shade.position.set(body.position.x,.063,.055)
+  }
   const lights=fireflies()
   const life=awakening(data.unlockedLevel)
   scene.add(...floor(detail),...trees.chunks,actors,lights,life.root)
@@ -79,5 +91,5 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
     }
   }
   tend()
-  return {scene,actors,lights,trees,life,tend}
+  return {scene,actors,lights,trees,life,tend,contact}
 }

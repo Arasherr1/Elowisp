@@ -20,7 +20,7 @@ import { breeze } from './render/foliage'
 import { homePlayer, homeSurface, interaction, plant, spring } from './game/home'
 import { Input } from './game/input'
 import { tuning } from './game/tuning'
-import { animate } from './render/actor'
+import { animate,type Reaction } from './render/actor'
 import { Run } from './game/run'
 import { dispose } from './render/art'
 import { world } from './render/world'
@@ -236,13 +236,14 @@ function trackRun(current:Run,dt:number,snap:boolean,direction:number,aiming:boo
   camera.track(p.x,height,p.z,dt,snap,settings.reducedMotion?0:direction,aiming,from,to)
 }
 
-function updateForest(dt:number,walking:boolean){
+function updateForest(dt:number,walking:boolean,cue?:Reaction){
   if(!stage)return
   waveAge+=dt
   stage.life.update(t,waveAge)
   camera.orbit(settings.reducedMotion?4.2:t)
   camera.follow(focus.set(player.x-tuning.homeSpawn.x,Math.min(1.4,Math.max(0,player.y-1.5)),player.z-tuning.homeSpawn.z),dt)
-  animate(stage.actors,player,t,walking)
+  animate(stage.actors,player,t,walking,undefined,settings.reducedMotion,cue)
+  stage.contact(player.grounded)
   stage.lights.material.uniforms.time.value=t
 }
 
@@ -278,7 +279,7 @@ loop(dt=>{
       if(closing.duration>5 && [3,6,9].some(second=>prev<second && seconds>=second))audio.play('crystal')
       run.time+=dt
       const walkingHome=closing.update(seconds)
-      meadow.update(walkingHome,settings.reducedEffects)
+      meadow.update(walkingHome,settings)
       finale.style.setProperty('--fade',String(Math.min(1,(closing.duration-seconds)*2,seconds*2)))
       return
     }
@@ -290,7 +291,7 @@ loop(dt=>{
       return Math.hypot((focus.x+1)*innerWidth/2-tap.x, (1-focus.y)*innerHeight/2-tap.y)
     }))
     if(run.returning){
-      meadow.update(false,settings.reducedEffects)
+      meadow.update(false,settings)
       returnThroughGate(run)
       return
     }
@@ -302,7 +303,7 @@ loop(dt=>{
       run.level.number===1 && run.player.x>=3.8 && run.player.x<=5.65)
     trackRun(run,dt,snap,move.x,move.light)
     snap=false
-    meadow.update(walking,settings.reducedMotion || settings.reducedEffects)
+    meadow.update(walking,settings)
     if(import.meta.env.DEV && params.has('finish')){
       run.player.reset(run.exit,run.exit.y)
       if(run.puzzle?.map.heart){run.light.mode='ground';run.light.pos={...run.exit}}
@@ -324,18 +325,20 @@ loop(dt=>{
   const action=interaction(player,data,menu.playing?forestGate:undefined)
   menu.update(data.flowers.length-data.planted.length,action.plantable)
   input.hand(action.hand)
+  let reaction:Reaction|undefined
   if(move.release && plant(player,data)){
     audio.play(action.hand?'pickup':'place')
+    if(!action.hand)reaction='solve'
     save()
     waveAge=0
     stage.tend()
   }
   if(menu.playing && !move.release && spring(player,data))audio.play('jump')
-  updateForest(dt,walking)
+  updateForest(dt,walking,reaction)
   if(menu.playing && action.gate>=0){
     visit(action.gate)
     if(run)trackRun(run,dt,true,0,false)
-    meadow?.update(false)
+    meadow?.update(false,settings)
   }
 },()=>{
   if(menu.paused || atlas.open)return
