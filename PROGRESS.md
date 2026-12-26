@@ -141,3 +141,9 @@ The first D typecheck caught a duplicate import, now removed. The client and Wor
 - Added the eastern arch, orange cliffs, rope span, three shelters, leaf wind cues, thief timing and a reversible spring launch. The high flower shelf leads back to the cap. The exit flags light toward the cave.
 - Extended the shared v1 bounds and the cross-version API scenarios. Route tests cover the exposed perch, safe retries, both gust directions, the secret and completion.
 - Local checks passed with 205 tests, TypeScript, production build and isolated API. Portrait review caught a missing diagonal glyph and a thief just outside the initial view. Switched those cues to words and framed the branch from the middle stone.
+
+### Gate 10 — Echo Cavern
+
+- Added the second western arch, three mirror rooms, branching beams, water reflection and a charged mirror slide. The ram shares its warning, impact and return logic with Moth. Its original home and crack targets are unchanged.
+- The route test exposed an automatic recall before the far door. The split chamber now keeps the companion in range across the crossing. Added coverage for choosing the wrong post, one receiver alone, a grazing charge, a hit, restart, the optional flower and the full exit.
+- Corrected an overly narrow mesh array type and spaced the two receivers apart after phone review. Verified both mirror taps by sight in the 390 × 844 capture. All 210 tests, typecheck, build and local test:api passed. No D1 schema change.

@@ -9,7 +9,7 @@ import { spots } from '../src/game/home'
 it('keeps v1 progress inside the byte limit and protects hidden plants and checkpoints',()=>{
   const data={...fresh(),unlockedLevel:8}
   expect(levels.slice(0,7).every(l=>!l.journey)).toBe(true)
-  expect(catalog.slice(7).map(c=>c.name)).toEqual(['Still Marsh','Wind Cliffs'])
+  expect(catalog.slice(7).map(c=>c.name)).toEqual(['Still Marsh','Wind Cliffs','Echo Cavern'])
   data.flowers=levels.map(l=>l.id)
   data.awakened=spots.map(s=>s.id)
   data.planted=spots.map((s,i)=>({spot:s.id,flower:data.flowers.at(-1-i)!}))
@@ -27,7 +27,7 @@ it('keeps v1 progress inside the byte limit and protects hidden plants and check
     recordProgress(data,level.id,null)
   }
   expect(isSave(data)).toBe(true)
-  expect(data.unlockedLevel).toBe(10)
+  expect(data.unlockedLevel).toBe(11)
 })
 
 it('only posts safely, exchanges the single light and resets on a fall, distance or restart',()=>{

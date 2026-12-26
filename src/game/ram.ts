@@ -17,12 +17,26 @@ export class Ram {
   private side=1
   private wall:'secret'|'broken'|undefined
 
+  constructor(private home:Point=stall){
+    this.x=home.x
+    this.z=home.z
+    this.target=home
+  }
+
+  chargeAt(target:Point){
+    this.wall=undefined
+    this.target=target
+    this.timer=t.ramDelay
+    this.phase='windup'
+  }
+
   block(p:Player) {
+    if(this.home!==stall)return
     if(!this.broken && p.x>7.08)p.x=7.08
     if(!this.secret && p.z<-.77 && p.x>4.8 && p.x<6.55)p.z=-.77
   }
 
-  update(dt:number,p:Player,light:Light) {
+  update(dt:number,p:Player,light?:Light) {
     // Slide toward the open side of the bank, easing out without taking
     // control away from the player. Keep the impulse clear of the side wall.
     if(this.recoil>0){
@@ -35,9 +49,8 @@ export class Ram {
       this.block(p)
     }
     if(this.phase==='idle'){
-      if(light.mode!=='ground'||light.pos.x<2.1||light.pos.x>8.4)return false
-      this.target={...light.pos}
-      this.wall=undefined
+      if(!light || light.mode!=='ground'||light.pos.x<2.1||light.pos.x>8.4)return false
+      this.chargeAt({...light.pos})
       if(!this.secret && distance(light.pos,{x:5.3,z:-1.5})<=1.25){
         this.wall='secret'
         this.target={x:5.3,z:-1.5}
@@ -45,8 +58,6 @@ export class Ram {
         this.wall='broken'
         this.target={x:7.5,z:light.pos.z}
       }
-      this.timer=t.ramDelay
-      this.phase='windup'
       return false
     }
     if(this.phase==='windup'){
@@ -62,7 +73,7 @@ export class Ram {
     if(d===1){
       if(charging && this.wall)this[this.wall]=true
       this.phase=charging?'return':'idle'
-      this.target=stall
+      this.target=this.home
     }
     // A bump never interrupts the charge or changes the lure, even if the
     // player has already picked it up again.

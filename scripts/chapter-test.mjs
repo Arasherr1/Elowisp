@@ -43,6 +43,14 @@ try{
     assert.equal(state.light,'held')
     assert.equal(state.companion,'follow')
     await shot('stone'+stone)
+    if(gate===10 && stone===1){
+      await tap('Stay')
+      await tick(5)
+      await page.touchscreen.tap(195,518)
+      await tick(2)
+      await page.touchscreen.tap(286,461)
+      await shot('split')
+    }
     if(stone)continue
     await tap('Stay')
     const away=await tick(14)
