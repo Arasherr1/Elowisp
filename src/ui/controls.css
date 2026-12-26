@@ -1,35 +1,47 @@
 .controls, .move-zone { position:absolute; inset:0; }
 .controls { pointer-events:none; }
-.move-zone { right:50%; pointer-events:auto; background:transparent; touch-action:none; }
+.mirrored .controls, .mirrored .hud { direction:rtl; }
+.move-zone { inset-inline-end:50%; pointer-events:auto; background:transparent; touch-action:none; }
 .controls .action, .move-zone i {
-  width:62px; height:62px; border-radius:50%;
-  border:1px solid #eee4b97a;
-  background:#0c1d28ad;
-  box-shadow:inset 0 0 0 3px #0b1720a6,inset 0 0 0 4px #e9e5c738,0 4px 14px #07111c61;
+  box-sizing:border-box; width:var(--control-size); height:var(--control-size); border-radius:50%;
+  opacity:var(--control-opacity); background:#091925bd; border:2px solid #eee4b99e;
+  box-shadow:inset 0 0 0 3px #0b1720bf,inset 0 0 0 4px #e9e5c747,0 3px 0 #06122761;
 }
 .controls .action {
   position:absolute; padding:0; display:grid; place-items:center;
   color:#fff4d9; cursor:pointer; pointer-events:auto; touch-action:none;
 }
-.controls .Light { right:18px; bottom:108px; color:#f7d785; }
-.controls .Jump { right:min(21vw,82px); bottom:35px; }
-.controls svg { width:29px; fill:currentColor; pointer-events:none; }
-.controls .action.held { background-color:#406357d6; border-color:#fff8db; }
+.controls .Light { inset-inline-end:18px; bottom:calc(46px + var(--control-size)); color:#ffdc83; }
+.controls .Jump { inset-inline-end:min(21vw,82px); bottom:35px; }
+.controls svg { pointer-events:none; }
+.controls .glyph { width:52%;fill:currentColor; filter:drop-shadow(0 2px 0 #241d34); }
+.controls .Light.hand { color:#fff4cf; border-color:#fff1bb; }
+.controls .action:is(.held,.key-held,:focus-visible) { opacity:1; background-color:#335e52ed; border-color:#fff8db; }
+.controls .action:is(.held,.key-held) .glyph { transform:translateY(2px) scale(.92); }
+.charge { position:absolute; inset:0; width:100%; transform:rotate(-90deg); fill:none;
+  stroke:var(--gold); stroke-width:2.5; stroke-dasharray:100; stroke-dashoffset:100; }
+.Light:not(.hand):is(.held,.key-held) .charge {
+  animation:charging var(--charge) steps(24) var(--hold) forwards;
+}
+@keyframes charging { to { stroke-dashoffset:0 } }
 .move-zone i { position:fixed; transform:translate(-50%,-50%); pointer-events:none; }
 .move-zone i::after {
-  content:""; position:absolute; inset:18px; border-radius:50%;
-  background:#fff4d9cd; transform:translate(var(--dx,0),var(--dz,0));
+  content:""; position:absolute; inset:27%; border-radius:50%;
+  background:#fff4d9dc; transform:translate(var(--dx,0),var(--dz,0));
+  box-shadow:0 2px #0919259e,inset 0 -3px #ceb87b;
 }
-.learning .move-zone:not(.held)::after {
-  content:""; position:absolute; left:32%;bottom:70px; width:68px;height:68px;
+.learning:not(.no-hints) .move-zone:not(.held)::after {
+  content:""; position:absolute; inset-inline-start:32%;bottom:70px; width:var(--control-size);height:var(--control-size);
   border:1px solid #fff7bb66;border-radius:50%;
   background:radial-gradient(circle at 64% 36%,#fff9d695 0 11px,transparent 12px);
   animation:nudge 1.7s infinite;
 }
-.aim-hint .Light::before {
-  content:"";position:absolute;right:70%;bottom:95%;width:74px;height:38px;
+.aim-hint:not(.no-hints) .Light::before {
+  content:"";position:absolute;inset-inline-end:70%;bottom:95%;width:74px;height:38px;
   border:4px dotted #fff9d6;border-radius:70px 70px 0 0;border-bottom:0;
   animation:nudge 1.7s infinite;
 }
 @keyframes nudge { 0%,100%{opacity:.45} 50%{opacity:1; transform:translate(5px,-5px)} }
-@media(prefers-reduced-motion:reduce){.learning .move-zone::after,.aim-hint .Light::before{animation:none}}
+#ui.still .move-zone::after,#ui.still .Light::before,#ui.still .menu {animation:none}
+#ui.still .action .glyph {transform:none}
+.simple .controls .glyph {filter:none}

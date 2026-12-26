@@ -35,10 +35,25 @@ button:focus-visible,input:focus-visible {outline:2px solid #effab9; outline-off
 .menu p {line-height:1.5; color:#c7ded8; margin:6px auto 15px; min-height:24px; max-width:26ch}
 .hud {position:absolute; inset:0; pointer-events:none;}
 .hud button,.flowers {position:absolute;top:10px; display:grid; place-items:center; background:#0a1927ac; border:1px solid #c9e9d448; border-radius:50%; color:var(--ivory)}
-.hud button {right:12px;width:56px;height:56px;pointer-events:auto}
-.flowers {left:16px;top:20px;width:60px;height:36px;border-radius:20px; color:#ffdcac;font-size:18px}
+.hud button {inset-inline-end:12px;width:56px;height:56px;pointer-events:auto}
+.flowers {inset-inline-start:16px;top:20px;width:60px;height:36px;border-radius:20px; color:#ffdcac;font-size:18px}
 .can-plant .Light {box-shadow:0 0 0 2px #ffe6ba,0 0 14px #ffd9639c; color:#ffebb1}
 @media(max-height:580px){.menu header{top:4%}.menu.title nav{bottom:0}.menu nav,.menu form{gap:3px}.menu .crown{width:120px}}
 
 .menu.reveal { animation:reveal .45s ease-out both }
 @keyframes reveal { from {opacity:0} to {opacity:1} }
+
+.menu .gear {
+  position:absolute; top:4px; right:5px; width:56px; display:grid; place-items:center; color:#e9d7a9;
+}
+.gear svg { width:24px; padding:8px; border-radius:50%; background:#12242de6; box-shadow:0 0 0 1px #92885f82; }
+.gear:hover svg { color:#fff2bd; box-shadow:0 0 0 1px var(--gold); }
+.paired { display:flex; width:100%; gap:6px; }
+.menu:is(.recover,.code,.pause) { overflow-y:auto; align-items:safe center; touch-action:pan-y }
+.menu.recover button,.menu.pause button { touch-action:pan-y }
+.menu.recover p { overflow-wrap:anywhere; }
+.menu.recover input { touch-action:manipulation; }
+@media(max-height:460px) {
+  .menu:is(.pause,.recover) .crown { display:none }
+  .menu:is(.pause,.recover) h2 { margin-bottom:6px }
+}

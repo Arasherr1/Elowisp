@@ -24,6 +24,8 @@ export class Light {
   mode:Mode = 'ground'
   charge = 0
   power = 0
+  recalling = 0
+  private recalled = false
   valid = false
   assisted = false
   path:Position[] = []
@@ -45,6 +47,8 @@ export class Light {
 
   take(p:Player) {
     this.cancel()
+    this.recalling=0
+    this.recalled=false
     this.mode = 'held'
     this.pos = held(p)
   }
@@ -64,7 +68,23 @@ export class Light {
   }
 
   update(dt:number,p:Player,input:Controls,wind:number,land:Landing,
-    assist?:(power:number,direct:boolean)=>Position|undefined):LightEvent | undefined {
+    assist?:(power:number,direct:boolean)=>Position|undefined, canRecall=true):LightEvent | undefined {
+    // Keep holding after recall without immediately rethrowing or dropping.
+    if(this.recalled){
+      if(!input.light)this.recalled=false
+      if(this.mode==='held'){
+        this.pos=held(p)
+        return
+      }
+    }
+    if (this.mode === 'ground' && canRecall && input.light && distance(p,this.pos)>t.grab) {
+      this.recalling=Math.min(1,this.recalling + dt/t.recallHold)
+      if (this.recalling>=1-1e-8) {
+        this.take(p)
+        this.recalled=true
+        return 'pickup'
+      }
+    } else this.recalling=0
     if (this.mode === 'lost') {
       this.elapsed += dt
       if (this.elapsed >= t.recall) {

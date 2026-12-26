@@ -59,3 +59,7 @@ Frame-zero comparison against the reference and baseline preserved the opening c
 ## C · Original worlds
 
 Integrated the shared deterministic biome renderer. Compared the same River bank, Wind stones and Moth encounter side by side against the earlier release. Willow boughs, shoreline reflections, windmills and ochre flowers, fluted rock and evening light now differentiate the routes. Added light and landing trails, clearer invalid throws, contact and warning cues, broken stone seams and character follow-through. The existing routes and hidden flowers remain intact. Typecheck, 54 tests and build passed. River used 29 calls and 42,947 triangles and Wind used 33 calls and 51,263 triangles at the baseline checkpoints on Chromium. Next, adapt the controls, hints, soundscape and camera.
+
+## D · Touch, guidance and audio
+
+Added persistent control size, opacity, joystick sensitivity and mirroring, audio buses, mute, graphics and motion options. Added pressure smoothing, look-back framing, a charge ring, recall, wind strength, landing and checkpoint sounds, optional progressive hints and shared support for positioned interactions. Only the active scene is held. Typecheck, 58 tests, production build, phone captures, touch and settings scripts passed. Inspected Audio, Controls, Display and River at phone size. Next, instantiate four routes and their interactive artwork, and extend completion.

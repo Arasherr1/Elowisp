@@ -1,3 +1,6 @@
+import { Guide } from './ui/guide'
+import { Quality } from './render/quality'
+import { settings } from './game/settings'
 import { recordProgress } from './game/save'
 import { Menu } from './ui/menu'
 import { Soundscape } from './game/audio'
@@ -33,17 +36,19 @@ const saves=new Saves({
 })
 const data=saves.data
 const save=()=>{if(!debug)void saves.save()}
-let stage=home(data)
+const quality=new Quality(settings.quality)
+let stage:ReturnType<typeof home>|undefined
 let waveAge=Infinity
 function rebuild(){
-  dispose(stage.scene)
-  stage=home(data)
+  if(stage)dispose(stage.scene)
+  stage=home(data,quality.detail)
   stage.lights.material.uniforms.zoom.value=canvas.width/360
 }
 const player=homePlayer()
 const root=document.querySelector<HTMLElement>('#ui')!
 const input=new Input(root)
 const audio=new Soundscape()
+const guide=new Guide(root)
 const levels=[river,wind,summit]
 
 const frame=params.get('frame')
@@ -60,7 +65,7 @@ function begin(){
   if(data.unlockedLevel===1)root.classList.add('learning')
 }
 function restart(){
-  if(run)run.restart()
+  if(run){run.restart();snap=true}
   else player.reset(tuning.homeSpawn)
 }
 const menu=new Menu(root,input,audio,saves,begin,restart,frame!==null?'frame':debug?'play':'title')
@@ -70,17 +75,27 @@ window.addEventListener('keydown',()=>audio.unlock(),{once:true})
 document.addEventListener('visibilitychange',()=>audio.pause(menu.paused || document.hidden))
 
 function enter(level:Level,stone=0) {
+  if(stage)dispose(stage.scene)
+  stage=undefined
+  quality.reset()
   run=new Run(level,stone)
   const current=run
   audio.play('gate')
-  current.sound=event=>audio.play(event)
+  current.sound=event=>{
+    if(event==='hurt')guide.hints.missed()
+    audio.play(event)
+  }
   current.checkpoint=()=>{
+    if(!current.summit || current.stone<3){
+      audio.play('checkpoint')
+      guide.announce('Checkpoint',.92)
+    }
     recordProgress(data,level.id,current.stone)
     rememberFlower(current)
     save()
   }
   current.flower=data.flowers.includes(level.id)
-  meadow=world(run)
+  meadow=world(run,quality.detail)
   snap=true
   input.reset()
 }
@@ -91,6 +106,8 @@ function rememberFlower(current:Run){
 }
 
 function leave() {
+  guide.hide()
+  quality.reset()
   if(run) {
     audio.play('gate')
     recordProgress(data,run.level.id,null)
@@ -106,6 +123,7 @@ function leave() {
   input.reset()
 }
 
+if(!import.meta.env.DEV || !params.has('level'))rebuild()
 if(import.meta.env.DEV && params.has('forest')){
   data.unlockedLevel=4
   data.flowers=levels.map(l=>l.id)
@@ -119,7 +137,7 @@ function resize() {
   const size = resolution(innerWidth, innerHeight, devicePixelRatio)
   renderer.setSize(size.width,size.height,false)
   camera.resize(size.width,size.height)
-  stage.lights.material.uniforms.zoom.value=size.width/360
+  if(stage)stage.lights.material.uniforms.zoom.value=size.width/360
   input.reset()
   audio.pause(menu.paused || innerWidth>innerHeight || document.hidden)
 }
@@ -131,27 +149,33 @@ loop(dt=>{
   menu.update(run ? Number(run.flower) : data.flowers.length-data.planted.length,!run&&action.plantable)
   if(menu.paused)return
   if(frame===null)t+=dt
-  audio.update(!run?'night':run.eclipse.active?'cloud':'sun')
+  audio.update(!run?'night':run.eclipse.active?'cloud':'sun',run?.level.number,run?.wind)
   const move=input.read()
-  breeze.time.value=t
+  breeze.time.value=settings.reducedMotion?4.2:t
   const walking=!!(move.x || move.z)
   if(walking)root.classList.remove('learning')
   if(run && meadow){
     const tap=move.tap
+    run.assist=settings.assist
+    const wasGrounded=run.player.grounded, previous=run.light.mode
     run.update(dt,move,tap && (point=>{
       focus.copy(point).project(camera)
       return Math.hypot((focus.x+1)*innerWidth/2-tap.x, (1-focus.y)*innerHeight/2-tap.y)
     }))
-    input.hand(run.canPick)
+    if(!wasGrounded && run.player.grounded)audio.play('landing')
+    if(previous!=='lost' && run.light.mode==='lost')guide.hints.missed()
+    guide.update(run,dt)
+    input.hand(run.canPick || !!run.puzzle?.canInteract)
     root.classList.toggle('aim-hint',run.light.mode==='held' && !move.light &&
       run.level.number===1 && run.player.x>=3.8 && run.player.x<=5.65)
     const p=run.player
-    camera.track(p.x,run.summit && p.x>16?tuning.arena:0,p.z,dt,snap)
+    camera.track(p.x,run.puzzle?.cameraY??(run.summit && p.x>16?tuning.arena:0),p.z,dt,snap,settings.reducedMotion?0:move.x,move.light)
     snap=false
-    meadow.update(walking)
+    meadow.update(walking,settings.reducedMotion || settings.reducedEffects)
     if(run.complete)leave()
     else return
   }
+  if(!stage)return
   root.classList.remove('aim-hint')
   if(player.update(dt,move,()=>homeSurface(player,data)))audio.play('jump')
   if(player.y<-.7)player.reset(tuning.homeSpawn)
@@ -165,7 +189,7 @@ loop(dt=>{
   if(menu.playing && !move.release && spring(player,data))audio.play('jump')
   waveAge+=dt
   stage.life.update(t,waveAge)
-  camera.orbit(t)
+  camera.orbit(settings.reducedMotion?4.2:t)
   camera.follow(focus.set(player.x-tuning.homeSpawn.x,Math.min(1.4,Math.max(0,player.y-1.5)),player.z-tuning.homeSpawn.z),dt)
   animate(stage.actors,player,t,walking)
   stage.lights.material.uniforms.time.value=t
@@ -178,11 +202,20 @@ loop(dt=>{
 },()=>{
   if(menu.paused)return
   camera.updateMatrixWorld()
-  const p=focus.copy(stage.actors.position)
-  p.y+=.5
-  p.project(camera)
-  stage.trees.center.value.set((p.x+1)*canvas.width/2,(p.y+1)*canvas.height/2)
-  renderer.render(meadow?.scene??stage.scene,camera)
+  if(meadow)renderer.render(meadow.scene,camera)
+  else if(stage){
+    const p=focus.copy(stage.actors.position)
+    p.y+=.5
+    p.project(camera)
+    stage.trees.center.value.set((p.x+1)*canvas.width/2,(p.y+1)*canvas.height/2)
+    renderer.render(stage.scene,camera)
+  }
+  if(frame===null && quality.sample(performance.now(),settings.quality)){
+    if(meadow && run){
+      dispose(meadow.scene)
+      meadow=world(run,quality.detail)
+    } else rebuild()
+  }
   menu.present()
   const {calls,triangles}=renderer.info.render
   canvas.dataset.stats=calls+' calls / '+triangles+' triangles'

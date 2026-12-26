@@ -1,0 +1,12 @@
+.guide {
+  position:absolute; top:clamp(68px,10%,94px); left:0; right:0; display:grid; justify-items:center;
+  gap:5px; pointer-events:none; color:var(--ivory); text-align:center; font:500 15px/1.32 system-ui,sans-serif
+}
+.guide span:not(:empty), .guide button {
+  background:#0c1a2ce8; border-radius:12px; box-shadow:inset 0 0 0 1px #f2d39360,0 3px 0 #10243330;
+  padding:7px 13px; max-width:min(74%,330px); text-wrap:balance
+}
+.guide span:empty{display:none}
+.guide .gust {color:var(--gold);letter-spacing:2px}
+.guide button {pointer-events:auto;min-height:48px;width:48px;border-radius:50%;font:23px Georgia,serif}
+#ui:has(.menu:not([hidden])) .guide { display:none }

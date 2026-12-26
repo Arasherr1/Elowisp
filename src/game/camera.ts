@@ -40,10 +40,14 @@ export class View extends PerspectiveCamera {
     this.position.add(this.offset)
   }
 
-  track(x:number,y:number,z:number,dt:number,snap:boolean){
+  private target=new Vector3()
+  private ahead=2.7
+  track(x:number,y:number,z:number,dt:number,snap:boolean,direction=0,aiming=false){
+    if(snap)this.ahead=2.7
+    else if(!aiming && direction)this.ahead+=((direction<0?-.75:2.7)-this.ahead)*(1-Math.exp(-dt*3))
     const pitch=MathUtils.degToRad(25)
     const depth=d*1.54
-    const target=new Vector3(x+2.7,y+depth*Math.sin(pitch)+1.75,z+depth*Math.cos(pitch)-.82)
+    const target=this.target.set(x+this.ahead,y+depth*Math.sin(pitch)+1.75,z+depth*Math.cos(pitch)-.82)
     this.position.lerp(target,snap?1:1-Math.exp(-dt*tuning.follow))
     this.rotation.set(-pitch,0,0)
   }
