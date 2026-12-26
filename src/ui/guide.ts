@@ -44,7 +44,7 @@ export class Guide {
     this.ribbon.hidden=false
     this.time-=dt
     const {wind,light}=run
-    const air=run.level.weather?(Math.abs(wind)<.01?'· Still ·':(wind>0?'→':'←').repeat(Math.ceil(Math.abs(wind)*1.5))):''
+    const air=run.journey?.cue || (run.level.weather?(Math.abs(wind)<.01?'· Still ·':(wind>0?'→':'←').repeat(Math.ceil(Math.abs(wind)*1.5))):'')
     if(this.air.textContent!==air)this.air.textContent=air
     const tier=settings.hints?this.hints.update(dt,run.stone):0
     this.prompt.hidden=tier<3
@@ -53,7 +53,7 @@ export class Guide {
       this.prompt.setAttribute('aria-expanded',String(this.expanded))
     const priority=danger(run) || (light.recalling?'Calling light…':
       this.time>0?this.message:this.expanded?help(run):'')
-    const suggestion=priority || !settings.hints?'':crossing(run) || (tier>=2?
+    const suggestion=priority || !settings.hints?'':crossing(run) || (run.journey && tier>=2?help(run):tier>=2?
       (run.canRecall?'↶  Hold to recall':run.canPick?'✦  Pick up':'Follow the light  →'):
       tier===1?'✦':lesson(run))
     const next=priority || this.hints.suggest(suggestion,dt)

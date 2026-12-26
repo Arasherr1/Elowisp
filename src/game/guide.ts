@@ -35,6 +35,7 @@ export class Hints {
 // Warnings remain available when optional hints are off. Keep them local to
 // the threatened crossing, especially when several relays are in one scene.
 export function danger(run:Run){
+  if(run.journey)return run.journey.warning
   if(run.eclipse.warning)return 'Shadow approaching'
   if(run.summit?.ram.threatening)return 'Step out of the ram’s path'
   if(run.summit?.boss.phase==='warning')return 'Move out of the ring'
@@ -74,6 +75,7 @@ export function crossing(run:Run){
 
 export function help(run:Run){
   const {player:p,summit,wind,level,thief,puzzle}=run
+  if(run.journey)return run.journey.help
   const path=crossing(run)
   if(path)return path
   if(run.canPick)return 'Tap the hand or press E to pick up the light.'
@@ -94,6 +96,7 @@ export function help(run:Run){
 
 export function lesson(run:Run){
   const {level,light,player:p}=run
+  if(run.journey && !run.canPick && !run.canRecall)return run.journey.hint
   if(run.canPick)return 'Tap the hand to lift the light'
   if(run.thief?.state==='flee')return 'Catch the thief to recover your light'
   if(run.summit?.boss.phase==='stuck')return 'Jump onto the resting moth'

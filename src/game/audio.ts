@@ -37,6 +37,7 @@ const palettes = [
   {air:275, noise:.019, step:1.42, roots:[98,110,123,147], notes:[0,392,0,0,0,494,0,659]},
   {air:1620,noise:.024, step:1.24, roots:[110,123,92,147], notes:[0,0,659,0,988,0,0,740]},
   {air:590, noise:.04, step:.86, roots:[131,196,165,175], notes:[392,523,659,0,494,740,587,0]},
+  {air:750,noise:.03,step:1.29,roots:[131,165,147,110],notes:[659,0,440,0,587,880,0,0]},
 ]
 
 function note(bus:GainNode, when:number, [hz,length,volume,end=hz,delay=0]:Note,
@@ -107,6 +108,7 @@ function wildlife(sfx:GainNode, level:number, beat:number, at:number){
         note(sfx,at,[347,.8,.032,289,.54],.14)
       }
       break
+    case 8:
     case 4: // Short insect trills in alternating clusters.
       if(beat%3===0)for(let j=0;j<4;j++)note(sfx,at,[3580,.065,.013,3810,.09*j],.018)
       break
@@ -201,7 +203,7 @@ export class Soundscape {
       this.level=level
       this.beat=0
       this.next=now
-      const water=scene==='cloud'?0:level===1?.042:level===0?.017:level===5?.011:0
+      const water=scene==='cloud'?0:level===8?.024:level===1?.042:level===0?.017:level===5?.011:0
       buses.brook.setTargetAtTime(water,now,.46)
     }
     // The wind meadow rises and falls with the grass, even between musical beats.

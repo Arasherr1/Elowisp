@@ -1,3 +1,4 @@
+import { journeyView } from './journey'
 import { sight } from './sight'
 import { tuning } from '../game/tuning'
 import { entry as opening } from '../game/gates'
@@ -42,6 +43,7 @@ export function world(run:Run,detail:Detail=2){
   const actor=wisp(), spell=magic(), flower=blossom()
   const reaction=routeReactions(run)
   const {level}=run
+  const chapter=run.journey?journeyView(run.journey,scene,actor,detail):undefined
   const effects=traces(run)
   scene.add(effects.root)
   actor.scale.setScalar(tuning.meadowScale)
@@ -94,8 +96,9 @@ export function world(run:Run,detail:Detail=2){
     breeze.gust.value=run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
     animate(actor,p,time,walking,light,reducedMotion,reaction())
-    spell.update(light,p,p.grounded?p.y:run.floor(p),reduced)
-    const next=light.mode==='held' && !light.charge && !peak
+    chapter?.(reduced)
+    spell.update(light,p,p.grounded?p.y:run.floor(p),reduced,run.journey?.friend.carries)
+    const next=light.mode==='held' && !light.charge && !peak && !chapter
       ? aimTarget(run,{aimX:0,aimZ:0},0) : undefined
     hint.visible=!!next
     if(next){
@@ -109,7 +112,7 @@ export function world(run:Run,detail:Detail=2){
       ferry.position.set(run.ferry.x,reduced?0:.029*Math.sin(time*3),run.ferry.z)
       ferry.rotation.z=reduced?0:.041*Math.sin(time*2.3)
     }
-    conceal.visible=!peak&&!puzzle
+    conceal.visible=!peak&&!puzzle&&!chapter
     conceal.rotation.x=run.revealed?.02:.67
     conceal.position.y=run.revealed?-.12:.72
     flower.visible=run.revealed&&!run.flower

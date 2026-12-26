@@ -99,3 +99,14 @@ it.each(starts)('restarts $level stone $stone on safe ground with the correct pr
   if(level==='meadow-3' && stone>=3)expect(run.summit!.boss.round).toBe(stone-3)
   if(level==='meadow-7')expect(run.puzzle!.roots).toBe(stone)
 })
+
+it('hydrates a seven-gate projection at the same server revision, including a later stone',async()=>{
+  const disk=device(complete)
+  const current={...complete,flowers:[...complete.flowers,'meadow-8'],checkpoint:{level:'meadow-8',stone:2}}
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(Response.json({revision:40,data:current})))
+  const cache=new Saves(disk)
+  await cache.sync()
+  expect(cache.data).toEqual(current)
+  expect(new Saves(disk).data).toEqual(current)
+  expect(disk.getItem('elowisp.v1')).toBe(legacy)
+})

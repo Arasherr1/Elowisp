@@ -2,7 +2,7 @@
 
 [Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Screenshot gallery](docs/gallery.md) · [Design](DESIGN.md) · [Living Forest review and captures](docs/living-forest/README.md) · [Browser measurements](docs/living-forest/after.md)
 
-Carry a little light through seven gates and bring a sleeping forest back to life. Elowisp is an English-language 3D puzzle adventure in portrait and landscape with touch and keyboard controls.
+Carry a little light through the gates and bring a sleeping forest back to life. Elowisp is an English-language 3D puzzle adventure in portrait and landscape with touch and keyboard controls.
 
 ## Playing
 
@@ -28,6 +28,7 @@ Tap to skip the opening or wait for **Start**. Drag on the left to walk. You con
 | [Crystal Cave](docs/living-forest/after/route-5.png) | Turn mirrors to route beams to receivers. |
 | [Frozen Forest](docs/living-forest/after/route-6.png) | Melt ice and manage momentum before the river freezes again. |
 | [Tree of Life](docs/living-forest/after/route-7.png) | Wake three roots and return the light to the heart. Leave the star on the last ring until the roots part. |
+| [Still Marsh](docs/chapter/8-stay.png) | Send the light to a stump, call it across the lilies and guide a leaf boat. |
 
 Each route has one optional flower. Stand beside a garden mark and use the action button to plant a flower or lift it. Two mushrooms launch you to hidden ledges, two leaf sites grow bridges and three lanterns light the outer glades. The glow of a previously awakened site persists after you move a flower. After the seventh gate, walk back to an awakened site. Wildflowers open around the mark and the pair greet them. You can leave and return, even after moving the original flower.
 
@@ -57,3 +58,9 @@ Use `?frame=0` for the original reference orbit, `?frame=4.2` for the opening sh
 Worker `elowisp` serves the Vite output and handles `/api/*` with the existing D1 binding `DB`. Cloudflare Workers Builds publishes changes merged to main. Merges are reserved for the owner. Follow [repository rules](AGENTS.md) for deployment and database safety. This release has no schema change. Keep credentials out of source control.
 
 The shared [catalog](src/levels/catalog.ts) defines stable IDs, ordinal progress, gate locations and ending text. Existing players with three cleared gates have `unlockedLevel=4`. Seven completed gates use 8. Save payloads stay at v1. The browser imports the earlier cache, preserves queued changes and keeps device preferences separate. See [release and rollback notes](docs/release.md) before rolling back the server.
+
+## Companion controls
+
+After the Tree of Life, **Stay** (C) sends the companion with your star to the marked perch. Tap a different eligible perch directly to choose it from the bank. Use the hand (E) to exchange the light while the companion stays there. **Come** (C) brings the companion back. A fall or restart restores both to the last stone.
+
+Open a development route with `?level=8&stone=0`, changing the stone to 1 or 2 to visit its later crossings. With local Vite running, `node scripts/chapter-test.mjs 8` checks the portrait controls and gate map. Set `CAPTURES` to a directory to save the screenshots.

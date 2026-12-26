@@ -14,7 +14,7 @@ const token='b'.repeat(64),code='ABCD2345WXYZ'
 const legacy={v:1,unlockedLevel:4,checkpoint:null,flowers:['meadow-1'],
   planted:[{flower:'meadow-1',spot:'mushroom-a'}],awakened:['mushroom-a'],plantedAt:25}
 let remote={revision:3,data:legacy},writes=0
-const names=['River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life']
+const names=['River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh']
 
 async function profile(old=false){
   const page=await browser.newPage({viewport,deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'})
@@ -85,7 +85,7 @@ try{
   assert.equal(await fresh.page.locator('dialog').isVisible(),false)
   assert.equal(await fresh.button('Pause').isVisible(),true)
   await fresh.page.close()
-  console.log('A new game exposes only the first of seven gates.')
+  console.log('A new game exposes only the first gate.')
 
   const {page,tick,tap,start,map,button,gate}=await profile(true)
   await start()
@@ -97,7 +97,7 @@ try{
 
   // Another device has completed three more levels and reached the last safe stone.
   remote={revision:4,data:{...legacy,unlockedLevel:7,checkpoint:{level:'meadow-7',stone:3},
-    flowers:names.map((_,i)=>'meadow-'+(i+1)),awakened:['mushroom-a','lantern-a'],
+    flowers:names.slice(0,7).map((_,i)=>'meadow-'+(i+1)),awakened:['mushroom-a','lantern-a'],
     planted:[...legacy.planted,{flower:'meadow-5',spot:'lantern-a'}],plantedAt:70}}
   await start()
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('elowisp.v2')).revision===4,null,{polling:100})

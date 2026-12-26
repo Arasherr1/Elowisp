@@ -1,5 +1,5 @@
 import { fresh, isSave, type SaveData } from '../src/game/save'
-import { catalogHeader, catalogVersion, fitsLegacy, legacyView, restoreLegacy } from '../src/game/legacy'
+import { gatesHeader, gateView, restoreGates, catalogHeader, catalogVersion, fitsLegacy, legacyView, restoreLegacy } from '../src/game/legacy'
 import { levels } from '../src/levels/catalog'
 
 const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
@@ -125,17 +125,21 @@ async function save(db:D1Database, request:Request, body:Record<string,unknown>)
   const current:unknown = JSON.parse(row.data)
   if (!isSave(current)) return reply({error:'Stored save is unavailable'},503)
   const legacy=request.headers.get(catalogHeader)!==catalogVersion
-  const view=(data:SaveData)=>legacy?legacyView(data):data
+  const gates=Number(request.headers.get(gatesHeader)??7)
+  if(!legacy && (!Number.isInteger(gates) || gates<7 || gates>levels.length))return reply({error:'Unknown catalog'},400)
+  const limited=!legacy && gates<levels.length
+  const view=(data:SaveData)=>legacy?legacyView(data):limited?gateView(data,gates):data
   const server={revision:row.revision, data:view(current)}
   if(request.method==='GET')return reply(server)
 
   const {baseRevision,data}=body
   if(Object.keys(body).length!==2 || typeof baseRevision!=='number' ||
      !Number.isSafeInteger(baseRevision) || baseRevision<0 || !isSave(data) ||
-     (legacy && !fitsLegacy(data)))return reply({error:'Invalid save'},400)
+     (legacy && !fitsLegacy(data)) || (limited && (data.unlockedLevel>gates+1 ||
+       data.flowers.length!==gateView(data,gates).flowers.length || !!data.checkpoint!==!!gateView(data,gates).checkpoint)))return reply({error:'Invalid save'},400)
 
   if(row.revision!==baseRevision || !advances(server.data,data))return reply(server,409)
-  const next=legacy?restoreLegacy(current,data):data
+  const next=legacy?restoreLegacy(current,data):limited?restoreGates(current,data,gates):data
   if(!next || !isSave(next))return reply(server,409)
 
   // The revision can still change between the read and write.

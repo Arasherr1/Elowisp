@@ -14,7 +14,7 @@ import { glades } from './glades'
 import { dispose } from './art'
 import type { Detail } from './quality'
 
-// Seven small carved lintels. Additional marks show a sealed gate, a restored
+// Small carved lintels. Additional marks show a sealed gate, a restored
 // path and a flower even if the garden has since been rearranged.
 const marks=[
   ['0011000','0100101','1000010','0011000','1100111'],
@@ -23,7 +23,8 @@ const marks=[
   ['0011100','0111110','1111111','0001000','0011100'],
   ['0001000','0011100','0111110','0011100','0001000'],
   ['0101010','0011100','1111111','0011100','0101010'],
-  ['0101010','1111111','0011100','0001000','0111110']
+  ['0101010','1111111','0011100','0001000','0111110'],
+  ['0100010','0110110','0101010','0111110','1000001']
 ]
 function inscription(i:number,unlocked:number,flower:boolean){
   const g=new T.BufferGeometry()
@@ -79,7 +80,7 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
   const life=awakening(data.unlockedLevel)
   scene.add(...floor(detail),...trees.chunks,actors,lights,life.root)
   if(explore)scene.add(understory(data.unlockedLevel,detail))
-  const greeting=explore && data.unlockedLevel>catalog.length?welcome():undefined
+  const greeting=explore && data.unlockedLevel>7?welcome():undefined
   if(greeting)scene.add(greeting.root)
   const reveal=explore?sight(scene,actors,trees.chunks[0]):undefined
   let flowers:T.Group|undefined

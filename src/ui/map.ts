@@ -12,7 +12,8 @@ const crests=[
   icon('M1 8h1V6h2V4h2V3h4v1h2v2h2v2h1v2H1zM6 11h4v3H6zM4 7h2V6H4zM8 4h1v2H8zM11 7h1v1h-1z','M1 2h1v1H1zM13 1h1v1h1v1h-1v1h-1V3h-1V2h1z'),
   icon('M6 4h1V3h1V1h1v2h1v1h1v9h-1v2H6zM1 7h2v1h2v6H3v-2H2V9H1zM12 8h1V7h2v4h-1v2h-2z','M7 6h1V4h1v4H8v3H7z'),
   icon('M7 1h2v2h2v2H9v2h2V5h2v2h2v2h-2v2h-2V9H9v2h2v2H9v2H7v-2H5v-2h2V9H5v2H3V9H1V7h2V5h2v2h2V5H5V3h2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2z'),
-  icon('M6 1h4v1h2v2h2v2h1v3h-3v1h-2v2h1v1h2v1H3v-1h2v-1h1v-2H4V9H1V6h1V4h2V2h2zM7 7H5V6H4v2h2v1h1zM9 7h2V6h1v2h-2v1H9z','M7 3h2v1h1v1H9v1H7V5H6V4h1z')
+  icon('M6 1h4v1h2v2h2v2h1v3h-3v1h-2v2h1v1h2v1H3v-1h2v-1h1v-2H4V9H1V6h1V4h2V2h2zM7 7H5V6H4v2h2v1h1zM9 7h2V6h1v2h-2v1H9z','M7 3h2v1h1v1H9v1H7V5H6V4h1z'),
+  icon('M7 1h2v7h2V5h3v4h-2v2H9v1H7v-1H4V9H2V5h3v3h2zM1 13h14v2H1z')
 ]
 
 const arrow=icon('M7 1h2v2h2v2h2v2h2v2h-3V8h-2V7H9v7H7V7H6v1H4v1H1V7h2V5h2V3h2z')
@@ -38,7 +39,7 @@ export class Atlas {
     trigger.innerHTML=`<span>${compass}<b></b><i>${arrow}</i><small></small></span>`
     dialog.className='atlas'
     dialog.setAttribute('aria-labelledby','map-title')
-    dialog.innerHTML=`<header><h2 id="map-title">The Seven Gates</h2>
+    dialog.innerHTML=`<header><h2 id="map-title">Forest Gates</h2>
       <button type="button" aria-label="Close map">${close}</button></header>
       <div class="atlas-route"></div><footer></footer>`
     root.append(trigger,dialog)

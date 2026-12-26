@@ -58,6 +58,7 @@ export function homeSurface(p:Player,data:SaveData) {
   // Side paths curve around the older secret leaf bridges, which remain optional.
   const x=Math.abs(p.x)
   if(x>4.28 && x<=8.4 && Math.abs(p.z-trail(x))<=.78)return 0
+  if(gates.some((g,i)=>i>=7 && Math.sign(g.x)===Math.sign(p.x) && x>=Math.abs(g.x)-3.5 && x<=Math.abs(g.x)+2 && p.z>=-1.45 && p.z<=3.1))return 0
   if(glade(x,p.z)<=1)return 0
   if(p.y>.01 && (Math.abs(p.x)>4.55 || p.z<0 || p.z>4.7))return -Infinity
   if(Math.abs(p.x)>4.65 || p.z<-.1 || p.z>4.8)return -Infinity
@@ -89,7 +90,7 @@ export class GardenVisit {
   age=0
 
   update(p:Player,data:SaveData,dt:number){
-    if(data.unlockedLevel<=catalog.length){
+    if(data.unlockedLevel<=7){
       this.spot=undefined
       return false
     }
