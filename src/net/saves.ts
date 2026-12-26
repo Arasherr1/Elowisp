@@ -1,17 +1,64 @@
 import { fresh, isSave, merge, type SaveData } from '../game/save'
+import { catalogHeader, catalogVersion, fitsLegacy, legacyView, mergeLegacy } from '../game/legacy'
 
 type Snapshot={revision:number,data:SaveData}
-type Cache=Snapshot & {token:string,code:string,queued:boolean}
-const key='elowisp.v1'
+type Cache=Snapshot & {
+  token:string, code:string, queued:boolean, pendingLegacy?:number, imported?:string
+}
+type StorageAccess=Pick<Storage,'getItem'|'setItem'>
+const key='elowisp.v2'
+const oldKey='elowisp.v1'
 const empty=():Cache=>({revision:0,data:fresh(),token:'',code:'',queued:false})
 
-function load(storage:Pick<Storage,'getItem'|'setItem'>) {
+function parseCache(raw:string):Cache|undefined {
   try {
-    const item=JSON.parse(storage.getItem(key)??'null')
-    if(item && isSave(item.data) && Number.isSafeInteger(item.revision) &&
-      typeof item.code==='string' && typeof item.token==='string')return item as Cache
-  } catch { /* Private browsing can disable persistence. */ }
-  return empty()
+    const item=JSON.parse(raw)
+    if(item && isSave(item.data) && Number.isSafeInteger(item.revision) && item.revision>=0 &&
+       typeof item.queued==='boolean' && typeof item.code==='string' && typeof item.token==='string' &&
+       !!item.code===!!item.token)return item as Cache
+  } catch { /* Preserve damaged or newer-format records for recovery. */ }
+}
+
+function load(storage:StorageAccess) {
+  let raw:string|null, oldRaw:string|null
+  try {
+    raw=storage.getItem(key)
+    oldRaw=storage.getItem(oldKey)
+  } catch {
+    // Private browsing may disallow storage. Online progress still works.
+    return {cache:empty(),unavailable:true}
+  }
+  const current=raw===null?undefined:parseCache(raw)
+  if(raw!==null && !current)return {cache:empty(),incompatible:true}
+  if(oldRaw===null || raw===oldRaw)return {cache:current??empty()}
+  const old=parseCache(oldRaw)
+  if(!old || !fitsLegacy(old.data))return current?{cache:current}:{cache:empty(),incompatible:true}
+
+  // Leave the old cache intact. Remember the exact imported snapshot (without
+  // credentials) so a pending write in another tab is adopted at most once.
+  const imported=JSON.stringify([old.revision,old.data])
+  if(!current)return {cache:{...old,imported,pendingLegacy:old.data.plantedAt??0},migrated:true}
+  const samePlayer=(old.token && current.token===old.token) || (old.code && current.code===old.code)
+  if(samePlayer && old.queued && current.imported!==imported) {
+    current.data=mergeLegacy(old.data,current.data)
+    current.imported=imported
+    if(!current.queued)current.pendingLegacy=old.data.plantedAt??0
+    current.queued=true
+    return {cache:current,migrated:true}
+  }
+  return {cache:current}
+}
+
+// A 409 can arrive after the first full-catalog GET. Until the imported
+// layout is committed (or edited here), it only owns the old visible sites.
+function reconcile(entry:Cache,server:SaveData) {
+  if(entry.pendingLegacy!==(entry.data.plantedAt??0)){
+    Object.assign(entry.data,merge(entry.data,server))
+    return
+  }
+  const layout=mergeLegacy(legacyView(entry.data),server)
+  if(fitsLegacy(entry.data))Object.assign(entry.data,layout)
+  else Object.assign(entry.data,merge(entry.data,server),{planted:layout.planted,plantedAt:layout.plantedAt})
 }
 
 class SaveError extends Error {
@@ -20,7 +67,7 @@ class SaveError extends Error {
 
 async function api(path:string,token='',body?:object) {
   const method=body?(path==='save'?'PUT':'POST'):'GET'
-  const headers=new Headers()
+  const headers=new Headers({[catalogHeader]:catalogVersion})
   if(token)headers.set('Authorization','Bearer '+token)
   if(body)headers.set('Content-Type','application/json')
   const response=await fetch('/api/'+path,{method,body:JSON.stringify(body),headers,signal:AbortSignal.timeout(8000)})
@@ -39,8 +86,13 @@ export class Saves {
   private started=false
   persisted=true
   onChange:()=>void=()=>{}
-  constructor(private storage:Pick<Storage,'getItem'|'setItem'>){
-    this.cache=load(storage)
+  readonly incompatible:boolean
+  constructor(private storage:StorageAccess){
+    const loaded=load(storage)
+    this.cache=loaded.cache
+    this.incompatible=!!loaded.incompatible
+    this.persisted=!this.incompatible && !loaded.unavailable
+    if(loaded.migrated)this.persist()
   }
 
   get data(){return this.cache.data}
@@ -55,6 +107,7 @@ export class Saves {
 
   // The live record stays in memory. Only these discrete game events enqueue writes.
   save() {
+    if(this.incompatible)return Promise.resolve()
     this.cache.queued=true
     this.change++
     this.persist()
@@ -62,6 +115,7 @@ export class Saves {
   }
 
   sync(){
+    if(this.incompatible)return Promise.resolve()
     if(this.pending)return this.pending
     clearTimeout(this.timer)
     this.pending=this.flush().then(()=>{
@@ -80,11 +134,15 @@ export class Saves {
       if(!token||!recoveryCode)throw new Error('Could not create player')
       entry.token=token
       entry.code=recoveryCode
+      delete entry.pendingLegacy
       this.persist()
-    }else if(!this.started && !entry.queued){
+    }else if(entry.pendingLegacy!==undefined || (!this.started && !entry.queued)){
       const server=await api('save',entry.token)
-      if(server.revision>entry.revision){
-        Object.assign(entry.data,merge(entry.data,server.data))
+      // A legacy cache may be a projection of the same server revision. Read
+      // the complete layout before allowing its first queued PUT.
+      if(server.revision>entry.revision || entry.pendingLegacy!==undefined){
+        reconcile(entry,server.data)
+        if(!entry.queued)delete entry.pendingLegacy
         entry.revision=server.revision
         this.persist()
         this.onChange()
@@ -97,15 +155,19 @@ export class Saves {
       const result=await api('save',entry.token,{baseRevision:entry.revision,data:entry.data})
       entry.revision=result.revision
       if(result.conflict){
-        Object.assign(entry.data,merge(entry.data,result.data))
+        reconcile(entry,result.data)
         this.onChange()
         if(++conflicts>3)throw new Error('Busy save')
-      } else if(change===this.change)entry.queued=false
+      } else {
+        delete entry.pendingLegacy
+        if(change===this.change)entry.queued=false
+      }
       this.persist()
     }
   }
 
   async recover(code:string) {
+    if(this.incompatible)throw new Error('Update or reload Elowisp before recovering this save.')
     await this.pending
     if(this.queued)await this.sync()
     if(this.queued)throw new Error('Reconnect to sync your current game first.')
@@ -114,6 +176,8 @@ export class Saves {
       const {token}=await api('recover','',{code:normalized})
       const {revision,data}=await api('save',token) as Snapshot
       clearTimeout(this.timer)
+      if(this.cache.code!==normalized)delete this.cache.imported
+      delete this.cache.pendingLegacy
       Object.assign(this.cache,{token,code:normalized,revision,queued:false})
       Object.assign(this.data,data)
       this.started=true

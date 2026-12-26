@@ -1,0 +1,30 @@
+import { expect, it } from 'vitest'
+import { Hints,crossing,help } from '../src/game/guide'
+import { Run } from '../src/game/run'
+import { river } from '../src/levels/meadow-1'
+import { frozen } from '../src/levels/meadow-6'
+
+it('escalates optional guidance after delays or mistakes and resets at a new stone',()=>{
+  const hints=new Hints()
+  expect(hints.update(0,1)).toBe(0)
+  hints.missed()
+  hints.missed()
+  expect(hints.update(0,1)).toBe(1)
+  expect(hints.update(52,1)).toBe(2)
+  expect(hints.update(26,1)).toBe(3)
+  expect(hints.update(.01,2)).toBe(0)
+})
+
+
+it('keeps the crossing lit instead of prompting premature recall',()=>{
+  const run=new Run(river,1)
+  run.light.mode='ground'
+  run.light.pos={x:10.2,y:0,z:0}
+  expect(run.canRecall).toBe(true)
+  expect(crossing(run)).toMatch(/lilies/)
+  expect(help(run)).not.toMatch(/back/)
+  const ice=new Run(frozen)
+  ice.light.pos={...ice.puzzle!.relays[0].spec.socket}
+  ice.puzzle!.update(.2)
+  expect(crossing(ice)).toMatch(/melt/)
+})

@@ -1,20 +1,25 @@
+import { catalog } from '../levels/catalog'
 import { clamp,distance,Player } from './player'
 import type { SaveData } from './save'
 import { tuning } from './tuning'
 
-export const gates=[{x:1.56,z:0},{x:-3.52,z:.18},{x:4,z:.2}]
+export const gates=catalog.map(c=>c.gate)
 export const spots=[
   {id:'mushroom-a',x:-1.64,z:.81},
   {id:'mushroom-b',x:2.5,z:2.4},
   {id:'leaf-a',x:-4,z:3.6},
-  {id:'leaf-b',x:4,z:3.6}
+  {id:'leaf-b',x:4,z:3.6},
+  {id:'lantern-a',x:-11.45,z:1.15},
+  {id:'lantern-b',x:11.26,z:.28},
+  {id:'lantern-c',x:14.25,z:2.12}
 ]
 
 export const active=(data:SaveData,id:string)=>data.planted.some(p=>p.spot===id)
 export const homePlayer=()=>new Player(tuning.homeSpawn)
 
 function nearby(p:Player,data:SaveData){
-  if(!p.grounded || p.y!==0 || Math.abs(p.x)>4.45 || p.z<.05)return
+  if(!p.grounded || p.y!==0 || p.z<.05)return
+  if(Math.abs(p.x)>4.45 && Math.abs(p.x)<9)return
   const spot=spots.find(s=>distance(p,s)<tuning.grab)
   if(spot && (active(data,spot.id) || data.flowers.length>data.planted.length))return spot
 }
@@ -34,6 +39,9 @@ export function plant(p:Player,data:SaveData,now=Date.now()) {
   return true
 }
 
+export const trail=(x:number)=>1.52+.42*Math.sin((x-4.55)*1.52)
+export const glade=(x:number,z:number)=>((x-11.72)/4.44)**2+((z-.64)/2.66)**2
+
 export function homeSurface(p:Player,data:SaveData) {
   if(data.flowers.length){
     const side=p.x<0?-1:1
@@ -46,6 +54,10 @@ export function homeSurface(p:Player,data:SaveData) {
       if(near && p.y>=tuning.ledge-.1)return tuning.ledge
     }
   }
+  // Side paths curve around the older secret leaf bridges, which remain optional.
+  const x=Math.abs(p.x)
+  if(x>4.28 && x<=8.4 && Math.abs(p.z-trail(x))<=.78)return 0
+  if(glade(x,p.z)<=1)return 0
   if(p.y>.01 && (Math.abs(p.x)>4.55 || p.z<0 || p.z>4.7))return -Infinity
   if(Math.abs(p.x)>4.65 || p.z<-.1 || p.z>4.8)return -Infinity
   p.x=clamp(p.x,-4.55,4.55)
@@ -55,7 +67,7 @@ export function homeSurface(p:Player,data:SaveData) {
 
 export function interaction(p:Player,data:SaveData){
   const spot=nearby(p,data)
-  const gate=gates.findIndex((g,i)=>i<data.unlockedLevel && distance(p,g)<.78 && p.grounded)
+  const gate=gates.findIndex((g,i)=>i<data.unlockedLevel && distance(p,g)<.78 && p.grounded && p.y===0)
   return {hand:!!spot && active(data,spot.id),plantable:!!spot,gate}
 }
 

@@ -58,8 +58,12 @@ function wall(x:number,z:number,width:number,height:number) {
   const cracks:Point[]=[[-.37,.02,face],[.09,height*.33,face],[-.22,height*.6,face],
     [.16,height*.82,face],[-.02,height,face],[.28,height,face*.52],
     [-.29,height,-face*.23],[.17,height,-face*.66],[-.05,height,-face]]
-  for(let i=1;i<cracks.length;i++)chunks.push(segment(0x353148,cracks[i-1],cracks[i],.063))
-  chunks.push(segment(0x353148,cracks[3],[.46,height*.69,face],.05,.02))
+  for(let i=1;i<cracks.length;i++)chunks.push(segment(0x2e1f34,cracks[i-1],cracks[i],.063))
+  for(let i=1;i<=4;i++){
+    const raised=([x,y,z]:Point):Point=>[x,y,z+.07]
+    glyphs.push(segment(0xffbc68,raised(cracks[i-1]),raised(cracks[i]),.025))
+  }
+  chunks.push(segment(0x2e1f34,cracks[3],[.46,height*.69,face],.05,.02))
   for(let i=0;i<15;i++){
     const u=rand()*width-face,r=.08+rand()*.14
     chunks.push(stone(i%2?0x66774f:0x99b94c,.36+rand()*.085,height,u,r,r*.66,r))
@@ -135,7 +139,7 @@ export function ramScene(){
     body.rotation.z=winding?-.14:stride*.04
     head.position.set(.402+(winding?.04*Math.sin(time*42):0),winding?.514:.868+lift,0)
     head.rotation.z=winding?-.59:running?-.35:-.08
-    head.material.color.setScalar(winding?1.44+.54*Math.cos(time*26):1)
+    head.material.color.setScalar(winding?1.35+.19*Math.cos(time*7):1)
     for(const [i,pair] of legs.entries()){
       const step=i?stride:-stride
       pair.position.set(step*.17,Math.max(0,step)*.148,0)

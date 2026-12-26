@@ -1,4 +1,5 @@
 import { aimTarget, type TapDistance } from './aim'
+import { Puzzle } from './puzzle'
 import { Summit } from './summit'
 import { gust,landingAllowed } from './wind'
 import { Thief } from './thief'
@@ -10,7 +11,7 @@ import { tuning as t } from './tuning'
 import { Eclipse } from './enemies'
 
 export type Controls=ReturnType<Input['read']>
-export type Sound='jump'|'pickup'|'throw'|'place'|'land'|'open'|'close'|'hurt'|'gate'
+export type Sound='jump'|'pickup'|'throw'|'place'|'land'|'open'|'close'|'hurt'|'gate'|'spring'|'melt'|'crystal'
 const point=(x:number,z=0,y=0)=>({x,y,z})
 
 export class Run {
@@ -25,6 +26,10 @@ export class Run {
   complete=false
   stone=0
   summit?:Summit
+  assist=true
+  puzzle?:Puzzle
+  checkpoints:Position[]
+  exit:Position
   wind=0
   thief?:Thief
   secretLit=false
@@ -37,6 +42,9 @@ export class Run {
     if(level.ferry)this.ferry=point(level.ferry.start,level.ferry.z)
     if(level.summit)this.summit=new Summit(this)
     if(level.weather)this.thief=new Thief(level.weather.thief)
+    if(level.puzzle)this.puzzle=new Puzzle(this,level.puzzle)
+    this.checkpoints=level.checkpoints ?? level.stones.map(x=>point(x,0,this.floor(point(x,0,Infinity))))
+    this.exit=level.exitPoint ?? point(level.exit,0,level.lands.at(-1)!.y)
     if(stone>0){
       this.stone=clamp(stone,0,level.stones.length-1)
       this.restart()
@@ -44,14 +52,23 @@ export class Run {
     }
   }
 
+  get canRecall(){
+    return this.light.mode==='ground' && !this.canPick &&
+      this.thief?.state!=='steal' && this.thief?.state!=='flee' &&
+      (!this.summit || this.summit.boss.phase==='idle')
+  }
+
   get canPick(){
     return this.light.mode==='ground' && distance(this.player,this.light.pos)<=t.grab
   }
 
   restart(){
-    const x=this.level.stones[this.stone]
+    const spawn=this.checkpoints[this.stone]
+    const x=spawn.x
+    this.puzzle?.restore(spawn)
+    this.buds=this.level.buds.map(x=>new Bud(x))
     this.summit?.restore()
-    this.player.reset(point(x),this.floor(point(x,0,Infinity)))
+    this.player.reset(spawn,spawn.y)
     this.light.take(this.player)
     this.player.shieldTime=t.invulnerability
     if(this.level.weather){
@@ -73,7 +90,7 @@ export class Run {
   }
 
   floor(pos:Position) {
-    let y=this.summit?.ramp.floor(pos)??-Infinity
+    let y=this.summit?.ramp.floor(pos)??this.puzzle?.floor(pos)??-Infinity
     for(const land of this.level.lands){
       if(land.y>pos.y+.1) continue
       const over=land.stone ? distance(pos,land)<=land.w/2 :
@@ -86,6 +103,8 @@ export class Run {
   }
 
   land(p:Position) {
+    const socket=this.puzzle?.targets.find(s=>distance(p,s)<t.socketRadius)
+    if(socket)return {...socket}
     const aimed=this.summit?.aim(p.x,p.z)
     if(aimed)return aimed
     // Forgive near misses on small stones. The preview uses this same landing.
@@ -111,7 +130,9 @@ export class Run {
       this.summit.update(dt)
       return
     }
-    if(p.update(dt,input,q=>{
+    const motion=this.puzzle?.motion(dt,input)??input
+    if(p.update(dt,motion,q=>{
+      this.puzzle?.block()
       this.summit?.ram.block(p)
       return this.floor(q)
     }))this.sound('jump')
@@ -122,10 +143,10 @@ export class Run {
     }
     this.wind=level.weather?gust(this.time,p.x,level.weather):0
     const boss=this.summit?.boss
-    const locked=boss && boss.phase!=='idle'
+    const locked=(boss && boss.phase!=='idle') || this.puzzle?.interact(input,tapDistance)
     const event=light.update(dt,p,locked?{...input,light:false,release:false,tap:undefined}:input,
       this.wind,q=>this.land(q),(power,direct)=>direct && !tapDistance ? undefined :
-        aimTarget(this,input,power,direct?tapDistance:undefined))
+        aimTarget(this,input,power,direct?tapDistance:undefined),this.canRecall)
     if(event==='throw' && level.weather){
       this.secretLit=light.power>=.995 && p.x<=level.weather.secretFrom+.25 && this.wind>=t.drift-.01
     }
@@ -136,26 +157,31 @@ export class Run {
         this.ferry.x=Math.min(level.ferry!.end,this.ferry.x+t.ferrySpeed*dt)
         Object.assign(light.pos,this.ferry)
       }
-      if(!this.summit && event==='land' && distance(light.pos,level.secret)<.01 &&
+      if(!this.summit && !this.puzzle && event==='land' && distance(light.pos,level.secret)<.01 &&
         (!level.weather || this.secretLit))this.revealed=true
     }
     for(const b of this.buds) {
       const sound=b.update(dt,light)
       if(sound)this.sound(sound)
     }
+    this.puzzle?.update(dt)
     this.summit?.update(dt)
     if(this.eclipse.update(dt,p,light,event==='land'))this.hit()
-    if(this.revealed && !this.flower && distance(p,level.flower)<.82) {
+    if(this.revealed && !this.flower && distance(p,level.flower)<.82 && Math.abs(p.y-level.flower.y)<.85) {
       this.flower=true
       this.sound('pickup')
     }
     if(p.grounded && light.mode==='held' && (!this.thief || this.thief.state==='gone' || p.x<this.thief.start)){
-      const index=level.stones.findIndex(x=>Math.abs(x-p.x)<.65 && Math.abs(p.z)<.95)
+      // New routes award stones on crossing the marker's lane, even
+      // when a detour or a delayed recall brought the player in from a side.
+      const index=this.puzzle
+        ? this.checkpoints.reduce((i,q,j)=>p.x>=q.x-.49 && Math.abs(p.y-q.y)<.25 ? j : i,-1)
+        : level.stones.findIndex(x=>Math.abs(x-p.x)<.65 && Math.abs(p.z)<.95)
       if(index>this.stone && (!this.summit || index<3)){
         this.stone=index
         this.checkpoint()
       }
-      if(!this.summit && distance(p,point(level.exit))<.9)this.complete=true
+      if(!this.summit && !this.puzzle?.map.heart && distance(p,this.exit)<.9)this.complete=true
     }
   }
 }

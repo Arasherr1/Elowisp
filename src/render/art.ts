@@ -39,11 +39,20 @@ float pattern() {
 }`
 
 export function dispose(root: T.Object3D) {
+  const resources = new Set<T.BufferGeometry|T.Material|T.Texture>()
   root.traverse(obj => {
+    if (obj instanceof T.InstancedMesh) obj.dispose()
     if (obj instanceof T.Mesh || obj instanceof T.Points || obj instanceof T.Line) {
-      obj.geometry.dispose()
+      resources.add(obj.geometry)
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
-      mats.forEach(mat => mat.dispose())
+      for(const mat of mats) {
+        if(resources.has(mat))continue
+        resources.add(mat)
+        for(const prop of Object.values(mat)) if(prop instanceof T.Texture)resources.add(prop)
+        if(mat instanceof T.ShaderMaterial)for(const uniform of Object.values(mat.uniforms))
+          if(uniform.value instanceof T.Texture)resources.add(uniform.value)
+      }
     }
   })
+  resources.forEach(resource=>resource.dispose())
 }

@@ -55,7 +55,9 @@ export function magic() {
     vec2 q=abs(p);
     float star=sqrt(q.x)+sqrt(q.y);
     vec4 highlight=valid?vec4(1.,1.,.94,1.):vec4(1.,.32,.33,1.);
-    if(locked && star<.72) gl_FragColor=vec4(1.,.99,.77,1.);
+    if(!valid && abs(q.x-q.y)<.145 && max(q.x,q.y)<.5) gl_FragColor=vec4(1.,.96,.96,1.);
+    else if(!valid && r<.79) gl_FragColor=vec4(.37,.05,.09,.96);
+    else if(locked && star<.72) gl_FragColor=vec4(1.,.99,.77,1.);
     else if(locked && star<.87) gl_FragColor=vec4(.93,.51,.08,1.);
     else if(r>.94 || (r>.68 && r<.78)) gl_FragColor=vec4(.15,.15,.24,1.);
     else if(r>=.78 || (!locked && r<.24)) gl_FragColor=highlight;

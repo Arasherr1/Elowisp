@@ -6,7 +6,7 @@ import { tuning as t } from '../src/game/tuning'
 it('opens only the earned gates and only after landing',()=>{
   const p=homePlayer(), data=fresh()
   expect(interaction(p,data).gate).toBe(-1)
-  for(const unlocked of [1,2,3,4]){
+  for(const unlocked of [1,2,3,4,5,6,7,8]){
     data.unlockedLevel=unlocked
     gates.forEach((gate,i)=>{
       p.reset(gate)
@@ -44,7 +44,7 @@ it('moves one flower without duplicating it or undoing permanent awakenings',()=
   expect(data.awakened).toEqual([mushroom.id,leaf.id])
 })
 
-it.each(spots.slice(2))('allows safe crossings and blocks unsafe removal at $id',spot=>{
+it.each(spots.filter(s=>s.id.startsWith('leaf-')))('allows safe crossings and blocks unsafe removal at $id',spot=>{
   const p=homePlayer(), data=fresh()
   data.flowers.push('meadow-1')
   const side=Math.sign(spot.x)
@@ -93,4 +93,26 @@ it.each(spots.slice(0,2))('reaches a secret ledge by springing from $id',spot=>{
   }
   expect(p.grounded).toBe(true)
   expect(p.y).toBe(0)
+})
+
+it('connects both wings by ground and allows a bloom in each new clearing',()=>{
+  const p=homePlayer(),data=fresh()
+  data.unlockedLevel=8
+  for(const side of [-1,1]){
+    for(let x=4;x<15;x+=.04){
+      p.reset({x:x*side,z:1.54})
+      expect(homeSurface(p,data)).toBe(0)
+    }
+  }
+  for(const spot of spots.slice(4)){
+    p.reset(spot)
+    data.flowers.push('meadow-'+(data.flowers.length+1))
+    expect(homeSurface(p,data)).toBe(0)
+    expect(plant(p,data)).toBe(true)
+    expect(active(data,spot.id)).toBe(true)
+  }
+  for(const gate of gates){
+    p.reset(gate)
+    expect(homeSurface(p,data)).toBe(0)
+  }
 })

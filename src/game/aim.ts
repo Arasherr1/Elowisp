@@ -4,7 +4,8 @@ import { tuning as t } from './tuning'
 import { landingAllowed } from './wind'
 
 // The two short hops between wind puzzles are footholds, not the next light sockets.
-function targets({level, ferry, summit}:Run):Position[] {
+function targets({level, ferry, summit, puzzle}:Run):Position[] {
+  if(puzzle)return puzzle.targets
   const points:Position[]=level.lands.filter(l=>l.stone && !l.foothold)
   if(ferry)points.push(ferry)
   if(summit){
@@ -21,6 +22,7 @@ export type TapDistance=(target:Position)=>number
 // Measure the required throw *before* wind drift, then apply the puzzle's
 // release conditions. Unassisted throws still use the full analogue range.
 export function aimTarget(run:Run,input:Pick<Controls,'aimX'|'aimZ'>,power:number,tapDistance?:TapDistance) {
+  if(!tapDistance && !run.assist)return
   const {level,player,wind}=run
   const manual=!!(input.aimX || input.aimZ)
   let best:Position|undefined, score=Infinity

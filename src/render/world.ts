@@ -1,3 +1,6 @@
+import { puzzles } from './puzzles'
+import type { Detail } from './quality'
+import { traces } from './traces'
 import { aimTarget } from '../game/aim'
 import { summitView } from './summit'
 import { windFX } from './wind'
@@ -28,14 +31,18 @@ export function blossom(){
   return batch([...petals,oval(0,.58,.08,.155,.155,.12,0xfff29e),oval(0,.22,0,.036,.26,.031,0x407c54)])
 }
 
-export function world(run:Run){
+export function world(run:Run,detail:Detail=2){
   const scene=new T.Scene()
   scene.background=new T.Color(0xcbe9fc)
   const actor=wisp(), spell=magic(), flower=blossom()
   const {level}=run
+  const effects=traces(run)
+  scene.add(effects.root)
   actor.scale.setScalar(1.18)
   const weather=level.weather?windFX(level.weather.thief):undefined
   if(weather)scene.add(weather.root)
+  const puzzle=run.puzzle?puzzles(run):undefined
+  if(puzzle)scene.add(puzzle.root)
   const peak=run.summit?summitView(run.summit):undefined
   if(peak)scene.add(peak.root)
   const pads=run.buds.map(()=>lily())
@@ -48,8 +55,10 @@ export function world(run:Run){
   ferry.scale.setScalar(.85)
   if(run.ferry)scene.add(ferry)
   const entry=gate(.68), exit=gate()
-  entry.position.set(-1,0,-1)
-  exit.position.set(level.exit,level.lands.at(-1)!.y,-.28)
+  entry.position.set(-1.56,0,-1.49)
+  exit.position.copy(run.exit)
+  exit.position.z-=.28
+  exit.visible=!level.puzzle?.heart
   const conceal=leaf(2.1)
   conceal.scale.setScalar(1.29)
   conceal.rotation.x=.67
@@ -64,19 +73,21 @@ export function world(run:Run){
   const shadow=oval(0,.022,0,4,.014,2,0x393651)
   shadow.material.transparent=true
   shadow.material.opacity=.37
-  const stones=[...new Set(level.stones)].map(x=>{
+  const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(p=>{
     const ring=new T.Mesh(new T.RingGeometry(.43,.52,8),new T.MeshBasicMaterial({color:0xfff1aa}))
     ring.rotation.x=-Math.PI/2
-    ring.position.set(x,run.floor({x,y:Infinity,z:0})+.043,0)
+    ring.position.set(p.x,p.y+.043,p.z)
     return ring
   })
   const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},crawler)
-  scene.add(meadow(level.lands),actor,spell.root,flower,conceal,entry,exit,shade,shadow,
+  scene.add(meadow(level.lands,level.number,detail),actor,spell.root,flower,conceal,entry,exit,shade,shadow,
     ...pads.map(p=>p.root),...crawlers,...stones)
 
-  function update(walking:boolean){
+  function update(walking:boolean,reduced=false){
+    effects.update(reduced)
     const {player:p,light,eclipse,time}=run
-    peak?.update(time)
+    puzzle?.update()
+    peak?.update(time,reduced)
     breeze.gust.value=run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
     animate(actor,p,time,walking,light)
@@ -86,13 +97,16 @@ export function world(run:Run){
     hint.visible=!!next
     if(next){
       const pulse=time/1.6%1
-      hint.position.set(next.x,next.y+.036,next.z)
+      hint.position.set(next.x,next.y+(run.puzzle?.map.springs?.includes(next)?.74:puzzle?.185:.036),next.z)
       hint.scale.setScalar(.78+.61*pulse)
       hint.material.opacity=.91*Math.sin(Math.PI*pulse)
     }
     pads.forEach((pad,i)=>pad.update(run.buds[i],time))
-    if(run.ferry)ferry.position.set(run.ferry.x,0,run.ferry.z)
-    conceal.visible=!peak
+    if(run.ferry){
+      ferry.position.set(run.ferry.x,reduced?0:.029*Math.sin(time*3),run.ferry.z)
+      ferry.rotation.z=reduced?0:.041*Math.sin(time*2.3)
+    }
+    conceal.visible=!peak&&!puzzle
     conceal.rotation.x=run.revealed?.02:.67
     conceal.position.y=run.revealed?-.12:.72
     flower.visible=run.revealed&&!run.flower

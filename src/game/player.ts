@@ -13,6 +13,7 @@ export class Player {
   grounded=true
   facing:Point={x:1,z:0}
   shieldTime=0
+  private pressure=0
   private grace=0
   private buffer=0
 
@@ -23,7 +24,7 @@ export class Player {
     this.y=y
     this.z=p.z
     this.grounded=true
-    this.vy=this.buffer=this.grace=this.shieldTime=0
+    this.pressure=this.vy=this.buffer=this.grace=this.shieldTime=0
     this.facing={x:1,z:0}
   }
 
@@ -40,9 +41,13 @@ export class Player {
     const jumping=this.grace>0 && this.buffer>0
     if(jumping)this.jump()
     const speed=Math.hypot(input.x,input.z)
+    // Soften thumb adjustments without adding coast on a ledge or delaying a jump.
+    this.pressure=speed<.05 || speed>.99?Math.min(speed,1):
+      this.pressure+(speed-this.pressure)*(1-Math.exp(-dt*28))
     if(speed>.05){
-      this.facing={x:input.x/speed,z:input.z/speed}
-      const step=Math.min(speed,1)*t.speed*dt
+      this.facing.x=input.x/speed
+      this.facing.z=input.z/speed
+      const step=this.pressure*t.speed*dt
       this.x+=this.facing.x*step
       this.z+=this.facing.z*step
     }

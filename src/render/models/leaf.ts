@@ -2,7 +2,7 @@ import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshBa
 
 /** A cupped, pleated woodland leaf, centered where the stem meets its blade.
  * Positive Z is the near edge. Brightness only affects pigment. */
-export function leaf(brightness = 1, seed = 1): Mesh {
+export function leaf(brightness = 1, seed = 1, distant = false): Mesh {
   let state = seed >>> 0
   function random() {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0
@@ -25,8 +25,8 @@ export function leaf(brightness = 1, seed = 1): Mesh {
   const lobes = 9
   // Narrow ridges on either side of a central rib give each lobe a
   // long triangular shadow that tapers out before it reaches the rim.
-  const ribs = [0, .1, .23, .33, .435, .504, .61, .73, .85, .93]
-  const rings = [0, .08, .24, .49, .65, .79, .93, 1]
+  const ribs = distant ? [0,.19,.38,.52,.76,.91] : [0, .1, .23, .33, .435, .504, .61, .73, .85, .93]
+  const rings = distant ? [0,.32,.74,1] : [0, .08, .24, .49, .65, .79, .93, 1]
   const phase = random() * .55
   const shape = Array.from({ length: lobes }, () => ({
     length: .94 + random() * .105,
@@ -56,10 +56,10 @@ export function leaf(brightness = 1, seed = 1): Mesh {
     const lobe = shape[Math.floor(i / ribs.length)]
     const stripe = i % ribs.length
     for (let j = 0; j < rings.length - 1; j++) {
-      const rimLight = a[j].z > .43 && (stripe < 4 || stripe > 7) && j >= 3
-      const rib = stripe === 4 && j < (lobe.gloss > .45 ? 6 : 3)
+      const rimLight = a[j].z > .43 && (stripe < 4 || stripe > 7) && (distant || j >= 3)
+      const rib = stripe === (distant ? 2 : 4) && j < (lobe.gloss > .45 ? 6 : 3)
       // Fold shadows narrow towards the outside and pool at the stalk.
-      const shadow = stripe >= 5 && stripe <= 8 && j < (stripe===8 ? 3 : stripe===7 ? 4 : 5)
+      const shadow = distant ? stripe===3 : stripe >= 5 && stripe <= 8 && j < (stripe===8 ? 3 : stripe===7 ? 4 : 5)
       const base = shadow || j === 0 ? 0 : rib ? 2 : 1
       const tone = base + Number(rimLight)
       if (j === rings.length - 2) {
@@ -71,7 +71,7 @@ export function leaf(brightness = 1, seed = 1): Mesh {
         facet(a[j], tooth, a[j+1], random()<.27 ? 0 : tone)
       } else facet(a[j], b[j + 1], a[j + 1], tone)
       // Tiny irregular flecks sit just above the surface, mostly near the rim.
-      if (j >= 2) {
+      if (!distant && j >= 2) {
         const p = a[j].clone().lerp(b[j + 1], random())
         p.y += .012
         const size = .009 + .014 * random()

@@ -12,5 +12,8 @@ export const tuning = {
   thiefSpeed:2.45, windPeriod:4, gustDuration:2, drift:2,
   dangerWarning:2, crawl:1.5, stun:3, invulnerability:1, budRadius:.9, ferrySpeed:1.42,
   ledge:1.85, spring:4.9,
+  recallHold:.7, socketRadius:.78, prismReach:1.26, mirrorTap:36,
+  bridgeWidth:2.08, grow:.58, vineTime:7.5, afterglow:3.35, warning:1.1,
+  defrost:1.12, refreeze:2.65, slide:.29, capHeight:4.6, heartTime:1.7,
   follow: 6, homeSpawn: {x: .883, z: 1.24}
 }

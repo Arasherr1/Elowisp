@@ -1,9 +1,11 @@
 import type { Sound } from './run'
+import { settings, setSettings } from './settings'
 
 type Scene = 'night'|'sun'|'cloud'
+type Cue = Sound|'checkpoint'|'landing'|'spring'|'crystal'|'melt'|'complete'|'awakening'
 // Frequency, duration, peak gain, optional pitch destination and delay.
 type Note = [number, number, number, number?, number?]
-const cues: Record<Sound, Note[]> = {
+const cues: Record<Cue, Note[]> = {
   jump:   [[255,.23,.16,635]],
   pickup: [[659,.31,.13],[988,.44,.09,988,.085]],
   throw:  [[460,.36,.11,1175],[923,.24,.04,1450,.05]],
@@ -12,11 +14,32 @@ const cues: Record<Sound, Note[]> = {
   open:   [[494,.34,.07],[740,.43,.07,740,.06],[1175,.52,.05,1175,.13]],
   close:  [[740,.3,.07,587],[494,.32,.07,392,.09]],
   hurt:   [[220,.44,.17,70],[207,.35,.12,55,.04]],
-  gate:   [[294,1.6,.13],[440,1.7,.12,440,.12],[659,1.8,.11,659,.24],[988,2,.07,988,.4]]
+  gate:   [[294,1.6,.13],[440,1.7,.12,440,.12],[659,1.8,.11,659,.24],[988,2,.07,988,.4]],
+  checkpoint: [[440,.44,.12],[880,.8,.08,880,.1],[1319,.58,.04,1319,.12]],
+  landing: [[132,.12,.11,60],[250,.082,.048,120,.018]],
+  spring: [[136,.32,.13,718],[264,.38,.09,1180,.04],[1480,.19,.052,1319,.25]],
+  crystal: [[988,1.28,.085],[1481,1.4,.063,1481,.042],[2473,.85,.04,2473,.13]],
+  melt: [[1600,.48,.049,392],[510,.32,.077,960,.19],[428,.34,.063,658,.28]],
+  complete: [[330,1.5,.1],[494,1.35,.08,494,.16],[587,1.5,.11,587,.28],[880,2.2,.09,880,.51]],
+  awakening: [[196,3,.09],[294,2.7,.085,294,.21],[440,2.3,.085,440,.45],[523,2.2,.08,523,.59],[784,2.4,.063,784,.84]],
 }
 
-function note(ctx:AudioContext, when:number, [hz,length,volume,end=hz,delay=0]:Note,
+// One colour of wind and one short musical phrase per part of the forest.
+// The longer notes overlap so transitions can ring out naturally.
+const palettes = [
+  {air:480, noise:.036, step:1.32, roots:[147,110,131,98], notes:[587,0,880,0,0,659,0,0]},
+  {air:1120,noise:.063, step:.94, roots:[196,165,147,220], notes:[392,587,0,494,659,0,440,0]},
+  {air:610, noise:.046, step:1, roots:[147,165,220,196], notes:[587,0,880,0,740,660,0,0]},
+  {air:420, noise:.038, step:1.16, roots:[131,165,110,147], notes:[392,329,0,0,440,0,523,392]},
+  {air:720, noise:.026, step:1.06, roots:[123,147,165,110], notes:[740,0,0,988,0,1175,0,440]},
+  {air:275, noise:.019, step:1.42, roots:[98,110,123,147], notes:[0,392,0,0,0,494,0,659]},
+  {air:1620,noise:.024, step:1.24, roots:[110,123,92,147], notes:[0,0,659,0,988,0,0,740]},
+  {air:590, noise:.04, step:.86, roots:[131,196,165,175], notes:[392,523,659,0,494,740,587,0]},
+]
+
+function note(bus:GainNode, when:number, [hz,length,volume,end=hz,delay=0]:Note,
               attack=.008, shape:OscillatorType='sine') {
+  const ctx=bus.context
   const osc=ctx.createOscillator(), amp=ctx.createGain()
   const start=when+delay
   osc.type=shape
@@ -25,41 +48,85 @@ function note(ctx:AudioContext, when:number, [hz,length,volume,end=hz,delay=0]:N
   amp.gain.setValueAtTime(0,start)
   amp.gain.linearRampToValueAtTime(volume,start+attack)
   amp.gain.exponentialRampToValueAtTime(.0001,start+length)
-  osc.connect(amp).connect(ctx.destination)
+  osc.connect(amp).connect(bus)
   osc.start(start)
   osc.stop(start+length)
 }
 
-// A single looping band of rustling leaves. Its colour changes with the weather.
-function breeze(ctx:AudioContext) {
+function mixer(ctx:AudioContext) {
+  const master=ctx.createGain(),music=ctx.createGain(),sfx=ctx.createGain()
+  master.gain.value=settings.muted ? 0 : settings.master/100
+  music.gain.value=settings.music/100
+  sfx.gain.value=settings.sfx/100
+  music.connect(master)
+  sfx.connect(master)
+  master.connect(ctx.destination)
+
+  // Reuse a single wind source. Crossfade its colour and intensity as the weather changes.
   const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
   const samples=buffer.getChannelData(0)
   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
-  const noise=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain()
+  const noise=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), wind=ctx.createGain()
   filter.type='bandpass'
   filter.Q.value=1.8
   filter.frequency.value=500
-  gain.gain.value=.036
+  wind.gain.value=0
   noise.buffer=buffer
   noise.loop=true
-  noise.connect(filter).connect(gain).connect(ctx.destination)
+  noise.connect(filter).connect(wind).connect(sfx)
   noise.start()
-  return filter.frequency
+  return {master,music,sfx,wind:wind.gain,air:filter.frequency}
+}
+
+function wildlife(sfx:GainNode, level:number, beat:number, at:number){
+  switch(level){
+    case 1: // River bubbles and an occasional answering bird.
+      note(sfx,at,[356+Math.random()*148,.15,.018,840,Math.random()*.49])
+      if(beat===2 || beat===7){
+        note(sfx,at,[1280,.19,.029,2180,.08],.04)
+        note(sfx,at,[1850,.24,.025,1160,.2],.025)
+      }
+      break
+    case 3: // A distant call through the dusk.
+      if(beat===2){
+        note(sfx,at,[396,.7,.042,304],.16)
+        note(sfx,at,[347,.8,.032,289,.54],.14)
+      }
+      break
+    case 4: // Short insect trills in alternating clusters.
+      if(beat%3===0)for(let j=0;j<4;j++)note(sfx,at,[3580,.065,.013,3810,.09*j],.018)
+      break
+    case 5: // Droplet followed by two softer reflections in the cave.
+      if(beat%3===1){
+        for(let j=0;j<3;j++)note(sfx,at,[536,.32,.066*.45**j,1032,.28*j])
+        note(sfx,at,[268,2.45,.049,269,.12],.18)
+      }
+      break
+    case 6: // Two thin harmonics like shifting ice.
+      if(beat%2===1){
+        note(sfx,at,[1460,.48,.018,1090])
+        note(sfx,at,[2412,.58,.011,2170,.044])
+      }
+      break
+    case 7:
+      if(beat%2===0)note(sfx,at,[785,1.9,.021,789,.33],.25)
+  }
 }
 
 export class Soundscape {
   private context?:AudioContext
-  private rustle?:AudioParam
-  private on=true
+  private buses?:ReturnType<typeof mixer>
   private paused=false
   private scene?:Scene
+  private level=0
   private next=0
   private beat=0
+  private gust=0
 
-  get enabled(){ return this.on }
+  get enabled(){ return !settings.muted }
   set enabled(value:boolean){
-    this.on=value
-    this.sync()
+    setSettings({muted:!value})
+    this.applySettings()
   }
 
   unlock(){
@@ -67,12 +134,20 @@ export class Soundscape {
     if(!this.context && typeof AudioContext!=='undefined'){
       try {
         this.context=new AudioContext()
-        this.rustle=breeze(this.context)
+        this.buses=mixer(this.context)
       } catch {
         // Browsers without audio output can still play the game.
         return
       }
     }
+    this.sync()
+  }
+
+  applySettings(){
+    const ctx=this.context, buses=this.buses
+    if(!ctx || !buses)return
+    for(const id of ['master','music','sfx'] as const)
+      buses[id].gain.setTargetAtTime(settings[id]/100,ctx.currentTime,.025)
     this.sync()
   }
 
@@ -84,47 +159,55 @@ export class Soundscape {
   private sync(){
     const ctx=this.context
     if(!ctx || ctx.state==='closed')return
-    const change=this.paused || !this.on ? ctx.suspend() : ctx.resume()
+    const change=this.paused || !this.enabled ? ctx.suspend() : ctx.resume()
     void change.catch(()=>{}) // A later gesture can resume an interrupted context.
   }
 
-  play(event:Sound){
-    const ctx=this.context
-    if(!ctx || !this.on || this.paused)return
-    for(const cue of cues[event])note(ctx,ctx.currentTime,cue)
+  play(event:Cue){
+    if(!this.context || !this.buses || !this.enabled || this.paused)return
+    for(const cue of cues[event])note(this.buses.sfx,this.context.currentTime,cue)
   }
 
-  update(scene:Scene){
-    const ctx=this.context
-    if(!ctx || !this.on || this.paused || ctx.state!=='running')return
+  update(scene:Scene,levelNumber=0,gust=0){
+    const ctx=this.context, buses=this.buses
+    if(!ctx || !buses || !this.enabled || this.paused || ctx.state!=='running')return
     const now=ctx.currentTime
-    if(scene!==this.scene){
+    const level=scene==='night'?0:(levelNumber||1)
+    const palette=palettes[level]??palettes[0]
+    const changed=scene!==this.scene || level!==this.level
+    if(changed){
       this.scene=scene
+      this.level=level
       this.beat=0
       this.next=now
-      this.rustle?.setTargetAtTime({night:480,sun:1020,cloud:265}[scene],now,.45)
     }
-
-    // Schedule against audio time with short lookahead. No timer survives a pause,
-    // and a slow frame never plays back a backlog of missed notes.
+    // The wind meadow rises and falls with the grass, even between musical beats.
+    const strength=level===2?Math.min(1,Math.abs(gust)/2):0
+    if(changed || Math.abs(strength-this.gust)>.07){
+      this.gust=strength
+      buses.air.setTargetAtTime(scene==='cloud'?265:palette.air+strength*1050,now,.28)
+      buses.wind.setTargetAtTime(palette.noise+strength*.084,now,.16)
+    }
+    // Audio time freezes with the context. Never replay a backlog after a slow frame.
     if(this.next>now+.09)return
     const at=Math.max(now,this.next)
     const i=this.beat++ % 8
     if(scene==='cloud'){
       const bass=i%4===3 ? 110 : 147
-      note(ctx,at,[bass,.39,.095,76],.022,'triangle')
-      note(ctx,at,[196,.22,.053,123,.17],.015)
+      note(buses.music,at,[bass,.39,.095,76],.022,'triangle')
+      note(buses.music,at,[196,.22,.053,123,.17],.015)
       this.next=at+.72
     } else {
-      const sun=scene==='sun'
-      const pitch=(sun ? [392,587,0,494,659,0,440,0] : [587,0,880,0,0,659,0,0])[i]
-      if(pitch)note(ctx,at,[pitch,2.2,.041],.08)
+      const pitch=palette.notes[i]
+      if(pitch)note(buses.music,at,[pitch,2.2,.041],.08)
       if(i%2===0){
-        const root=(sun ? [196,165,147,220] : [147,110,131,98])[i/2]
-        note(ctx,at,[root,4,.042],.65,'triangle')
-        note(ctx,at,[root*1.5,4,.029,root*1.51],.72)
+        const root=palette.roots[i/2]
+        note(buses.music,at,[root,4,level===7?.067:.042],.65,'triangle')
+        note(buses.music,at,[root*1.5,4,.029,root*1.51],.72)
+        if(level===7)note(buses.music,at,[root*2,2.6,.04],.42)
       }
-      this.next=at+(sun ? .94 : 1.32)
+      wildlife(buses.sfx,level,i,at)
+      this.next=at+palette.step
     }
   }
 }

@@ -45,3 +45,43 @@ Interpreted the two white shapes as a lower walking spirit and an eyed floating 
 Both TypeScript targets, all 52 tests, the Vite build and Wrangler dry run passed. Ran the mobile menu, movement and new touch scripts. Verified direct taps on each half, dragging away and back, thumb jitter, overcharging, flight and landing. Checked 360 × 640 views of the opening, title, awakened home and all three meadows. The opening used 10 draws and 121,867 triangles. The awakened forest used 27 draws and 134,595 triangles.
 
 Published the update to the existing [Worker](https://elowisp.arasher1200.workers.dev/) with its original D1 binding and no database migrations. All nine assets matched the build (628,235 bytes). Unauthenticated save access returned 401. Public captures at 0 and 4.2 seconds matched local captures byte for byte. Verified skipping the opening, moving through the gate, the transparent joystick, tapping the stone, flight, landing and opening lilies on the published client with an isolated mock save. Physical phone performance remains unmeasured. Vite still reports its advisory for the Three.js chunk.
+
+## Seven levels · A · Baseline
+
+Started from a0a223a after PR #4 merged, including the separate companion and tap controls. Read the design and repository guidelines, inspected all references and the running scenes at 360 × 640. Archived the [pre-upgrade captures](docs/baseline). River, Wind and Moth share the same sky, tree shapes and river. The forest has little geometry headroom. Level arrays, four flower sites, numeric lane checkpoints, a shared outdoor renderer and three sound modes constrain expansion.
+
+Clean npm ci, typecheck, 52 tests, build, touch, menu, dry run and release verification passed. Rechecked frame 0 byte for byte against the baseline. All 9 public files matched (628,235 bytes). On Chromium SwiftShader the opening measured 10 draws / 121,867 triangles, complete home 27 / 134,595, River 20 / 84,529, Wind 19 / 91,857, Moth 17 / 89,614. A 20 interval River sample gave a median 133.3 ms between browser callbacks on the software renderer. No physical phone was measured. Next, recover geometry headroom and build the biome library.
+
+## B · Rendering foundations
+
+Frame-zero comparison against the reference and baseline preserved the opening composition. Replaced distant cylindrical bark strokes with tapered strips, simplified fronds and introduced a cheaper distant leaf and grass detail tiers. The opening now costs 76,027 triangles at 10 draws. Added time-windowed automatic detail selection and proper shared resource and instance disposal. Typecheck, 54 tests, build and portrait check passed. Next, biome artwork and interaction feedback.
+
+## C · Original worlds
+
+Integrated the shared deterministic biome renderer. Compared the same River bank, Wind stones and Moth encounter side by side against the earlier release. Willow boughs, shoreline reflections, windmills and ochre flowers, fluted rock and evening light now differentiate the routes. Added light and landing trails, clearer invalid throws, contact and warning cues, broken stone seams and character follow-through. The existing routes and hidden flowers remain intact. Typecheck, 54 tests and build passed. River used 29 calls and 42,947 triangles and Wind used 33 calls and 51,263 triangles at the baseline checkpoints on Chromium. Next, adapt the controls, hints, soundscape and camera.
+
+## D · Touch, guidance and audio
+
+Added persistent control size, opacity, joystick sensitivity and mirroring, audio buses, mute, graphics and motion options. Added pressure smoothing, look-back framing, a charge ring, recall, wind strength, landing and checkpoint sounds, optional progressive hints and shared support for positioned interactions. Only the active scene is held. Typecheck, 58 tests, production build, phone captures, touch and settings scripts passed. Inspected Audio, Controls, Display and River at phone size. Next, instantiate four routes and their interactive artwork, and extend completion.
+
+## E · Seven routes
+
+Added a shared, ordered catalog and elevated checkpoints. Glowing Forest uses spring caps and light-grown walkways, Crystal Cave uses turning mirrors and a side vault, Frozen Forest thaws barriers and times crossings, and Tree of Life binds three roots to a heart and a skippable awakening. Progress is recorded before the ending plays. Reviewed seven playable checkpoints and the Tree sequence from the new capture script. Each of the four new routes has input-driven completion, secret and recovery coverage. Typecheck, 73 tests and build passed. A menu script run during a Vite reload was interrupted and is due a clean repeat during integration. Next, extend the home forest and compatibility layer.
+
+## F · Home forest
+
+Added two curved side paths leading to separate mushroom, quartz, winter and amber glades. Seven distinct lintels share one brightness-controlled gate mesh. A compact compass opens a seven-gate atlas with locks, completion and secret markers. The earlier ledges and optional leaf bridges still work. Three lantern plantings join the original four sites. Plant changes now rebuild the flower patch and recolor living mushrooms in place. Typecheck, 74 tests and build passed. Checked both wings, the full forest (38 draws / 103,306 triangles), and the original reference angle (10 / 76,027). Leaf edges and actor spacing differ slightly from the reference. Next, test mixed-version saves.
+
+## G · Save compatibility
+
+The Worker and game validate the same catalog. Old requests see only the original gates, stones and sites. The new client sends X-Elowisp-Catalog 7, imports queued v1 progress into a separate local cache, validates it before use and leaves the old cache intact. The D1 payload stays v1 and requires no DDL or backfill. Tests exercise races during hydration, hidden planting collisions, token recovery, migration and completion before skipping the ending. Local Wrangler API test passed with isolated players. Typecheck, 84 tests, build and Crystal Cave mobile check passed. The browser gate tour with mocked accounts also passed. Next, measure GPU submissions, heap and layout behaviour on the integrated build.
+
+## H · Profiling and resource use
+
+Measured the fully planted forest in Chromium SwiftShader. At the initial 13,500 grass instances the observed median was 880.5 ms over seven intervals under variable cloud load. Batched 36 blades per forest clump and eight on level banks. Removed duplicate scene construction in debug startup. The repeat sample had a median 81.7 ms and p95 343.2 ms over 31 intervals. These brief software runs are sensitive to machine load. They do not establish a mobile frame rate or isolate the effect of any single change. Low and high restored forest modes used 63,503 and 103,306 triangles in the tier test. Two complete tours showed stable live geometry and texture counts and 8.35 / 8.62 MiB of JS heap after collection. See [browser diagnostics](docs/performance.md). Typecheck, 84 tests, production build, responsive checks and phone comparisons passed. Next, review the gallery and verify the release.
+
+## I · Release verification
+
+Reviewed the [32 image gallery](docs/gallery.md) and the original checkpoints side by side. Corrected a paused compass overlap, moved entry arches away from the companion, aligned recall progress to its hold time, fixed the hint that suggested removing power mid-crossing and moved the player toward the heart in the closing shot. Repeated the gallery, verified the transparent joystick, throw and activated lilies on the built Worker, and checked the English interface in portrait. The highest gallery count was 38 calls / 103,306 triangles.
+
+Both TypeScript targets, 85 tests in 21 files, Vite build, Wrangler dry run, D1 API, movement, menu, touch, settings, atlas, profile and asset verification passed locally. The interrupted menu check passed on a fixed Vite snapshot. All nine assets totaled 721,950 bytes. No D1 changes. See [release notes](docs/release.md) for performance, artwork, compatibility and rollback limits. Phone hardware performance, Safari and human completion times still need field measurements.
