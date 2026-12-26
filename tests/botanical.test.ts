@@ -1,3 +1,5 @@
+import { Run } from '../src/game/run'
+import { world } from '../src/render/world'
 import { expect,it } from 'vitest'
 import * as T from 'three'
 import { blossom } from '../src/render/models/blossom'
@@ -70,4 +72,38 @@ it('shares one deterministic nearest-filtered canopy sheet and frees it once',()
   sheets[0].addEventListener('dispose',()=>count++)
   dispose(scene)
   expect(count).toBe(1)
+})
+
+it('keeps the River reveal clear of the trailing scout and releases the water textures',()=>{
+  const run=new Run(river,4)
+  const {scene,update}=world(run,0)
+  const scout=scene.getObjectByName('companion')!
+  const prefs={reducedMotion:false,reducedEffects:false}
+  const distance=()=>Math.abs(scout.getWorldPosition(new T.Vector3()).x-river.flower.x)
+  update(false,prefs)
+  const before=distance()
+  expect(before).toBeLessThan(1)
+  run.revealed=true
+  update(false,prefs)
+  expect(distance()).toBeCloseTo(before)
+  run.time=.6
+  update(false,prefs)
+  expect(distance()).toBeGreaterThan(1.1)
+  expect(run.player.x).toBe(river.stones[4])
+  expect(run.flower).toBe(false)
+  run.flower=true
+  update(false,prefs)
+  run.time+=1
+  update(false,prefs)
+  expect(distance()).toBeCloseTo(before)
+  const released:string[]=[]
+  scene.traverse(obj=>{
+    if(!(obj instanceof T.Mesh) || !(obj.material instanceof T.ShaderMaterial))return
+    const {bed,eddies}=obj.material.uniforms
+    if(!bed || !eddies)return
+    bed.value.addEventListener('dispose',()=>released.push('bed'))
+    eddies.value.addEventListener('dispose',()=>released.push('ripples'))
+  })
+  dispose(scene)
+  expect(released.sort()).toEqual(['bed','ripples'])
 })

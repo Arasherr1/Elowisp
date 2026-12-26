@@ -178,3 +178,11 @@ A shallow band of light and layered mist sits between the trees and the path. Fa
 Shared the portal stone and spill buffers per scene. Added jamb highlights, climbing vines and a restrained approach light for open thresholds. The two faces now blink separately. A short secondary lift follows landing and the scout reacts to discovery. Reused the map flower for the live counter and aligned the controls, guide and HUD. At 320 × 480 with mirrored 88 px buttons, the first review showed little room beneath the character. Lowered the upper row there and compacted the map label.
 
 Typecheck, 237 tests and production build passed. New tests cover the locked threshold and the companion blink. A preliminary 844 × 390 tour with the golden tree in view reached 143,578 triangles. Next are reducing the cost of the forest edges and repeating browser checks.
+
+### Enchanted Nature · 5 · Browser testing and optimisation
+
+Reduced the number of folds in distant leaf clusters, grass and forest edges. With the elder in view at 844 × 390 the sample dropped from 143,578 to 127,091 triangles. The walk across the grove reached 73 calls and 127,398 triangles. In River the trailing scout now makes room for the opening flower. The interaction coordinates and all companion perches stay fixed.
+
+Typecheck, 238 tests in 33 files and build passed. Local Playwright checks passed for the menu, movement, touch, settings, gates, atlas, rotation, living forest, chapters 8–11, the matched gallery, mobile layouts and performance. Chromium covered six portrait sizes, landscape, tablet and desktop. WebKit covered both iPhone orientations on Linux. The profiler initially compared different orbit phases and the release probe expected the new flower counter on both builds. Matched the orbit and accepted the old icon alongside the unchanged count. Both comparisons passed on rerun.
+
+The eleven-stage tours retained matching geometry and texture counts between visits. The three-run median submission rate in local production builds decreased from 6.26 to 5.06 per second on SwiftShader. No physical GPU measurements. Next is publishing the evidence alongside the design notes in the branch.

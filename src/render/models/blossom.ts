@@ -176,6 +176,7 @@ export function blossom(run:Pick<Run,'time'|'flower'|'revealed'|'level'>){
     uniforms.age.value=reduced?0:time
     uniforms.opening.value=reduced?1:Math.min(1,(time-opened)/.54)
     uniforms.scatter.value=flower?Math.min(1,elapsed/.85):0
+    return root.visible ? uniforms.opening.value*(1-uniforms.scatter.value) : 0
   }
   return {root,update}
 }

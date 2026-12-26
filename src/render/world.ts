@@ -116,7 +116,18 @@ export function world(run:Run,detail:Detail=2){
     conceal.visible=!peak&&!puzzle&&!chapter
     conceal.rotation.x=run.revealed?.02:.67
     conceal.position.y=run.revealed?-.12:.72
-    flower.update(reduced)
+    const openingAmount=flower.update(reduced)
+    // A trailing scout can drift across the newly opened petals from the
+    // fourth River stone. Make room as they unfold, then ease back. Chapter
+    // perches always keep their own precise presentation and interaction.
+    if(openingAmount && !chapter){
+      const scout=actor.children[0].position
+      const dx=(level.flower.x-p.x)/actor.scale.x
+      const close=1-T.MathUtils.smoothstep(Math.abs(scout.x-dx),.54,1.1)
+      const sameDepth=1-T.MathUtils.smoothstep(Math.abs(level.flower.z-p.z),1.65,3)
+      const pull=T.MathUtils.smoothstep(Math.abs(dx),.86,1.21)*close*sameDepth
+      scout.x-=Math.sign(dx)*.365*pull*T.MathUtils.smoothstep(openingAmount,0,.51)
+    }
     shade.material.uniforms.opacity.value=eclipse.shade
     shadow.visible=eclipse.warning
     shadow.position.x=p.x+6*(1-eclipse.shade)

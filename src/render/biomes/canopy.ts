@@ -137,7 +137,8 @@ export class Canopy {
       for(const {x,y,z,w,h,tilt,palette:p,slot,phase} of sprays){
         // Bend two rows of leaves around the bough, with the low edge nearer
         // the camera. A separate pivot at the top anchors hanging moss.
-        const cols=quality===0?2:4
+        // Narrow sprays and distant moss only need a central fold.
+        const cols=quality===0 || w<1.1 || slot>=6?2:4
         const start=xyz.length/3
         for(let j=0;j<=2;j++)for(let i=0;i<=cols;i++){
           const u=2*i/cols-1,v=j-1

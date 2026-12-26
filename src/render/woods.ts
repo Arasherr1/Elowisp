@@ -71,9 +71,9 @@ export function woods(data:SaveData,detail=2,explore=false) {
   ]
   leaves.forEach(([x,y,z,w,tilt,angle,brightness],i)=>{
     const p=at(x,y,z), radius=sizeAt(p,w/2)
-    // Preserve the title composition. Small leaves behind the gates can
-    // use the distant pleats once the camera starts to follow the player.
-    const distant=(detail===0 && i>1) || (explore && z<0 && w<120)
+    // Use fewer pleats on small and deeply shaded leaves while exploring.
+    // Preserve all of the hand-framed shapes on the title screen.
+    const distant=(detail===0 && i>1) || (explore && (w<121 || brightness<.56))
     const model=leaf(brightness,9+i,distant)
     model.position.copy(p)
     model.rotation.set(angle,0,-tilt,'ZXY')

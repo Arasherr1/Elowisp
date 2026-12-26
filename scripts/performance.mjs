@@ -5,6 +5,7 @@ import { existsSync,writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 
 const base=new URL(process.argv[2] || 'http://127.0.0.1:5173/')
+assert.ok(['localhost','127.0.0.1','[::1]'].includes(base.hostname))
 const out=process.argv[3] || 'docs/performance.md'
 const browser=await chromium.launch({
   executablePath:process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
@@ -56,7 +57,8 @@ try{
         gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
         qa.ready=performance.now()
       }
-      if(timings.length>=34 || (timings.length>=10 && performance.now()-qa.ready>4500)){
+      // Keep both revisions on an equal sample size even under SwiftShader.
+      if(timings.length>=34){
         manual=true
         watch.disconnect()
         native(now=>{time=now;qa.manual=true})
@@ -87,6 +89,10 @@ try{
   const percentile=p=>samples[Math.ceil(p*samples.length)-1].toFixed(1)
   const tick=()=>page.evaluate(()=>window.__qa.step())
   const visit=(level,stone=0)=>page.evaluate(([level,stone])=>{
+    // Drain the preceding scene's commands outside the measured interval.
+    // Otherwise the orbit warm-up gets billed to the next River submission.
+    const gl=document.querySelector('canvas').getContext('webgl2')
+    gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
     const start=performance.now()
     window.tour(level,stone)
     const created=performance.now()
@@ -123,6 +129,8 @@ try{
     const state=await display('[data-quality='+name+']')
     tiers.push([name,state.detail,...counts(state)])
     check(+state.detail===detail,'Graphics preference '+name)
+    const [draws,tris]=counts(state)
+    check(draws<=100 && tris<=150000,name+' home scene stays within the draw and triangle budgets')
   }
   check(tiers[0][3]<tiers.at(-1)[3],'Low detail reduces rendered triangles')
   const adaptation=await page.evaluate(async()=>{
@@ -163,7 +171,7 @@ try{
     sizes.push([mobile?'Touch':'Desktop',width+'×'+height,dpr,state.width+'×'+state.height,layout.overlay?'Rotate':'Play',pass?'Pass':'Check'])
     if(!pass)errors.push('Layout '+width+' '+JSON.stringify(layout))
   }
-  for(const dimensions of [[360,640,2],[390,844,3],[412,915,3],[430,932,3],[768,1024,2],[900,1200,1,false],[844,390,2]]){
+  for(const dimensions of [[320,480,2],[390,705,2],[360,640,2],[390,844,3],[412,915,3],[430,932,3],[768,1024,2],[900,1200,1,false],[844,390,2]]){
     await resize(...dimensions)
   }
   console.log('Layouts',sizes)
@@ -207,12 +215,20 @@ try{
   await display('[data-toggle=hints]')
   console.log('Hints',cues)
 
-  const names=['Home','River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life']
-  const checkpoints=[0,2,4,4,2,2,4,2]
+  const names=['Home','River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit']
+  const checkpoints=[0,2,4,4,2,2,4,2,1,1,1,2]
+  // The home camera orbits while visiting other scenes. Bringing an extra
+  // mesh into view also uploads a geometry, so match the camera phase across
+  // laps. Each visit takes one 100 ms step. Fill the rest of the orbit at
+  // home with the game still running, before building the next River.
+  const orbitSteps=await page.evaluate(async()=>10*(await import('/src/game/tuning.ts')).tuning.orbit)
   const tours=[],usage=[]
   for(let lap=0;lap<2;lap++){
+    if(lap)await page.evaluate(n=>{
+      for(let i=0;i<n;i++)window.__qa.step()
+    },orbitSteps-names.length)
     const snapshots=[]
-    for(const n of [1,2,3,4,5,6,7,0]){
+    for(const n of [1,2,3,4,5,6,7,8,9,10,11,0]){
       const state=await visit(n,checkpoints[n])
       const memory=JSON.parse(state.memory)
       const [calls,triangles]=counts(state)
@@ -226,6 +242,7 @@ try{
     tours.push(snapshots)
     usage.push(await heap())
   }
+  check(tours[1].at(-1).triangles===tours[0].at(-1).triangles,'Matching home camera geometry on both laps')
   const stable=tours[1].every((row,i)=>row.geometries<=tours[0][i].geometries && row.textures<=tours[0][i].textures)
   check(stable,'No growth in live geometry and texture counts on repeat visits')
   const memoryRows=tours[1].map((r,i)=>[
@@ -256,7 +273,7 @@ try{
     'The automatic quality controller received deterministic samples of 500 ms, 40 ms and 16 ms in sequence. Detail changed from '+adaptation.join(' → ')+'. Functional checks after the native sample use controlled frame steps. The river test drives the character off checkpoint 2 repeatedly using the W key.',
     table(['Check','Result'],checks),
     '## Two scene tours',
-    'The development tour loads the seven stages and returns home twice at high detail. Counts show single views on the second pass. Geometry and texture columns show live Three.js counts for the first and second passes. Build time measures synchronous scene replacement. First submit includes that work and the next frame. GPU presentation is asynchronous.',
+    'The development tour loads the eleven stages and returns home twice at high detail, one complete camera orbit apart. Counts show single views on the second pass. Geometry and texture columns show live Three.js counts for the first and second passes. A one-pixel read before timing drains the previous frame. Build time measures synchronous scene replacement. First submit includes that work and the next frame. GPU presentation is asynchronous.',
     table(['Scene','Stone','Draws','Triangles','Geometries','Textures','Build ms','First submit ms'],memoryRows),
     'Chromium reported '+mb(usage[0])+' MiB and '+mb(usage[1])+' MiB of JS heap after forced collection at the end of each tour. Two snapshots can indicate retention but cannot establish long-term memory stability or physical GPU memory use.',
     errors.length?'Open findings\n\n'+errors.map(e=>'- '+e).join('\n'):'All scripted checks passed.'
