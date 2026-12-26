@@ -4,10 +4,13 @@ export class Hints {
   private elapsed=0
   private misses=0
   private stone=-1
+  private context=''
+  private age=0
 
   update(dt:number,stone:number){
     if(this.stone!==stone){
       this.elapsed=this.misses=0
+      this.context=''
       this.stone=stone
     }
     this.elapsed+=dt
@@ -15,6 +18,35 @@ export class Hints {
   }
 
   missed(){this.misses++}
+
+  // Repeating the same suggestion each frame must not restart its timeout.
+  suggest(text:string,dt:number){
+    if(text!==this.context){
+      this.context=text
+      this.age=0
+    }
+    this.age=Math.min(5,this.age+dt)
+    return this.age<5?text:''
+  }
+
+  get opacity(){return Math.min(1,(5-this.age)/.45)}
+}
+
+// Warnings remain available when optional hints are off. Keep them local to
+// the threatened crossing, especially when several relays are in one scene.
+export function danger(run:Run){
+  if(run.eclipse.warning)return 'Shadow approaching'
+  if(run.summit?.ram.threatening)return 'Step out of the ram’s path'
+  if(run.summit?.boss.phase==='warning')return 'Move out of the ring'
+  const p=run.player
+  if(run.buds.some(b=>b.blinking && Math.hypot(p.x-b.x,p.z-b.z)<1.3))return 'The lily is folding'
+  if(run.puzzle)for(const relay of run.puzzle.relays){
+    const {bridge}=relay.spec
+    if(!bridge || !relay.warning || relay.growth<1)continue
+    if(p.x>=bridge.from.x-2.6 && p.x<bridge.to.x && Math.abs(p.z-bridge.from.z)<2.7)
+      return 'The path is fading'
+  }
+  return ''
 }
 
 // A powered path still needs its light. Never prompt a recall mid-crossing.
@@ -26,6 +58,10 @@ export function crossing(run:Run){
     if(passage)return passage
     const active=puzzle.relays.find(r=>r.lit)
     if(active?.spec.circuit && !active.solved)return puzzle.hint
+    if(active?.spec.bridge && active.growth<1){
+      if(!active.solved && !active.remaining)return 'Lift the light and relight the ring.'
+      return 'Wait for the path to form.'
+    }
     if(puzzle.map.springs?.some(s=>Math.hypot(s.x-pos.x,s.z-pos.z)<.78))return 'Step onto the glowing mushroom.'
     if(puzzle.heart>0)return 'The heart is stirring…'
   }
