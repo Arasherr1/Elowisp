@@ -1,3 +1,4 @@
+import { aimTarget } from '../game/aim'
 import { summitView } from './summit'
 import { windFX } from './wind'
 import { breeze } from './foliage'
@@ -38,6 +39,11 @@ export function world(run:Run){
   const peak=run.summit?summitView(run.summit):undefined
   if(peak)scene.add(peak.root)
   const pads=run.buds.map(()=>lily())
+  // A single quiet ripple marks the next reachable tap, including wind windows.
+  const hint=new T.Mesh(new T.RingGeometry(.92,1,32),
+    new T.MeshBasicMaterial({color:0xfff5ba,transparent:true,depthWrite:false}))
+  hint.rotation.x=-Math.PI/2
+  scene.add(hint)
   const ferry=leaf(2.9)
   ferry.scale.setScalar(.85)
   if(run.ferry)scene.add(ferry)
@@ -73,8 +79,17 @@ export function world(run:Run){
     peak?.update(time)
     breeze.gust.value=run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
-    animate(actor,p,time,walking)
+    animate(actor,p,time,walking,light)
     spell.update(light,p)
+    const next=light.mode==='held' && !light.charge && !peak
+      ? aimTarget(run,{aimX:0,aimZ:0},0) : undefined
+    hint.visible=!!next
+    if(next){
+      const pulse=time/1.6%1
+      hint.position.set(next.x,next.y+.036,next.z)
+      hint.scale.setScalar(.78+.61*pulse)
+      hint.material.opacity=.91*Math.sin(Math.PI*pulse)
+    }
     pads.forEach((pad,i)=>pad.update(run.buds[i],time))
     if(run.ferry)ferry.position.set(run.ferry.x,0,run.ferry.z)
     conceal.visible=!peak

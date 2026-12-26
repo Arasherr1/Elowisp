@@ -48,7 +48,8 @@ const levels=[river,wind,summit]
 
 const frame=params.get('frame')
 
-let t = Number(frame) || 0
+// Start near the open part of the orbit, with the path between the leaves visible.
+let t = frame===null ? 4.2 : Number(frame) || 0
 let run:Run|undefined
 let meadow:ReturnType<typeof world>|undefined
 let snap=false
@@ -136,7 +137,11 @@ loop(dt=>{
   const walking=!!(move.x || move.z)
   if(walking)root.classList.remove('learning')
   if(run && meadow){
-    run.update(dt,move)
+    const tap=move.tap
+    run.update(dt,move,tap && (point=>{
+      focus.copy(point).project(camera)
+      return Math.hypot((focus.x+1)*innerWidth/2-tap.x, (1-focus.y)*innerHeight/2-tap.y)
+    }))
     input.hand(run.canPick)
     root.classList.toggle('aim-hint',run.light.mode==='held' && !move.light &&
       run.level.number===1 && run.player.x>=3.8 && run.player.x<=5.65)
@@ -178,6 +183,7 @@ loop(dt=>{
   p.project(camera)
   stage.trees.center.value.set((p.x+1)*canvas.width/2,(p.y+1)*canvas.height/2)
   renderer.render(meadow?.scene??stage.scene,camera)
+  menu.present()
   const {calls,triangles}=renderer.info.render
   canvas.dataset.stats=calls+' calls / '+triangles+' triangles'
   if(import.meta.env.DEV){
@@ -185,5 +191,7 @@ loop(dt=>{
     canvas.dataset.player=JSON.stringify([actor.x,actor.y,actor.z])
     canvas.dataset.level=run?.level.id??'home'
     canvas.dataset.light=run?.light.mode??''
+    canvas.dataset.aim=run?.light.assisted?'locked':run?.light.path.length?'free':''
+    canvas.dataset.orb=run?JSON.stringify([run.light.pos.x,run.light.pos.z]):''
   }
 })

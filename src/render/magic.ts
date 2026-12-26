@@ -52,13 +52,17 @@ export function magic() {
       gl_FragColor=vec4(1.,.97,.6,.81);
     }`,true)
   const target = disk(`
-    if(r>.88 || r<.18) gl_FragColor=vec4(1.,1.,.94,1.);
-    else if (r>.71 || r<.34) gl_FragColor=vec4(.26,.13,.11,.9);
+    vec2 q=abs(p);
+    float star=sqrt(q.x)+sqrt(q.y);
+    vec4 highlight=valid?vec4(1.,1.,.94,1.):vec4(1.,.32,.33,1.);
+    if(locked && star<.72) gl_FragColor=vec4(1.,.99,.77,1.);
+    else if(locked && star<.87) gl_FragColor=vec4(.93,.51,.08,1.);
+    else if(r>.94 || (r>.68 && r<.78)) gl_FragColor=vec4(.15,.15,.24,1.);
+    else if(r>=.78 || (!locked && r<.24)) gl_FragColor=highlight;
+    else if(locked) gl_FragColor=vec4(.09,.26,.28,.9);
     else discard;`)
-  target.material.uniforms.valid={value:true}
-  target.material.fragmentShader='uniform bool valid;\n'+target.material.fragmentShader
-    .replace('vec4(1.,1.,.94,1.)','(valid?vec4(1.,1.,.94,1.):vec4(1.,.32,.33,1.))')
-  target.scale.setScalar(.48)
+  target.material.uniforms={valid:{value:true},locked:{value:false}}
+  target.material.fragmentShader='uniform bool valid,locked;\n'+target.material.fragmentShader
   target.material.depthTest=false
   const dots = new T.Points(new T.BufferGeometry(),new T.ShaderMaterial({
     depthWrite:false,depthTest:false,transparent:true,
@@ -96,6 +100,8 @@ export function magic() {
     dots.visible=target.visible=path.length>0
     if(!path.length) return
     target.material.uniforms.valid.value=light.valid
+    target.material.uniforms.locked.value=light.assisted
+    target.scale.setScalar(light.assisted ? .94+.045*Math.sin(light.charge*9) : .59)
     const end=path[path.length-1]
     target.position.set(end.x,end.y+.06,end.z)
     const n=Math.min(trail.count,path.length)

@@ -25,6 +25,7 @@ export class Light {
   charge = 0
   power = 0
   valid = false
+  assisted = false
   path:Position[] = []
   pos:Position
   private start:Position
@@ -37,6 +38,7 @@ export class Light {
   }
 
   private cancel() {
+    this.assisted = false
     this.charge = 0
     this.path.length = 0
   }
@@ -61,7 +63,8 @@ export class Light {
     return !!floor
   }
 
-  update(dt:number,p:Player,input:Controls,wind:number,land:Landing):LightEvent | undefined {
+  update(dt:number,p:Player,input:Controls,wind:number,land:Landing,
+    assist?:(power:number,direct:boolean)=>Position|undefined):LightEvent | undefined {
     if (this.mode === 'lost') {
       this.elapsed += dt
       if (this.elapsed >= t.recall) {
@@ -87,12 +90,15 @@ export class Light {
     }
 
     this.pos = held(p)
-    if (!input.release && !input.light) {
+    // A tap on a reachable socket is a single aimed throw, never a drop.
+    const direct=input.tap && !input.light && !input.release
+    const tapped=direct ? assist?.(0,true) : undefined
+    if (!tapped && !input.release && !input.light) {
       this.cancel()
       return
     }
     if (input.light) this.charge += dt
-    if (this.charge <= t.hold) {
+    if (!tapped && this.charge <= t.hold) {
       if (input.release) {
         this.cancel()
         this.landAt({x:p.x, y:p.y, z:p.z},land)
@@ -107,10 +113,12 @@ export class Light {
     const aim:Point = input.aimX || input.aimZ ? {x:input.aimX,z:input.aimZ} : p.facing
     const target = {x:p.x + aim.x*range + wind, y:p.y, z:p.z + aim.z*range}
     this.start = this.pos
-    this.destination=land(target)
+    const socket=tapped ?? assist?.(power,false)
+    this.destination=land(socket ?? target)
+    this.assisted=!!socket && !!this.destination
     this.valid=!!this.destination
     this.end = {...(this.destination ?? target)}
-    if (input.release) {
+    if (input.release || tapped) {
       this.cancel()
       this.mode = 'flight'
       this.elapsed = 0

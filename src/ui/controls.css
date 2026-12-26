@@ -1,6 +1,6 @@
 .controls, .move-zone { position:absolute; inset:0; }
 .controls { pointer-events:none; }
-.move-zone { right:50%; pointer-events:auto; }
+.move-zone { right:50%; pointer-events:auto; background:transparent; touch-action:none; }
 .controls .action, .move-zone i {
   width:62px; height:62px; border-radius:50%;
   border:1px solid #eee4b97a;
@@ -14,13 +14,13 @@
 .controls .Light { right:18px; bottom:108px; color:#f7d785; }
 .controls .Jump { right:min(21vw,82px); bottom:35px; }
 .controls svg { width:29px; fill:currentColor; pointer-events:none; }
-.controls .held { background-color:#406357d6; border-color:#fff8db; }
+.controls .action.held { background-color:#406357d6; border-color:#fff8db; }
 .move-zone i { position:fixed; transform:translate(-50%,-50%); pointer-events:none; }
 .move-zone i::after {
   content:""; position:absolute; inset:18px; border-radius:50%;
   background:#fff4d9cd; transform:translate(var(--dx,0),var(--dz,0));
 }
-.learning .move-zone::after {
+.learning .move-zone:not(.held)::after {
   content:""; position:absolute; left:32%;bottom:70px; width:68px;height:68px;
   border:1px solid #fff7bb66;border-radius:50%;
   background:radial-gradient(circle at 64% 36%,#fff9d695 0 11px,transparent 12px);

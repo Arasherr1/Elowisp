@@ -7,6 +7,7 @@ const icons = {
 }
 const keys = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE'])
 const radius = 34
+const dragThreshold = 16
 
 function action(name: string, icon: string) {
   return `<button class="action ${name}" aria-label="${name}">
@@ -26,6 +27,8 @@ export class Input {
   private aimZ = 0
   private jump = false
   private release = false
+  private targetStart?: PointerEvent
+  private tap?: {x:number,y:number}
 
   constructor(root: HTMLElement) {
     this.panel.className = 'controls'
@@ -35,6 +38,27 @@ export class Input {
     this.orb = this.panel.querySelector('.Light')!
     root.append(this.panel)
     this.enabled = true
+    // A stationary tap may target a stone on either half of the scene. A stick
+    // drag stays a drag even when the thumb returns to its starting point.
+    const scene=(e:PointerEvent)=>e.target===root || e.target===this.stick.parentElement
+    root.addEventListener('pointerdown', e => {
+      if (this.enabled && scene(e) && e.button===0) this.targetStart=e
+    })
+    root.addEventListener('pointermove', e => {
+      const start=this.targetStart
+      if(start?.pointerId===e.pointerId &&
+        Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>=dragThreshold)
+        this.targetStart=undefined
+    })
+    root.addEventListener('pointerup', e => {
+      const start=this.targetStart
+      if (start?.pointerId!==e.pointerId) return
+      this.targetStart=undefined
+      if (this.enabled && scene(e) && e.timeStamp-start.timeStamp<420 &&
+          Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)<dragThreshold)
+        this.tap={x:e.clientX,y:e.clientY}
+    })
+    root.addEventListener('pointercancel',()=>{this.targetStart=undefined})
     for (const control of this.panel.querySelectorAll<HTMLElement>(':scope > *')) {
       const name = control.getAttribute('aria-label') || 'Move'
       control.addEventListener('pointerdown', e => {
@@ -61,8 +85,8 @@ export class Input {
           this.stick.style.setProperty('--dx', this.x * radius + 'px')
           this.stick.style.setProperty('--dz', this.z * radius + 'px')
         } else if (name === 'Light') {
-          this.aimX = length > 9 ? dx / length : 0
-          this.aimZ = length > 9 ? dz / length : 0
+          this.aimX = length > dragThreshold ? dx / length : 0
+          this.aimZ = length > dragThreshold ? dz / length : 0
         }
       })
       const end = (e: PointerEvent) => {
@@ -117,6 +141,7 @@ export class Input {
 
   reset() {
     this.touches.clear()
+    this.tap=this.targetStart=undefined
     this.pressed.clear()
     this.stick.hidden = true
     this.stick.removeAttribute('style')
@@ -131,7 +156,9 @@ export class Input {
     const z = this.z + key('KeyS','ArrowDown') - key('KeyW','ArrowUp')
     const length = Math.max(1, Math.hypot(x,z))
     const light = this.touches.has('Light') || this.pressed.has('KeyE')
-    const result = {x:x/length,z:z/length, jump:this.jump,light,release:this.release,aimX:this.aimX,aimZ:this.aimZ}
+    const result = {x:x/length,z:z/length, jump:this.jump,light,release:this.release,aimX:this.aimX,aimZ:this.aimZ,
+      ...(this.tap && {tap:this.tap})}
+    this.tap=undefined
     this.jump = this.release = false
     if (!light) this.aimX = this.aimZ = 0
     return result

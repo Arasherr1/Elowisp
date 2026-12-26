@@ -1,6 +1,6 @@
 import type { Position } from '../game/player'
 
-export type Land=Position & {w:number,d:number,stone?:boolean}
+export type Land=Position & {w:number,d:number,stone?:boolean,foothold?:boolean}
 export type Cloud={x:number,duration:number,spawns:number[]}
 export type Level={
   id:string

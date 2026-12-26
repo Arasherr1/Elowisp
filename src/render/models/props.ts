@@ -63,22 +63,26 @@ export function mushroom(brightness = 1, seed = 1): Mesh {
   // Curl the lip back under itself. Small nicks interrupt the silhouette and
   // the pink shadow line where the stalk meets the underside.
   model.shell([
-    [0, .75], [.36, .68], [.455, .655], [.497, .71], [.50, .775],
-    [.47, .84], [.406, .925], [.32, .99], [.21, 1.055], [.11, 1.088], [0, 1.1],
-  ], 30, (p, a, row) => {
+    [0, .748], [.34, .67], [.45, .673], [.495, .72], [.50, .778],
+    [.475, .844], [.408, .932], [.31, 1.009], [.208, 1.063], [.11, 1.089], [0, 1.1],
+  ], 38, (p, a, row) => {
     if (!row || row === 10) return
     const rim = Math.min(1, (10 - row) / 5)
-    const swell = 1 + rim * (.016 * Math.sin(a * 5 + phase) + .02 * model.random())
+    const swell = 1 + rim * (.024 * Math.sin(a * 5 + phase) + .022 * model.random())
     p.x *= swell
     p.z *= swell * .92
-    p.y += rim * (.015 * Math.cos(a * 4 - phase) + (row < 4 ? .085 : .026) * model.random())
+    p.y += rim * (.023 * Math.cos(a * 4 - phase) + (row < 4 ? .097 : .022) * model.random())
+    p.x -= .045 * Math.max(0, p.y-.8)
   }, ({ x, y, z }, row) => {
     if (row <= 2) return 0x38212d
-    const rim = x - .82 * z + .055 * model.random()
-    const shade = y - .14 * z + .051 * model.random()
-    if (rim > .34 && row >= 4) return 0xf6a29f
-    if (rim > .109 && row >= 4) return 0xbf7782
-    return shade < .79 ? 0x61374f : 0x894f6c
+    const rim = x - .75 * z + .077 * model.random()
+    // Irregular scallops in the shade beneath the cap, warm light grazing
+    // the crown, and a narrow rim catching the light of the gate.
+    const shade = y - .18 * z + .092 * model.random() + .025 * Math.sin(19*x + phase)
+    if (rim > .362 && row >= 4) return 0xf6a29f
+    if (rim > .081 && row >= 4) return 0xbf7782
+    if (shade < .653) return 0x38212d
+    return shade < .77 ? 0x61374f : 0x894f6c
   })
   return model.mesh()
 }
@@ -87,17 +91,17 @@ export function rock(brightness = 1, seed = 1): Mesh {
   const model = new Facets(brightness, seed)
   const phase = model.random() * Math.PI * 2
   const skew = model.random() * .38
-  model.shell([[.42, 0], [.5, .1], [.475, .24], [.36, .37], [.19, .47], [0, .5]], 13,
+  model.shell([[.42, 0], [.5, .1], [.475, .24], [.405, .33], [.295, .40], [.19, .47], [0, .5]], 22,
     (p, a, row) => {
       const ridge = 1 + .064 * Math.cos(4 * a + phase) + .09 * model.random()
       p.x = ridge * p.x + skew * p.y
       p.z *= ridge * .83
-      if (row && row < 5) p.y += .055 * model.random()
+      if (row && row < 6) p.y += .055 * model.random()
     },
     ({x, y, z}) => {
-      const light = y - z * .24 + x * .25 + model.random() * .1
-      if (light < .14) return 0x171e30
-      return light < .39 ? 0x282d3c : 0x3f4a60
+      const light = y - z * .24 + x * .25 + model.random() * .13
+      if (light < .113) return 0x171e30
+      return light < .452 ? 0x282d3c : 0x384458
     })
   return model.mesh()
 }

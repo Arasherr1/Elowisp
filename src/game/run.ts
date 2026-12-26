@@ -1,3 +1,4 @@
+import { aimTarget, type TapDistance } from './aim'
 import { Summit } from './summit'
 import { gust,landingAllowed } from './wind'
 import { Thief } from './thief'
@@ -102,7 +103,7 @@ export class Run {
     return Number.isFinite(y)?point(p.x,p.z,y):null
   }
 
-  update(dt:number,input:Controls) {
+  update(dt:number,input:Controls,tapDistance?:TapDistance) {
     if(this.complete)return
     this.time+=dt
     const {player:p,light,level}=this
@@ -122,7 +123,9 @@ export class Run {
     this.wind=level.weather?gust(this.time,p.x,level.weather):0
     const boss=this.summit?.boss
     const locked=boss && boss.phase!=='idle'
-    const event=light.update(dt,p,locked?{...input,light:false,release:false}:input,this.wind,q=>this.land(q))
+    const event=light.update(dt,p,locked?{...input,light:false,release:false,tap:undefined}:input,
+      this.wind,q=>this.land(q),(power,direct)=>direct && !tapDistance ? undefined :
+        aimTarget(this,input,power,direct?tapDistance:undefined))
     if(event==='throw' && level.weather){
       this.secretLit=light.power>=.995 && p.x<=level.weather.secretFrom+.25 && this.wind>=t.drift-.01
     }

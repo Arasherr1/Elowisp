@@ -22,22 +22,39 @@ export function gate(brightness = 1): THREE.Group {
   }
   // Surface 0 is stone, 1 is vegetation, 2 is the sunlit opening.
   function block(x: number, y: number, w: number, h: number, d: number, side: number, top: number) {
-    const rings = [0, .055, h - .055, h].map((dy, i) => {
-      const bevel = i === 0 || i === 3 ? .045 : 0
-      const a = w / 2 - bevel
+    // Slice along the long axis. Vary adjacent bevels to show a worn edge
+    // without moving the overall footprint or opening of the structure.
+    const lintel = w > h
+    const length = Math.max(w,h)
+    const grain = random(lintel ? 95 : x > 0 ? 37 : 809)
+    const slices = [0,.056]
+    for(let u=.17;u<length-.14;u+=.09+grain()*.17)slices.push(u)
+    slices.push(length-.06,length)
+    const rings = slices.map((along, i) => {
+      const end = i === 0 || i === slices.length-1
+      const bevel = end ? .051 : .033 * (grain()-.46)
+      const a = Math.min(w,h) / 2 - bevel
       const b = d / 2 - bevel
-      return [[-a+.047,b],[a-.047,b],[a,b-.046],[a,-b+.046],[a-.047,-b],[-a+.047,-b],[-a,-b+.046],[-a,b-.046]]
-        .map(([u, v]): Point => [x + u + rand() * .012, y + dy + rand() * .022, v])
+      const cut = .037 + grain()*.055
+      return [[-a+cut,b],[a-.047,b],[a,b-.046],[a,-b+.046],[a-.047,-b],[-a+.047,-b],[-a,-b+.046],[-a,b-cut]]
+        .map(([u, v]): Point => {
+          const offset = u + (grain()-.5)*.028
+          const axis = along + (grain()-.5)*.059
+          const depth = v + (grain()-.5)*.015
+          return lintel ? [x-w/2+axis,y+h/2+offset,depth] : [x+offset,y+axis,depth]
+        })
     })
-    const stone = [(x>.45 ? 0x393e4c : 0x545e71), 0x60697c, side, 0x8390a1, 0x363c51, 0x32384b, 0x343949, 0x494f61]
-    for (let j = 0; j < 3; j++) {
+    const stone = [(x>.45 ? 0x393e4c : 0x545e71), lintel ? top : 0x60697c, lintel ? top : side,
+      0x8390a1, 0x363c51, 0x32384b, 0x343949, lintel ? 0x3e4456 : 0x494f61]
+    for (let j = 0; j < rings.length-1; j++) {
       for (let i = 0; i < 8; i++) {
         const n = (i+1)%8
-        face(j === 0 ? 0x3e4456 : j === 2 ? top : stone[i], 0,
+        const chipped = (i === 7 || i === 1) && grain() < .23
+        face(chipped || j === 0 ? 0x3e4456 : stone[i], 0,
           rings[j][i],rings[j][n],rings[j+1][n],rings[j+1][i])
       }
     }
-    face(top, 0, ...rings[3])
+    face(lintel ? side : top, 0, ...rings[rings.length-1])
     face(0x343344, 0, ...rings[0])
     // Angular chips and mineral flecks on the weathered front face.
     for (let i = 0; i < w*h*70; i++) {
@@ -65,8 +82,8 @@ export function gate(brightness = 1): THREE.Group {
   }
   for (let i=0; i<400; i++) {
     const x = (rand()-.5)*2.1
-    const y = 3.11 - .066*Math.cos(x*6)
-    moss(x,y,.54*rand()-.26,.04+rand()*.12)
+    const y = 3.085 - .044*Math.cos(x*6)+.048*x
+    moss(x,y,.48*rand()-.26,.04+rand()*.114)
   }
   for (let i=0; i<220; i++) {
     const y = rand()**2 * 1.53
@@ -76,9 +93,9 @@ export function gate(brightness = 1): THREE.Group {
   // The distant horizon compensates for the gate's angle. The nearer field
   // slopes toward the threshold, giving the flowers some real parallax.
   const far = -.20
-  const field = (x: number, t: number): Point => [x,(1.575+.07*x)*t, .06-.24*t]
+  const field = (x: number, t: number): Point => [x,(1.66+.07*x)*t, .06-.24*t]
   face(0xcbe9fc,2,[-.76,-.04,far],[.76,-.04,far],[.76,2.76,far],[-.76,2.76,far])
-  face(0xc2da62,2,field(-.736,0),field(.736,0),field(.736,1),field(-.736,1))
+  face(0xb5cf5d,2,field(-.736,0),field(.736,0),field(.736,1),field(-.736,1))
   for (let i=0; i<185; i++) {
     const [x,y,z] = field((rand()-.5)*1.27,rand())
     const w = .02 + rand()*.10
@@ -89,6 +106,9 @@ export function gate(brightness = 1): THREE.Group {
     const [x,y,z] = field((rand()-.5)*1.21,.48+rand()*.49)
     const w = .045 + rand()*.064
     face(0x8db248,2,[x-w,y-w,z+.04],[x+w,y-w*.85,z+.04],[x+w,y,z+.04],[x-w,y,z+.04])
+    const base=y-(.12+rand()*.36)
+    face(0x738e3d,2,[x-.014,y,z+.047],[x+.014,y,z+.047],[x+w*.6,base,z+.089])
+    face(0x8ba344,2,[x,y-.13,z+.066],[x-w*1.62,y-.05,z+.066],[x,y-.19,z+.066])
     for (let j=-1;j<=1;j++) {
       const u = x+j*w*.78
       face(j === 0 ? 0xfffed8 : 0xf1fcff,2,[u-w*.7,y,z+.05],[u,y+w*.48,z+.05],[u+w*.7,y,z+.05],[u,y-w*.47,z+.05])
@@ -128,13 +148,24 @@ export function gate(brightness = 1): THREE.Group {
       varying float kind;
       varying vec3 local;
       ${bayer}
+      float noiseAt(vec2 p) {
+        return fract(sin(dot(floor(p),vec2(5.94,37.34)))*3788.);
+      }
       void main() {
         float d = pattern();
         vec3 c = rgb;
         if (kind < .5) {
-          float fleck = fract(sin(dot(floor(local.xy*24.),vec2(5.94,37.34)))*3788.);
-          float shade = fleck + .62*d + .2*step(2.9,local.y);
-          c *= shade < .27 ? .79 : shade > 1.45 ? 1.20 : 1.;
+          vec2 uv = local.xy+local.z*vec2(.44,-.18);
+          float fleck = noiseAt(uv*27.);
+          float vein = noiseAt(uv*vec2(10.,6.)+.46*fleck);
+          float shade = fleck*.46 + .28*d + vein*.26;
+          if (local.y>2.35 && local.y<2.82) shade-=.18;
+          if (vein<.13 && fleck<.6) c=mix(c,vec3(.27,.15,.14),.47);
+          c *= shade < .29 ? .79 : shade > .746 ? 1.15 : 1.;
+        } else if (kind>1.5 && rgb.b>.95) {
+          // Fine atmospheric dots carry through from the moonlit forest.
+          if (d<.065) c *= .92;
+          if (local.y+d*.13>2.58) c *= .88;
         }
         vec3 dark = kind > 1.5 ? vec3(.06,.09,.126) : c*.56;
         gl_FragColor = vec4(mix(dark,c,brightness),1.);
