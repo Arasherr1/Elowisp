@@ -6,7 +6,7 @@ import { batch, oval, random, bayer } from './art'
 import { leaf } from './models/leaf'
 import { rock, mushroom } from './models/props'
 
-export function woods(data:SaveData) {
+export function woods(data:SaveData,detail=2) {
   const rng = random(9)
   const backdrop: T.Mesh[] = []
   const foreground: T.Mesh[] = []
@@ -17,6 +17,9 @@ export function woods(data:SaveData) {
     mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),p.clone().sub(q).normalize())
     return mesh
   }
+  // Each distant bark streak is a tapered ribbon in the trunk plane.
+  const barkVerts:number[]=[],barkColors:number[]=[]
+  const colors=[0x1f151d,0x19131e,0x110f1a,0x1b121c,0x15111c].map(c=>new T.Color(c))
   // Twisted bark ridges taper away at both ends in the deep forest.
   function bark(x:number,y:number,w:number,h:number,tilt:number,z:number,bend:number) {
     const c=Math.cos(tilt),s=Math.sin(tilt)
@@ -29,8 +32,13 @@ export function woods(data:SaveData) {
       const u=t*w, v=(rng()-.5)*h*(1.11-1.6*t*t)
       const a=point(u,v,.19*rng())
       const b=point(u+rng()*4-2,v-h*(.04+rng()*.14),.24*rng())
-      backdrop.push(stem(a,b,sizeAt(a,.5+rng()*2.1),
-        [0x1f151d,0x19131e,0x110f1a,0x1b121c,0x15111c][i%5]))
+      const radius=sizeAt(a,.5+rng()*2.1)
+      const sx=radius*c,sy=-radius*s
+      const A=[a.x-sx,a.y-sy,a.z],B=[a.x+sx,a.y+sy,a.z]
+      const C=[b.x+.7*sx,b.y+.7*sy,b.z],D=[b.x-.7*sx,b.y-.7*sy,b.z]
+      barkVerts.push(...A,...B,...C,...A,...C,...D)
+      const color=colors[i%colors.length]
+      for(let k=0;k<6;k++)barkColors.push(color.r,color.g,color.b)
     }
   }
   bark(224,214,22,137,.039,-10,5)
@@ -39,6 +47,10 @@ export function woods(data:SaveData) {
   bark(85,365,39,186,1.02,-7,4)
   bark(164,359,18,120,.96,-6,3)
   bark(310,353,20,157,-1.30,-8,3)
+  const ridges=new T.BufferGeometry()
+  ridges.setAttribute('position',new T.Float32BufferAttribute(barkVerts,3))
+  ridges.setAttribute('color',new T.Float32BufferAttribute(barkColors,3))
+  backdrop.push(new T.Mesh(ridges,new T.MeshBasicMaterial({vertexColors:true})))
   const night=new T.Color(0x0a0f1e)
   const leaves = [
     [156,208,-7,129,.153,.242,1.07],[82,241,-7,140,.18,.24,.89],[3,237,-6.6,108,.26,.135,.72],
@@ -52,7 +64,7 @@ export function woods(data:SaveData) {
   ]
   leaves.forEach(([x,y,z,w,tilt,angle,brightness],i)=>{
     const p=at(x,y,z), radius=sizeAt(p,w/2)
-    const model=leaf(brightness,9+i)
+    const model=leaf(brightness,9+i,detail===0 && i>1)
     model.position.copy(p)
     model.rotation.set(angle,0,-tilt,'ZXY')
     model.scale.setScalar(radius)
@@ -76,7 +88,7 @@ export function woods(data:SaveData) {
     [302,407,-2,103,-.18,.8],[166,407,-1.3,74,-.35,.75]
   ]) {
     const p=at(x,y,z)
-    const shrub=leaf(light,x)
+    const shrub=leaf(light,x,true)
     shrub.position.copy(p)
     shrub.rotation.set(-.04,0,-tilt,'ZXY')
     shrub.scale.setScalar(sizeAt(p,width/2))
@@ -111,8 +123,10 @@ export function woods(data:SaveData) {
     for(let j=0;j<8;j++){
       const a=rng()*Math.PI*2
       const size=scale*(.104+rng()*.12)
-      const frond=oval(p.x+Math.cos(a)*size,.081+size*.43,p.z+Math.sin(a)*size,
-        size,.036,.086,[0x1a4843,0x245449,0x102d30,0x326252][j%4])
+      const frond=new T.Mesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial({
+        color:[0x1a4843,0x245449,0x102d30,0x326252][j%4]}))
+      frond.position.set(p.x+Math.cos(a)*size,.081+size*.43,p.z+Math.sin(a)*size)
+      frond.scale.set(size,.036,.086)
       frond.rotation.set(0,-a,.35+rng()*.4,'YXZ')
       props.push(frond)
     }

@@ -75,7 +75,7 @@ export function grass(count: number, sample: (r:()=>number)=>T.Vector3, meadow =
   return instances
 }
 
-export function floor() {
+export function floor(detail=2) {
   const soil = new T.Mesh(new T.PlaneGeometry(23,15).rotateX(-Math.PI/2),new T.ShaderMaterial({
     vertexShader:`
       varying float hue;
@@ -83,5 +83,5 @@ export function floor() {
       void main(){ world=position; hue=.37; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }
     `, fragmentShader:groundColor
   }))
-  return [soil,grass(15300,r=>new T.Vector3((r()-.5)*12,0,r()*8.3-1.7))]
+  return [soil,grass([4800,9000,13500][detail],r=>new T.Vector3((r()-.5)*12,0,r()*8.3-1.7))]
 }

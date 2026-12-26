@@ -10,7 +10,7 @@ import { awakening } from './awakening'
 import { garden } from './garden'
 import { oval } from './art'
 
-export function home(data:SaveData) {
+export function home(data:SaveData,detail=2) {
   const scene=new Scene()
   gates.slice(0,data.unlockedLevel).forEach((p,i)=>{
     const portal=gate()
@@ -24,11 +24,11 @@ export function home(data:SaveData) {
     }
     scene.add(portal)
   })
-  const trees=woods(data)
+  const trees=woods(data,detail)
   const actors=wisp()
   const lights=fireflies()
   const life=awakening(data.unlockedLevel)
-  scene.add(...floor(),...trees.chunks,actors,lights,life.root)
+  scene.add(...floor(detail),...trees.chunks,actors,lights,life.root)
   if(data.flowers.length)scene.add(garden(data))
   return {scene,actors,lights,trees,life}
 }
