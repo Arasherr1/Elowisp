@@ -32,13 +32,13 @@ export const profiles: readonly Profile[] = [
     sun:[-8,9.9],clouds:.34,trees:'broad',life:'birds',sites:[1.5,21,44],stands:[22,40,69]
   },{
     feature:'terraces',seed:541,distances:[38,28,16],skyline:[7.4,4,5.1,7.2,3.6,4.7,7.3,5.1,6],
-    hills:[1.9,4.6],slope:[.3,2.2],erosion:.3,
+    hills:[1.9,4.6],slope:[.72,2.36],erosion:.3,
     stone:[0x376c72,0x709893,0xced7ad],foliage:[0x60793e,0xeace65],mist:0xf6eab8,
     sun:[7.6,10.4],clouds:.89,trees:'broad',life:'seeds',sites:[13,33,53],stands:[12,20,33]
   },{
     feature:'sanctuary',seed:164,distances:[36,24,16],skyline:[8.1,4,10,7.5,5.6,8.4,6.5],
     hills:[2,8.7],slope:[.6,2.8],erosion:.48,
-    stone:[0x502849,0xb8544e,0xffac60],foliage:[0x852d49,0xed8144],mist:0xf69c89,
+    stone:[0x452241,0x9b464a,0xffad62],foliage:[0x852d49,0xed8144],mist:0xffb496,
     sun:[-6.7,8.2],clouds:.27,trees:'broad',life:'moths',sites:[-2,18,32],stands:[14,29,54]
   },{
     feature:'greatwood',seed:791,distances:[36,25,15],skyline:[2,4,2,5,1,7,3,5,2],
@@ -52,14 +52,14 @@ export const profiles: readonly Profile[] = [
     sun:[3,6],clouds:0,trees:'none',life:'dust',sites:[-2,15,32,52,69],stands:[5,10,16]
   },{
     feature:'glacier',seed:763,distances:[38,27,17],skyline:[7.2,11.5,6.3,8.4,12,7,11.4,8.3,12.2],
-    hills:[2.7,6.4],slope:[.22,2.2],erosion:1.25,
+    hills:[2.7,6.4],slope:[.22,2.2],erosion:.91,
     stone:[0x364b83,0x668cbc,0xaddaea],foliage:[0x344872,0xabc9dc],mist:0xceddfa,
     sun:[-8,10.2],clouds:.26,trees:'fir',life:'snow',sites:[1,18,36,55],stands:[19,34,70]
   },{
     feature:'heartwood',seed:180,distances:[36,26,16],skyline:[7,3.4,4.1,6,10.5,5.9,9,4.3,6],
     hills:[1.1,4.4],slope:[.5,1.7],erosion:.62,
     stone:[0x552341,0x96515a,0xf49654],foliage:[0x983d34,0xfba433],mist:0xffa15f,
-    sun:[-6.6,9.3],clouds:.21,trees:'broad',life:'seeds',sites:[11,31,46],stands:[18,37,66]
+    sun:[-6.6,9.3],clouds:.21,trees:'broad',life:'seeds',sites:[6.6,31,46],stands:[18,37,66]
   },{
     feature:'causeway',seed:646,distances:[35,25,16],skyline:[1.9,.54,2.2,1.5,.7,2.3,1],
     hills:[.28,1.45],slope:[.05,.47],erosion:.21,

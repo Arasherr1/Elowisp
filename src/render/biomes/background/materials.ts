@@ -81,7 +81,7 @@ export function rockMaterial(uniforms:Light) {
           if(layer>.5 && layer<1.5 && wear>.71)
             c=mix(c,vec3(.54,.81,.94),stage==6?.46:.21);
         }else if(stage==3 || stage==9 || cave){
-          float strata=fract(line*1.14+.21*seam.r);
+          float strata=fract(line*.9+.31*seam.r+.29*grain.g);
           if(strata<.13)c*=.81;
           else if(strata>.89)c=mix(c,stone[2],.23);
         }
@@ -92,8 +92,8 @@ export function rockMaterial(uniforms:Light) {
           float value=light*.6+.33*step(.54,growth)+.12*step(.91,growth);
           vec3 grove=mix(leaf[0],leaf[1],value);
           if(stage==2){
-            float furrow=fract((y+.43*grain.r+.27*world.z)*1.78);
-            grove=mix(leaf[0],leaf[1],.36+.41*light+.17*step(.53,furrow));
+            float furrow=fract((y+.27*grain.r+.27*world.z)*1.13);
+            grove=mix(leaf[0],leaf[1],.33+.31*light+.19*step(.5,furrow));
             if(furrow<.11)grove*=.84;
           }
           c=mix(c,grove,green*min(1.,layer*.75));
@@ -102,6 +102,7 @@ export function rockMaterial(uniforms:Light) {
         float haze=layer<.5?.51:layer<1.5?.28:.105;
         float valley=1.-smoothstep(.2,4.,y);
         haze+=.20*valley+.08*step(.72,grain.r)*valley;
+        if(stage==3 && layer<1.5)haze+=.14;
         if(snow)haze*=.62;
         vec3 air=cave?fogTint:mix(fogTint,sky[2],.23);
         c=mix(c,air,haze);

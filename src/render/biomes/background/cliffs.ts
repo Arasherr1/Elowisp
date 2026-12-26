@@ -24,8 +24,8 @@ function pillar(g:Scenery,x:number,z:number,h:number,w:number,seed:number) {
     const base=blend(stone[0],stone[1],.17+t*.63+rng()*.19)
     g.plane(z,base,[a,b,right,left])
     g.plane(z+.03,blend(stone[1],stone[2],.3+t*.45),[[u,a[1]+.19],b,right,[v,left[1]+.19]])
-    const mid=(a[0]+u)*.53-x*.06
-    const cut=(left[0]+v)*.53-x*.06
+    const mid=(a[0]+u)*.5
+    const cut=(left[0]+v)*.5
     g.plane(z+.05,blend(base,stone[0],.36),[a,[mid,a[1]+.1],[cut,left[1]+.1],left])
     if(n%3===1 || (g.detail && n%2===0)) {
       const edge=blend(stone[1],stone[2],.18)
@@ -47,10 +47,10 @@ export function canyon(g:Scenery) {
     const z=-19.5
     const h=i===0?4.55:5.36
     const ledge=pillar(g,x,z,h,2.42,p.seed+70*i)
-    arch(g,ledge,h-.13,z+.27,1.54,2.77,0x8a4045,i===1)
+    arch(g,ledge,h-.13,z+.27,1.54,2.77,0x592738,i===1)
     for(const side of [-1,1]){
       const u=ledge+side*1.64
-      g.patch('stone',u,h+1.31,z+.38,.16,1.37,0x964947)
+      g.patch('stone',u,h+1.31,z+.38,.16,1.37,0x692f39)
       g.patch('stone',u,h+2.76,z+.41,.25,.13,0xe4935c)
       if(i!==1 || side<0)g.plane(z+.41,0xa45340,
         [[u-.14,h+2.8],[u+.14,h+2.8],[u+.08,h+3.51],[u-.06,h+3.4]])
@@ -61,7 +61,7 @@ export function canyon(g:Scenery) {
     for(let k=0;k<3;k++) {
       const u=crown-1.14+k*.93
       const y=6.41
-      g.patch('stone',u,y+.82,-22.2,.24,.89,0x85414a)
+      g.patch('stone',u,y+.82,-22.2,.24,.89,0x622d41)
       g.patch('stone',u+.18,y+.88,-22.16,.063,.92,0xf69c59)
       g.patch('stone',u,y+1.78,-22.14,.34,.14,0xc97651)
     }

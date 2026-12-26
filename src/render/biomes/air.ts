@@ -54,20 +54,29 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
           float aurora=1.-smoothstep(.0,1.58,abs(y-11.7-2.6*vapour.r));
           c=mix(c,vec3(.54,.95,.86),band(aurora*.28,22.)*(1.-progress));
         }
-        float deck=p.y-7.43-1.58*vapour.r;
         float feather=texture2D(field,uv*2.16).r;
+        // A smaller, distant cloud shelf remains visible through gaps
+        // between the billowing tops of the nearer bank.
+        float veil=p.y-6.65-.77*seed.r;
+        if(veil>0. && veil<.21+.83*feather && seed.b>.23 && stage!=4)
+          c=mix(c,sky[3],stage==11?.09:.37);
+        float deck=p.y-7.43-1.58*vapour.r;
         deck+=feather*.31;
         if(stage==2)deck*=1.41;
-        float edge=abs(deck-.55)-.98-vapour.r*1.57+.46*vapour.g;
+        float edge=abs(deck-.55)-.64-vapour.r*1.53+.31*vapour.g;
+        edge+=.39*abs(vapour.b-.51);
         float cloud=vapour.r+.13*vapour.b-.49-max(0.,edge)-.14*feather;
         if(cloud>0. && deck>-.4){
           vec3 base=mix(sky[1],sky[3],.46);
           vec3 lit=mix(base,sky[3],deck>.12+vapour.g?.86:.21);
           if(deck<-.16)lit=mix(base,c,.45);
+          if(cloud<.038 && deck>.58)lit=sky[3];
           if(stage==11)lit=mix(vec3(.53,.41,.69),vec3(1.,.83,.72),dawn);
           c=mix(c,lit,stage==4?.18:stage==11?.14:.89);
         }
-        if(vapour.b>.24 && feather>.32 && abs(y-11.73-vapour.r)<.18)c=mix(c,sky[3],.27);
+        if(stage!=4 && stage!=11 && vapour.b>.27 && feather>.26)
+          if(abs(y-11.79-vapour.r)<.14 || abs(y-11.43-vapour.r)<.056)
+            c=mix(c,sky[3],.29);
         gl_FragColor=vec4(c,1.);
       }`
   })

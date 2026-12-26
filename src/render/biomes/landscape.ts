@@ -137,5 +137,5 @@ export function landscape(g:Grove,scene:T.Group,light:Light){
     }
   }
   shoals(g)
-  landmarks(g,scene)
+  landmarks(g,scene,light.stage.value)
 }

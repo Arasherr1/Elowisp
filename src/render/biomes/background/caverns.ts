@@ -45,7 +45,13 @@ export function cavern(g:Scenery) {
     if(echo){
       for(let n=0;n<3;n++){
         const r=5.7-1.21*n
-        arch(g,x,.16,z-n*2,r,8.1-n*1.48,blend(0x15102e,0x483168,n*.32))
+        arch(g,x,.16,z-n*2,r,8.1-n*1.48,blend(0x100b26,0x422c67,n*.32))
+        if(n===0){
+          for(let side of [-1,1]){
+            g.bow(z+.2,[x+side*r,1],[x+side*r,8.33],[x,8.33],.44,.49,0x140e2d)
+            g.bow(z+.26,[x+side*r,1],[x+side*r,8.36],[x,8.36],.077,.08,0x604398)
+          }
+        }
         g.patch('stone',x,8.12-n*1.48,z-n*2+.25,.65,.61,0x18112d)
       }
       for(const side of [-1,1]){
@@ -53,7 +59,7 @@ export function cavern(g:Scenery) {
         for(let n=0;n<5;n++)g.patch('stone',u,1+n*1.17,z+.63,.97-n*.11,.56,0x1a123f)
         geode(g,u,5.94,z+.73,.37,1.8,0,false)
       }
-      geode(g,x,9.11,z+1,.79,-4.76,.19,false)
+      geode(g,x,8.11,z+1,.79,-4.26,.19,false)
     }else{
       const ridge=5.94
       g.bow(-27,[x-7,1],[x-4,10],[x+7,4],2.1,.69,0x312457,'stone',19)

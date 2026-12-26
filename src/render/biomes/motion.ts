@@ -106,13 +106,13 @@ export function weather(g:Grove,scene:T.Group,light:Light,life:Profile['life']){
       uniform vec3 color;
       void main(){
         ${autumn?`
+        if(power<.01)discard;
         if(turn>0.){
           vec2 q=gl_PointCoord-.5;
           if(abs(q.x+.6*q.y)/turn+abs(q.y)>.44)discard;
           gl_FragColor=vec4(q.x>0.?vec3(1.,.78,.27):vec3(.88,.42,.13),.82);
           return;
         }`:''}
-        if(power<.01)discard;
         float r=distance(gl_PointCoord,vec2(.5))*2.;
         if(r>1. || (r>.38 && pattern()>power*(1.-r)))discard;
         gl_FragColor=vec4(color,power);

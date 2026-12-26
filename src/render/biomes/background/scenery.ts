@@ -194,6 +194,7 @@ function sceneryMaterial(uniforms:Light) {
         }
         float dist=smoothstep(13.,41.,-world.z);
         float pool=1.-smoothstep(.4,3.4,p.y+.53*n.r);
+        if(stage==7)c=mix(c,vec3(.49,.21,.34),.24);
         c=mix(c,fogTint,.065+dist*.39+.17*pool);
         gl_FragColor=vec4(morning(c,world,lit),1.);
       }`

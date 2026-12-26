@@ -212,3 +212,7 @@ Completed the other seven sets of formations. The millet slopes retain the origi
 ### Living Horizons · E · Motion and narrative cues
 
 Linked one uniform set per route to run time, checkpoint progress, gust, quality and motion preferences. Falling water, wetland ripples, drifting fog, snow and pollen use the shared clock. The mantle of light spreads across roots, wakes dim fungal shelves and warms the glacier. Dawn continues to read the original sunrise value. Reviewed seven middle checkpoints. Typecheck, 263 tests and build passed. Next is a full composition pass, including the silhouettes of marsh roots and the distant golden crown.
+
+### Living Horizons · F · Composition
+
+Inspected all eleven stages and iterated on the distant amber crown, submerged roots, backlit pillars, highland field boundaries and snow. Reduced competing light sources inside the second cavern. The first panorama sweep caught a fragment shader declaration out of order in the new cloud layer. Corrected it and repeated all eleven middle stones in Chromium with no shader errors. Typecheck, 263 tests and build passed. Next are profiling, quality and camera coverage checks.

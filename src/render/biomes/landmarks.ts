@@ -162,13 +162,17 @@ function winter(g:Grove){
   }
 }
 
-function cave(g:Grove,lights:Lights,scene:T.Group){
+function cave(g:Grove,lights:Lights,scene:T.Group,echo:boolean){
   const {rand,p}=g
   const colors=[
     [0x2d1857,0x674caa,0xa175ed,0xf2c4ff],
     [0x163863,0x206cad,0x46b8cd,0xb8fff9],
     [0x4f1a55,0x883c88,0xd66da7,0xffb3e2]
   ]
+  if(echo){
+    colors[1]=[0x142148,0x343877,0x646eb1,0x92adc9]
+    colors[2]=[0x301849,0x553990,0x9758b5,0xda94df]
+  }
   // A dark irregular vault, with pendant mineral veins in the fissures.
   for(let x=-18;x<g.end+19;x+=1.46){
     const y=11.7+Math.sin(x*.51)*1.6+rand()*2.16
@@ -178,7 +182,7 @@ function cave(g:Grove,lights:Lights,scene:T.Group){
   }
   for(let x=-12;x<g.end+12;x+=3.9+rand()*2.7){
     const z=-10.6+rand()*.8
-    const h=3.61+rand()*4
+    const h=(3.61+rand()*4)*(echo?.71:1)
     for(let j=0;j<6;j++){
       const u=x+(j-3)*.74
       stone(g,u,-.56,z+.72,.7+rand()*.31,.6+rand()*.89,'basalt')
@@ -190,7 +194,7 @@ function cave(g:Grove,lights:Lights,scene:T.Group){
   }
   const strips:number[]=[]
   for(let x=3;x<g.end;x+=13){
-    const h=4+rand()*4
+    const h=(4+rand()*4)*(echo?.52:1)
     const z=-8.95
     basin(g,x,-.17,z+.31,1.86,false)
     basin(g,x+.45,.26,z+.16,.92,false)
@@ -348,10 +352,10 @@ function groveOfArches(g:Grove,lights:Lights){
   }
 }
 
-export function landmarks(g:Grove,scene:T.Group){
+export function landmarks(g:Grove,scene:T.Group,stage:number){
   const lights=new Lights()
   if(g.id===4)forest(g,lights)
-  if(g.id===5)cave(g,lights,scene)
+  if(g.id===5)cave(g,lights,scene,stage===10)
   if(g.id===6)winter(g)
   if(g.id===7){
     groveOfArches(g,lights)
