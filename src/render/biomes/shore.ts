@@ -73,6 +73,43 @@ function shallows(g:Grove){
   }
 }
 
+// Small growths extend out of the cut bank, always below the playable lip.
+function overhang(g:Grove,x:number,y:number,z:number){
+  const {id,rand,p}=g
+  if(id===4){
+    // Bracket fungi tucked into the shaded side of the high islands.
+    for(let i=0;i<3;i++){
+      const u=x+i*.21,v=y-.21-i*.19,r=.17+rand()*.23
+      const center:Point=[u,v,z-.04]
+      for(let j=0;j<5;j++){
+        const edge=(k:number)=>polar(u,v-.07,z,k*Math.PI/5,r)
+        g.face(j<2?0xb25c9e:0x794383,center,edge(j),edge(j+1))
+        g.face(0xffbedc,edge(j),[u,v-.16,z+.23],edge(j+1))
+      }
+    }
+  }else if(id===5||id===6){
+    // Short mineral facets in the cave, longer translucent-blue ice teeth
+    // under the snow. Keep the waterline beneath the low cave banks clear.
+    for(let i=0;i<4;i++){
+      const u=x+i*.16,v=y-.06
+      const tip:Point=[u+(id===5?.14:0),v-(.14+rand()*.3)*(y>0?1.9:1),z+.31]
+      const ridge:Point=[u,v,z+.26]
+      g.face(p.grass[2],[u-.14,v,z-.07],ridge,tip)
+      g.face(p.grass[3],ridge,[u+.14,v,z-.07],tip)
+    }
+  }else if(id===7){
+    // Follow the golden bark down to the cliff face in two tapering strands.
+    for(const side of [-1,1]){
+      const foot:Point=[x,y-.02,z-.12]
+      const bend:Point=[x+.24*side,y-.34,z+.32]
+      const tip:Point=[x+.65*side,y-.62-rand()*.6,z+.41]
+      const rim:Point=[bend[0]+side*.19,bend[1]-.04,bend[2]-.02]
+      g.face(p.bark[1],foot,rim,tip,bend)
+      g.face(p.trees[3],foot,bend,[bend[0]+side*.05,bend[1],bend[2]+.02])
+    }
+  }
+}
+
 export function shore(g:Grove,lands:Land[]){
   const {p,rand,quality,id}=g
   const moss=[p.stone[0],p.grass[0],blend(p.grass[0],p.grass[1],.57),p.grass[1]]
@@ -87,9 +124,10 @@ export function shore(g:Grove,lands:Land[]){
         stone(g,u,-.58,front+.037,r,.16+rand()*.29,'shingle',rand()<.64?moss:p.stone)
         if(quality)stone(g,u+.29,-.58,front+.24,r*.52,.14,'flint')
       }
+      if(id>=4 && rand()<.29)overhang(g,u,y,front)
       if(id===5||id===6)continue
       const tint=rand()>.46?p.grass[1]:p.grass[2]
-      for(let i=0;i<3+quality;i++){
+      for(let i=0;i<2+quality;i++){
         const a=u+rand()*.39
         const leaf:Point=[a-.04,y-.24-rand()*.29,front+.19]
         g.face(p.grass[0],[a-.07,y-.06,front+.06],[a+.1,y-.05,front+.08],leaf)

@@ -107,7 +107,7 @@ export function understory(unlocked:number,detail:Detail){
     const leaves=[]
     for(let j=0;j<4;j++){
       const x=11*sector+j*2.75+leafRng()*1.82
-      const blade=leaf(.6+leafRng()*.22,45+Math.round(x),detail===0)
+      const blade=leaf(.6+leafRng()*.22,45+Math.round(x),true)
       blade.scale.setScalar(.75+leafRng()*.69)
       blade.rotation.set(-.39+leafRng()*.35,0,leafRng()-.5)
       blade.position.set(x,.52+leafRng()*.28,10.13+leafRng()*.97)

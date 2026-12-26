@@ -1,27 +1,34 @@
 import * as T from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 export function random(seed: number) {
   return () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296)
 }
 
 export function batch(meshes: T.Mesh[]) {
-  const geometries = meshes.map(mesh => {
+  // Expand directly into the final flat buffers. The order is significant
+  // for the eye morph, and no intermediate normals, UVs or clones are needed.
+  let count=0
+  for(const {geometry:g} of meshes)count+=g.index?.count??g.attributes.position.count
+  const positions=new Float32Array(count*3), colors=new Float32Array(count*3)
+  const v=new T.Vector3()
+  let offset=0
+  for(const mesh of meshes){
     mesh.updateMatrix()
-    const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
-    geo.applyMatrix4(mesh.matrix)
-    for (const key of Object.keys(geo.attributes)) {
-      if (key !== 'position' && key !== 'color') geo.deleteAttribute(key)
+    const {attributes,index}=mesh.geometry
+    const n=index?.count??attributes.position.count
+    const tint=(mesh.material as T.MeshBasicMaterial).color
+    for(let i=0;i<n;i++){
+      const j=index?index.getX(i):i
+      v.fromBufferAttribute(attributes.position,j).applyMatrix4(mesh.matrix).toArray(positions,offset)
+      if(attributes.color)v.fromBufferAttribute(attributes.color,j).toArray(colors,offset)
+      else tint.toArray(colors,offset)
+      offset+=3
     }
-    if (!geo.hasAttribute('color')) {
-      const values = new Float32Array(geo.attributes.position.count * 3)
-      const { color } = mesh.material as T.MeshBasicMaterial
-      for (let i = 0; i < values.length; i += 3) color.toArray(values, i)
-      geo.setAttribute('color', new T.BufferAttribute(values, 3))
-    }
-    return geo
-  })
-  return new T.Mesh(mergeGeometries(geometries), new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }))
+  }
+  const merged=new T.BufferGeometry()
+  merged.setAttribute('position',new T.BufferAttribute(positions,3))
+  merged.setAttribute('color',new T.BufferAttribute(colors,3))
+  return new T.Mesh(merged,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
 }
 
 export function oval(x: number, y: number, z: number, w: number, h: number, depth: number, color: number) {

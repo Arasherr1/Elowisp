@@ -15,11 +15,11 @@ export const gladeLight=`
     vec2 p=q.xz + vec2(-.58,.21)*q.y;
     float leaf=fleck(p*vec2(4.,6.))*.43+fleck(p*vec2(14.,21.))*.57;
     float canopy=sin(p.x*1.24+p.y*.79+t*.14)*.64+sin(p.y*1.72-p.x*.62+t*.11)*.41;
-    float spot=canopy+(leaf-.5)*2.+(pattern()-.5)*.23;
-    if(spot<-.69)c*=vec3(.66,.8,.93);
-    else if(spot<-.21)c*=vec3(.83,.92,.97);
-    if(spot>.95)c*=vec3(1.13,1.09,1.025);
-    if(q.z>3.7)c*=mix(vec3(1.),vec3(.66,.76,.85),smoothstep(3.7,7.4,q.z));
+    float spot=canopy+(leaf-.5)*1.31+(pattern()-.5)*.26;
+    if(spot<-.62)c*=vec3(.57,.74,.93);
+    else if(spot<-.09)c*=vec3(.79,.89,.97);
+    else if(spot>.78)c*=vec3(1.13,1.07,.98);
+    if(q.z>3.7)c*=mix(vec3(1.),vec3(.49,.62,.78),smoothstep(3.7,7.4,q.z));
     return c;
   }`
 
@@ -93,10 +93,12 @@ export class Grove {
           ${meadow?`
           if(world.z> -5.) c=dapple(c,world,time);
           else {
-            float stripe=sin(world.x*1.4-world.y*.62+time*.057-world.z*.28);
-            float ray=.032+.088*smoothstep(.66,1.,stripe+.09*pattern());
-            float mist=.14*smoothstep(10.,26.,-world.z);
-            c=mix(c,haze,ray+mist);
+            // Cool, progressively quieter ridges. Break the sunlit canopy
+            // into dithered bands, keeping the near shoreline in silhouette.
+            float stripe=sin(world.x*1.12-world.y*.56+time*.057-world.z*.23);
+            float ray=.11*step(.84,stripe+(pattern()-.5)*.25);
+            float mist=.055+.27*smoothstep(8.,24.,-world.z);
+            c=mix(c,haze*vec3(.89,.97,1.),mist+ray);
           }`:''}
           gl_FragColor=vec4(c,1.);
         }`
