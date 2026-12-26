@@ -57,6 +57,7 @@ try {
   assert.equal(await tab('Controls').getAttribute('aria-selected'),'true')
   await slider('Control size').press('End')
   await slider('Opacity').press('Home')
+  await slider('Button inset').press('End')
   await slider('Joystick sensitivity').press('End')
   await toggle('Mirror controls').tap()
   await toggle('Aim assist').tap()
@@ -91,6 +92,7 @@ try {
   }
   await tab('Controls').tap()
   assert.equal(await slider('Joystick sensitivity').inputValue(),'150')
+  assert.equal(await slider('Button inset').inputValue(),'32')
   assert.equal(await toggle('Aim assist').getAttribute('aria-checked'),'false')
   await button('Done').tap()
   await button('Start').tap()
