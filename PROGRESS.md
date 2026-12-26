@@ -216,3 +216,9 @@ Linked one uniform set per route to run time, checkpoint progress, gust, quality
 ### Living Horizons · F · Composition
 
 Inspected all eleven stages and iterated on the distant amber crown, submerged roots, backlit pillars, highland field boundaries and snow. Reduced competing light sources inside the second cavern. The first panorama sweep caught a fragment shader declaration out of order in the new cloud layer. Corrected it and repeated all eleven middle stones in Chromium with no shader errors. Typecheck, 263 tests and build passed. Next are profiling, quality and camera coverage checks.
+
+### Living Horizons · G · Profiling and quality
+
+The first two-tour profile of the new scenery measured 229.4 ms median scene replacement. The revised grid shares indices, reuses crest samples and draws opaque relief from front to back. Median replacement measured 180.4 ms (original 151.5 ms). Separate alternating CPU-only trials of 44 warm constructions per version measured 107.40 ms before and 103.75 ms after. The eleven-stage software-rendered submission rate decreased from 6.44 to 4.71 per second. Geometry and texture counts matched on repeated visits. These timings are sensitive to machine load.
+
+All eleven sites retain their structural points through quality changes. Camera tests cover all requested sizes and the final lift. Typecheck, 281 tests in 34 files and build passed. Reviewed the new entrance in portrait. Next is the complete Playwright matrix, final captures and documentation.

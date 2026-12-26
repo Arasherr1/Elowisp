@@ -82,6 +82,6 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
   })
   const dome=new T.Mesh(geo,material)
   dome.name='Distant air'
-  dome.renderOrder=4
+  dome.renderOrder=5
   scene.add(dome)
 }

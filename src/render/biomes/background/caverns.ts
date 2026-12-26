@@ -47,7 +47,7 @@ export function cavern(g:Scenery) {
         const r=5.7-1.21*n
         arch(g,x,.16,z-n*2,r,8.1-n*1.48,blend(0x100b26,0x422c67,n*.32))
         if(n===0){
-          for(let side of [-1,1]){
+          for(const side of [-1,1]){
             g.bow(z+.2,[x+side*r,1],[x+side*r,8.33],[x,8.33],.44,.49,0x140e2d)
             g.bow(z+.26,[x+side*r,1],[x+side*r,8.36],[x,8.36],.077,.08,0x604398)
           }

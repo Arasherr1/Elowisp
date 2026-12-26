@@ -105,8 +105,8 @@ export function weather(g:Grove,scene:T.Group,light:Light,life:Profile['life']){
       ${autumn?'varying float turn;':''}
       uniform vec3 color;
       void main(){
-        ${autumn?`
         if(power<.01)discard;
+        ${autumn?`
         if(turn>0.){
           vec2 q=gl_PointCoord-.5;
           if(abs(q.x+.6*q.y)/turn+abs(q.y)>.44)discard;

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as T from 'three'
+import { HorizonMotion } from '../src/render/biomes/background/motion'
+import { Run } from '../src/game/run'
 import { levels } from '../src/levels/catalog'
 import { View } from '../src/game/camera'
 import { dispose } from '../src/render/art'
@@ -52,14 +54,13 @@ describe.each(samples)('horizon $stage',({profile,stage,end})=>{
       triangles+=(index?.count??attributes.position.count)/3
     })
     expect(triangles).toBeLessThan(100000)
+    const ranges=root.children.filter(m=>m.name.startsWith('Relief ')) as T.Mesh[]
+    expect(new Set(ranges.map(m=>m.geometry.index)).size).toBe(1)
     for(const asset of assets)asset.addEventListener('dispose',()=>disposed++)
     dispose(root)
     expect(disposed).toBe(assets.size)
   })
 })
-
-import { HorizonMotion } from '../src/render/biomes/background/motion'
-import { Run } from '../src/game/run'
 
 it('advances distant light only with the simulation clock and follows the gust',()=>{
   const motion=new HorizonMotion(2)
@@ -98,3 +99,61 @@ it('freezes optional motion at low detail or with either visual reduction and re
   expect(light.dawn.value).toBe(1)
   dispose(root)
 })
+
+it.each(samples)('retains the structural points of $stage through quality changes',({stage,end})=>{
+  function pointsAt(quality:0|1|2){
+    const root=new T.Group()
+    horizon(root,stage,quality,end)
+    const result=new Set<string>()
+    for(const mesh of root.children) {
+      if(!(mesh instanceof T.Mesh))continue
+      const {position,pigment}=mesh.geometry.attributes
+      if(!pigment)continue
+      const {CROWN,MOSS}=mesh.material.defines
+      for(let j=0;j<position.count;j++) {
+        const surface=pigment.array[4*j+3]
+        if(surface!==CROWN && surface!==MOSS)
+          result.add([position.getX(j),position.getY(j),position.getZ(j)].join('/'))
+      }
+    }
+    dispose(root)
+    return result
+  }
+  const low=pointsAt(0)
+  expect(low.size).toBeGreaterThan(100)
+  for(const detail of [1,2] as const) {
+    const higher=pointsAt(detail)
+    expect([...low].filter(point=>!higher.has(point)).slice(0,4)).toEqual([])
+  }
+})
+
+
+it.each([[360,640],[390,844],[412,915],[430,932],[768,1024],[844,390],[1920,1080]])(
+  'covers the view through takeoff, aiming and the final lift at %i × %i',(width,height)=>{
+    const view=new View()
+    view.resize(width,height)
+    const root=new T.Group()
+    horizon(root,7,0,61)
+    const sky=root.getObjectByName('Distant air') as T.Mesh
+    const bounds=new T.Box3().setFromObject(sky)
+    const ray=new T.Raycaster()
+    const corner=new T.Vector3()
+    function check(){
+      view.updateMatrixWorld()
+      for(const x of [-1,1]){
+        ray.setFromCamera(new T.Vector2(x,1),view)
+        expect(ray.ray.intersectBox(bounds,corner)).toBeTruthy()
+        expect(corner.project(view).z).toBeLessThan(1)
+      }
+    }
+    for(const x of [0,30,61]){
+      view.track(x,0,0,0,true)
+      check()
+      view.track(x,3.7,2,0,true,0,true,x,x+9)
+      check()
+    }
+    view.position.set(57,22.3,28.2)
+    view.rotation.set(-Math.PI/12,0,0)
+    check()
+    dispose(root)
+  })

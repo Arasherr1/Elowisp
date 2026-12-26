@@ -1,18 +1,18 @@
 // Each skyline is a sequence of surveyed heights, eight units apart. Keeping
 // the broad forms here lets a low-detail mesh pass through the same summits.
-export type Range = readonly [far:number, middle:number, lower:number]
+type Triple = readonly [number, number, number]
 export type Landmark = 'aqueduct'|'terraces'|'sanctuary'|'greatwood'|'cathedral'|'glacier'
   |'heartwood'|'causeway'|'pillars'|'vault'|'summit'
 export interface Profile {
   feature: Landmark
   seed: number
-  distances: Range
+  distances: readonly [far:number, middle:number, lower:number]
   skyline: readonly number[]
   // Elevation range of the middle escarpment and the foot of the valley.
   hills: [number,number]
   slope: [number,number]
   erosion: number
-  stone: Range
+  stone: Triple
   foliage: [number,number]
   mist: number
   sun: [number,number]
@@ -21,7 +21,7 @@ export interface Profile {
   life: 'birds'|'moths'|'spores'|'dust'|'snow'|'seeds'|'herons'
   // Major points of interest in world x. Their base heights come from the land.
   sites: readonly number[]
-  stands: Range
+  stands: Triple
 }
 
 export const profiles: readonly Profile[] = [

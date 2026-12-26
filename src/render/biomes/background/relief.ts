@@ -17,8 +17,9 @@ function reliefTile() {
       for(let x=0;x<256;x++){
         const l=x-x%size, r=(l+size)&255
         const u=(x%size)/size, fx=u*u*(3-2*u)
-        const sample=(offset:number)=>field[offset+l]*(1-fx)+field[offset+r]*fx
-        const n=sample(a)*(1-fy)+sample(b)*fy
+        const top=field[a+l]*(1-fx)+field[a+r]*fx
+        const bottom=field[b+l]*(1-fx)+field[b+r]*fx
+        const n=top*(1-fy)+bottom*fy
         const k=y*256+x
         sums[k]+=n*Math.sqrt(size/64)
         if(size===16)data[4*k]=T.MathUtils.clamp(127+sums[k]*175,0,255)

@@ -41,45 +41,68 @@ export function heightAt(p:Profile, layer:Band, x:number) {
   return Math.max(.04,y + terraces*.6 + rough*p.erosion*(layer===1?.67:.33))
 }
 
-// Each mesh has a real depth profile, sharing the exact edge column with
-// its neighbour. Indexing the grid keeps the rock faces compact on mobile.
-export function terrainTile(p:Profile, layer:Band, left:number, detail:Detail) {
-  const steps = [32,64,128][detail]
-  const rows = [3,4,5][detail]
+// The shared index layout lasts for one scene. All sections are disposed
+// together, so one upload is enough for the entire terrain.
+function topology(detail:Detail) {
+  const steps = 32 << detail
+  const rows = 3 + detail
+  const faces = new Uint16Array(steps*(rows-1)*6)
+  for(let i=0;i<steps;i++){
+    for(let row=0;row<rows-1;row++){
+      const k=i*rows+row
+      faces.set([k,k+1,k+rows, k+1,k+rows+1,k+rows],6*(i*(rows-1)+row))
+    }
+  }
+  return {steps,rows,index:new T.BufferAttribute(faces,1)}
+}
+
+// Take the gradient from the same surveyed points on both sides of every
+// tile, including the two overlap columns. This keeps lighting continuous.
+export function terrainTile(p:Profile, layer:Band, left:number, detail:Detail,grid=topology(detail)) {
+  const {steps,rows,index} = grid
   const xyz = new Float32Array((steps+1)*rows*3)
   const geology = new Float32Array(xyz.length)
-  const faces = new Uint16Array(steps*(rows-1)*6)
   const depth = p.distances[layer]
   const width = layer===2 ? 3.2 : 5.6
+  const margin = steps/32
+  const tops = new Float32Array(steps+2*margin+1)
+  for(let i=0;i<tops.length;i++){
+    tops[i]=heightAt(p,layer,left+(i-margin)*span/steps)
+  }
   for (let i=0; i<=steps; i++) {
     const x = left + i*span/steps
-    const top = heightAt(p,layer,x)
-    const grade = heightAt(p,layer,x+.61)-heightAt(p,layer,x-.61)
+    const top = tops[i+margin]
+    const grade = tops[i+2*margin]-tops[i]
     const ridge = noise(p.seed+layer,x*.37)
+    const fold = 2*noise(p.seed+26,x*.85)
     for (let row=0; row<rows; row++) {
-      const k = i*rows+row
+      const k = (i*rows+row)*3
       const t = row/(rows-1)
       const y = T.MathUtils.lerp(top,-2.5,t)
-      const z = -depth + ridge*.75 + width*t + t*(1-t)*noise(p.seed+26,x*.85)*2
-      xyz.set([x,y,z],3*k)
-      geology.set([layer,grade,top-y],3*k)
-      if (i<steps && row<rows-1) {
-        faces.set([k,k+1,k+rows, k+1,k+rows+1,k+rows],6*(i*(rows-1)+row))
-      }
+      xyz[k]=x
+      xyz[k+1]=y
+      xyz[k+2]=-depth+ridge*.75+width*t+t*(1-t)*fold
+      geology[k]=layer
+      geology[k+1]=grade
+      geology[k+2]=top-y
     }
   }
   const geo = new T.BufferGeometry()
   geo.setAttribute('position',new T.BufferAttribute(xyz,3))
   geo.setAttribute('geology',new T.BufferAttribute(geology,3))
-  geo.setIndex(new T.BufferAttribute(faces,1))
+  geo.setIndex(index)
   return geo
 }
 
+
 export function terrain(root:T.Group,p:Profile,detail:Detail,end:number,material:T.ShaderMaterial) {
+  const grid=topology(detail)
   for (const layer of [0,1,2] as const) {
     const margin = reach - 10*layer
     for (let x=-margin; x<end+margin; x+=span) {
-      const tile = new T.Mesh(terrainTile(p,layer,x,detail),material)
+      const tile = new T.Mesh(terrainTile(p,layer,x,detail,grid),material)
+      // Render after opaque gameplay and near surfaces, front to back.
+      tile.renderOrder=4-layer
       tile.name = 'Relief '+layer+' at '+x
       root.add(tile)
     }

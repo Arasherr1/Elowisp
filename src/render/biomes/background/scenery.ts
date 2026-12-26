@@ -28,8 +28,9 @@ export class Scenery {
     if (!part) this.parts.set(key,part={xyz:[],pigment:[],uv:[],indices:[]})
     const first=part.xyz.length/3
     const type=surfaces.indexOf(surface)
-    for (const [i,pt] of points.entries()) {
-      part.xyz.push(...pt)
+    for (let i=0;i<points.length;i++) {
+      const pt=points[i]
+      part.xyz.push(pt[0],pt[1],pt[2])
       part.pigment.push(color>>16,color>>8&255,color&255,type)
       part.uv.push(i===1 || i===2?1:0,i>=2?1:0)
       if(i>1)part.indices.push(first,first+i-1,first+i)
@@ -73,6 +74,7 @@ export class Scenery {
       geo.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
       geo.setIndex(part.indices)
       const mesh=new T.Mesh(geo,material)
+      mesh.renderOrder=1
       mesh.name=this.p.feature+' '+key
       root.add(mesh)
     }
