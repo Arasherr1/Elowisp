@@ -192,3 +192,7 @@ The eleven-stage tours retained matching geometry and texture counts between vis
 Added [31 matched pairs and nine layout and chapter captures](docs/enchanted-nature/README.md), the two full profiles, reproduction commands, scope and measurement limitations. Updated the design notes, route links and development instructions. Final npm test passed 238 tests in 33 files. Typecheck and build passed. The Three.js chunk still triggers the 500 kB Vite advisory. The measured initial encoded resource bodies totalled 240,483 bytes. The images are documentation only.
 
 Delivery is on feature/enchanted-nature-update. Merging is reserved for the owner. No gameplay, save, Worker or database change is required. No deployment was performed.
+
+### Living Horizons · A · Baseline
+
+Started from 2aa25ae. Captured all 11 entrances, middle stones and late checkpoints in portrait and landscape with the same controlled clock (66 local images). The old air shader drew a ridge behind four repeating strips. The later routes inherited their silhouettes from earlier ones. Trees hide much of the middle distance in landscape. Place details at several elevations and keep the original short-axis camera. Added a per-route native timing window to the existing two-tour diagnostic. The initial full profile passed. Baseline typecheck, 238 tests and build passed with the existing Three.js size advisory. Next is a single distant landscape system.

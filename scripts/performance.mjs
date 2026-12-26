@@ -249,6 +249,42 @@ try{
     r.name,r.stone,r.calls,r.triangles,tours[0][i].geometries+' / '+r.geometries,
     tours[0][i].textures+' / '+r.textures,r.construct.toFixed(1),r.first.toFixed(1)
   ])
+  // A separate page keeps the native clock and fixed High detail for each
+  // route. Sampling while idle avoids collisions, hazards and adaptive LOD.
+  const routes=await browser.newPage({
+    viewport:{width:360,height:640},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'
+  })
+  routes.on('pageerror',e=>errors.push(e.message))
+  routes.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  await routes.route('**/api/**',route=>route.abort())
+  await routes.addInitScript(()=>{
+    localStorage.setItem('elowisp.settings.v1',JSON.stringify({quality:'high',muted:true}))
+  })
+  await routes.goto(new URL('?level=1',base).href)
+  const intervals=[]
+  for(let level=1;level<names.length;level++){
+    const result=await routes.evaluate(([level,stone])=>new Promise((resolve,reject)=>{
+      const canvas=document.querySelector('canvas')
+      const frames=[]
+      const timeout=setTimeout(()=>reject(Error('No frames in stage '+level)),60000)
+      const observer=new MutationObserver(()=>{
+        if(canvas.dataset.level!=='meadow-'+level)return
+        frames.push(performance.now())
+        if(frames.length===16){
+          observer.disconnect()
+          clearTimeout(timeout)
+          const ms=(frames.at(-1)-frames[2])/13
+          resolve({ms,detail:canvas.dataset.detail})
+        }
+      })
+      observer.observe(canvas,{attributes:true,attributeFilter:['data-stats']})
+      window.tour(level,stone)
+    }),[level,checkpoints[level]])
+    assert.equal(result.detail,'2')
+    intervals.push([names[level],checkpoints[level],result.ms.toFixed(1),(1000/result.ms).toFixed(2)])
+    console.log('Native stage',intervals.at(-1))
+  }
+  await routes.close()
   const report=[
     '# Elowisp browser diagnostics',
     'Run `node scripts/performance.mjs http://127.0.0.1:5173/ docs/performance.md` against the Vite development server. The script uses a single Playwright browser, intercepts save requests and starts at the awakened home.',
@@ -265,6 +301,9 @@ try{
       ['Automatic detail during window',[...new Set(profile.frames)].join(', ')]
     ]),
     'Times start at navigation. One WebGL pixel readback confirms the first render. Frame intervals use native canvas updates after three warm-up submissions. No synthetic time steps are included in the FPS sample.',
+    '## Stage samples',
+    'For each route a separate native measurement on the same software renderer uses high detail at 360 × 640, DPR 2. Each rate covers 13 consecutive frame intervals after three warm-up submissions. These short idle samples measure browser submissions and can vary with host load.',
+    table(['Stage','Stone','Mean interval (ms)','Submissions/s'],intervals),
     '## Viewports and controls',
     table(['Input','CSS pixels','DPR','Render pixels','Overlay','Result'],sizes),
     'Both orientations check canvas coverage and separate on-screen jump and light buttons. The landscape check also verifies movement.',
