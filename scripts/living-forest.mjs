@@ -80,6 +80,39 @@ try {
     assert.equal(safe.light,'held')
     assert.equal(safe.player,crossing.player)
     assert.ok(JSON.parse((await hold('d',15)).player)[0]>49)
+
+    // The completed-garden fixture starts outside the east lantern's radius.
+    // Approach, lift its flower, leave, and check that the awakened site answers again.
+    await page.goto(base+'/?forest&wing=11.26')
+    assert.equal((await tick(3)).bloom,'')
+    assert.equal((await hold('w',2)).bloom,'lantern-b')
+    await tick(5)
+    await shot('welcome')
+    await page.keyboard.press('e')
+    assert.equal((await tick(2)).bloom,'lantern-b')
+    assert.equal((await hold('s',4)).bloom,'')
+    assert.equal((await hold('w',4)).bloom,'lantern-b')
+    await tick(5)
+    await shot('return')
+
+    // Critical silhouettes survive minimum detail with optional motion disabled.
+    await page.evaluate(()=>{
+      const tap=sel=>document.querySelector(sel).click()
+      tap('[aria-label="Pause"]')
+      tap('[data-action=settings]')
+      tap('[data-tab=Display]')
+      tap('[data-quality=low]')
+      tap('[data-toggle=reducedMotion]')
+      tap('[data-toggle=reducedEffects]')
+      tap('[data-action=done]')
+      tap('[data-action=resume]')
+    })
+    assert.equal((await tick(3)).detail,'0')
+    await tour(7,2)
+    await hold('d',12)
+    await shot('low-roots')
+    await tour(4,2)
+    await shot('low-dark')
   }
   assert.deepEqual(errors,[])
 } finally {await browser.close()}

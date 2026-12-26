@@ -122,6 +122,33 @@ try {
   const stopped=JSON.parse((await tick()).player)
   assert.equal(stopped[0],pos[0])
   assert.equal(await page.locator('.controls .held').count(),0)
+  // Render isolated effects in Chromium's Web Audio implementation.
+  // The test profile has its SFX slider at zero from the persistence check.
+  const peaks=await page.evaluate(async()=>{
+    const {Soundscape}=await import('/src/game/audio.ts')
+    const {setSettings}=await import('/src/game/settings.ts')
+    const RealContext=window.AudioContext
+    let offline
+    window.AudioContext=class extends OfflineAudioContext {
+      constructor(){super(1,44100,44100);offline=this}
+    }
+    async function measure(name){
+      const audio=new Soundscape()
+      audio.unlock()
+      audio.play(name)
+      const output=await offline.startRendering()
+      return output.getChannelData(0).reduce((peak,sample)=>Math.max(peak,Math.abs(sample)),0)
+    }
+    try {
+      const off=await measure('roots')
+      setSettings({master:100,sfx:100})
+      const roots=await measure('roots'),bloom=await measure('bloom')
+      return {off,roots,bloom}
+    } finally { window.AudioContext=RealContext }
+  })
+  assert.equal(peaks.off,0)
+  for(const v of [peaks.roots,peaks.bloom])assert.ok(v>.005 && v<1)
+  console.log('Offline effect peaks',peaks)
   assert.deepEqual(errors,[])
   console.log('Settings, persistence, keyboard, audio lifecycle and mirrored multi-touch passed.')
 } finally { await browser.close() }

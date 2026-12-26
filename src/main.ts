@@ -1,6 +1,5 @@
 import { GateLatch,inFrontOf } from './game/gates'
 import { Atlas } from './ui/map'
-import { spots } from './game/home'
 import { Guide } from './ui/guide'
 import { Quality } from './render/quality'
 import { settings } from './game/settings'
@@ -17,7 +16,7 @@ import { loop } from './game/loop'
 import { resolution } from './render/pixel'
 import { home } from './render/home'
 import { breeze } from './render/foliage'
-import { homePlayer, homeSurface, interaction, plant, spring } from './game/home'
+import { GardenVisit, spots, homePlayer, homeSurface, interaction, plant, spring } from './game/home'
 import { Input } from './game/input'
 import { tuning } from './game/tuning'
 import { animate,type Reaction } from './render/actor'
@@ -47,6 +46,7 @@ function rebuild(){
   stage.lights.material.uniforms.zoom.value=Math.min(canvas.width,canvas.height)/360
 }
 const player=homePlayer()
+const gardenVisit=new GardenVisit()
 const forestGate=new GateLatch()
 const root=document.querySelector<HTMLElement>('#ui')!
 const input=new Input(root)
@@ -99,6 +99,7 @@ function enter(level:Level,stone=0) {
   if(stage)dispose(stage.scene)
   if(meadow)dispose(meadow.scene)
   guide.hide()
+  gardenVisit.spot=undefined
   stage=undefined
   quality.reset()
   run=new Run(level,stone)
@@ -253,12 +254,20 @@ function trackRun(current:Run,dt:number,snap:boolean,direction:number,aiming:boo
 function updateForest(dt:number,walking:boolean,cue?:Reaction){
   if(!stage)return
   waveAge+=dt
-  stage.life.update(t,waveAge)
+  const still=settings.reducedMotion
+  stage.life.update(still?4.2:t,still||settings.reducedEffects?Infinity:waveAge)
+  if(menu.playing && stage.greeting){
+    if(gardenVisit.update(player,data,dt)){
+      cue='solve'
+      audio.play('bloom')
+    }
+    stage.greeting.update(gardenVisit,still,settings.reducedEffects)
+  }
   camera.orbit(settings.reducedMotion?4.2:t)
   camera.follow(focus.set(player.x-tuning.homeSpawn.x,Math.min(1.4,Math.max(0,player.y-1.5)),player.z-tuning.homeSpawn.z),dt)
   animate(stage.actors,player,t,walking,undefined,settings.reducedMotion,cue)
   stage.contact(player.grounded)
-  stage.lights.material.uniforms.time.value=t
+  stage.lights.material.uniforms.time.value=still?4.2:t
 }
 
 loop(dt=>{
@@ -382,6 +391,7 @@ loop(dt=>{
     const actor=run?.player??player
     canvas.dataset.player=JSON.stringify([actor.x,actor.y,actor.z])
     canvas.dataset.level=run?.level.id??'home'
+    canvas.dataset.bloom=stage?.greeting?.root.visible?gardenVisit.spot?.id??'':''
     canvas.dataset.light=run?.light.mode??''
     canvas.dataset.aim=run?.light.assisted?'locked':run?.light.path.length?'free':''
     canvas.dataset.orb=run?JSON.stringify([run.light.pos.x,run.light.pos.z]):''

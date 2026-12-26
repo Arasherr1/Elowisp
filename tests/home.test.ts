@@ -1,5 +1,5 @@
 import { expect,it } from 'vitest'
-import { active,gates,homePlayer,homeSurface,interaction,plant,spots,spring } from '../src/game/home'
+import { GardenVisit,active,gates,homePlayer,homeSurface,interaction,plant,spots,spring } from '../src/game/home'
 import { fresh } from '../src/game/save'
 import { tuning as t } from '../src/game/tuning'
 
@@ -115,4 +115,27 @@ it('connects both wings by ground and allows a bloom in each new clearing',()=>{
     p.reset(gate)
     expect(homeSurface(p,data)).toBe(0)
   }
+})
+
+it.each(spots)('greets a returning visitor once at $id, even after lifting the flower',spot=>{
+  const data=fresh(),p=homePlayer(),visit=new GardenVisit()
+  p.reset(spot)
+  data.unlockedLevel=7
+  data.flowers.push('meadow-1')
+  expect(plant(p,data,100)).toBe(true)
+  expect(visit.update(p,data,.1)).toBe(false)
+  data.unlockedLevel=8
+  expect(plant(p,data,200)).toBe(true)
+  const before=JSON.stringify(data)
+  expect(visit.update(p,data,.1)).toBe(true)
+  expect(visit.spot?.id).toBe(spot.id)
+  p.x+=1.41
+  expect(visit.update(p,data,.1)).toBe(false)
+  expect(visit.age).toBeCloseTo(.1)
+  p.x+=.4
+  visit.update(p,data,.1)
+  expect(visit.spot).toBeUndefined()
+  p.reset(spot)
+  expect(visit.update(p,data,.1)).toBe(true)
+  expect(JSON.stringify(data)).toBe(before)
 })

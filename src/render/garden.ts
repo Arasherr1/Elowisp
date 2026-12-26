@@ -1,3 +1,6 @@
+import { Grove } from './biomes/mesh'
+import { plant } from './biomes/plants'
+import type { GardenVisit } from '../game/home'
 import {catalog} from '../levels/catalog'
 import * as T from 'three'
 import { active, spots } from '../game/home'
@@ -181,4 +184,35 @@ export function garden(data:SaveData) {
     })))
   }
   return root
+}
+
+// A single reusable crescent of flowers travels between visited sites. The
+// centre stays open for the existing flower, spring, bridge or lantern.
+export function welcome(){
+  const root=new T.Group()
+  root.visible=false
+  const g=new Grove(7,0,2)
+  const lights=[]
+  for(let i=0;i<9;i++){
+    const a=.12+i*.36
+    const x=Math.cos(a)*(.76+g.rand()*.21),z=-Math.sin(a)*.66
+    plant(g,x,0,z,.35+g.rand()*.33,i%3?'poppy':'goldenrod')
+    lights.push(new T.Vector3(x,.68+g.rand()*.64,z))
+  }
+  g.finish(root)
+  const sparks=new T.Points(new T.BufferGeometry().setFromPoints(lights),
+    new T.PointsMaterial({color:0xffec9c,size:.093,transparent:true,depthWrite:false}))
+  root.add(sparks)
+  return {root,update({spot,age}:GardenVisit,still:boolean,simple:boolean){
+    root.visible=!!spot
+    if(!spot)return
+    root.position.set(spot.x,.06,spot.z)
+    root.scale.y=still?1:.1+.9*T.MathUtils.smootherstep(age,0,.54)
+    sparks.visible=!simple && !still && age<1.85
+    if(sparks.visible){
+      sparks.rotation.y=age*.63
+      sparks.position.y=age*.41
+      sparks.material.opacity=1-T.MathUtils.smoothstep(age,1,1.85)
+    }
+  }}
 }
