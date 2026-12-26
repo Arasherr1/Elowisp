@@ -81,3 +81,24 @@ export function spring(p:Player,data:SaveData){
   p.jump(tuning.spring)
   return true
 }
+
+// A visit is a local reaction, independent of the saved plant/lift action.
+// A wider exit radius keeps thumb jitter from replaying the arrival cue.
+export class GardenVisit {
+  spot?:typeof spots[number]
+  age=0
+
+  update(p:Player,data:SaveData,dt:number){
+    if(data.unlockedLevel<=catalog.length){
+      this.spot=undefined
+      return false
+    }
+    if(this.spot && data.awakened.includes(this.spot.id) && distance(p,this.spot)<1.65){
+      this.age+=dt
+      return false
+    }
+    this.spot=p.grounded && p.y===0 ? spots.find(s=>data.awakened.includes(s.id) && distance(p,s)<1.25) : undefined
+    this.age=0
+    return !!this.spot
+  }
+}

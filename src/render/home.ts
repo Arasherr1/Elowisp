@@ -9,7 +9,7 @@ import { floor } from './foliage'
 import { catalog } from '../levels/catalog'
 import type { SaveData } from '../game/save'
 import { awakening } from './awakening'
-import { garden } from './garden'
+import { garden,welcome } from './garden'
 import { glades } from './glades'
 import { dispose } from './art'
 import type { Detail } from './quality'
@@ -79,6 +79,8 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
   const life=awakening(data.unlockedLevel)
   scene.add(...floor(detail),...trees.chunks,actors,lights,life.root)
   if(explore)scene.add(understory(data.unlockedLevel,detail))
+  const greeting=explore && data.unlockedLevel>catalog.length?welcome():undefined
+  if(greeting)scene.add(greeting.root)
   const reveal=explore?sight(scene,actors,trees.chunks[0]):undefined
   let flowers:T.Group|undefined
   function tend(){
@@ -91,5 +93,5 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
     }
   }
   tend()
-  return {scene,actors,lights,trees,life,tend,contact}
+  return {scene,actors,lights,trees,life,tend,contact,greeting}
 }

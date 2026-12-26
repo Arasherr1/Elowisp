@@ -58,7 +58,7 @@ export function fauna(g:Grove,scene:T.Group){
 
 export function weather(g:Grove,scene:T.Group){
   const rand=random(863)
-  const weather=g.id===6
+  const weather=g.id===6, autumn=g.id===7
   const count=Math.round((weather?24:6)*g.end*(g.quality===2?1:.52))
   const rain=Array.from({length:count},()=>new T.Vector3(rand()*(g.end+20)-10,rand()*18,rand()*14-10))
   const geo=new T.BufferGeometry().setFromPoints(rain)
@@ -67,6 +67,7 @@ export function weather(g:Grove,scene:T.Group){
     transparent:true, depthWrite:false,
     vertexShader:`
       varying float power;
+      ${autumn?'varying float turn;':''}
       uniform float time,gust;
       void main(){
         float id=float(gl_VertexID);
@@ -74,15 +75,31 @@ export function weather(g:Grove,scene:T.Group){
         vec3 p=position;
         p.x+=1.3*sin(phase)+gust*.15;
         p.y=mod(p.y+${weather?'-time*1.35':'time*.36'}+.26*cos(phase),18.);
+        ${autumn?`
+        turn=0.;
+        if(mod(id,5.)==0.){
+          p.y=mod(position.y-time*.79,18.);
+          p.z=min(p.z,-1.4);
+          turn=.65+.29*cos(phase*3.);
+        }`:''}
         p.z+=.39*cos(phase*.73);
         power=.58+.34*cos(id*.6+time);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
         gl_PointSize=(${weather?'4.5':'6.5'}+sin(id)*1.9)*power;
+        ${autumn?'if(turn>0.)gl_PointSize=5.+turn*3.;':''}
       }`,
     fragmentShader:bayer+`
       varying float power;
+      ${autumn?'varying float turn;':''}
       uniform vec3 color;
       void main(){
+        ${autumn?`
+        if(turn>0.){
+          vec2 q=gl_PointCoord-.5;
+          if(abs(q.x+.6*q.y)/turn+abs(q.y)>.44)discard;
+          gl_FragColor=vec4(q.x>0.?vec3(1.,.78,.27):vec3(.88,.42,.13),.82);
+          return;
+        }`:''}
         float r=distance(gl_PointCoord,vec2(.5))*2.;
         if(r>1. || (r>.38 && pattern()>power*(1.-r)))discard;
         gl_FragColor=vec4(color,power);
