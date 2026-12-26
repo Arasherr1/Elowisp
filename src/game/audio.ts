@@ -38,6 +38,7 @@ const palettes = [
   {air:1620,noise:.024, step:1.24, roots:[110,123,92,147], notes:[0,0,659,0,988,0,0,740]},
   {air:590, noise:.04, step:.86, roots:[131,196,165,175], notes:[392,523,659,0,494,740,587,0]},
   {air:750,noise:.03,step:1.29,roots:[131,165,147,110],notes:[659,0,440,0,587,880,0,0]},
+  {air:610,noise:.048,step:.89,roots:[131,147,165,196],notes:[392,0,494,659,0,784,0,587]},
 ]
 
 function note(bus:GainNode, when:number, [hz,length,volume,end=hz,delay=0]:Note,
@@ -207,7 +208,7 @@ export class Soundscape {
       buses.brook.setTargetAtTime(water,now,.46)
     }
     // The wind meadow rises and falls with the grass, even between musical beats.
-    const strength=level===2?Math.min(1,Math.abs(gust)/2):0
+    const strength=level===2||level===9?Math.min(1,Math.abs(gust)/2):0
     if(changed || Math.abs(strength-this.gust)>.07){
       this.gust=strength
       buses.air.setTargetAtTime(scene==='cloud'?265:palette.air+strength*1050,now,.28)

@@ -29,6 +29,7 @@ Tap to skip the opening or wait for **Start**. Drag on the left to walk. You con
 | [Frozen Forest](docs/living-forest/after/route-6.png) | Melt ice and manage momentum before the river freezes again. |
 | [Tree of Life](docs/living-forest/after/route-7.png) | Wake three roots and return the light to the heart. Leave the star on the last ring until the roots part. |
 | [Still Marsh](docs/chapter/8-stay.png) | Send the light to a stump, call it across the lilies and guide a leaf boat. |
+| [Wind Cliffs](docs/chapter/9-stay.png) | Shelter the light, lure a thief past the branch and ride a gust from a mushroom. |
 
 Each route has one optional flower. Stand beside a garden mark and use the action button to plant a flower or lift it. Two mushrooms launch you to hidden ledges, two leaf sites grow bridges and three lanterns light the outer glades. The glow of a previously awakened site persists after you move a flower. After the seventh gate, walk back to an awakened site. Wildflowers open around the mark and the pair greet them. You can leave and return, even after moving the original flower.
 

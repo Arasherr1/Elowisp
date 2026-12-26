@@ -2,7 +2,7 @@ import * as T from 'three'
 import type { Thief } from '../game/thief'
 import { batch, oval, random } from './art'
 
-function thiefModel() {
+export function thiefModel() {
   const animal = new T.Group()
   const fur = 0x45365b, ink = 0x241e3a
   const ears = [-1,1].map(side=>{

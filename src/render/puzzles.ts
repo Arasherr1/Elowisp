@@ -100,7 +100,7 @@ function receiver(){
   return piece.mesh()
 }
 
-function spring(){
+export function spring(){
   const piece=new Shape()
   piece.shell(0,0,22,[[-.25,.39,0],[.25,.29,0x3a838e],[.3,.8,0x23667e],
     [.39,.98,0x66f1e4],[.49,1.01,0xcdffcf],[.63,.83,0x1db6bf],[.69,.56,0x228e9c],[.72,0,0x4fdddd]])
