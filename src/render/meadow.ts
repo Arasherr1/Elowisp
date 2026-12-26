@@ -99,7 +99,7 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
   const patch=grass(count,r=>{
     let pick=r()*area
     const l=ground.find(bank=>(pick-=bank.w*bank.d)<0)??ground[0]
-    return new T.Vector3(l.x+(r()-.5)*(l.w-.18),l.y,l.z+(r()-.5)*(l.d-.18))
+    return new T.Vector3(l.x+(r()-.5)*(l.w-.32),l.y,l.z+(r()-.5)*(l.d-.32))
   },true)
   patch.material.uniforms.tones={value:p.grass.map(c=>new T.Color(c).convertLinearToSRGB())}
   patch.material.fragmentShader=`

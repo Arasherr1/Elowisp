@@ -34,23 +34,38 @@ void main(){
 
 const waving = `
   uniform float time, gust;
+  attribute vec2 tip;
   varying float hue;
   varying vec3 world;
   void main(){
     vec4 p=instanceMatrix*vec4(position,1.);
-    p.x += position.y*(.028*sin(time*2.4+p.z*4.+p.x*3.)+gust*.09);
+    p.x += tip.x*(.028*sin(time*2.4+p.z*4.+p.x*3.)+gust*.09);
     world=p.xyz;
-    hue=instanceColor.r;
+    hue=fract(instanceColor.r+tip.y);
     gl_Position=projectionMatrix*modelViewMatrix*p;
   }
 `
 
 export function grass(count: number, sample: (r:()=>number)=>T.Vector3, meadow = false) {
   const rand = random(203)
-  const blade = new T.BufferGeometry()
-  blade.setAttribute('position',new T.Float32BufferAttribute([
-    -.023,0,0, .025,0,0, .043,1,0, -.04,.3,-.02, .024,0,.02, -.065,.71,.01
-  ],3))
+  // Instance clumps rather than single two-triangle blades. Mixed local angles,
+  // heights and pigments preserve variation with fewer tiny instance batches.
+  const blade=new T.BufferGeometry()
+  const clump=meadow?8:36
+  const positions:number[]=[], tips:number[]=[]
+  const points=[[-.023,0,0],[.025,0,0],[.043,1,0],[-.04,.3,-.02],[.024,0,.02],[-.065,.71,.01]]
+  const radius=meadow?.15:.46
+  for(let i=0;i<clump;i++){
+    const angle=rand()*Math.PI*2, d=Math.sqrt(rand())*radius
+    const a=rand()*Math.PI*2, hue=rand(),w=.5+rand()*1.7,h=.03+rand()**2*.15
+    for(const [x,y,z] of points){
+      positions.push(d*Math.cos(angle)+Math.cos(a)*x*w+Math.sin(a)*z,y*h,
+        d*Math.sin(angle)+Math.cos(a)*z-Math.sin(a)*x*w)
+      tips.push(y,hue)
+    }
+  }
+  blade.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  blade.setAttribute('tip',new T.Float32BufferAttribute(tips,2))
   const mat = new T.ShaderMaterial({
     side:T.DoubleSide, uniforms: breeze, vertexShader:waving,
     fragmentShader:meadow ? bayer+`
@@ -62,12 +77,12 @@ export function grass(count: number, sample: (r:()=>number)=>T.Vector3, meadow =
         gl_FragColor=vec4(c/255.,1.);
       }` : groundColor
   })
-  const instances = new T.InstancedMesh(blade,mat,count)
+  const instances = new T.InstancedMesh(blade,mat,Math.ceil(count/clump))
   const obj = new T.Object3D()
-  for(let i=0;i<count;i++) {
+  for(let i=0;i<instances.count;i++) {
     obj.position.copy(sample(rand))
     obj.rotation.y = rand()*6.283
-    obj.scale.set(.5+rand()*1.7,.03+rand()**2*.15,1)
+    obj.scale.y=.73+rand()*.5
     obj.updateMatrix()
     instances.setMatrixAt(i,obj.matrix)
     instances.setColorAt(i,new T.Color().setScalar(rand()))

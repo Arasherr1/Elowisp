@@ -168,7 +168,7 @@ function leave(){
   rebuild()
 }
 
-if(!import.meta.env.DEV || !params.has('level'))rebuild()
+if(!debug)rebuild()
 if(import.meta.env.DEV && params.has('forest')){
   data.unlockedLevel=levels.length+1
   data.flowers=levels.map(l=>l.id)
