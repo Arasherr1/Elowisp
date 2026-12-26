@@ -1,39 +1,39 @@
 # Elowisp
 
-[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Screenshot gallery](docs/gallery.md) · [Design](DESIGN.md) · [Browser measurements](docs/performance.md)
+[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Screenshot gallery](docs/gallery.md) · [Design](DESIGN.md) · [Living Forest review and captures](docs/living-forest/README.md) · [Browser measurements](docs/living-forest/after.md)
 
-Carry a little light through seven gates and bring a sleeping forest back to life. Elowisp is a portrait, English-language 3D puzzle adventure with touch and keyboard controls.
+Carry a little light through seven gates and bring a sleeping forest back to life. Elowisp is an English-language 3D puzzle adventure in portrait and landscape with touch and keyboard controls.
 
 ## Playing
 
-Tap to skip the opening or wait for **Start**. Drag on the left to walk. The spirit with eyes trails you. Walk through a lit gate or tap the compass above the forest to open the map. The arrow points to the newest gate. A flower beside a gate records its hidden discovery.
+Tap to skip the opening or wait for **Start**. Drag on the left to walk. You control the little spirit on the ground. The round companion floats alongside you. Walk through a lit gate or tap the compass above the forest to open the map. The arrow points to the newest gate. A flower beside a gate records its hidden discovery.
 
 - Tap the hand near your light to pick it up. Tap the star to put it down.
 - Tap a reachable gold stone, socket, mushroom or ferry to throw. A ripple marks a reachable target. Aiming assistance can be disabled without losing direct taps.
 - Hold the star to aim. Drag to choose a direction. A white landing ring with a star indicates a valid throw, a cross marks a miss. Release to throw. Watch the wind arrows before releasing.
 - Hold the star when your light is on the ground out of reach to call it back. A thief or moth may briefly carry it. Cross the path it powers before recalling it.
 - Jump with the arrow. Stand by a crystal and tap it or the action button to turn it. The optional hint button appears after repeated mistakes or a long pause at the same stone.
-- On a keyboard, use the arrow keys or WASD, Space to jump, E for the light and Escape to pause. Use a portrait window on desktop.
-- **Settings** adjusts volume, handedness, sensitivity, button size and opacity, graphics quality, aim assist, hints, motion and effects. Preferences stay on this device.
+- On a keyboard, use the arrow keys or WASD, Space to jump, E for the light and Escape to pause.
+- **Settings** adjusts volume, handedness, sensitivity, button size, edge inset and opacity, graphics quality, aim assist, hints, motion and effects. Preferences stay on this device.
 - Walk back into the lit arch at the start of any route to return to its forest gate. This keeps your checkpoint and saves a new flower. Finish at the far end to unlock the next route.
 - In Moth, throw the light at the broken seam. The ram lowers its head and shows the charge with arrows. Step aside or jump. A bump pushes you back for a moment while the ram finishes its run.
 - Use **Pause** to restart at a safe stone, return home or see your private recovery code. Anyone with this code can load the save.
 
 | Gate | What changes |
 | --- | --- |
-| [River](docs/screens/route-1.png) | Open lilies and cross on a floating leaf. |
-| [Wind](docs/screens/route-2.png) | Read the gusts, wait for calm and catch the light thief. |
-| [Moth](docs/screens/route-3.png) | Guide a stone ram, raise a leaf ramp and befriend a moth. |
-| [Glowing Forest](docs/screens/route-4.png) | Spring up through the canopy and cross temporary roots. |
-| [Crystal Cave](docs/screens/route-5.png) | Turn mirrors to route beams to receivers. |
-| [Frozen Forest](docs/screens/route-6.png) | Melt ice and manage momentum before the river freezes again. |
-| [Tree of Life](docs/screens/route-7.png) | Wake three roots and return the light to the heart. |
+| [River](docs/living-forest/after/route-1.png) | Open lilies and cross on a floating leaf. |
+| [Wind](docs/living-forest/after/route-2.png) | Read the gusts, wait for calm and catch the light thief. |
+| [Moth](docs/living-forest/after/route-3.png) | Guide a stone ram, raise a leaf ramp and befriend a moth. |
+| [Glowing Forest](docs/living-forest/after/route-4.png) | Spring up through the canopy and cross temporary roots. |
+| [Crystal Cave](docs/living-forest/after/route-5.png) | Turn mirrors to route beams to receivers. |
+| [Frozen Forest](docs/living-forest/after/route-6.png) | Melt ice and manage momentum before the river freezes again. |
+| [Tree of Life](docs/living-forest/after/route-7.png) | Wake three roots and return the light to the heart. Leave the star on the last ring until the roots part. |
 
-Each route has one optional flower. Stand beside a garden mark and use the action button to plant a flower or lift it. Two mushrooms launch you to hidden ledges, two leaf sites grow bridges and three lanterns light the outer glades. The glow of a previously awakened site persists after you move a flower.
+Each route has one optional flower. Stand beside a garden mark and use the action button to plant a flower or lift it. Two mushrooms launch you to hidden ledges, two leaf sites grow bridges and three lanterns light the outer glades. The glow of a previously awakened site persists after you move a flower. After the seventh gate, walk back to an awakened site. Wildflowers open around the mark and the pair greet them. You can leave and return, even after moving the original flower.
 
 ## Development
 
-Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npm run worker:dev` to apply migrations locally and start the emulated D1 and Worker on port 8787. In another terminal run `npm run dev -- --host 127.0.0.1`. The Vite server proxies API traffic to the local Worker.
+Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npx wrangler dev --local --port 8787` with an initialized local D1 database. In another terminal run `npm run dev -- --host 127.0.0.1`. The Vite server proxies API traffic to the local Worker.
 
 | Check | Command |
 | --- | --- |
@@ -43,9 +43,10 @@ Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npm run worker:
 | Settings, seven gates, old saves and final completion | `node scripts/settings-test.mjs && node scripts/atlas-test.mjs` |
 | Walk back with a flower, survive a ram charge and finish without restarting | `node scripts/gates-test.mjs` |
 | Responsive layouts, hints, quality, resources | `node scripts/performance.mjs` |
+| Landscape, simultaneous input, rotation and lifecycle | `node scripts/landscape-test.mjs` |
+| Capture the seven routes and the root sequence | `node scripts/living-forest.mjs` |
 | Capture the gallery | `node scripts/gallery.mjs` |
-| Package check without publishing | `npx wrangler deploy --dry-run` |
-| Read-only live asset and API checks | `NODE_USE_ENV_PROXY=1 node scripts/verify-release.mjs` |
+| Check built files against the local Worker | `node scripts/verify-release.mjs http://127.0.0.1:8787/` |
 
 The API check exhausts the local recovery allowance for 15 minutes. Browser scripts expect Chromium or `CHROMIUM_PATH`. The movement script uses a disposable local player. Run it only against the local stack. The atlas test uses mock save traffic and completes the final heart with real movement and light inputs.
 
@@ -53,6 +54,6 @@ Use `?frame=0` for the original reference orbit, `?frame=4.2` for the opening sh
 
 ## Deployment and saves
 
-Worker `elowisp` serves the Vite output and handles `/api/*` with the existing D1 binding `DB`. Workers Builds can use `npm run build` and `npm run deploy`. The latter applies pending D1 migrations before publishing. This release has no schema change. Keep credentials out of source control.
+Worker `elowisp` serves the Vite output and handles `/api/*` with the existing D1 binding `DB`. Cloudflare Workers Builds publishes changes merged to main. Merges are reserved for the owner. Follow [repository rules](AGENTS.md) for deployment and database safety. This release has no schema change. Keep credentials out of source control.
 
 The shared [catalog](src/levels/catalog.ts) defines stable IDs, ordinal progress, gate locations and ending text. Existing players with three cleared gates have `unlockedLevel=4`. Seven completed gates use 8. Save payloads stay at v1. The browser imports the earlier cache, preserves queued changes and keeps device preferences separate. See [release and rollback notes](docs/release.md) before rolling back the server.
