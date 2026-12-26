@@ -22,11 +22,10 @@ export function crossing(run:Run){
   if(run.light.mode!=='ground')return ''
   const {player:p,light:{pos},buds,ferry,summit,puzzle}=run
   if(puzzle){
+    const passage=puzzle.passageHint
+    if(passage)return passage
     const active=puzzle.relays.find(r=>r.lit)
-    if(active?.spec.wall && active.warmth<1)return 'Wait for the ice to melt.'
     if(active?.spec.circuit && !active.solved)return puzzle.hint
-    if(active?.spec.bridge && active.growth===1 && p.x<active.spec.bridge.to.x)
-      return 'Cross the glowing path  →'
     if(puzzle.map.springs?.some(s=>Math.hypot(s.x-pos.x,s.z-pos.z)<.78))return 'Step onto the glowing mushroom.'
     if(puzzle.heart>0)return 'The heart is stirring…'
   }

@@ -3,6 +3,8 @@ import { Hints,crossing,help } from '../src/game/guide'
 import { Run } from '../src/game/run'
 import { river } from '../src/levels/meadow-1'
 import { frozen } from '../src/levels/meadow-6'
+import { tree } from '../src/levels/meadow-7'
+import { tuning as t } from '../src/game/tuning'
 
 it('escalates optional guidance after delays or mistakes and resets at a new stone',()=>{
   const hints=new Hints()
@@ -27,4 +29,19 @@ it('keeps the crossing lit instead of prompting premature recall',()=>{
   ice.light.pos={...ice.puzzle!.relays[0].spec.socket}
   ice.puzzle!.update(.2)
   expect(crossing(ice)).toMatch(/melt/)
+})
+
+it('guides the Tree passage through both charging and opening before asking to cross',()=>{
+  const run=new Run(tree,2), puzzle=run.puzzle!
+  expect(help(run)).toMatch(/ring.*roots/)
+  run.light.mode='ground'
+  run.light.pos={...puzzle.relays[2].spec.socket}
+  puzzle.update(.2)
+  expect(crossing(run)).toMatch(/light.*roots/)
+  for(let i=0;i<t.fps;i++)puzzle.update(1/t.fps)
+  expect(crossing(run)).toMatch(/roots to part/)
+  expect(help(run)).toBe(crossing(run))
+  for(let i=0;i<t.fps;i++)puzzle.update(1/t.fps)
+  expect(crossing(run)).toMatch(/Cross/)
+  expect(puzzle.hint).toBe(crossing(run))
 })

@@ -62,7 +62,7 @@ function play(level:Level,stone=0) {
     expect(run.flower).toBe(true)
     expect(stones).toEqual(level.stones.slice(1).map((_,i)=>i+1))
   }
-  return {run,p,puzzle,frame,wait,go,send,take,cap,turn,finish,stones}
+  return {run,p,puzzle,frame,wait,go,tap,send,take,cap,turn,finish,stones}
 }
 
 it('lights the spring, finds the high bloom, wakes the spirit and follows the sloping roots',()=>{
@@ -313,6 +313,101 @@ it('prevents jumping through solid ice and delays refreezing while the player is
   go(8)
   wait(4)
   expect(wall.warmth).toBe(0)
+})
+
+it('keeps normal footing at the Tree and sliding momentum in Frozen Forest',()=>{
+  const autumn=play(tree,2)
+  autumn.go(38)
+  const x=autumn.p.x
+  autumn.wait(.4)
+  expect(autumn.p.x).toBe(x)
+  const winter=play(frozen,1)
+  winter.wait(1,{x:1})
+  const ice=winter.p.x
+  winter.wait(.4)
+  expect(winter.p.x).toBeGreaterThan(ice+.2)
+})
+
+it('keeps a running player behind the roots until the entire bridge is solid',()=>{
+  const {run,p,puzzle,wait,tap,go,take}=play(tree,2)
+  const root=puzzle.relays[2], cues:string[]=[]
+  run.sound=id=>cues.push(id)
+  expect(root.phase).toBe('dormant')
+  tap(40.2)
+  wait(t.flight,{x:1})
+  expect(root.phase).toBe('activation')
+  wait(t.defrost,{x:1})
+  expect(root.phase).toBe('opening')
+  wait(.42,{x:1})
+  expect(root.growth).toBeLessThan(1)
+  expect(p.x).toBeLessThan(41.35)
+  expect(root.floor(root.spec.bridge!.from)).toBe(-Infinity)
+  wait(.25,{x:1})
+  expect(root.phase).toBe('open')
+  expect(root.floor(root.spec.bridge!.from)).toBe(2.4)
+  go(49.3)
+  take()
+  expect(run.stone).toBe(3)
+  wait(4)
+  expect(root.solved).toBe(true)
+  expect(root.phase).toBe('open')
+  expect(cues.filter(id=>['melt','roots','open','hurt','close'].includes(id))).toEqual(['roots','open'])
+  run.restart()
+  expect(root.phase).toBe('open')
+  expect(root.growth).toBe(1)
+})
+
+it('lets the player recall, pause and turn back on a root crossing without dropping the floor',()=>{
+  const {run,p,puzzle,send,take,wait,go}=play(tree,2)
+  const root=puzzle.relays[2]
+  send(40.2)
+  wait(1.85)
+  go(44.56)
+  take()
+  wait(5)
+  expect(p.grounded).toBe(true)
+  expect(root.phase).toBe('open')
+  go(41.35)
+  wait(5)
+  expect(root.phase).toBe('open')
+  go(40.2)
+  wait(t.refreeze-t.warning+.1)
+  expect(root.phase).toBe('warning')
+  expect(root.passable).toBe(true)
+  wait(t.warning)
+  expect(root.phase).toBe('closing')
+  expect(root.passable).toBe(false)
+  wait(t.defrost)
+  expect(root.phase).toBe('dormant')
+  expect(run.stone).toBe(2)
+})
+
+it('recovers an interrupted root activation, a fall and a retry from stone two',()=>{
+  const {run,p,puzzle,send,take,wait,go,frame}=play(tree,2)
+  const root=puzzle.relays[2]
+  go(40.2)
+  frame({x:1,jump:true})
+  wait(.8,{x:1})
+  expect(p.x).toBeLessThan(41.35)
+  go(40.2)
+  wait(dt,{release:true})
+  wait(.32)
+  take()
+  expect(root.phase).toBe('closing')
+  wait(.5)
+  expect(root.phase).toBe('dormant')
+  go(35.4)
+  send(40.2)
+  wait(1.85)
+  go(44.56)
+  run.sound=()=>{}
+  wait(.97,{z:1})
+  expect(p.x).toBe(35.4)
+  expect(root.phase).toBe('dormant')
+  expect(run.light.mode).toBe('held')
+  send(40.2)
+  wait(1.85)
+  expect(root.phase).toBe('open')
 })
 
 it('can turn assistance off while retaining explicit taps and automatic recovery from missed throws',()=>{

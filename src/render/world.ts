@@ -1,3 +1,4 @@
+import { sight } from './sight'
 import { tuning } from '../game/tuning'
 import { entry as opening } from '../game/gates'
 import { puzzles } from './puzzles'
@@ -45,6 +46,7 @@ export function world(run:Run,detail:Detail=2){
   if(weather)scene.add(weather.root)
   const puzzle=run.puzzle?puzzles(run):undefined
   if(puzzle)scene.add(puzzle.root)
+  if(puzzle?.barrier)sight(scene,actor,undefined,puzzle.barrier)
   const peak=run.summit?summitView(run.summit):undefined
   if(peak)scene.add(peak.root)
   const pads=run.buds.map(()=>lily())
@@ -88,7 +90,7 @@ export function world(run:Run,detail:Detail=2){
   function update(walking:boolean,reduced=false){
     effects.update(reduced)
     const {player:p,light,eclipse,time}=run
-    puzzle?.update()
+    puzzle?.update(reduced)
     peak?.update(time,reduced)
     breeze.gust.value=run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
