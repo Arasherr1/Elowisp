@@ -220,6 +220,9 @@ export class Menu {
       this.panel.innerHTML=`<header>${crown}<h1>Elowisp</h1></header><nav>
         ${button('start','Start','primary')}${button('recover','Continue with Code','quiet')}</nav>
         <button class="gear quiet" aria-label="Settings" data-action="settings">${gear}</button>`
+      if(this.saves.incompatible){
+        this.panel.querySelector('nav')!.innerHTML='<p role="alert">This save could not be read. Update or reload Elowisp to keep your progress.</p>'
+      }
     }else if(screen==='settings'){
       this.panel.innerHTML=`<div class="folio" role="dialog" aria-labelledby="pref-heading" aria-modal="true">
         ${crown}<h2 id="pref-heading">Settings</h2>

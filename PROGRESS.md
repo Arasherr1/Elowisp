@@ -71,3 +71,7 @@ Added a shared, ordered catalog and elevated checkpoints. Glowing Forest uses sp
 ## F · Home forest
 
 Added two curved side paths leading to separate mushroom, quartz, winter and amber glades. Seven distinct lintels share one brightness-controlled gate mesh. A compact compass opens a seven-gate atlas with locks, completion and secret markers. The earlier ledges and optional leaf bridges still work. Three lantern plantings join the original four sites. Plant changes now rebuild the flower patch and recolor living mushrooms in place. Typecheck, 74 tests and build passed. Checked both wings, the full forest (38 draws / 103,306 triangles), and the original reference angle (10 / 76,027). Leaf edges and actor spacing differ slightly from the reference. Next, test mixed-version saves.
+
+## G · Save compatibility
+
+The Worker and game validate the same catalog. Old requests see only the original gates, stones and sites. The new client sends X-Elowisp-Catalog 7, imports queued v1 progress into a separate local cache, validates it before use and leaves the old cache intact. The D1 payload stays v1 and requires no DDL or backfill. Tests exercise races during hydration, hidden planting collisions, token recovery, migration and completion before skipping the ending. Local Wrangler API test passed with isolated players. Typecheck, 84 tests, build and Crystal Cave mobile check passed. The browser gate tour with mocked accounts also passed. Next, measure GPU submissions, heap and layout behaviour on the integrated build.

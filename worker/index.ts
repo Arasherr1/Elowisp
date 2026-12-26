@@ -1,4 +1,6 @@
-import { fresh, isSave } from '../src/game/save'
+import { fresh, isSave, type SaveData } from '../src/game/save'
+import { catalogHeader, catalogVersion, fitsLegacy, legacyView, restoreLegacy } from '../src/game/legacy'
+import { levels } from '../src/levels/catalog'
 
 const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 const maxBytes = 8192
@@ -96,6 +98,19 @@ async function recover(db:D1Database, request:Request, code:unknown) {
   return issued ? reply({token}) : reply({error:'Unknown recovery code'},401)
 }
 
+function advances(current:SaveData, next:SaveData) {
+  if(next.unlockedLevel < current.unlockedLevel ||
+     current.flowers.some(id=>!next.flowers.includes(id)) ||
+     current.awakened.some(id=>!next.awakened.includes(id)) ||
+     (next.plantedAt??0)<(current.plantedAt??0))return false
+  // A completed level may clear its stone. Replaying an earlier level must
+  // never replace a later checkpoint that is still needed for progression.
+  const cp=current.checkpoint
+  if(!cp || levels[current.unlockedLevel-1]?.id!==cp.level ||
+     next.unlockedLevel>current.unlockedLevel)return true
+  return next.checkpoint?.level===cp.level && next.checkpoint.stone>=cp.stone
+}
+
 async function save(db:D1Database, request:Request, body:Record<string,unknown>) {
   const token = /^Bearer ([a-f0-9]{64})$/i.exec(request.headers.get('Authorization') ?? '')?.[1]
   const unauthorized = () => reply({error:'Invalid token'},401,{'WWW-Authenticate':'Bearer'})
@@ -109,28 +124,31 @@ async function save(db:D1Database, request:Request, body:Record<string,unknown>)
   if (!row) return unauthorized()
   const current:unknown = JSON.parse(row.data)
   if (!isSave(current)) return reply({error:'Stored save is unavailable'},503)
-  const server = {revision:row.revision, data:current}
-  if (request.method === 'GET') return reply(server)
+  const legacy=request.headers.get(catalogHeader)!==catalogVersion
+  const view=(data:SaveData)=>legacy?legacyView(data):data
+  const server={revision:row.revision, data:view(current)}
+  if(request.method==='GET')return reply(server)
 
-  const {baseRevision,data} = body
-  if (Object.keys(body).length !== 2 || typeof baseRevision !== 'number' ||
-      !Number.isSafeInteger(baseRevision) || baseRevision < 0 || !isSave(data)) {
-    return reply({error:'Invalid save'},400)
-  }
-  if (row.revision !== baseRevision || data.unlockedLevel < current.unlockedLevel ||
-      current.flowers.some(id => !data.flowers.includes(id)) ||
-      current.awakened.some(id => !data.awakened.includes(id)) || (data.plantedAt ?? 0) < (current.plantedAt ?? 0)) {
-    return reply(server,409)
-  }
+  const {baseRevision,data}=body
+  if(Object.keys(body).length!==2 || typeof baseRevision!=='number' ||
+     !Number.isSafeInteger(baseRevision) || baseRevision<0 || !isSave(data) ||
+     (legacy && !fitsLegacy(data)))return reply({error:'Invalid save'},400)
+
+  if(row.revision!==baseRevision || !advances(server.data,data))return reply(server,409)
+  const next=legacy?restoreLegacy(current,data):data
+  if(!next || !isSave(next))return reply(server,409)
 
   // The revision can still change between the read and write.
   const saved = await db.prepare(`
     UPDATE saves SET revision=revision+1,data=?,updated_at=?
     WHERE player_id=? AND revision=? RETURNING revision
-  `).bind(JSON.stringify(data),Date.now(),row.player_id,baseRevision).first<{revision:number}>()
-  if (saved) return reply({revision:saved.revision,data})
+  `).bind(JSON.stringify(next),Date.now(),row.player_id,baseRevision).first<{revision:number}>()
+  if (saved) return reply({revision:saved.revision,data:view(next)})
   const latest = await select.first<Row>()
-  return latest ? reply({revision:latest.revision,data:JSON.parse(latest.data)},409) : unauthorized()
+  if(!latest)return unauthorized()
+  const newest:unknown=JSON.parse(latest.data)
+  if(!isSave(newest))return reply({error:'Stored save is unavailable'},503)
+  return reply({revision:latest.revision,data:view(newest)},409)
 }
 
 export default {

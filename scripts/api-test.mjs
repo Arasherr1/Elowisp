@@ -3,10 +3,13 @@
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 
-async function request(method, route, {token, body} = {}) {
+const port=Number(process.env.ELOWISP_TEST_PORT || '8787')
+assert.ok(Number.isInteger(port) && port>0 && port<=65535)
+async function request(method, route, {token, body, full=false} = {}) {
   const headers = { 'Content-Type': 'application/json' }
+  if (full) headers['X-Elowisp-Catalog']='7'
   if (token) headers.Authorization = 'Bearer ' + token
-  return fetch('http://127.0.0.1:8787/api/' + route, {
+  return fetch('http://127.0.0.1:' + port + '/api/' + route, {
     method, headers, redirect: 'error',
     body: typeof body === 'string' ? body : JSON.stringify(body)
   })
@@ -65,6 +68,48 @@ const next = await success(await write(nextToken, {baseRevision: 1, data: progre
 assert.deepEqual(next, {revision: 2, data: progress})
 assert.deepEqual(await success(await read(nextToken)), next)
 
+// Upgrade one device, keep a recovered three-level client running on the other.
+const fullRead=()=>request('GET','save',{token,full:true})
+const fullWrite=(baseRevision,data)=>request('PUT','save',{token,full:true,body:{baseRevision,data}})
+const later={
+  ...progress, unlockedLevel:7, checkpoint:{level:'meadow-7',stone:2},
+  flowers:['meadow-1','meadow-2','meadow-4','meadow-6'],
+  planted:[...progress.planted,{spot:'lantern-a',flower:'meadow-2'},{spot:'leaf-b',flower:'meadow-4'}],
+  awakened:['leaf-a','leaf-b','lantern-a'],plantedAt:progress.plantedAt+1
+}
+assert.equal((await write(nextToken,{baseRevision:2,data:later})).status,400)
+assert.deepEqual(await success(await fullWrite(2,later)),{revision:3,data:later})
+assert.equal((await fullWrite(3,{...later,checkpoint:null})).status,409)
+const legacy={
+  ...progress,unlockedLevel:4,flowers:['meadow-1','meadow-2'],
+  awakened:['leaf-a','leaf-b'],plantedAt:later.plantedAt
+}
+assert.deepEqual(await success(await read(nextToken)),{revision:3,data:legacy})
+const stale=await write(nextToken,{baseRevision:2,data:progress})
+assert.equal(stale.status,409)
+assert.deepEqual(await stale.json(),{revision:3,data:legacy})
+for(const change of [{spot:'leaf-b',flower:'meadow-1'},{spot:'leaf-a',flower:'meadow-2'}]){
+  const data={...legacy,planted:[change],plantedAt:legacy.plantedAt+1}
+  const collision=await write(nextToken,{baseRevision:3,data})
+  assert.equal(collision.status,409)
+  assert.deepEqual(await collision.json(),{revision:3,data:legacy})
+}
+const moved={
+  ...legacy,flowers:[...legacy.flowers,'meadow-3'],planted:[{spot:'mushroom-b',flower:'meadow-1'}],
+  awakened:[...legacy.awakened,'mushroom-b'],plantedAt:legacy.plantedAt+1
+}
+assert.deepEqual(await success(await write(nextToken,{baseRevision:3,data:moved})),{revision:4,data:moved})
+const full=await success(await fullRead())
+assert.equal(full.revision,4)
+assert.deepEqual(full.data.checkpoint,later.checkpoint)
+assert.equal(full.data.unlockedLevel,7)
+assert.deepEqual(full.data.planted,[...moved.planted,...later.planted.slice(1)])
+assert.deepEqual(full.data.flowers,[...later.flowers,'meadow-3'])
+assert.deepEqual(full.data.awakened,[...later.awakened,'mushroom-b'])
+const complete={...full.data,checkpoint:null,unlockedLevel:8}
+assert.deepEqual(await success(await fullWrite(4,complete)),{revision:5,data:complete})
+assert.deepEqual(await success(await read(nextToken)),{revision:5,data:moved})
+
 // Use well-formed codes so the attempts exercise the limiter, not syntax validation.
 let limited = false
 for (let i = 0; i < 20; i++) {
@@ -77,4 +122,4 @@ for (let i = 0; i < 20; i++) {
   assert.ok([400, 401, 404].includes(status), `Unexpected recovery status ${status}`)
 }
 assert.ok(limited, 'Missing recovery rate limit')
-console.log('Local API checks passed: authentication, validation, concurrency, recovery and rate limiting.')
+console.log('Local API checks passed: authentication, validation, concurrency, recovery, mixed clients and rate limiting.')
