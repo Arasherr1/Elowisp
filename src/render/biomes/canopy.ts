@@ -96,7 +96,7 @@ export class Canopy {
       vertexShader:`
         attribute vec3 base,low,mid,high,rim;
         attribute vec2 seed;
-        uniform float time,gust;
+        uniform float time,gust,decorations;
         uniform vec3 sky;
         varying vec3 shade0,shade1,shade2,shade3,shade4;
         varying vec2 st;
@@ -105,7 +105,7 @@ export class Canopy {
           float phase=seed.y;
           bool hanging=seed.x>=6.;
           float wind=sin(time*1.14+phase)*.41+sin(time*.71+p.x*.91)*.59;
-          float flex=hanging?.065+.19*(1.-uv.y):.026+.039*uv.y;
+          float flex=decorations*(hanging?.065+.19*(1.-uv.y):.026+.039*uv.y);
           p.x+=flex*(wind+gust*.74);
           p.y+=flex*.23*sin(time*1.27+phase);
           float mist=.31*smoothstep(7.,25.,-p.z);

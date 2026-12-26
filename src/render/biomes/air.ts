@@ -5,12 +5,13 @@ import type { Grove } from './mesh'
 
 const air=`
   vec2 p=world.xy;
-  float y=p.y+(pattern()-.5)*3.1+sin(p.x*.22)*.71;
-  vec3 c=y>15.?colors[0]:y>10.?colors[1]:colors[2];
+  float y=p.y+(pattern()-.5)*.65+sin(p.x*.22)*.71;
+  float stepY=floor(clamp((y-6.)*.75,0.,10.))*.1;
+  vec3 c=stepY<.5?mix(colors[2],colors[1],stepY*2.):mix(colors[1],colors[0],stepY*2.-1.);
   float x=p.x*.16+time*.02;
   if(BIOME==3 || BIOME==7){
     float r=length(vec2(world.x-cameraPosition.x-9.,p.y-8.));
-    if(r+pattern()*5.<7.)c=mix(colors[3],colors[2],.54);
+    if(r<7.)c=mix(c,colors[3],.075*floor(max(0.,7.-r+.55*pattern())));
     if(r<2.65)c=colors[3];
   }
   if(BIOME==4 || BIOME==5 || BIOME==7){
@@ -52,10 +53,10 @@ export function sky(g:Grove,scene:T.Group,dawn?:{value:number}){
         ${air}
         #if DAWN == 1
           float grain=pattern()-.5;
-          vec3 light=mix(vec3(1.,.77,.5),vec3(.51,.82,.98),smoothstep(5.,19.,world.y+2.*grain));
+          vec3 light=mix(vec3(1.,.77,.5),vec3(.51,.82,.98),smoothstep(5.,19.,world.y+.68*grain));
           c=mix(c,light,dawn*.88);
           float sun=length(vec2(world.x-cameraPosition.x-5.,world.y-3.-8.*dawn));
-          if(sun+grain*4.<6.)c=mix(c,vec3(1.,.79,.53),.58*dawn);
+          if(sun+grain*1.15<6.)c=mix(c,vec3(1.,.79,.53),.58*dawn);
           if(sun<2.2)c=mix(c,vec3(1.,1.,.88),dawn);
         #endif
         gl_FragColor=vec4(c,1.);

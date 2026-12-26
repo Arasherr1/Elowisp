@@ -1,3 +1,4 @@
+import { atmosphere } from './biomes/atmosphere'
 import { current } from './biomes/water'
 import * as T from 'three'
 import { Grove,polar,tau,type Point } from './biomes/mesh'
@@ -11,6 +12,7 @@ import { bayer } from './art'
 
 export function glades(unlocked:number,detail:Detail){
   const group=new T.Group()
+  atmosphere(group,0,detail,56)
   for(const side of [-1,1]){
     const lit=unlocked>(side<0?3:5),bloom=unlocked>(side<0?4:6)
     const g=new Grove(side<0?4:7,detail,16)

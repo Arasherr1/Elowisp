@@ -1,3 +1,4 @@
+import { atmosphere } from './biomes/atmosphere'
 import * as T from 'three'
 import type { Land } from '../levels/types'
 import { bayer } from './art'
@@ -128,6 +129,7 @@ export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2,dawn?:{value:n
   const form=[1,3,5,6][levelNumber-8]??levelNumber
   const g=new Grove(form,quality,Math.max(...lands.map(l=>l.x+l.w/2)),palettes[levelNumber-1])
   sky(g,scene,dawn)
+  atmosphere(scene,levelNumber,quality,g.end,dawn)
   g.bed=new Riverbed(g.end,lands)
   landscape(g,scene)
   banks(g,lands,scene)

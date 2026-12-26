@@ -98,6 +98,7 @@ function forest(g:Grove,lights:Lights){
 function crystal(g:Grove,lights:Lights,x:number,y:number,z:number,r:number,h:number,lean:number,colors:number[]){
   const axis=(t:number):Point=>[x+lean*t,y+h*t,z]
   const tip=axis(1)
+  if(y<0 && h>0)g.bed?.reflect(x+lean*.4,z+h*.49,r*.97,h*.61,226)
   for(let i=0;i<6;i++){
     const a=i*tau/6,b=(i+1)*tau/6
     const left=polar(...axis(0),a,r), right=polar(...axis(0),b,r)
@@ -106,7 +107,13 @@ function crystal(g:Grove,lights:Lights,x:number,y:number,z:number,r:number,h:num
     g.face(colors[tone],left,right,next,shoulder)
     g.face(colors[tone+1],shoulder,next,tip)
     if(i===1)g.face(colors[3],polar(...axis(.36),a,r),shoulder,polar(...axis(.77),a+.114,r*.9))
-    if(i===1||i===0)g.face(colors[0],left,right,polar(...axis(.45),a,r*.97))
+    if(i===1||i===0){
+      g.face(colors[0],left,right,polar(...axis(.45),a,r*.97))
+      const v=.28+.16*Math.sin(x+y+i*3.41)
+      const band=(a:number,t:number)=>polar(...axis(t),a,r*(1.015-.14*t))
+      g.face(colors[tone+1],band(a,v),band(b,v+.19),band(b,v+.23),band(a,v+.044))
+      g.face(colors[3],band(b,v+.23),band(b,v+.28),band(b-.22,v+.19))
+    }
   }
   lights.dot([tip[0],tip[1],z+.084],Math.min(2.8,r*4),colors[3])
 }
@@ -222,7 +229,7 @@ function cave(g:Grove,lights:Lights,scene:T.Group){
         vec3 c=line<-.3?vec3(.19,.39,.68):vec3(.25,.62,.82);
         if(flow>.67)c=vec3(.48,.8,.9);
         if(p.y<.07+pattern()*.44)c=vec3(.68,.92,.91);
-        if(p.y>3.+flow*.23 && pattern()<.48)discard;
+        if(p.y>3.+flow*.23 && line<-.38 && pattern()<.21)discard;
         gl_FragColor=vec4(c,1.);
       }`
   })))

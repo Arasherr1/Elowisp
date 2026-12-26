@@ -15,9 +15,9 @@ export const gladeLight=`
   float fleck(vec2 p){return fract(sin(dot(floor(p),vec2(16.,37.)))*12567.);}
   vec3 dapple(vec3 c, vec3 q, float t) {
     vec2 p=q.xz + vec2(-.58,.21)*q.y;
-    float leaf=fleck(p*vec2(4.,6.))*.43+fleck(p*vec2(14.,21.))*.57;
+    float leaf=fleck(p*vec2(4.,6.))*.66+fleck(p*vec2(14.,21.))*.34;
     float canopy=sin(p.x*1.24+p.y*.79+t*.14)*.64+sin(p.y*1.72-p.x*.62+t*.11)*.41;
-    float spot=canopy+(leaf-.5)*1.31+(pattern()-.5)*.26;
+    float spot=canopy+(leaf-.5)*1.04+(pattern()-.5)*.12;
     if(spot<-.62)c*=vec3(.57,.74,.93);
     else if(spot<-.09)c*=vec3(.79,.89,.97);
     else if(spot>.78)c*=vec3(1.13,1.07,.98);
@@ -82,8 +82,8 @@ export class Grove {
         void main(){
           vec2 p=world.xy+world.zx;
           float grain=fract(sin(dot(floor(p*13.),vec2(16.,37.)))*12567.);
-          float value=grain+pattern()*.49;
-          vec3 c=rgb*(value<.27?.91:value>1.25?1.08:1.);
+          float value=grain+pattern()*.23;
+          vec3 c=rgb*(value<.2?.94:value>1.09?1.06:1.);
           if(world.z< -7.){
             float leaf=sin(world.x*13.+world.y*9.)*sin(world.y*16.+world.z*5.);
             c=mix(c,rgb,.34);
@@ -100,10 +100,16 @@ export class Grove {
             // Cool, progressively quieter ridges. Break the sunlit canopy
             // into dithered bands, keeping the near shoreline in silhouette.
             float stripe=sin(world.x*1.12-world.y*.56+time*.057-world.z*.23);
-            float ray=.11*step(.84,stripe+(pattern()-.5)*.25);
-            float mist=.055+.27*smoothstep(8.,24.,-world.z);
+            float ray=.073*step(.84,stripe+(pattern()-.5)*.13);
+            float mist=.043+.34*smoothstep(9.,25.,-world.z);
             c=mix(c,haze*vec3(.89,.97,1.),mist+ray);
-          }`:''}
+          }`:`
+          if(world.z< -2.){
+            float mist=.21*smoothstep(2.3,7.,-world.z);
+            float seam=sin(world.x*29.+sin(world.y*2.4+world.z)*1.8);
+            if(seam>.57 && grain>.25)c*=vec3(1.17,1.21,1.19);
+            c=mix(c,vec3(.05,.17,.2),mist);
+          }`}
           gl_FragColor=vec4(c,1.);
         }`
     })

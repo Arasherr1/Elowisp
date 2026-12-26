@@ -168,3 +168,7 @@ Reviewed reveal, collection, River, both forest wings and the eleven route sampl
 The water plane samples a route-local depth, shelter and reflection field, plus a reusable ripple tile. Shore contacts, reeds and rocks contribute to the field as their geometry is built. No extra camera or render target. Added instanced lily ripples, a moving bow wave, leaf veins and a warmer cut surface on the marsh stumps. The home pool and restored stream share the wave function. Frost stays still. Decreased the length of highlights after the first River capture showed long continuous bands.
 
 Reviewed the riverbank, successful first crossing, ferry, marsh and night pools at 390 × 705. Typecheck, 235 tests and build passed. Added field and warning-state regressions. Next are sky, ambient lighting and the biome-specific atmosphere pass.
+
+### Enchanted Nature · 3 · Atmosphere
+
+A shallow band of light and layered mist sits between the trees and the path. Falling leaves, floating leaf silhouettes and luminous motes share the decor clock. Reduced motion or effects stops it and omits the extra light layer and motes. Adjusted the balance of Bayer shading, rock strata, crystal faces and ice. The last flowering sapling uses tapered forks, the new canopy atlas and small faceted buds. Reviewed all eleven stage views, the opening and the green and amber forest at 390 × 705. Typecheck, 235 tests and build passed. Next are character, gate and interface details.

@@ -1,3 +1,5 @@
+import { Grove, type Point } from './biomes/mesh'
+import { bough,wood } from './biomes/trees'
 import { wake } from './biomes/water'
 import * as T from 'three'
 import type { Dawn } from '../game/dawn'
@@ -12,30 +14,36 @@ import { iceWall,receiver } from './puzzles'
 import { optics } from './optics'
 
 function youngTree(detail:Detail){
-  const wood:T.Mesh[]=[],leaves:T.Mesh[]=[],blooms:T.Mesh[]=[]
-  const rand=random(5871)
-  const trunk=[pos(0),pos(-.21,.1,1.18),pos(.13,-.1,2.14),pos(.31,0,3.27)]
-  for(let i=0;i<3;i++)wood.push(beam(trunk[i],trunk[i+1],.35-i*.084,0x6c3747))
+  const grove=new Grove(11,detail,5)
+  const blooms:T.Mesh[]=[],rand=random(5871)
+  const bark=[0x4a2540,0x863b41,0xc57042]
+  const gold=[0x8d3746,0xcf5842,0xf08a48,0xffbe54,0xffe983]
+  const stem=new T.Group(),crown=new T.Group()
+  const trunk:Point[]=[[0,0,0],[-.21,1.18,.1],[.13,2.14,-.1],[.31,3.27,0]]
+  for(let i=0;i<3;i++)wood(grove,trunk[i],trunk[i+1],.22-i*.055,.17-i*.055,bark)
+  const bud=new T.IcosahedronGeometry(1)
+  const colours=[0xffa2a1,0xfff7cd].map(color=>new T.MeshBasicMaterial({color}))
   for(let i=0;i<8;i++){
-    const a=i*2.37
-    wood.push(beam(trunk[0],pos(Math.cos(a)*1.26,Math.sin(a)*.84,.065),.144,0x934f46))
+    const a=i*2.37,c=Math.cos(a),s=Math.sin(a)
+    bough(grove,[0,.49,0],[c*.57,.07,s*.54],[c*1.26,.065,s*.84],.125,bark)
     const base=trunk[1+i%2]
     const length=i%2?1.19:1.52
-    const elbow=pos(Math.cos(a)*length*.74,Math.sin(a)*.76,base.y+.38)
-    const tip=pos(Math.cos(a)*length,Math.sin(a),elbow.y+.45+rand()*.42)
-    wood.push(beam(base,elbow,.161,0x733740),beam(elbow,tip,.092,0xa95842))
-    for(let j=0;j<3+detail;j++){
-      const x=tip.x+rand()-.5,y=tip.y+.72*rand(),z=tip.z+rand()-.5
-      const foliage=oval(x,y,z,.52,.24,.38,[0xa6494c,0xe07845,0xfaa450,0xffcd53,0xffde7e][j])
-      foliage.rotation.z=rand()*.89-.45
-      leaves.push(foliage)
+    const tip:Point=[c*length,base[1]+.83+rand()*.42,s]
+    bough(grove,base,[c*length*.88,base[1]+.26,s*.76],tip,.126,bark)
+    for(let j=0;j<2+detail;j++){
+      const x=tip[0]+rand()-.5,y=tip[1]+.63*rand(),z=tip[2]+rand()-.5
+      grove.canopy.add(x,y,z,.7,.385,gold)
       for(let k=0;k<3;k++){
-        const petal=oval(x+rand()*.58-.29,y+rand()*.34,z+.33,.104,.093,.078,k?0xfff7cd:0xffa2a1)
+        const petal=new T.Mesh(bud,colours[k?1:0])
+        petal.position.set(x+rand()*.58-.29,y+rand()*.34,z+.33)
+        petal.scale.set(.088,.079,.068)
         blooms.push(petal)
       }
     }
   }
-  const stem=batch(wood),crown=batch(leaves),petals=batch(blooms)
+  grove.canopy.finish(crown,detail,grove.p.sky[2])
+  grove.finish(stem)
+  const petals=batch(blooms)
   const root=new T.Group()
   root.add(stem,crown,petals)
   return {root,crown,petals}

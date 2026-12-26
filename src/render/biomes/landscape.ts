@@ -61,6 +61,12 @@ function cliffs(g:Grove){
     const tint=p.stone.map(c=>blend(c,p.hills[1],.34))
     stone(g,x,-.5,z,1.44,h,rand()>.55?'column':'basalt',tint)
     if(rand()>.5)stone(g,x+.53,-.5,z+.71,.86,h*.72,'stack',tint)
+    if(g.id===3 && g.quality){
+      for(let i=1;i<=3;i++){
+        const w=i*.12,v=h*(.58-.072*i)
+        g.face(tint[1],[x-w,v,z+1.2],[x+.53,v+.23,z+1.29],[x+.64,v+.31,z+1.29],[x-w,v+.062,z+1.2])
+      }
+    }
   }
 }
 

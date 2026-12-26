@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { bayer, random } from './art'
 
-export const breeze = { time: { value: 0 }, gust: { value: 0 } }
+export const breeze = { time: { value: 0 }, gust: { value: 0 }, decorations: { value: 1 } }
 
 // A shared tuft shader keeps the grass and its soil in the same light.
 const groundColor = bayer + `
