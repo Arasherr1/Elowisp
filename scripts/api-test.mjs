@@ -5,8 +5,9 @@ import { randomBytes } from 'node:crypto'
 
 const port=Number(process.env.ELOWISP_TEST_PORT || '8787')
 assert.ok(Number.isInteger(port) && port>0 && port<=65535)
-async function request(method, route, {token, body, full=false} = {}) {
+async function request(method, route, {token, body, full=false,gates} = {}) {
   const headers = { 'Content-Type': 'application/json' }
+  if (gates) headers['X-Elowisp-Gates']=String(gates)
   if (full) headers['X-Elowisp-Catalog']='7'
   if (token) headers.Authorization = 'Bearer ' + token
   return fetch('http://127.0.0.1:' + port + '/api/' + route, {
@@ -109,6 +110,32 @@ assert.deepEqual(full.data.awakened,[...later.awakened,'mushroom-b'])
 const complete={...full.data,checkpoint:null,unlockedLevel:8}
 assert.deepEqual(await success(await fullWrite(4,complete)),{revision:5,data:complete})
 assert.deepEqual(await success(await read(nextToken)),{revision:5,data:moved})
+
+// Old browsers can still edit the garden without dropping newer checkpoints.
+const shipped=8
+let revision=5,chapter=complete
+for(let n=8;n<=shipped;n++){
+  const id='meadow-'+n
+  const put=(gates,data)=>request('PUT','save',{token:nextToken,full:true,gates,body:{baseRevision:revision,data}})
+  const get=gates=>request('GET','save',{token:nextToken,full:true,gates}).then(success)
+  const cp={level:id,stone:2}
+  const data={...chapter,checkpoint:cp,flowers:[...chapter.flowers,id]}
+  assert.equal((await put(n,{...data,checkpoint:{...cp,stone:3}})).status,400)
+  assert.equal((await put(n-1,data)).status,400)
+  await success(await put(n,data))
+  revision++
+  assert.deepEqual((await get(n-1)).data,chapter)
+  await success(await put(n-1,chapter))
+  revision++
+  assert.deepEqual((await get(n)).data,data)
+  chapter={...data,unlockedLevel:n+1,checkpoint:null}
+  await success(await put(n,chapter))
+  revision++
+  assert.equal((await get(n-1)).data.unlockedLevel,n)
+  assert.deepEqual((await get(shipped)).data,chapter)
+}
+assert.deepEqual((await success(await fullRead())).data,complete)
+assert.equal((await success(await read(nextToken))).data.unlockedLevel,4)
 
 // Use well-formed codes so the attempts exercise the limiter, not syntax validation.
 let limited = false

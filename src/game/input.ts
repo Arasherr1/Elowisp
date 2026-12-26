@@ -8,7 +8,7 @@ const icons = {
   light: 'M11 1h2v5h2v3h3v2h5v2h-5v2h-3v3h-2v5h-2v-5H9v-3H6v-2H1v-2h5V9h3V6h2zM3 3h2v2H3zM19 3h2v2h-2zM3 19h2v2H3zM19 19h2v2h-2z',
   hand: 'M3 11h2v2h2V5h2v6h1V2h2v9h1V4h2v8h1V7h2v10h-2v3h-2v2H9v-2H7v-3H5v-2H3z'
 }
-const keys = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE'])
+const keys = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyE','KeyC'])
 const dragThreshold = 16
 
 function action(name: string, icon: string) {
@@ -30,6 +30,8 @@ export class Input {
   private aimX = 0
   private aimZ = 0
   private progress = 0
+  private order=false
+  private spirit:HTMLButtonElement
   private jump = false
   private release = false
   private targetStarts = new Map<number,PointerEvent>()
@@ -39,6 +41,8 @@ export class Input {
     this.panel.className = 'controls'
     this.panel.innerHTML = `<div class="move-zone"><i hidden></i></div>
       ${action('Jump', icons.jump)}${action('Light', icons.light)}`
+    this.panel.insertAdjacentHTML('beforeend','<button type="button" hidden class="action Companion" aria-label="Stay" aria-keyshortcuts="C">Stay</button>')
+    this.spirit=this.panel.querySelector('.Companion')!
     this.stick = this.panel.querySelector('i')!
     this.orb = this.panel.querySelector('.Light')!
     this.pressIcon = this.orb.querySelector('path')!
@@ -78,6 +82,7 @@ export class Input {
         control.setPointerCapture(e.pointerId)
         this.touches.set(name, e)
         control.classList.add('held')
+        if (name === 'Stay') this.order=true
         if (name === 'Jump') this.jump = true
         if (name === 'Move') {
           this.stick.hidden = false
@@ -123,6 +128,7 @@ export class Input {
         if (!this.enabled || e.detail !== 0) return
         if (name === 'Jump') this.jump = true
         if (name === 'Light') this.release = true
+        if (name === 'Stay') this.order=true
       })
     }
     window.addEventListener('keydown', e => {
@@ -132,6 +138,7 @@ export class Input {
       e.preventDefault()
       if (e.repeat) return
       this.pressed.add(e.code)
+      if(e.code==='KeyC' && !this.spirit.hidden)this.order=true
       if (e.code === 'Space') this.jump = true
       if (e.code === 'KeyE') this.orb.classList.add('key-held')
     })
@@ -180,7 +187,17 @@ export class Input {
     }
   }
 
+  companion(away?:boolean){
+    if(this.spirit.hidden!==(away===undefined))this.spirit.hidden=away===undefined
+    const label=away?'Come':'Stay'
+    if(this.spirit.textContent!==label){
+      this.spirit.textContent=label
+      this.spirit.setAttribute('aria-label',label)
+    }
+  }
+
   reset() {
+    this.order=false
     for(const touch of this.touches.values()) {
       const target=touch.target
       if(target instanceof Element && target.hasPointerCapture(touch.pointerId))
@@ -205,7 +222,8 @@ export class Input {
     const length = Math.max(1, Math.hypot(x,z))
     const light = this.touches.has('Light') || this.pressed.has('KeyE')
     const result = {x:x/length,z:z/length, jump:this.jump,light,release:this.release && !light,aimX:this.aimX,aimZ:this.aimZ,
-      ...(this.tap && {tap:this.tap})}
+      ...(this.order && {companion:true}),...(this.tap && {tap:this.tap})}
+    this.order=false
     this.tap=undefined
     this.jump = this.release = false
     if (!light) this.aimX = this.aimZ = 0

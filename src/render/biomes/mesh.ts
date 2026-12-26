@@ -29,8 +29,8 @@ export class Grove {
   private parts=new Map<string,{xyz:number[],rgb:number[]}>()
   readonly p
   readonly rand
-  constructor(readonly id:number, readonly quality:0|1|2,readonly end:number){
-    this.p=palettes[id-1]
+  constructor(readonly id:number, readonly quality:0|1|2,readonly end:number,palette=palettes[id-1]){
+    this.p=palette
     this.rand=random(6173*id)
   }
 

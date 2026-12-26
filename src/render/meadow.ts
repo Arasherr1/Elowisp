@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Land } from '../levels/types'
 import { bayer } from './art'
+import { palettes } from './biomes/palette'
 import { grass } from './foliage'
 import { gladeLight, Grove, type Point, tau } from './biomes/mesh'
 import { plant } from './biomes/plants'
@@ -123,7 +124,8 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
 
 export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2):T.Group{
   const scene=new T.Group()
-  const g=new Grove(levelNumber,quality,Math.max(...lands.map(l=>l.x+l.w/2)))
+  const form=[1][levelNumber-8]??levelNumber
+  const g=new Grove(form,quality,Math.max(...lands.map(l=>l.x+l.w/2)),palettes[levelNumber-1])
   skyAndWater(g,scene)
   landscape(g,scene)
   banks(g,lands,scene)

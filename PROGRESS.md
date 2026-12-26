@@ -129,3 +129,9 @@ Typecheck, 186 tests and Vite build passed. Menu, settings, touch, play with loc
 PR #10 merged the visual and controls work during testing. Continued from ac9edb3 on feature/living-forest-garden, with the same game tree. After completing all seven routes, approaching any previously awakened site opens a small crescent of wildflowers. The companion responds and nine lights rise. Leaving and returning works even after moving a planted flower. No new writes, permanent rewards, gates or site IDs. Motion reduction keeps a still bloom. The existing noise source feeds stream and rustle filters. Tree pollen now includes a few drifting leaves within its original count.
 
 The first D typecheck caught a duplicate import, now removed. The client and Worker checks, 193 unit and simulation tests, Vite build, local API and nine-file local asset checks passed. Chromium exercised the approach, flower lift, exit and repeat visit, plus bright and dark views on Low with motion and effects reduced. The Web Audio test rendered nonzero root and bloom effects and silence with SFX off. See docs/living-forest for the audit, manual test path, captures and measurements. Remaining work is device testing on Android and iOS with physical GPU and speakers. No remote D1, migration, Worker configuration, merge or deployment actions.
+
+### Gate 8 — Still Marsh
+
+- Added the active spirit, handoff, marked posts, three marsh crossings, reed flower, companion glow, western glade and scrollable map.
+- Preserved the seven-gate garden milestone. The client and Worker share the v1 bounds and handle older projections. No schema change. See docs/release.md for rollback constraints.
+- The first route test caught a stump outside the command range and a landing gap. Both were corrected. Ran typecheck, Vitest, build and test:api with disposable local D1. Inspected the three stones, Stay and map in mobile Chromium at 390 × 844. First-play duration on hardware remains unmeasured.

@@ -52,3 +52,25 @@ export function mergeLegacy(old:SaveData, full:SaveData):SaveData{
     ...merge(old,full),planted:full.planted,plantedAt:full.plantedAt??0
   }
 }
+
+// Catalog 7 established the extended forest. Its original clients send no
+// gate count. Later releases share those same planting sites and v1 schema.
+export const gatesHeader='X-Elowisp-Gates'
+export function gateView(data:SaveData,count:number):SaveData{
+  const visible=(id:string)=>Number(id.slice('meadow-'.length))<=count
+  const flowers=data.flowers.filter(visible)
+  return {...data,unlockedLevel:Math.min(count+1,data.unlockedLevel),flowers,
+    checkpoint:data.checkpoint && visible(data.checkpoint.level)?data.checkpoint:null,
+    awakened:flowers.length?data.awakened:[],planted:data.planted.filter(p=>visible(p.flower))}
+}
+
+export function restoreGates(full:SaveData,old:SaveData,count:number):SaveData|null{
+  const view=gateView(full,count)
+  const hidden=full.planted.filter(p=>!view.flowers.includes(p.flower))
+  if(hidden.some(h=>old.planted.some(p=>p.spot===h.spot)))return null
+  return {...old,unlockedLevel:Math.max(old.unlockedLevel,full.unlockedLevel),
+    checkpoint:full.checkpoint && !view.checkpoint?full.checkpoint:old.checkpoint,
+    flowers:[...new Set([...full.flowers,...old.flowers])],
+    awakened:[...new Set([...full.awakened,...old.awakened])],
+    planted:[...old.planted,...hidden]}
+}

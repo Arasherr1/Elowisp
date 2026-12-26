@@ -1,5 +1,6 @@
 import { fresh, isSave, merge, type SaveData } from '../game/save'
-import { catalogHeader, catalogVersion, fitsLegacy, legacyView, mergeLegacy } from '../game/legacy'
+import { levels } from '../levels/catalog'
+import { gatesHeader, catalogHeader, catalogVersion, fitsLegacy, legacyView, mergeLegacy } from '../game/legacy'
 
 type Snapshot={revision:number,data:SaveData}
 type Cache=Snapshot & {
@@ -67,7 +68,7 @@ class SaveError extends Error {
 
 async function api(path:string,token='',body?:object) {
   const method=body?(path==='save'?'PUT':'POST'):'GET'
-  const headers=new Headers({[catalogHeader]:catalogVersion})
+  const headers=new Headers({[catalogHeader]:catalogVersion,[gatesHeader]:String(levels.length)})
   if(token)headers.set('Authorization','Bearer '+token)
   if(body)headers.set('Content-Type','application/json')
   const response=await fetch('/api/'+path,{method,body:JSON.stringify(body),headers,signal:AbortSignal.timeout(8000)})
@@ -140,7 +141,14 @@ export class Saves {
       const server=await api('save',entry.token)
       // A legacy cache may be a projection of the same server revision. Read
       // the complete layout before allowing its first queued PUT.
-      if(server.revision>entry.revision || entry.pendingLegacy!==undefined){
+      if(server.revision===entry.revision && !entry.queued && entry.pendingLegacy===undefined &&
+        (server.data.unlockedLevel>entry.data.unlockedLevel || server.data.flowers.length>entry.data.flowers.length ||
+          server.data.planted.length>entry.data.planted.length || (!entry.data.checkpoint && server.data.checkpoint))){
+        // A previous build cached a projection of this exact revision.
+        Object.assign(entry.data,server.data)
+        this.persist()
+        this.onChange()
+      }else if(server.revision>entry.revision || entry.pendingLegacy!==undefined){
         reconcile(entry,server.data)
         if(!entry.queued)delete entry.pendingLegacy
         entry.revision=server.revision

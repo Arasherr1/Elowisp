@@ -36,3 +36,9 @@ The [performance report](performance.md) records frame submission times on cloud
 The D1 schema, database binding, credential formats and v1 save payload are unchanged. There is no SQL migration for this release. New clients identify the seven-level catalog on API requests. Old clients receive a projected three-level save and can still update that portion. Hidden placements are protected. Revision or placement conflicts return 409 for reconciliation. An unreadable local record is preserved. The former browser cache remains available while the new client uses a separate key.
 
 The previous seven-route deployment `ad804955-4ce8-47c2-adeb-6cfd884aa7c0` can be restored as a unit. The compatible Worker with the three-route interface is `fb139838-bd48-41f2-b88d-e1788e24b3a6`. Keep the new validator on the server once a seven-level save exists. The three-level validator cannot read newer progress. Do not reverse D1 migrations or discard player rows.
+
+## Incremental releases after Tree of Life
+
+The v1 payload and database stay unchanged. The catalog length sets the maximum accepted unlock to one beyond the last gate. The existing catalog header identifies the seven-site garden. An additional `X-Elowisp-Gates` header reports the exact installed gate count. Missing counts on a garden client mean seven. Older clients see only known flowers, unlocks and stones. Their writes preserve hidden progress and reject planting collisions. A client without either header retains the three-meadow protocol.
+
+Rolling back the entire Worker after a new gate has written progress is **unsafe**. The previous validator rejects newer records, including a new flower or checkpoint before completion. Keep a Worker that understands the largest released catalog and roll back only presentation or gameplay if needed. Do not edit or migrate player rows.

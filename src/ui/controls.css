@@ -54,3 +54,19 @@
   .controls .Jump {inset-inline-end:calc(26px + var(--control-inset) + var(--control-size))}
   .learning:not(.no-hints) .move-zone:not(.held)::after {bottom:8%}
 }
+.controls .Companion {
+  inset-inline-end:calc(14px + var(--control-inset) + var(--control-size));
+  bottom:calc(34px + var(--control-inset) + var(--control-size));
+  border-color:#9edec6; color:#cefff0; background:#0b282fef;
+  font:600 clamp(14px, var(--control-size) * .24, 19px) Georgia,serif;
+}
+.controls .Companion[hidden] {display:none}
+@media(max-height:570px) {
+  .controls .Companion {bottom:calc(16px + var(--lift) + var(--control-size))}
+}
+@media(orientation:landscape) {
+  .controls .Companion {
+    inset-inline-end:calc(10px + var(--control-inset));
+    bottom:calc(18px + var(--control-inset) * .65 + var(--control-size))
+  }
+}

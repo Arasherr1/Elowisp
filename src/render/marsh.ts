@@ -1,0 +1,73 @@
+import * as T from 'three'
+import type { Marsh } from '../game/marsh'
+import type { Detail } from './quality'
+import { Grove } from './biomes/mesh'
+import { plant } from './biomes/plants'
+import { palettes } from './biomes/palette'
+import { bayer } from './art'
+import { fireflies } from './particles'
+import { lily } from './magic'
+import { leaf } from './models/leaf'
+import { ring } from './perch'
+
+export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
+  const boat=leaf(4.2)
+  boat.scale.set(1.12,.61,1.25)
+  const gold=ring(m.rows[2][1],.97)
+  const pads=m.rows.flatMap((row,i)=>row.map(q=>{
+    const pad=lily()
+    scene.add(pad.root)
+    pad.root.scale.set(1.16,1,1.16)
+    return {pad,q,i}
+  }))
+  const g=new Grove(1,detail,42,palettes[7])
+  for(let i=0;i<110+detail*34;i++){
+    const x=g.rand()*48-3
+    if(x>9 && x<14)continue
+    const z=-5.4+.68*Math.sin(x*1.6)+g.rand()
+    plant(g,x,-.48,z,.7+g.rand()*.84,i%4?'reed':'cattail')
+  }
+  for(const q of m.posts){
+    if(q===m.posts[1])continue
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6,b=a+Math.PI/6
+      const rim=(a:number,y:number):[number,number,number]=>[q.x+.81*Math.cos(a),y,q.z+.81*Math.sin(a)]
+      g.face(i%3?0x613d3c:0x372733,rim(a,-.58),rim(b,-.58),rim(b,.04),rim(a,.04))
+    }
+    for(const [i,r] of [.82,.68,.59,.4,.28].entries())g.disk(q.x,.045+i*.006,q.z,r,r,i%2?0xb77a51:0x87503e)
+  }
+  const background=new T.Group()
+  g.finish(background)
+  const fringe=new T.Group(),reeds=new Grove(1,detail,12,palettes[7])
+  for(let i=0;i<38;i++)plant(reeds,9.9+i*.092,-.47,-5.38+reeds.rand()*.4,1.32+reeds.rand()*.76,i%3?'reed':'cattail')
+  reeds.finish(fringe)
+  const fog=new T.Mesh(new T.PlaneGeometry(75,4.2),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,uniforms:{age:{value:0}},
+    vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:bayer+`
+      varying vec2 q; uniform float age;
+      void main(){
+        float h=abs(q.y+.38*sin(q.x*.82+age)+.23*cos(q.x*1.94-age));
+        if(h+pattern()*.75>1.23)discard;
+        gl_FragColor=vec4(.69,1.,.91,.11+.18*(1.-h));
+      }`
+  }))
+  fog.position.set(20,1,-7.7)
+  const lights=fireflies()
+  scene.add(boat,gold,background,fringe,fog,lights)
+  return (reduced:boolean)=>{
+    const time=reduced?0:m.run.time
+    fog.material.uniforms.age.value=time*.32
+    lights.position.set(m.run.player.x+1,-3,0)
+    lights.material.uniforms.time.value=time
+    fringe.scale.y=m.run.revealed?.29:1
+    gold.visible=m.timers[2]>0
+    for(const {pad,q,i} of pads){
+      const left=m.timers[i]
+      pad.update({...q,openness:left>0?1:0,blinking:left>0 && left<1.35},time,reduced)
+      if(left>0 && left<1.35)pad.root.position.y-=(1.35-left)*.135
+    }
+    boat.position.copy(m.boat)
+    boat.rotation.z=.04*Math.sin(time*2)
+  }
+}

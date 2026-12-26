@@ -89,11 +89,11 @@ export function magic() {
     root.add(mesh)
   })
 
-  function update(light:Light, player:Player, floor:number, reduced=false) {
+  function update(light:Light, player:Player, floor:number, reduced=false, carrying=false) {
     const {mode,pos,path}=light
     const held = mode==='held'
     core.visible=mode!=='lost'
-    core.position.set(pos.x,pos.y+(mode==='ground'?.36:0),pos.z)
+    core.position.set(pos.x,pos.y+(carrying?1.35:mode==='ground'?.36:0),pos.z)
     field.visible=held || mode==='ground'
     field.position.set(pos.x,(held?player.y:pos.y)+.035,pos.z)
     field.scale.setScalar(held ? tuning.shield : tuning.radius)
@@ -202,7 +202,7 @@ export function lily(){
   })
   root.add(new T.Mesh(geometry,material))
   root.scale.set(tuning.budRadius/.9,1,tuning.budRadius/.9)
-  function update(bud:Bud,time:number,reduced=false){
+  function update(bud:Pick<Bud,'x'|'y'|'z'|'openness'|'blinking'>,time:number,reduced=false){
     const open=bud.openness
     uniforms.openness.value=open
     uniforms.warning.value=bud.blinking?1:0

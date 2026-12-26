@@ -3,13 +3,13 @@ import { catalog,levels } from '../src/levels/catalog'
 import { gates,homePlayer,interaction,plant,spots } from '../src/game/home'
 import { fresh,isSave,merge,recordProgress } from '../src/game/save'
 
-it('unlocks exactly seven gates, retains a planted flower per stage and survives replay',()=>{
+it('unlocks the original seven gates, retains a planted flower per stage and survives replay',()=>{
   const data=fresh(), p=homePlayer()
-  expect(catalog).toHaveLength(7)
-  expect(new Set(levels.map(l=>l.id)).size).toBe(7)
-  expect(gates).toHaveLength(7)
+  expect(catalog).toHaveLength(8)
+  expect(new Set(levels.map(l=>l.id)).size).toBe(8)
+  expect(gates).toHaveLength(8)
   expect(spots).toHaveLength(7)
-  for(const [index,{level,gate}] of catalog.entries()){
+  for(const [index,{level,gate}] of catalog.slice(0,7).entries()){
     expect(level.number).toBe(index+1)
     expect(data.unlockedLevel).toBe(level.number)
     p.reset(gate)

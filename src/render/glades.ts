@@ -3,7 +3,7 @@ import { Grove,polar,tau,type Point } from './biomes/mesh'
 import { wood,tree,crown } from './biomes/trees'
 import { plant } from './biomes/plants'
 import { stone } from './biomes/rocks'
-import { trail } from '../game/home'
+import { gates,trail } from '../game/home'
 import type { Detail } from './quality'
 import { breeze } from './foliage'
 import { bayer } from './art'
@@ -65,11 +65,26 @@ export function glades(unlocked:number,detail:Detail){
       if(Math.abs(v[0])>8.6)plant(g,...v,.2+rand()*.36)
       if(a>Math.PI && i%3===0)stone(g,...v,.26,.65+rand()*.52,side<0?'quartz':'iceberg')
     }
+    // Each new arch extends one bank of the stream beyond the old glades.
+    for(const gate of gates.slice(7)){
+      if(Math.sign(gate.x)!==side)continue
+      const base=Math.abs(gate.x)-3.5
+      for(let i=0;i<22;i++){
+        const x=side*(base+i*.25),u=x+side*.25
+        g.face(moss[0],[x,-.035,-1.45],[x,-.035,3.1],[u,-.035,3.1],[u,-.035,-1.45])
+        g.face(rock[i%3],[x,-.035,3.1],[u,-.035,3.1],[u,-1,3],[x,-.8,3])
+        for(let k=0;k<4;k++)g.disk(x,-.022+rand()*.013,rand()*4-1.2,.17+rand()*.26,.13,moss[k%3])
+        if(i%2===0)plant(g,x,0,2.89,.26+rand()*.37,'bells')
+        if(i%3===0)stone(g,x,0,-1.38,.41,.54+rand(),'quartz')
+      }
+      tree(g,gate.x-side*1.9,-.3,-3.6,10,side<0?'elder':'cypress')
+      tree(g,gate.x+side*1.75,-.3,-4.6,8,'cedar')
+    }
     g.finish(group)
   }
   // A stream below the restored roots and rising lights beside the final trail.
   if(unlocked>5){
-    const water=new T.Mesh(new T.PlaneGeometry(33,2.2),new T.ShaderMaterial({
+    const water=new T.Mesh(new T.PlaneGeometry(2*Math.max(...gates.map(g=>Math.abs(g.x)))+5,2.2),new T.ShaderMaterial({
       uniforms:breeze,transparent:true,depthWrite:false,
       vertexShader:`varying vec2 xy;void main(){xy=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader:bayer+`

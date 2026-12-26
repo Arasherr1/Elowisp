@@ -103,6 +103,7 @@ function enter(level:Level,stone=0) {
   stage=undefined
   quality.reset()
   run=new Run(level,stone)
+  input.companion(run.journey?.friend.away)
   const current=run
   audio.play('gate')
   current.sound=event=>{
@@ -165,6 +166,7 @@ function celebrate(current:Run,field:ReturnType<typeof world>){
   menu.show('frame')
   guide.hide()
   seconds=0
+  input.companion()
   closing=ending(current,field.scene,camera,settings.reducedMotion||settings.reducedEffects)
   audio.play(current.level.puzzle?.heart?'awakening':'complete')
   finale.hidden=false
@@ -172,6 +174,7 @@ function celebrate(current:Run,field:ReturnType<typeof world>){
 }
 
 function leave(){
+  input.companion()
   const arrival=run?inFrontOf(catalog[run.level.number-1].gate):tuning.homeSpawn
   if(run && !closing && !run.returning && rememberFlower(data,run.level.id,run.flower))save()
   forestGate.reset()
@@ -248,6 +251,7 @@ function trackRun(current:Run,dt:number,snap:boolean,direction:number,aiming:boo
     const gap=stone-p.x
     if(gap>5.6 && gap<=tuning.rangeMax+tuning.drift)to=stone
   }
+  to=current.journey?.cameraTarget??to
   camera.track(p.x,height,p.z,dt,snap,settings.reducedMotion?0:direction,aiming,from,to)
 }
 
@@ -321,7 +325,8 @@ loop(dt=>{
     if(!wasGrounded && run.player.grounded)audio.play('landing')
     if(previous!=='lost' && run.light.mode==='lost')guide.hints.missed()
     guide.update(run,dt)
-    input.hand(run.canPick || !!run.puzzle?.canInteract,run.light)
+    input.companion(run.journey?.twin?undefined:run.journey?.friend.away)
+    input.hand(!!run.journey?.hand || !!run.journey?.friend.stationed || run.canPick || !!run.puzzle?.canInteract,run.light)
     root.classList.toggle('aim-hint',run.light.mode==='held' && !move.light &&
       run.level.number===1 && run.player.x>=3.8 && run.player.x<=5.65)
     trackRun(run,dt,snap,move.x,move.light)
@@ -389,6 +394,7 @@ loop(dt=>{
     canvas.dataset.detail=String(quality.detail)
     canvas.dataset.memory=JSON.stringify(renderer.info.memory)
     const actor=run?.player??player
+    canvas.dataset.companion=run?.journey?.friend.state??''
     canvas.dataset.player=JSON.stringify([actor.x,actor.y,actor.z])
     canvas.dataset.level=run?.level.id??'home'
     canvas.dataset.bloom=stage?.greeting?.root.visible?gardenVisit.spot?.id??'':''

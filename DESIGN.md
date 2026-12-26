@@ -133,3 +133,9 @@
 - در تعارض شمارهٔ بازبینی، مرورگر پیشرفت دورتر و اجتماع گل‌ها و جایگاه‌های بیدارشده را نگه می‌دارد. زمان `plantedAt` آرایش تازه‌تر را مشخص می‌کند. طرح جدول‌های D1 برای افزودن مراحل تغییر نمی‌کند.
 
 قواعد عددی بازی در [تنظیمات شبیه‌سازی](src/game/tuning.ts)، منطق تعامل در [معماها](src/game/puzzle.ts) و وضعیت ذخیره در [اعتبارسنجی و ادغام](src/game/save.ts) نگهداری می‌شوند.
+
+## Beyond the Tree of Life
+
+The original seven routes keep their existing input and simulation. Subsequent routes share a single active companion and light. Perches are permanent, visibly marked surfaces. Stay transfers the star and Come calls the spirit across the world. Its flight takes simulation time. The light circle follows the actual carrier. A distant or falling player never loses the star. Three stone indices per gate represent introduction, practice and combination. The garden still awakens after the seventh clear.
+
+Still Marsh uses cool reeds and drifting mist. Its lilies stay above water for three seconds after losing power. The marked short return path hands power to the next row. A second perch behind the bank reveals the reed flower. A leaf follows two consecutive lights around the bend.
