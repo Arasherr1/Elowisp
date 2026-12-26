@@ -1,3 +1,4 @@
+import { Canopy } from './canopy'
 import * as T from 'three'
 import { bayer, random } from '../art'
 import { breeze } from '../foliage'
@@ -27,6 +28,7 @@ export const gladeLight=`
 // the clusters means off-screen trees cost no vertices in a long level.
 export class Grove {
   private parts=new Map<string,{xyz:number[],rgb:number[]}>()
+  readonly canopy=new Canopy()
   readonly p
   readonly rand
   constructor(readonly id:number, readonly quality:0|1|2,readonly end:number,palette=palettes[id-1]){
@@ -111,6 +113,7 @@ export class Grove {
       mesh.name=key
       scene.add(mesh)
     }
+    this.canopy.finish(scene,this.quality,this.p.sky[2])
     this.parts.clear()
   }
 }

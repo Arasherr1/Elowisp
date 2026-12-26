@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Grove,polar,tau,type Point } from './biomes/mesh'
-import { wood,tree,crown } from './biomes/trees'
+import { tree,woodland } from './biomes/trees'
 import { plant } from './biomes/plants'
 import { stone } from './biomes/rocks'
 import { gates,trail } from '../game/home'
@@ -16,7 +16,6 @@ export function glades(unlocked:number,detail:Detail){
     const {rand}=g
     const cx=11.72*side
     const moss=lit?[0x123935,0x1e5c50,0x30755c,0x63975a]:[0x101e26,0x152c31,0x204039,0x24534b]
-    const bark=[0x110f1e,0x211628,0x393043]
     const rock=[0x101521,0x1b2330,0x2d3c47,0x455461]
     const rim=(a:number,r:number,h:number):Point=>[cx+4.54*Math.cos(a)*r,h,.64+Math.sin(a)*2.73*r]
     for(let j=0;j<48;j++){
@@ -51,12 +50,7 @@ export function glades(unlocked:number,detail:Detail){
     }
     for(let j=0;j<7;j++){
       const x=cx-5.6+j*1.95,z=-4.2-rand()*2,h=5+rand()*6
-      wood(g,[x,-1,z],[x+.8,h,z],.45+rand()*.66,.31,bark)
-      for(let k=0;k<3;k++){
-        const top:Point=[x+rand()*2-1,h*.56+k,z+1]
-        wood(g,[x+.35,h*.42,z],top,.24,.09,bark)
-        crown(g,...top,2.2,.76,moss,false)
-      }
+      woodland(g,x,z,h+1,lit)
     }
     if(lit)tree(g,cx,-.22,-2.85,7.8,side<0?'elder':'cypress')
     if(bloom)for(let i=0;i<19;i++){
@@ -80,12 +74,7 @@ export function glades(unlocked:number,detail:Detail){
       for(let j=0;j<4;j++){
         const x=gate.x+side*(j*1.24-1.76)
         const z=-3.71-.91*rand(),height=7+rand()*4
-        wood(g,[x,-1,z],[x+.6,height,z],.52,.29,bark)
-        for(let k=0;k<4;k++){
-          const end:Point=[x+rand()*2.8-1.4,3.75+k+rand(),z+.38]
-          wood(g,[x+.24,2+k*.71,z],end,.18,.08,bark)
-          crown(g,...end,1.68,.66,k===3 && bloom?g.p.trees:moss,false)
-        }
+        woodland(g,x,z,height,lit)
       }
       for(let j=0;j<18;j++){
         const x=gate.x+side*(rand()*4.9-3)

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Grove, type Point, polar, tau } from './mesh'
-import { crown, wood } from './trees'
+import { bough, crown, wood } from './trees'
 import { stone } from './rocks'
 import { bayer } from '../art'
 import { breeze } from '../foliage'
@@ -329,9 +329,10 @@ function groveOfArches(g:Grove,lights:Lights){
       const knee:Point=[x+side*5.1,4.1,z]
       const shoulder:Point=[x+side*3.4,6.51+rand(),z+.13]
       const end:Point=[x,8.32,z]
-      wood(g,root,knee,.81,.63)
-      wood(g,knee,shoulder,.63,.4)
-      wood(g,shoulder,end,.42,.19)
+      bough(g,root,knee,shoulder,.96,p.bark)
+      bough(g,shoulder,[x+side*2.1,8.6,z],end,.33,p.bark)
+      bough(g,[x+side*4.52,1.45,z],[x+side*5.8,.17,z+.59],[x+side*7,-.56,z+1.1],.47,p.bark)
+      g.canopy.add(x+side*3.6,5.83,z+.11,.7,1.51,p.trees,true)
       for(let i=0;i<4;i++)crown(g,x+i*1.11*side,8.3-i*.39+rand(),z+.24,1.23,1.32,p.trees,true)
       for(let i=0;i<20;i++)lights.dot([x+side*rand()*4,rand()*7,z+.71],.38+rand()*.41,p.flowers[0])
     }

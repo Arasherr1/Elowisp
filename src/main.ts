@@ -295,7 +295,7 @@ loop(dt=>{
   if(frame===null)t+=dt
   audio.update(!run?'night':run.eclipse.active?'cloud':'sun',run?.level.number,run?.wind)
   const move=input.read()
-  breeze.time.value=settings.reducedMotion?4.2:t
+  breeze.time.value=settings.reducedMotion || settings.reducedEffects?4.2:t
   const walking=!!(move.x || move.z)
   if(walking)root.classList.remove('learning')
   if(run && meadow){

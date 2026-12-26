@@ -1,3 +1,4 @@
+import { blossom } from './models/blossom'
 import { journeyView } from './journey'
 import { sight } from './sight'
 import { tuning } from '../game/tuning'
@@ -27,20 +28,10 @@ function crawler(){
     ...[-.39,0,.39].map(x=>oval(x,.11,.17,.16,.12,.2,0x181628))])
 }
 
-export function blossom(){
-  const petals=Array.from({length:7},(_,i)=>{
-    const theta=i*Math.PI*2/7
-    const petal=oval(Math.sin(theta)*.19,.58+Math.cos(theta)*.19,0,.114,.182,.086,0xff95a8)
-    petal.rotation.z=-theta
-    return petal
-  })
-  return batch([...petals,oval(0,.58,.08,.155,.155,.12,0xfff29e),oval(0,.22,0,.036,.26,.031,0x407c54)])
-}
-
 export function world(run:Run,detail:Detail=2){
   const scene=new T.Scene()
   scene.background=new T.Color(0xcbe9fc)
-  const actor=wisp(), spell=magic(), flower=blossom()
+  const actor=wisp(), spell=magic(), flower=blossom(run)
   const reaction=routeReactions(run)
   const {level}=run
   const chapter=run.journey?journeyView(run.journey,scene,actor,detail):undefined
@@ -85,7 +76,7 @@ export function world(run:Run,detail:Detail=2){
   shadow.material.opacity=.37
   const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(stone)
   const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},crawler)
-  scene.add(meadow(level.lands,level.number,detail,morning),actor,spell.root,flower,conceal,entry,exit,shade,shadow,
+  scene.add(meadow(level.lands,level.number,detail,morning),actor,spell.root,flower.root,conceal,entry,exit,shade,shadow,
     ...pads.map(p=>p.root),...crawlers,...stones.map(s=>s.ring))
 
   function update(walking:boolean,{reducedMotion,reducedEffects}:Pick<Preferences,'reducedMotion'|'reducedEffects'>){
@@ -117,9 +108,7 @@ export function world(run:Run,detail:Detail=2){
     conceal.visible=!peak&&!puzzle&&!chapter
     conceal.rotation.x=run.revealed?.02:.67
     conceal.position.y=run.revealed?-.12:.72
-    flower.visible=run.revealed&&!run.flower
-    flower.position.copy(level.flower)
-    flower.position.y+=Math.sin(time*4)*.08
+    flower.update(reduced)
     shade.material.uniforms.opacity.value=eclipse.shade
     shadow.visible=eclipse.warning
     shadow.position.x=p.x+6*(1-eclipse.shade)
