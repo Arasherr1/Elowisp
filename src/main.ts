@@ -215,8 +215,8 @@ loop(dt=>{
       if(seconds>=closing.duration){leave();return}
       if(closing.duration>5 && [3,6,9].some(second=>prev<second && seconds>=second))audio.play('crystal')
       run.time+=dt
-      meadow.update(false,settings.reducedEffects)
-      closing.update(seconds)
+      const walkingHome=closing.update(seconds)
+      meadow.update(walkingHome,settings.reducedEffects)
       finale.style.setProperty('--fade',String(Math.min(1,(closing.duration-seconds)*2,seconds*2)))
       return
     }
@@ -230,7 +230,7 @@ loop(dt=>{
     if(!wasGrounded && run.player.grounded)audio.play('landing')
     if(previous!=='lost' && run.light.mode==='lost')guide.hints.missed()
     guide.update(run,dt)
-    input.hand(run.canPick || !!run.puzzle?.canInteract)
+    input.hand(run.canPick || !!run.puzzle?.canInteract,run.canRecall)
     root.classList.toggle('aim-hint',run.light.mode==='held' && !move.light &&
       run.level.number===1 && run.player.x>=3.8 && run.player.x<=5.65)
     const p=run.player

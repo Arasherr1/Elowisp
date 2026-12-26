@@ -40,7 +40,11 @@ try{
       if(!key)await page.waitForTimeout(2350)
       await capture(shot)
     }
+    await click('.wayfinder')
+    await capture('map')
+    await click('[aria-label="Close map"]')
     await click('[aria-label="Pause"]')
+    assert.equal(await page.locator('.wayfinder').isVisible(),false)
     await click('[data-action="settings"]')
     for(const tab of ['Controls','Display','Audio']){
       await click('[data-tab="'+tab+'"]')
@@ -58,8 +62,34 @@ try{
     await capture('route-'+i)
   }
   if(!process.env.QUICK){
-    for(const [id,query] of [['ram','level=3'],['finish','level=1&stone=6&finish=1'],['awakening','level=7&stone=3&finish=8']]){
+    await page.evaluate(()=>{window.tour(1,1);window.tick(2)})
+    await page.keyboard.down('e')
+    await page.evaluate(()=>window.tick(6))
+    await capture('aim')
+    await page.keyboard.up('e')
+    await page.evaluate(()=>window.tick(12))
+    await capture('lilies')
+    // Real inputs for the thief encounter, first mirror and lit spring.
+    const tick=n=>page.evaluate(n=>window.tick(n),n)
+    await page.evaluate(()=>window.tour(2,6))
+    await page.keyboard.down('d')
+    await tick(6)
+    await page.keyboard.up('d')
+    await tick(8)
+    await capture('thief')
+    for(const [i,label] of [[4,'spring'],[5,'reflection'],[6,'thaw']]){
+      await page.evaluate(i=>{window.tour(i);window.tick(2)},i)
+      await page.keyboard.press('e')
+      await tick(2)
+      await page.keyboard.down('e')
+      await tick(4)
+      await page.keyboard.up('e')
+      await tick(14)
+      await capture(label)
+    }
+    for(const [id,query] of [['west','forest&wing=-11'],['east','forest&wing=12'],['finish','level=1&stone=6&finish=1'],['awakening','level=7&stone=3&finish=8']]){
       await visit(query)
+      if(query.includes('wing'))await tick(7)
       await capture(id)
     }
   }

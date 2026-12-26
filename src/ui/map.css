@@ -77,3 +77,6 @@
 }
 @media(max-height:570px){.atlas header {min-height:56px}.atlas footer{height:40px}}
 @media(orientation:landscape){.atlas[open]{display:none}.atlas::backdrop{background:none}}
+
+/* Hide immediately on pause, including before the next simulation tick. */
+.menu:not([hidden]) ~ .wayfinder {display:none}

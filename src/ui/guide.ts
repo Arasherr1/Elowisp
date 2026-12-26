@@ -1,5 +1,5 @@
 import type { Run } from '../game/run'
-import { Hints,help,lesson } from '../game/guide'
+import { Hints,crossing,help,lesson } from '../game/guide'
 import { settings } from '../game/settings'
 import './guide.css'
 
@@ -44,16 +44,16 @@ export class Guide {
     this.ribbon.hidden=false
     this.time-=dt
     const {wind,light,eclipse}=run
-    const air=run.level.weather?(Math.abs(wind)<.01?'· Still ·':(wind>0?'➜':'⬅').repeat(Math.ceil(Math.abs(wind)*1.5))):''
+    const air=run.level.weather?(Math.abs(wind)<.01?'· Still ·':(wind>0?'→':'←').repeat(Math.ceil(Math.abs(wind)*1.5))):''
     if(this.air.textContent!==air)this.air.textContent=air
     const tier=settings.hints?this.hints.update(dt,run.stone):0
     const danger=eclipse.warning?'Shadow approaching':run.summit?.boss.phase==='warning'?'Move out of the ring':null
     this.prompt.hidden=tier<3
     if(tier<3)this.expanded=false
     const next=light.recalling?'Calling light…':danger ?? (this.time>0?this.message:
-      !settings.hints?'':this.expanded?help(run):tier>=2?
+      !settings.hints?'':this.expanded?help(run):crossing(run) || (tier>=2?
       (run.canRecall?'↶  Hold to recall':run.canPick?'✦  Pick up':'Follow the light  →'):
-      tier===1?'✦':lesson(run))
+      tier===1?'✦':lesson(run)))
     if(this.cue.textContent!==next)this.cue.textContent=next
   }
 }

@@ -17,8 +17,30 @@ export class Hints {
   missed(){this.misses++}
 }
 
+// A powered path still needs its light. Never prompt a recall mid-crossing.
+export function crossing(run:Run){
+  if(run.light.mode!=='ground')return ''
+  const {player:p,light:{pos},buds,ferry,summit,puzzle}=run
+  if(puzzle){
+    const active=puzzle.relays.find(r=>r.lit)
+    if(active?.spec.wall && active.warmth<1)return 'Wait for the ice to melt.'
+    if(active?.spec.circuit && !active.solved)return puzzle.hint
+    if(active?.spec.bridge && active.growth===1 && p.x<active.spec.bridge.to.x)
+      return 'Cross the glowing path  →'
+    if(puzzle.map.springs?.some(s=>Math.hypot(s.x-pos.x,s.z-pos.z)<.78))return 'Step onto the glowing mushroom.'
+    if(puzzle.heart>0)return 'The heart is stirring…'
+  }
+  if(run.canPick)return ''
+  if(ferry && Math.hypot(pos.x-ferry.x,pos.z-ferry.z)<.8)return 'Jump alongside the moving leaf  →'
+  if(pos.x>p.x && buds.some(b=>Math.abs(pos.x-b.x)<=3))return 'Jump from the edge onto the open lilies  →'
+  if(summit && Math.abs(pos.x-summit.ramp.tip)<.75)return 'Run up the leaf and jump  →'
+  return ''
+}
+
 export function help(run:Run){
   const {player:p,summit,wind,level,thief,puzzle}=run
+  const path=crossing(run)
+  if(path)return path
   if(run.canPick)return 'Tap the hand or press E to pick up the light.'
   if(puzzle)return puzzle.hint
   if(summit){
@@ -38,6 +60,11 @@ export function help(run:Run){
 export function lesson(run:Run){
   const {level,light,player:p}=run
   if(run.canPick)return 'Tap the hand to lift the light'
+  if(run.thief?.state==='flee')return 'Catch the thief to recover your light'
+  if(run.summit?.boss.phase==='stuck')return 'Jump onto the resting moth'
+  if(run.summit && !run.summit.ram.broken && light.mode==='held')return 'Lure the ram toward the cracked wall'
+  if(level.weather && run.stone===1 && light.mode==='held')return 'Throw with the wind  →'
+  if(level.weather && run.stone===2 && light.mode==='held')return 'Wait for still air to throw'
   if(level.number===1 && p.x<5.7 && light.mode==='held'){
     if(p.x<3)return 'Tap to place  ·  Hold to aim'
     return 'Tap the gold stone across the water'

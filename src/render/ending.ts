@@ -11,6 +11,8 @@ export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean){
   const entry=catalog[run.level.number-1]
   const duration=final && !reduced?15:2.6
   const start=camera.position.clone()
+  const {player,exit}=run
+  const from=new T.Vector3(player.x,player.y,player.z)
   const destination=new T.Vector3(run.exit.x,start.y+(final?6:0),start.z+(final?3:-3))
   const age={value:0}
   const rand=random(901)
@@ -56,9 +58,18 @@ export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean){
   scene.add(sparkles)
   return {duration,update(seconds:number){
     age.value=Math.min(1,seconds/duration)
-    if(reduced)return
+    if(reduced)return false
+    const walking=final && seconds<3.4
+    if(final){
+      const walk=T.MathUtils.smootherstep(seconds,0,3.4)
+      player.facing.x=1
+      player.x=T.MathUtils.lerp(from.x,exit.x-1.35,walk)
+      player.y=T.MathUtils.lerp(from.y,exit.y,walk)
+      player.z=T.MathUtils.lerp(from.z,exit.z,walk)
+    }
     const u=T.MathUtils.smootherstep(age.value,0,.73)
     camera.position.lerpVectors(start,destination,u)
     camera.rotation.x=T.MathUtils.degToRad(-25+(final?10:0)*u)
+    return walking
   }}
 }

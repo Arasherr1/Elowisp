@@ -45,3 +45,6 @@
 #ui.still .move-zone::after,#ui.still .Light::before,#ui.still .menu {animation:none}
 #ui.still .action .glyph {transform:none}
 .simple .controls .glyph {filter:none}
+.Light.recall:is(.held,.key-held) .charge {
+  animation:charging var(--recall) steps(18) forwards;
+}

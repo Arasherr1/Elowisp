@@ -40,6 +40,7 @@ export class Input {
     this.stick = this.panel.querySelector('i')!
     this.orb = this.panel.querySelector('.Light')!
     this.pressIcon = this.orb.querySelector('path')!
+    this.orb.style.setProperty('--recall',tuning.recallHold+'s')
     this.orb.style.setProperty('--charge', tuning.charge+'s')
     this.orb.style.setProperty('--hold', tuning.hold+'s')
     root.append(this.panel)
@@ -157,7 +158,8 @@ export class Input {
     this.root.style.setProperty('--control-opacity',String(settings.opacity/100))
   }
 
-  hand(value: boolean) {
+  hand(value:boolean,canRecall=false){
+    this.orb.classList.toggle('recall',canRecall)
     const icon = value ? icons.hand : icons.light
     if (this.pressIcon.getAttribute('d') !== icon) {
       this.pressIcon.setAttribute('d',icon)

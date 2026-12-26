@@ -14,6 +14,18 @@ for (const entry of files) {
   assert.equal(response.status,200,route)
   assert.ok(bytes.equals(Buffer.from(await response.arrayBuffer())), 'Content mismatch for '+route)
   assert.ok(bytes.length<25*1024*1024,route)
+  if(route==='/manifest.webmanifest'){
+    const manifest=JSON.parse(bytes)
+    assert.equal(manifest.name,'Elowisp')
+    assert.equal(manifest.start_url,'/')
+    assert.equal(manifest.orientation,'portrait')
+    assert.ok(manifest.icons.every(icon=>files.some(f=>'/'+f.name===icon.src)))
+  }
+  if(route==='/'){
+    const policy=response.headers.get('cache-control')||''
+    assert.doesNotMatch(policy,/immutable/i)
+    console.log('Index cache policy',policy||'no explicit policy')
+  }
   total+=bytes.length
 }
 assert.ok(total<5*1024*1024)

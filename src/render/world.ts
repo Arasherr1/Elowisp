@@ -55,7 +55,7 @@ export function world(run:Run,detail:Detail=2){
   ferry.scale.setScalar(.85)
   if(run.ferry)scene.add(ferry)
   const entry=gate(.68), exit=gate()
-  entry.position.set(-1,0,-1)
+  entry.position.set(-1.56,0,-1.49)
   exit.position.copy(run.exit)
   exit.position.z-=.28
   exit.visible=!level.puzzle?.heart

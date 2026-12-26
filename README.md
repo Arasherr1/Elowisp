@@ -1,32 +1,55 @@
 # Elowisp
 
-[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Opening scene](docs/opening.png) · [River checkpoint](docs/river.png) · [Aiming](docs/aim.png)
+[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Screenshot gallery](docs/gallery.md) · [Design](DESIGN.md) · [Browser measurements](docs/performance.md)
 
-A portrait browser adventure for touch devices. Carry a little light through three meadows and wake the sleeping forest. The game is in English.
+Carry a little light through seven gates and bring a sleeping forest back to life. Elowisp is a portrait, English-language 3D puzzle adventure with touch and keyboard controls.
 
-## Play
+## Playing
 
-Tap to skip the opening view of the forest or wait for **Start**. Drag anywhere on the left to walk. The little spirit with eyes follows you. Walk into a glowing gate to enter a meadow. Move right across the river, collect the light and bring it to the exit. The number of crystals over each open gate identifies the meadow.
+Tap to skip the opening or wait for **Start**. Drag on the left to walk. The spirit with eyes trails you. Walk through a lit gate or tap the compass above the forest to open the map. The arrow points to the newest gate. A flower beside a gate records its hidden discovery.
 
-- Tap the hand to pick up a light. Tap the star to put it down.
-- Tap a reachable gold stone or floating leaf to throw straight to it. A ripple marks the next reachable target.
-- Or hold the star until the dotted guide appears. A white ring with a star means the throw is aimed. Release whenever you like while the ring is there. Drag to choose another direction or charge a free throw. Watch for wind changes and fully charge the wind meadow’s hidden throw.
-- Jump with the arrow. Carry light for protection or leave it on the ground to open nearby lilies.
-- Pause to return to a safe stone or view your private recovery code. Keep the code safe. Anyone with it can load your save.
-- On a keyboard, use WASD or arrows, Space, E and Escape with a portrait viewport.
+- Tap the hand near your light to pick it up. Tap the star to put it down.
+- Tap a reachable gold stone, socket, mushroom or ferry to throw. A ripple marks a reachable target. Aiming assistance can be disabled without losing direct taps.
+- Hold the star to aim. Drag to choose a direction. A white landing ring with a star indicates a valid throw, a cross marks a miss. Release to throw. Watch the wind arrows before releasing.
+- Hold the star when your light is on the ground out of reach to call it back. A thief or moth may briefly carry it. Cross the path it powers before recalling it.
+- Jump with the arrow. Stand by a crystal and tap it or the action button to turn it. The optional hint button appears after repeated mistakes or a long pause at the same stone.
+- On a keyboard, use the arrow keys or WASD, Space to jump, E for the light and Escape to pause. Use a portrait window on desktop.
+- **Settings** adjusts volume, handedness, sensitivity, button size and opacity, graphics quality, aim assist, hints, motion and effects. Preferences stay on this device.
+- Use **Pause** to restart at a safe stone, return home or see your private recovery code. Anyone with this code can load the save.
 
-The four planting places become visible once you have a flower. Stand beside a mushroom or leaf and tap the light button. Pick up a planted flower from solid ground to move its power to another spot. The glow stays.
+| Gate | What changes |
+| --- | --- |
+| [River](docs/screens/route-1.png) | Open lilies and cross on a floating leaf. |
+| [Wind](docs/screens/route-2.png) | Read the gusts, wait for calm and catch the light thief. |
+| [Moth](docs/screens/route-3.png) | Guide a stone ram, raise a leaf ramp and befriend a moth. |
+| [Glowing Forest](docs/screens/route-4.png) | Spring up through the canopy and cross temporary roots. |
+| [Crystal Cave](docs/screens/route-5.png) | Turn mirrors to route beams to receivers. |
+| [Frozen Forest](docs/screens/route-6.png) | Melt ice and manage momentum before the river freezes again. |
+| [Tree of Life](docs/screens/route-7.png) | Wake three roots and return the light to the heart. |
 
-## Develop
+Each route has one optional flower. Stand beside a garden mark and use the action button to plant a flower or lift it. Two mushrooms launch you to hidden ledges, two leaf sites grow bridges and three lanterns light the outer glades. The glow of a previously awakened site persists after you move a flower.
 
-Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npm run worker:dev` to start the local Worker and emulated D1 on port 8787. Run `npm run dev` in another terminal for Vite with API proxying. No remote credentials are needed for local play.
+## Development
 
-- `npm run typecheck`, `npm test`, `npm run build` verify both TypeScript targets, simulation and production bundle.
-- `node scripts/verify-release.mjs` compares the local build to the published site without creating a player. With a proxy on Node 24, set `NODE_USE_ENV_PROXY=1`.
-- `npm run test:api` tests the local Worker. This creates a disposable local player and consumes the local recovery limit for 15 minutes.
-- `node scripts/menu-test.mjs` checks the menu against Vite with mocked API traffic. `node scripts/play.mjs` checks mobile movement and jump. `node scripts/touch-test.mjs` checks the joystick, assisted aiming and direct taps on both sides of the screen.
-- Use Chromium or set `CHROMIUM_PATH`. Run `npm run capture -- 'http://localhost:5173/?frame=0' home.png` for the original reference angle without UI. Use `?frame=4.2` for the [new opening view](docs/opening.png). Use a fresh browser context to compare with [the reference](reference/frame-00s.png). Vite also accepts `?level=2&stone=1` or `?forest` to inspect gameplay without live saving.
+Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npm run worker:dev` to apply migrations locally and start the emulated D1 and Worker on port 8787. In another terminal run `npm run dev -- --host 127.0.0.1`. The Vite server proxies API traffic to the local Worker.
 
-## Cloudflare
+| Check | Command |
+| --- | --- |
+| Both TypeScript targets, simulation, saves and routes | `npm run typecheck && npm test && npm run build` |
+| Disposable local D1 players and compatibility checks | `npm run test:api` |
+| Menu, movement and touch | `node scripts/menu-test.mjs && node scripts/play.mjs && node scripts/touch-test.mjs` |
+| Settings, seven gates, old saves and final completion | `node scripts/settings-test.mjs && node scripts/atlas-test.mjs` |
+| Responsive layouts, hints, quality, resources | `node scripts/performance.mjs` |
+| Capture the gallery | `node scripts/gallery.mjs` |
+| Package check without publishing | `npx wrangler deploy --dry-run` |
+| Read-only live asset and API checks | `NODE_USE_ENV_PROXY=1 node scripts/verify-release.mjs` |
 
-Worker `elowisp` serves Vite's `dist` and routes `/api/*` to the Worker. The D1 binding `DB` is configured in `wrangler.jsonc`. For Workers Builds connect this repository's main branch with `npm run build` and `npm run deploy`. The deploy command applies non-destructive migrations before uploading the Worker and assets. The build token needs Worker deployment and D1 Edit permissions. Never commit an API token or a recovery code.
+The API check exhausts the local recovery allowance for 15 minutes. Browser scripts expect Chromium or `CHROMIUM_PATH`. The movement script uses a disposable local player. Run it only against the local stack. The atlas test uses mock save traffic and completes the final heart with real movement and light inputs.
+
+Use `?frame=0` for the original reference orbit, `?frame=4.2` for the opening shot and a fresh browser profile for either. Development-only locations include `?level=5&stone=2`, `?forest`, `?forest&wing=-11` and `?level=7&stone=3&finish=8`. The last view previews a point in the ending. The input-driven route tests and atlas script check actual completion.
+
+## Deployment and saves
+
+Worker `elowisp` serves the Vite output and handles `/api/*` with the existing D1 binding `DB`. Workers Builds can use `npm run build` and `npm run deploy`. The latter applies pending D1 migrations before publishing. This release has no schema change. Keep credentials out of source control.
+
+The shared [catalog](src/levels/catalog.ts) defines stable IDs, ordinal progress, gate locations and ending text. Existing players with three cleared gates have `unlockedLevel=4`. Seven completed gates use 8. Save payloads stay at v1. The browser imports the earlier cache, preserves queued changes and keeps device preferences separate. See [release and rollback notes](docs/release.md) before rolling back the server.
