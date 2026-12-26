@@ -13,7 +13,10 @@ export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean){
   const start=camera.position.clone()
   const {player,exit}=run
   const from=new T.Vector3(player.x,player.y,player.z)
-  const destination=new T.Vector3(run.exit.x,start.y+(final?6:0),start.z+(final?3:-3))
+  const pitch=camera.rotation.x
+  const destination=final
+    ? new T.Vector3(exit.x,exit.y+19.9,exit.z+28.2)
+    : new T.Vector3(exit.x,start.y,start.z-1.5)
   const age={value:0}
   const rand=random(901)
   const geometry=new T.BufferGeometry()
@@ -69,7 +72,7 @@ export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean){
     }
     const u=T.MathUtils.smootherstep(age.value,0,.73)
     camera.position.lerpVectors(start,destination,u)
-    camera.rotation.x=T.MathUtils.degToRad(-25+(final?10:0)*u)
+    if(final)camera.rotation.x=T.MathUtils.lerp(pitch,T.MathUtils.degToRad(-15),u)
     return walking
   }}
 }

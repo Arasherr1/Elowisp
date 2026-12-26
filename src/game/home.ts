@@ -1,3 +1,4 @@
+import { forestRadius,gateZone,type GateLatch } from './gates'
 import { catalog } from '../levels/catalog'
 import { clamp,distance,Player } from './player'
 import type { SaveData } from './save'
@@ -65,9 +66,11 @@ export function homeSurface(p:Player,data:SaveData) {
   return 0
 }
 
-export function interaction(p:Player,data:SaveData){
+export function interaction(p:Player,data:SaveData,latch?:GateLatch){
   const spot=nearby(p,data)
-  const gate=gates.findIndex((g,i)=>i<data.unlockedLevel && distance(p,g)<.78 && p.grounded && p.y===0)
+  const zone=gateZone(p,gates,forestRadius)
+  const crossed=latch?latch.cross(zone,p):p.grounded && p.y===0
+  const gate=crossed && zone<data.unlockedLevel ? zone : -1
   return {hand:!!spot && active(data,spot.id),plantable:!!spot,gate}
 }
 

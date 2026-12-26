@@ -47,7 +47,9 @@ export class Guide {
     const air=run.level.weather?(Math.abs(wind)<.01?'· Still ·':(wind>0?'→':'←').repeat(Math.ceil(Math.abs(wind)*1.5))):''
     if(this.air.textContent!==air)this.air.textContent=air
     const tier=settings.hints?this.hints.update(dt,run.stone):0
-    const danger=eclipse.warning?'Shadow approaching':run.summit?.boss.phase==='warning'?'Move out of the ring':null
+    const danger=eclipse.warning?'Shadow approaching':
+      run.summit?.ram.threatening?'Step out of the ram’s path':
+      run.summit?.boss.phase==='warning'?'Move out of the ring':null
     this.prompt.hidden=tier<3
     if(tier<3)this.expanded=false
     const next=light.recalling?'Calling light…':danger ?? (this.time>0?this.message:

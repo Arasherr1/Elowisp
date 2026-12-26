@@ -97,3 +97,11 @@ export function recordProgress(data:SaveData,level:string,stone:number|null) {
   if(stone===null)data.checkpoint=null
   else if(!current||current.level!==level||stone>current.stone)data.checkpoint={level,stone}
 }
+
+// A return trip banks a newly collected flower without changing any stone
+// or treating a visit as a clear. The caller schedules a write only on change.
+export function rememberFlower(data:SaveData,level:string,collected:boolean){
+  if(!collected || data.flowers.includes(level))return false
+  data.flowers.push(level)
+  return true
+}

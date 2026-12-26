@@ -1,10 +1,12 @@
 import * as T from 'three'
 import type { Land } from '../levels/types'
+import { bayer } from './art'
 import { grass } from './foliage'
-import { Grove, type Point, tau } from './biomes/mesh'
+import { gladeLight, Grove, type Point, tau } from './biomes/mesh'
 import { plant } from './biomes/plants'
 import { skyAndWater } from './biomes/air'
 import { landscape } from './biomes/landscape'
+import { shore } from './biomes/shore'
 import { stone as rock } from './biomes/rocks'
 
 function banks(g:Grove,lands:Land[],scene:T.Group){
@@ -102,14 +104,15 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
     return new T.Vector3(l.x+(r()-.5)*(l.w-.32),l.y,l.z+(r()-.5)*(l.d-.32))
   },true)
   patch.material.uniforms.tones={value:p.grass.map(c=>new T.Color(c).convertLinearToSRGB())}
-  patch.material.fragmentShader=`
+  patch.material.fragmentShader=bayer+gladeLight+`
+    uniform float time;
     uniform vec3 tones[4];
     varying float hue;
     varying vec3 world;
     void main(){
       float light=hue+.12*sin(world.x*3.+world.z*3.);
       vec3 color=light<.13?tones[0]:light<.41?tones[1]:light<.79?tones[2]:tones[3];
-      gl_FragColor=vec4(color,1.);
+      gl_FragColor=vec4(dapple(color,world,time),1.);
     }`
   scene.add(patch)
 }
@@ -120,6 +123,7 @@ export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2):T.Group{
   skyAndWater(g,scene)
   landscape(g,scene)
   banks(g,lands,scene)
-  g.finish(scene)
+  shore(g,lands)
+  g.finish(scene,true)
   return scene
 }

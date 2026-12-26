@@ -1,3 +1,4 @@
+import { tuning } from '../src/game/tuning'
 import { expect,it } from 'vitest'
 import { Box2, Mesh, Vector2, Vector3 } from 'three'
 import { View } from '../src/game/camera'
@@ -33,10 +34,10 @@ it.each([0,6])('keeps a visible gap between the two silhouettes at %is',time=>{
   expect(body.getCenter(new Vector2()).y-companion.getCenter(new Vector2()).y).toBeGreaterThan(9)
 })
 
-it('follows in both directions and clears the held light when changing sides',()=>{
+it.each([1.18,tuning.meadowScale])('follows in both directions and clears the held light at scale %s',scale=>{
   const actor=wisp(), p=new Player({x:0,z:0}), view=new View()
   const light=new Light({x:0,y:0,z:0})
-  actor.scale.setScalar(1.18)
+  actor.scale.setScalar(scale)
   view.resize(360,640)
   const [companion,body]=actor.children
   let smallest=Infinity

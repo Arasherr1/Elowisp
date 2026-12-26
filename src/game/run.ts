@@ -1,3 +1,4 @@
+import { entry,entryRadius,GateLatch } from './gates'
 import { aimTarget, type TapDistance } from './aim'
 import { Puzzle } from './puzzle'
 import { Summit } from './summit'
@@ -16,7 +17,7 @@ const point=(x:number,z=0,y=0)=>({x,y,z})
 
 export class Run {
   player=new Player(point(0))
-  light=new Light(point(.95))
+  light:Light
   buds:Bud[]
   eclipse:Eclipse
   ferry?:Position
@@ -24,6 +25,8 @@ export class Run {
   flower=false
   revealed=false
   complete=false
+  returning=false
+  private entryGate=new GateLatch()
   stone=0
   summit?:Summit
   assist=true
@@ -37,6 +40,8 @@ export class Run {
   checkpoint:()=>void=()=>{}
 
   constructor(public level:Level,stone=0){
+    // Leave the pickup visible above the ram’s shoulder, inside grabbing distance.
+    this.light=new Light(level.summit?point(.56,-.79):point(.95))
     this.buds=level.buds.map(x=>new Bud(x))
     this.eclipse=new Eclipse(level.clouds)
     if(level.ferry)this.ferry=point(level.ferry.start,level.ferry.z)
@@ -63,6 +68,8 @@ export class Run {
   }
 
   restart(){
+    this.entryGate.reset()
+    this.returning=false
     const spawn=this.checkpoints[this.stone]
     const x=spawn.x
     this.puzzle?.restore(spawn)
@@ -123,7 +130,7 @@ export class Run {
   }
 
   update(dt:number,input:Controls,tapDistance?:TapDistance) {
-    if(this.complete)return
+    if(this.complete || this.returning)return
     this.time+=dt
     const {player:p,light,level}=this
     if(this.summit?.boss.phase==='ride') {
@@ -139,6 +146,10 @@ export class Run {
     if(p.y<-.62){
       this.sound('hurt')
       this.restart()
+      return
+    }
+    if(this.entryGate.cross(distance(p,entry)<entryRadius?0:-1,p)){
+      this.returning=true
       return
     }
     this.wind=level.weather?gust(this.time,p.x,level.weather):0

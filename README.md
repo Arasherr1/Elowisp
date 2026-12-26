@@ -15,6 +15,8 @@ Tap to skip the opening or wait for **Start**. Drag on the left to walk. The spi
 - Jump with the arrow. Stand by a crystal and tap it or the action button to turn it. The optional hint button appears after repeated mistakes or a long pause at the same stone.
 - On a keyboard, use the arrow keys or WASD, Space to jump, E for the light and Escape to pause. Use a portrait window on desktop.
 - **Settings** adjusts volume, handedness, sensitivity, button size and opacity, graphics quality, aim assist, hints, motion and effects. Preferences stay on this device.
+- Walk back into the lit arch at the start of any route to return to its forest gate. This keeps your checkpoint and saves a new flower. Finish at the far end to unlock the next route.
+- In Moth, throw the light at the broken seam. The ram lowers its head and shows the charge with arrows. Step aside or jump. A bump pushes you back for a moment while the ram finishes its run.
 - Use **Pause** to restart at a safe stone, return home or see your private recovery code. Anyone with this code can load the save.
 
 | Gate | What changes |
@@ -39,6 +41,7 @@ Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npm run worker:
 | Disposable local D1 players and compatibility checks | `npm run test:api` |
 | Menu, movement and touch | `node scripts/menu-test.mjs && node scripts/play.mjs && node scripts/touch-test.mjs` |
 | Settings, seven gates, old saves and final completion | `node scripts/settings-test.mjs && node scripts/atlas-test.mjs` |
+| Walk back with a flower, survive a ram charge and finish without restarting | `node scripts/gates-test.mjs` |
 | Responsive layouts, hints, quality, resources | `node scripts/performance.mjs` |
 | Capture the gallery | `node scripts/gallery.mjs` |
 | Package check without publishing | `npx wrangler deploy --dry-run` |

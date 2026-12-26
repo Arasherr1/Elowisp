@@ -3,6 +3,7 @@ import { tuning as t } from './tuning'
 import type { Light } from './light'
 
 const stall={x:1.4,z:.95}
+const recoilDuration=.18
 export class Ram {
   x=stall.x
   z=stall.z
@@ -10,7 +11,10 @@ export class Ram {
   target:Point=stall
   broken=false
   secret=false
+  get threatening(){return this.phase==='windup'||this.phase==='charge'}
   private timer=0
+  private recoil=0
+  private side=1
   private wall:'secret'|'broken'|undefined
 
   block(p:Player) {
@@ -19,6 +23,17 @@ export class Ram {
   }
 
   update(dt:number,p:Player,light:Light) {
+    // Slide toward the open side of the bank, easing out without taking
+    // control away from the player. Keep the impulse clear of the side wall.
+    if(this.recoil>0){
+      const previous=this.recoil
+      this.recoil=Math.max(0,previous-dt)
+      const step=(previous**2-this.recoil**2)/recoilDuration**2
+      p.z+=this.side*.57*step
+      const againstSideWall=!this.secret && p.z<-.77 && p.x>=6.55
+      p.x=Math.max(againstSideWall?6.55:-Infinity,p.x-.48*step)
+      this.block(p)
+    }
     if(this.phase==='idle'){
       if(light.mode!=='ground'||light.pos.x<2.1||light.pos.x>8.4)return false
       this.target={...light.pos}
@@ -49,7 +64,13 @@ export class Ram {
       this.phase=charging?'return':'idle'
       this.target=stall
     }
-    return charging && distance(this,p)<.54 && p.y<.62
+    // A bump never interrupts the charge or changes the lure, even if the
+    // player has already picked it up again.
+    if(!charging || p.shieldTime>0 || distance(this,p)>=.54 || p.y>=.62)return false
+    p.shieldTime=t.invulnerability
+    this.recoil=recoilDuration
+    this.side=p.z>1.2 || (p.z>-.19 && p.z<this.z)?-1:1
+    return true
   }
 }
 

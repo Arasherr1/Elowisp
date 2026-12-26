@@ -14,6 +14,18 @@ These are 360 × 640 portrait views from Chromium. The earlier release uses devi
 | --- | --- | --- |
 | ![Reference](../reference/frame-00s.png) | ![Old frame](baseline/home.png) | ![New frame](screens/home.png) |
 
+## Gate and ram checks
+
+These 390 × 844 frames use the [walkthrough test](../scripts/gates-test.mjs) with touch and keyboard input. The two returns show a newly collected flower and a completed level. Only the completion unlocks the next gate.
+
+| Forest | Entry arch | Secret collected | Flower brought home |
+| --- | --- | --- | --- |
+| ![Forest path](android/forest.png) | ![Arch](android/entrance.png) | ![Collected](android/flower.png) | ![Return](android/flower-return.png) |
+
+| Charge warning | Bump | Wall broken | Level cleared | Back in the forest |
+| --- | --- | --- | --- | --- |
+| ![Arrows](android/warning.png) | ![Knockback](android/bump.png) | ![Rubble](android/wall-open.png) | ![Clear](android/complete.png) | ![Next gate](android/after-completion.png) |
+
 ## Before and after
 
 | Gate | Earlier checkpoint | Updated checkpoint | Updated entrance |

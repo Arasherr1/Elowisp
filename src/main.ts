@@ -1,9 +1,10 @@
+import { GateLatch,inFrontOf } from './game/gates'
 import { Atlas } from './ui/map'
 import { spots } from './game/home'
 import { Guide } from './ui/guide'
 import { Quality } from './render/quality'
 import { settings } from './game/settings'
-import { recordProgress } from './game/save'
+import { recordProgress,rememberFlower } from './game/save'
 import { Menu } from './ui/menu'
 import { Soundscape } from './game/audio'
 import { Saves } from './net/saves'
@@ -46,6 +47,7 @@ function rebuild(){
   stage.lights.material.uniforms.zoom.value=canvas.width/360
 }
 const player=homePlayer()
+const forestGate=new GateLatch()
 const root=document.querySelector<HTMLElement>('#ui')!
 const input=new Input(root)
 const audio=new Soundscape()
@@ -68,7 +70,7 @@ function begin(){
 }
 function restart(){
   if(run){run.restart();snap=true}
-  else player.reset(tuning.homeSpawn)
+  else {player.reset(tuning.homeSpawn);forestGate.reset()}
 }
 const menu=new Menu(root,input,audio,saves,begin,restart,frame!==null?'frame':debug?'play':'title')
 const atlas=new Atlas(root,data,visit,open=>{
@@ -88,6 +90,7 @@ document.addEventListener('visibilitychange',()=>audio.pause(atlas.open || menu.
 
 function enter(level:Level,stone=0) {
   menu.inLevel=true
+  forestGate.reset()
   atlas.update(false,0,0)
   root.classList.remove('learning')
   if(stage)dispose(stage.scene)
@@ -108,7 +111,7 @@ function enter(level:Level,stone=0) {
       guide.announce('Checkpoint',.92)
     }
     recordProgress(data,level.id,current.stone)
-    rememberFlower(current)
+    rememberFlower(data,current.level.id,current.flower)
     save()
   }
   current.flower=data.flowers.includes(level.id)
@@ -117,9 +120,21 @@ function enter(level:Level,stone=0) {
   input.reset()
 }
 
-function rememberFlower(current:Run){
-  const id=current.level.id
-  if(current.flower&&!data.flowers.includes(id))data.flowers.push(id)
+const fade=document.createElement('div')
+fade.className='gate-fade'
+fade.hidden=true
+root.append(fade)
+const fadeDuration=.18
+let fadeTime=0
+
+function returnThroughGate(current:Run){
+  if(rememberFlower(data,current.level.id,current.flower))save()
+  menu.show('frame')
+  audio.play('gate')
+  guide.hide()
+  fadeTime=0
+  fade.style.opacity='0'
+  fade.hidden=false
 }
 
 const finale=document.createElement('section')
@@ -141,7 +156,7 @@ window.addEventListener('keydown',event=>{
 
 function celebrate(current:Run,field:ReturnType<typeof world>){
   recordProgress(data,current.level.id,null)
-  rememberFlower(current)
+  rememberFlower(data,current.level.id,current.flower)
   save()
   menu.show('frame')
   guide.hide()
@@ -153,19 +168,24 @@ function celebrate(current:Run,field:ReturnType<typeof world>){
 }
 
 function leave(){
+  const arrival=run?inFrontOf(catalog[run.level.number-1].gate):tuning.homeSpawn
+  if(run && !closing && !run.returning && rememberFlower(data,run.level.id,run.flower))save()
+  forestGate.reset()
   menu.inLevel=false
-  camera.resetFollow()
+  camera.resetFollow(arrival.x-tuning.homeSpawn.x,arrival.z-tuning.homeSpawn.z)
   guide.hide()
   quality.reset()
   breeze.gust.value=0
   if(meadow)dispose(meadow.scene)
+  waveAge=closing?0:Infinity
   meadow=run=closing=undefined
   finale.hidden=true
   menu.show('play')
-  waveAge=0
-  player.reset(tuning.homeSpawn)
+  player.reset(arrival)
   input.reset()
   rebuild()
+  updateForest(0,false)
+  atlas.update(true,player.x,player.z)
 }
 
 if(!debug)rebuild()
@@ -196,11 +216,53 @@ function resize() {
 resize()
 window.addEventListener('resize', resize)
 const focus=new Vector3()
+function trackRun(current:Run,dt:number,snap:boolean,direction:number,aiming:boolean){
+  const {player:p,light,puzzle,summit}=current
+  const height=puzzle?.cameraY??(summit && p.x>16?tuning.arena:0)
+  const last=light.landing
+  const ram=summit?.ram
+  // Show the whole warning lane, even if the player stands between its ends.
+  const warning=ram?.threatening
+  const from=warning ? Math.min(ram.x,p.x) : p.x
+  let to=warning ? Math.max(ram.target.x,p.x) : last?.x ?? p.x
+  // Show the gold stone while waiting for a wind window to open. The nearer
+  // stepping stones aren't valid targets and shouldn't occupy the whole view.
+  const wind=current.level.weather
+  if(wind && !last && light.mode==='held' && direction>=-.15){
+    const stone=p.x<wind.tail-1 ? wind.tail : wind.head
+    const gap=stone-p.x
+    if(gap>5.6 && gap<=tuning.rangeMax+tuning.drift)to=stone
+  }
+  camera.track(p.x,height,p.z,dt,snap,settings.reducedMotion?0:direction,aiming,from,to)
+}
+
+function updateForest(dt:number,walking:boolean){
+  if(!stage)return
+  waveAge+=dt
+  stage.life.update(t,waveAge)
+  camera.orbit(settings.reducedMotion?4.2:t)
+  camera.follow(focus.set(player.x-tuning.homeSpawn.x,Math.min(1.4,Math.max(0,player.y-1.5)),player.z-tuning.homeSpawn.z),dt)
+  animate(stage.actors,player,t,walking)
+  stage.lights.material.uniforms.time.value=t
+}
+
 loop(dt=>{
+  // A pause or map tap during the return must never freeze the fade.
+  if(!fade.hidden){
+    if(run?.returning){
+      fadeTime=Math.min(fadeDuration,fadeTime+dt)
+      fade.style.opacity=String(fadeTime/fadeDuration)
+      if(fadeTime>=fadeDuration)leave()
+      return
+    }
+    fadeTime=Math.max(0,fadeTime-dt)
+    fade.style.opacity=String(fadeTime/fadeDuration)
+    if(!fadeTime)fade.hidden=true
+  }
   atlas.update(menu.playing && !run,player.x,player.z)
   if(atlas.open)return
-  const action=interaction(player,data)
-  menu.update(run ? Number(run.flower) : data.flowers.length-data.planted.length,!run&&action.plantable)
+  // Never query the parked forest avatar while a level or ending owns input.
+  if(run || menu.paused)menu.update(run ? Number(run.flower) : data.flowers.length-data.planted.length,false)
   if(menu.paused)return
   if(frame===null)t+=dt
   audio.update(!run?'night':run.eclipse.active?'cloud':'sun',run?.level.number,run?.wind)
@@ -227,14 +289,18 @@ loop(dt=>{
       focus.copy(point).project(camera)
       return Math.hypot((focus.x+1)*innerWidth/2-tap.x, (1-focus.y)*innerHeight/2-tap.y)
     }))
+    if(run.returning){
+      meadow.update(false,settings.reducedEffects)
+      returnThroughGate(run)
+      return
+    }
     if(!wasGrounded && run.player.grounded)audio.play('landing')
     if(previous!=='lost' && run.light.mode==='lost')guide.hints.missed()
     guide.update(run,dt)
     input.hand(run.canPick || !!run.puzzle?.canInteract,run.canRecall)
     root.classList.toggle('aim-hint',run.light.mode==='held' && !move.light &&
       run.level.number===1 && run.player.x>=3.8 && run.player.x<=5.65)
-    const p=run.player
-    camera.track(p.x,run.puzzle?.cameraY??(run.summit && p.x>16?tuning.arena:0),p.z,dt,snap,settings.reducedMotion?0:move.x,move.light)
+    trackRun(run,dt,snap,move.x,move.light)
     snap=false
     meadow.update(walking,settings.reducedMotion || settings.reducedEffects)
     if(import.meta.env.DEV && params.has('finish')){
@@ -255,6 +321,8 @@ loop(dt=>{
   root.classList.remove('aim-hint')
   if(player.update(dt,move,()=>homeSurface(player,data)))audio.play('jump')
   if(player.y<-.7)player.reset(tuning.homeSpawn)
+  const action=interaction(player,data,menu.playing?forestGate:undefined)
+  menu.update(data.flowers.length-data.planted.length,action.plantable)
   input.hand(action.hand)
   if(move.release && plant(player,data)){
     audio.play(action.hand?'pickup':'place')
@@ -263,15 +331,10 @@ loop(dt=>{
     stage.tend()
   }
   if(menu.playing && !move.release && spring(player,data))audio.play('jump')
-  waveAge+=dt
-  stage.life.update(t,waveAge)
-  camera.orbit(settings.reducedMotion?4.2:t)
-  camera.follow(focus.set(player.x-tuning.homeSpawn.x,Math.min(1.4,Math.max(0,player.y-1.5)),player.z-tuning.homeSpawn.z),dt)
-  animate(stage.actors,player,t,walking)
-  stage.lights.material.uniforms.time.value=t
+  updateForest(dt,walking)
   if(menu.playing && action.gate>=0){
     visit(action.gate)
-    camera.track(0,0,0,dt,true)
+    if(run)trackRun(run,dt,true,0,false)
     meadow?.update(false)
   }
 },()=>{
