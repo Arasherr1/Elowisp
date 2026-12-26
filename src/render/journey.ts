@@ -1,6 +1,8 @@
 import * as T from 'three'
 import type { Journey } from '../game/journey'
 import type { Detail } from './quality'
+import { Cliffs } from '../game/cliffs'
+import { cliffsView } from './cliffs'
 import { Marsh } from '../game/marsh'
 import { marshView } from './marsh'
 import { ring,box } from './perch'
@@ -8,7 +10,8 @@ import { batch,oval } from './art'
 
 export function journeyView(stage:Journey,scene:T.Scene,actor:T.Group,detail:Detail){
   const {friend,run}=stage
-  const update=stage instanceof Marsh?marshView(stage,scene,detail):undefined
+  const update=stage instanceof Cliffs?cliffsView(stage,scene,detail):
+    stage instanceof Marsh?marshView(stage,scene,detail):undefined
   const markers=stage.posts.map(q=>{
     const halo=ring(q,.76)
     const mark=batch([-1,1].map(x=>{

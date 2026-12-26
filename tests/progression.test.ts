@@ -5,9 +5,9 @@ import { fresh,isSave,merge,recordProgress } from '../src/game/save'
 
 it('unlocks the original seven gates, retains a planted flower per stage and survives replay',()=>{
   const data=fresh(), p=homePlayer()
-  expect(catalog).toHaveLength(8)
-  expect(new Set(levels.map(l=>l.id)).size).toBe(8)
-  expect(gates).toHaveLength(8)
+  expect(catalog).toHaveLength(9)
+  expect(new Set(levels.map(l=>l.id)).size).toBe(9)
+  expect(gates).toHaveLength(9)
   expect(spots).toHaveLength(7)
   for(const [index,{level,gate}] of catalog.slice(0,7).entries()){
     expect(level.number).toBe(index+1)

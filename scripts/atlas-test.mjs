@@ -14,7 +14,7 @@ const token='b'.repeat(64),code='ABCD2345WXYZ'
 const legacy={v:1,unlockedLevel:4,checkpoint:null,flowers:['meadow-1'],
   planted:[{flower:'meadow-1',spot:'mushroom-a'}],awakened:['mushroom-a'],plantedAt:25}
 let remote={revision:3,data:legacy},writes=0
-const names=['River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh']
+const names=['River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh','Wind Cliffs']
 
 async function profile(old=false){
   const page=await browser.newPage({viewport,deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'})

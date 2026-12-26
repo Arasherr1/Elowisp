@@ -135,3 +135,9 @@ The first D typecheck caught a duplicate import, now removed. The client and Wor
 - Added the active spirit, handoff, marked posts, three marsh crossings, reed flower, companion glow, western glade and scrollable map.
 - Preserved the seven-gate garden milestone. The client and Worker share the v1 bounds and handle older projections. No schema change. See docs/release.md for rollback constraints.
 - The first route test caught a stump outside the command range and a landing gap. Both were corrected. Ran typecheck, Vitest, build and test:api with disposable local D1. Inspected the three stones, Stay and map in mobile Chromium at 390 × 844. First-play duration on hardware remains unmeasured.
+
+### Gate 9 — Wind Cliffs
+
+- Added the eastern arch, orange cliffs, rope span, three shelters, leaf wind cues, thief timing and a reversible spring launch. The high flower shelf leads back to the cap. The exit flags light toward the cave.
+- Extended the shared v1 bounds and the cross-version API scenarios. Route tests cover the exposed perch, safe retries, both gust directions, the secret and completion.
+- Local checks passed with 205 tests, TypeScript, production build and isolated API. Portrait review caught a missing diagonal glyph and a thief just outside the initial view. Switched those cues to words and framed the branch from the middle stone.

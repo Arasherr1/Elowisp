@@ -93,11 +93,11 @@ export class Marsh extends Journey {
     if(stone===1){
       if(p.x>=23.35)return 'Call your friend to the stone.'
       if(p.z<-.72 || this.friend.post===this.posts[1])return 'Light the back perch. Jump through the reeds.'
-      if(this.timers[3])return 'Follow the second row  ↘'
+      if(this.timers[3])return 'Follow the second row.'
       if(!this.friend.away)return 'Stay on the stump by the first row.'
       return 'Call from the lily with a gold ring.'
     }
-    if(this.atBend)return this.friend.post===this.posts[3]?'Come · C  —  change perches':'Stay on the far perch  ↘'
+    if(this.atBend)return this.friend.post===this.posts[3]?'Come · C  —  change perches':'Stay on the far perch.'
     return this.friend.away?'Step to the center of the leaf.':'Send your friend ahead. Board the leaf.'
   }
   get help(){

@@ -1,4 +1,5 @@
 import type { Journey } from './journey'
+import { Cliffs } from './cliffs'
 import { Marsh } from './marsh'
 import { entry,entryRadius,GateLatch } from './gates'
 import { aimTarget, type TapDistance } from './aim'
@@ -13,7 +14,7 @@ import { clamp,distance,Player,type Position } from './player'
 import { tuning as t } from './tuning'
 import { Eclipse } from './enemies'
 
-const chapters={marsh:Marsh}
+const chapters={cliffs:Cliffs,marsh:Marsh}
 
 export type Controls=ReturnType<Input['read']>
 export type Sound='jump'|'pickup'|'throw'|'place'|'land'|'open'|'close'|'hurt'|'gate'|'spring'|'melt'|'roots'|'crystal'
