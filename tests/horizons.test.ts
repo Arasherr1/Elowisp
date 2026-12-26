@@ -57,3 +57,44 @@ describe.each(samples)('horizon $stage',({profile,stage,end})=>{
     expect(disposed).toBe(assets.size)
   })
 })
+
+import { HorizonMotion } from '../src/render/biomes/background/motion'
+import { Run } from '../src/game/run'
+
+it('advances distant light only with the simulation clock and follows the gust',()=>{
+  const motion=new HorizonMotion(2)
+  const run=new Run(levels[1])
+  motion.update(run,false)
+  run.time=1
+  run.stone=3
+  run.wind=1.86
+  motion.update(run,false)
+  const value=motion.progress.value
+  expect(value).toBeGreaterThan(0)
+  expect(value).toBeLessThan(3/7)
+  expect(motion.gust.value).toBe(1.86)
+  motion.update(run,false)
+  expect(motion.time.value).toBe(1)
+  expect(motion.progress.value).toBe(value)
+  run.complete=true
+  run.time+=4
+  motion.update(run,false)
+  expect(motion.progress.value).toBeGreaterThan(.99)
+})
+
+it('freezes optional motion at low detail or with either visual reduction and retains dawn',()=>{
+  const run=new Run(levels[10],2)
+  const dawn={value:run.journey!.sunrise}
+  const root=new T.Group()
+  const motion=new HorizonMotion(2)
+  const light=horizon(root,11,2,44.6,dawn,motion)
+  for(const clock of [motion,new HorizonMotion(0)]){
+    run.time+=3
+    clock.update(run,clock===motion)
+    expect(clock.decorations.value).toBe(0)
+    expect(clock.time.value).toBe(0)
+  }
+  dawn.value=1
+  expect(light.dawn.value).toBe(1)
+  dispose(root)
+})

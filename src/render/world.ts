@@ -13,6 +13,7 @@ import { windFX } from './wind'
 import { breeze } from './foliage'
 import * as T from 'three'
 import { magic,lily } from './magic'
+import { HorizonMotion } from './biomes/background/motion'
 import { meadow } from './meadow'
 import { stone } from './models/stone'
 import { gate,gateKit } from './models/gate'
@@ -36,6 +37,7 @@ export function world(run:Run,detail:Detail=2){
   const reaction=routeReactions(run)
   const {level}=run
   const chapter=run.journey?journeyView(run.journey,scene,actor,detail):undefined
+  const motion=new HorizonMotion(detail)
   const morning=level.journey==='dawn'?{value:0}:undefined
   const effects=traces(run)
   scene.add(effects.root)
@@ -81,11 +83,12 @@ export function world(run:Run,detail:Detail=2){
   shadow.material.opacity=.37
   const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(stone)
   const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},crawler)
-  scene.add(meadow(level.lands,level.number,detail,morning,reflectedStar),actor,spell.root,flower.root,conceal,entry,exit,shade,shadow,
+  scene.add(meadow(level.lands,level.number,detail,morning,reflectedStar,motion),actor,spell.root,flower.root,conceal,entry,exit,shade,shadow,
     ...pads.map(p=>p.root),...crawlers,...stones.map(s=>s.ring))
 
   function update(walking:boolean,{reducedMotion,reducedEffects}:Pick<Preferences,'reducedMotion'|'reducedEffects'>){
     const reduced=reducedMotion || reducedEffects
+    motion.update(run,reduced)
     effects.update(reduced)
     const {player:p,light,eclipse,time}=run
     reflectedStar.set(light.pos.x,light.pos.z,light.mode==='lost' || reduced?0:1)

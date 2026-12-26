@@ -8,12 +8,14 @@ import { glacier, summit } from './alpine'
 import { cavern } from './caverns'
 import { sky } from '../air'
 import { lighting, rockMaterial } from './materials'
+import { valleyMist } from './atmosphere'
+import type { HorizonMotion } from './motion'
 import { profiles } from './profiles'
 import { terrain } from './terrain'
 
-export function horizon(scene:T.Group,stage:number,detail:Detail,end:number,dawn?:{value:number}) {
+export function horizon(scene:T.Group,stage:number,detail:Detail,end:number,dawn?:{value:number},motion?:HorizonMotion) {
   const profile=profiles[stage-1]
-  const light=lighting(profile,stage,detail,dawn)
+  const light=lighting(profile,stage,detail,dawn,motion)
   sky(scene,end,light)
   terrain(scene,profile,detail,end,rockMaterial(light))
   const g=new Scenery(profile,detail,end)
@@ -32,5 +34,6 @@ export function horizon(scene:T.Group,stage:number,detail:Detail,end:number,dawn
     case 'summit': summit(g); break
   }
   g.finish(scene,light)
+  valleyMist(scene,light,end)
   return light
 }

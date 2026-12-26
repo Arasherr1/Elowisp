@@ -15,6 +15,7 @@ export type XY = [number,number]
 
 export class Scenery {
   private parts=new Map<string,Part>()
+  private readonly leaves=random(92)
   readonly rand
   constructor(readonly p:Profile,readonly detail:Detail,readonly end:number) {
     this.rand=random(p.seed*159)
@@ -59,7 +60,7 @@ export class Scenery {
   }
 
   crown(x:number,y:number,z:number,r:number,c:number) {
-    this.patch('crown',x,y,z,r,r*(.41+this.rand()*.28),c)
+    this.patch('crown',x,y,z+this.leaves()*.23,r,r*(.41+this.leaves()*.28),c)
   }
 
   finish(root:T.Group,uniforms:Light) {
@@ -117,6 +118,9 @@ function sceneryMaterial(uniforms:Light) {
     uniforms,side:T.DoubleSide,defines:ids,
     vertexShader:`
       attribute vec4 pigment;
+      uniform float time, gust, decorations;
+      uniform int stage;
+      uniform float progress;
       varying vec3 rgb,world;
       varying vec2 q;
       flat varying int kind;
@@ -125,6 +129,15 @@ function sceneryMaterial(uniforms:Light) {
         rgb=pigment.rgb;
         world=position;
         q=uv;
+        if(kind==CROWN || kind==MOSS || kind==REED) {
+          float flex=(kind==MOSS?1.-uv.y:uv.y);
+          float sway=.063*sin(time*1.16+position.x*.62+position.z);
+          world.x+=flex*(sway*decorations+gust*.18);
+        }
+        if(kind==CLOUD) {
+          world.x+=decorations*.85*sin(time*.13+position.z*.3);
+          if(stage==9)world.y-=progress*1.43;
+        }
         gl_Position=projectionMatrix*modelViewMatrix*vec4(world,1.);
       }`,
     fragmentShader:lightShader+`
@@ -152,11 +165,11 @@ function sceneryMaterial(uniforms:Light) {
           }
         }else if(kind==FALL || kind==ICE){
           float channel=texture2D(field,vec2(p.x*.19,.5)).b;
-          float ribbon=fract(q.y*3.6+channel*5.);
+          float ribbon=fract(q.y*3.6+channel*5.+(kind==ICE?0.:t*(.86+.64*channel)));
           c*=.61+.27*step(.42,channel)+.2*step(.8,ribbon);
           if(kind==ICE && n.g>.58)c=mix(c,vec3(.93,.97,1.),.54);
         }else if(kind==RIVER){
-          vec4 wave=texture2D(field,vec2(p.x*.051,p.y*.84));
+          vec4 wave=texture2D(field,vec2(p.x*.051-t*.032,p.y*.84+t*.061));
           if(wave.b>.68)c*=1.17;
           if(wave.g<.15)c*=.86;
         }else if(kind==BARK || kind==ROOT){
@@ -168,6 +181,16 @@ function sceneryMaterial(uniforms:Light) {
         }else{
           if(shade<.26)c*=.85;
           if(shade>.94)c*=1.08;
+        }
+        if(stage==1 && (kind==FALL || kind==RIVER))c+=progress*vec3(.11,.09,.05);
+        if(stage==8 && (kind==MOSS || kind==CROWN))c+=progress*vec3(.018,.089,.03);
+        if(kind==GEM && (stage==4 || stage==5 || stage==10)){
+          float pulse=decorations*(.5+.5*sin(1.41*t+p.x*1.43));
+          c+=vec3(.11,.16,.14)*(.63*progress+.47*pulse);
+        }
+        if(stage==7 && kind==ROOT){
+          float pulse=step(.77,sin(p.x*.93-t*2.1));
+          c+=vec3(.31,.23,.16)*progress*(.47+decorations*pulse);
         }
         float dist=smoothstep(13.,41.,-world.z);
         float pool=1.-smoothstep(.4,3.4,p.y+.53*n.r);

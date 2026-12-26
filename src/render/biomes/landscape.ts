@@ -6,7 +6,8 @@ import { stone, stones } from './rocks'
 import { plant } from './plants'
 import { barley, fauna, weather } from './motion'
 import { landmarks } from './landmarks'
-import { breeze } from '../foliage'
+import type { Light } from './background/materials'
+import { profiles } from './background/profiles'
 import { random } from '../art'
 
 function cliffs(g:Grove){
@@ -28,7 +29,7 @@ function cliffs(g:Grove){
 
 // Frame the long throw, the secret sun mark and the final approach.
 const mills=[13,33,53]
-function windmills(g:Grove,scene:T.Group) {
+function windmills(g:Grove,scene:T.Group,light:Light) {
   const {p}=g
   for(const x of mills){
     const z=-12.7,y=-.55,h=4.66
@@ -57,7 +58,7 @@ function windmills(g:Grove,scene:T.Group) {
     const rotor=new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
     rotor.position.set(x,h,z+.21)
     rotor.onBeforeRender=()=>{
-      rotor.rotation.z=-breeze.time.value*.64+x
+      rotor.rotation.z=-light.time.value*.64+x-light.gust.value*.16
       rotor.updateMatrixWorld()
     }
     scene.add(rotor)
@@ -105,15 +106,16 @@ function shoals(g:Grove){
   }
 }
 
-export function landscape(g:Grove,scene:T.Group){
+export function landscape(g:Grove,scene:T.Group,light:Light){
   const {id}=g
   if(id===3 || id===5 || id===6)cliffs(g)
   if(id===2){
-    windmills(g,scene)
+    windmills(g,scene,light)
     barley(g,scene)
   }
-  if(id!==5 && g.quality)fauna(g,scene)
-  if(id>=3)weather(g,scene)
+  const life=profiles[light.stage.value-1].life
+  if(id!==5 && g.quality && life!=='snow')fauna(g,scene,light,life)
+  if(g.quality && (id>=3 || id===2))weather(g,scene,light,life)
   const pool=forms[id-1]
   if(pool.length){
     // Keep these landmarks in place when Auto changes decorative detail.

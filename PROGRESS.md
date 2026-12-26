@@ -208,3 +208,7 @@ Added cullable strips of architecture and vegetation in perspective behind the o
 ### Living Horizons · D · Remaining routes
 
 Completed the other seven sets of formations. The millet slopes retain the original animated mill sites. Separated the layered mesas from the narrow stacks, the drowned causeway from the flowing valley, and Echo’s stepped arches from the turquoise geodes. The high root system sits behind the playable tree. Checked the three portrait stops on every new route. Typecheck, 261 tests and build passed. Next are the shared clock, reactions, mist and wildlife. The art pass will address overlapping crown planes in the marsh and amber grove, cliff colour separation and the cloud edges.
+
+### Living Horizons · E · Motion and narrative cues
+
+Linked one uniform set per route to run time, checkpoint progress, gust, quality and motion preferences. Falling water, wetland ripples, drifting fog, snow and pollen use the shared clock. The mantle of light spreads across roots, wakes dim fungal shelves and warms the glacier. Dawn continues to read the original sunrise value. Reviewed seven middle checkpoints. Typecheck, 263 tests and build passed. Next is a full composition pass, including the silhouettes of marsh roots and the distant golden crown.

@@ -39,7 +39,7 @@ function cypress(g:Scenery,x:number,z:number,h:number,seed:number) {
   for(const side of [-1,1]){
     for(let i=0;i<3;i++){
       const heel:XY=[x,1.32+i*.54]
-      g.bow(z+.05,heel,[x+side*(.69+i*.47),2.14],[x+side*(1.51+i*.34),.84],
+      g.bow(z+.05,heel,[x+side*(.69+i*.47),2.14],[x+side*(1.51+i*.34),.16],
         .19,.098,bark,'bark')
       const u=bend*.29+x*.71+side*(1.12+i*.65),y=h*(1-.114*i)
       g.bow(z+.09,[x*.65+bend*.35,y-1.56],[u,y-1.34],[u+side*.54,y],

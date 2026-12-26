@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { bayer } from '../../art'
-import { breeze } from '../../foliage'
+import { HorizonMotion } from './motion'
 import type { Detail } from '../../quality'
 import { palettes } from '../palette'
 import { reliefTexture } from './relief'
@@ -8,9 +8,10 @@ import type { Profile } from './profiles'
 
 export const color = (value:number) => new T.Color(value).convertLinearToSRGB()
 
-export function lighting(p:Profile, stage:number, detail:Detail, dawn={value:0}) {
+export function lighting(p:Profile, stage:number, detail:Detail, dawn={value:0}, motion=new HorizonMotion(detail)) {
   return {
-    ...breeze, dawn, progress:{value:0}, stage:{value:stage}, detail:{value:detail},
+    time:motion.time, gust:motion.gust, progress:motion.progress, decorations:motion.decorations,
+    dawn,stage:{value:stage}, detail:{value:detail},
     field:{value:reliefTexture()}, sky:{value:palettes[stage-1].sky.map(color)},
     stone:{value:p.stone.map(color)}, leaf:{value:p.foliage.map(color)},
     fogTint:{value:color(p.mist)}, sun:{value:new T.Vector2(...p.sun)}, wind:{value:p.clouds}
@@ -104,6 +105,11 @@ export function rockMaterial(uniforms:Light) {
         if(snow)haze*=.62;
         vec3 air=cave?fogTint:mix(fogTint,sky[2],.23);
         c=mix(c,air,haze);
+        if(stage==2 || stage==9){
+          vec4 shade=texture2D(field,vec2(world.x*.025-time*.018*wind,world.y*.021));
+          c*=1.-.1*step(.56,shade.r);
+        }
+        if(stage==6)c=mix(c,c*vec3(1.16,1.08,.97),progress*light);
         gl_FragColor=vec4(morning(c,world,face),1.);
       }`
   })
