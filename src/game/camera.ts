@@ -28,7 +28,9 @@ export function sizeAt(point: Vector3, pixels: number) {
 export class View extends PerspectiveCamera {
   resize(width: number, height: number) {
     this.aspect = width / height
-    this.fov = MathUtils.radToDeg(2 * Math.atan(180 / focal / this.aspect))
+    // Match the field of view on the short axis. Turning the device
+    // reveals more of the path without shrinking the actors or jump arc.
+    this.fov = MathUtils.radToDeg(2 * Math.atan(180 / focal / Math.min(1,this.aspect)))
     this.near = 0.1
     this.far = 80
     this.updateProjectionMatrix()
@@ -55,9 +57,9 @@ export class View extends PerspectiveCamera {
     }
     const pitch=MathUtils.degToRad(22)
     const span=Math.abs(to-from)
-    const depth=d*.96+Math.max(0,span-6)*1.98
-    const shift=Math.min(2.6,.058*depth/this.aspect)
-    const lead=span?MathUtils.clamp((from+to)/2-x,-3.7,3.7):this.ahead
+    const depth=d*.96+Math.max(0,span-6*Math.max(1,this.aspect))*1.98
+    const shift=Math.min(2.6,.058*depth/Math.min(1,this.aspect))
+    const lead=span && (span>2 || aiming)?MathUtils.clamp((from+to)/2-x,-3.7,3.7):this.ahead
     const target=this.target.set(x+lead,y+depth*Math.sin(pitch)+shift*Math.cos(pitch),
       z+depth*Math.cos(pitch)-shift*Math.sin(pitch))
     this.position.lerp(target,snap?1:1-Math.exp(-dt*tuning.follow))

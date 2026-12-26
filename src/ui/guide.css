@@ -18,3 +18,10 @@
 .finale p { position:absolute; top:6%; left:12%; right:12%; font-size:clamp(24px,7vw,42px);
   text-shadow:0 2px 4px #1b0f2d; text-wrap:balance }
 .finale button { position:absolute; right:12px; bottom:6px; font-size:17px; min-width:68px }
+@media(max-height:540px) and (orientation:landscape) {
+  .guide {top:10px;left:78px;right:78px;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .guide span:not(:empty) {padding:6px 10px;max-width:300px}
+  .guide .gust {white-space:nowrap}
+  .guide button {flex:none}
+  .finale p {margin:0;font-size:clamp(20px,6.5dvh,28px)}
+}

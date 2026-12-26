@@ -11,19 +11,15 @@
   position:absolute; padding:0; display:grid; place-items:center;
   color:#fff4d9; cursor:pointer; pointer-events:auto; touch-action:none;
 }
-.controls .Light { inset-inline-end:18px; bottom:calc(46px + var(--control-size)); color:#ffdc83; }
-.controls .Jump { inset-inline-end:min(21vw,82px); bottom:35px; }
+.controls .Light { inset-inline-end:calc(6px + var(--control-inset)); bottom:calc(34px + var(--control-inset) + var(--control-size)); color:#ffdc83; }
+.controls .Jump { inset-inline-end:min(50% - var(--control-size),70px + var(--control-inset)); bottom:calc(23px + var(--control-inset)); }
 .controls svg { pointer-events:none; }
 .controls .glyph { width:52%;fill:currentColor; filter:drop-shadow(0 2px 0 #241d34); }
 .controls .Light.hand { color:#fff4cf; border-color:#fff1bb; }
 .controls .action:is(.held,.key-held,:focus-visible) { opacity:1; background-color:#335e52ed; border-color:#fff8db; }
 .controls .action:is(.held,.key-held) .glyph { transform:translateY(2px) scale(.92); }
 .charge { position:absolute; inset:0; width:100%; transform:rotate(-90deg); fill:none;
-  stroke:var(--gold); stroke-width:2.5; stroke-dasharray:100; stroke-dashoffset:100; }
-.Light:not(.hand):is(.held,.key-held) .charge {
-  animation:charging var(--charge) steps(24) var(--hold) forwards;
-}
-@keyframes charging { to { stroke-dashoffset:0 } }
+  stroke:var(--gold); stroke-width:2.5; stroke-dasharray:100; stroke-dashoffset:var(--remaining,100); }
 .move-zone i { position:fixed; transform:translate(-50%,-50%); pointer-events:none; }
 .move-zone i::after {
   content:""; position:absolute; inset:27%; border-radius:50%;
@@ -45,6 +41,16 @@
 #ui.still .move-zone::after,#ui.still .Light::before,#ui.still .menu {animation:none}
 #ui.still .action .glyph {transform:none}
 .simple .controls .glyph {filter:none}
-.Light.recall:is(.held,.key-held) .charge {
-  animation:charging var(--recall) steps(18) forwards;
+
+/* On short phones, keep the thumbs below the player's feet even at 88px. */
+@media(max-height:570px) {
+  .controls { --lift:min(12px,var(--control-inset)) }
+  .controls .Jump {bottom:calc(6px + var(--lift))}
+  .controls .Light {bottom:calc(16px + var(--lift) + var(--control-size))}
+}
+@media(orientation:landscape) {
+  .controls .Jump,.controls .Light {bottom:calc(10px + var(--control-inset) * .65)}
+  .controls .Light {inset-inline-end:calc(10px + var(--control-inset))}
+  .controls .Jump {inset-inline-end:calc(26px + var(--control-inset) + var(--control-size))}
+  .learning:not(.no-hints) .move-zone:not(.held)::after {bottom:8%}
 }

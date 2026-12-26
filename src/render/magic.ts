@@ -34,6 +34,7 @@ export function magic() {
   const shade = disk(`
     if(d > 1.6-r) discard;
     gl_FragColor=vec4(.12,.16,.18,.55);`)
+  shade.name='landing-shadow'
   const field = disk(`
     if(r>.974) gl_FragColor=vec4(1.,1.,.84,.84);
     else if (r>.936) gl_FragColor=vec4(1.,.68,.12,.44);
@@ -88,7 +89,7 @@ export function magic() {
     root.add(mesh)
   })
 
-  function update(light:Light, player:Player) {
+  function update(light:Light, player:Player, floor:number, reduced=false) {
     const {mode,pos,path}=light
     const held = mode==='held'
     core.visible=mode!=='lost'
@@ -96,14 +97,19 @@ export function magic() {
     field.visible=held || mode==='ground'
     field.position.set(pos.x,(held?player.y:pos.y)+.035,pos.z)
     field.scale.setScalar(held ? tuning.shield : tuning.radius)
-    shade.visible=player.grounded
-    shade.position.set(player.x,player.y+.05,player.z)
-    shade.scale.set(.52,1,.37)
+    // A gap has no shadow. The mark contracts as the spirit climbs above a
+    // reachable surface and stays on its actual height, even on a moving leaf.
+    shade.visible=Number.isFinite(floor) && player.y>=floor-.1
+    if(shade.visible){
+      const contact=1-Math.min(.45,Math.max(0,player.y-floor)*.22)
+      shade.position.set(player.x,floor+.087,player.z)
+      shade.scale.set(.52*contact,1,.37*contact)
+    }
     dots.visible=target.visible=path.length>0
     if(!path.length) return
     target.material.uniforms.valid.value=light.valid
     target.material.uniforms.locked.value=light.assisted
-    target.scale.setScalar(light.assisted ? .94+.045*Math.sin(light.charge*9) : .59)
+    target.scale.setScalar(light.assisted ? .94+(reduced?0:.045*Math.sin(light.charge*9)) : .59)
     const end=path[path.length-1]
     target.position.set(end.x,end.y+.06,end.z)
     const n=Math.min(trail.count,path.length)
@@ -169,16 +175,19 @@ export function lily(){
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   geometry.setAttribute('folded',new T.Float32BufferAttribute(folded,3))
   geometry.setAttribute('paint',new T.Uint8BufferAttribute(colors,3,true))
-  const uniforms={openness:{value:0},brightness:{value:1}}
+  const uniforms={openness:{value:0},brightness:{value:1},warning:{value:0}}
   const material=new T.ShaderMaterial({
     uniforms,side:T.DoubleSide,
     vertexShader:`
       attribute vec3 folded,paint;
       varying vec3 rgb;
-      uniform float openness;
+      uniform float openness,warning;
       void main(){
         rgb=paint;
-        vec3 p=mix(folded,position,openness);
+        // Fold only the flower in warning. The pad stays full width for as
+        // long as it is safe to stand on, even with reduced effects enabled.
+        float fold=folded.y>.05?warning*.78:0.;
+        vec3 p=mix(folded,position,openness*(1.-fold));
         if(position.y<.046) p.xz*=.46+.54*openness;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,
@@ -193,11 +202,12 @@ export function lily(){
   })
   root.add(new T.Mesh(geometry,material))
   root.scale.set(tuning.budRadius/.9,1,tuning.budRadius/.9)
-  function update(bud:Bud,time:number){
+  function update(bud:Bud,time:number,reduced=false){
     const open=bud.openness
     uniforms.openness.value=open
-    uniforms.brightness.value=bud.blinking && Math.sin(time*35)>0?1.28:.88+open*.12
-    root.position.set(bud.x,bud.y-(1-open)*(.49+.023*Math.sin(time*3+bud.x)),bud.z)
+    uniforms.warning.value=bud.blinking?1:0
+    uniforms.brightness.value=bud.blinking?1.12:.88+open*.12
+    root.position.set(bud.x,bud.y-(1-open)*(.49+(reduced?0:.023*Math.sin(time*3+bud.x))),bud.z)
   }
   return {root,update}
 }

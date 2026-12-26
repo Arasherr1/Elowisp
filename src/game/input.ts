@@ -1,4 +1,5 @@
 import '../ui/controls.css'
+import type { Light } from './light'
 import { settings } from './settings'
 import { tuning } from './tuning'
 
@@ -28,6 +29,7 @@ export class Input {
   private z = 0
   private aimX = 0
   private aimZ = 0
+  private progress = 0
   private jump = false
   private release = false
   private targetStarts = new Map<number,PointerEvent>()
@@ -40,9 +42,9 @@ export class Input {
     this.stick = this.panel.querySelector('i')!
     this.orb = this.panel.querySelector('.Light')!
     this.pressIcon = this.orb.querySelector('path')!
-    this.orb.style.setProperty('--recall',tuning.recallHold+'s')
-    this.orb.style.setProperty('--charge', tuning.charge+'s')
-    this.orb.style.setProperty('--hold', tuning.hold+'s')
+    root.addEventListener('contextmenu',e=>{
+      if(this.enabled && (e.target===root || this.panel.contains(e.target as Node)))e.preventDefault()
+    })
     root.append(this.panel)
     this.enabled = true
     this.applySettings()
@@ -140,7 +142,9 @@ export class Input {
       }
     })
     window.addEventListener('blur', () => this.reset())
-    document.addEventListener('visibilitychange', () => this.reset())
+    // A frozen tab can miss both pointerup and keyup without a visibility change.
+    for(const event of ['visibilitychange','freeze','resume'])
+      document.addEventListener(event,()=>this.reset())
   }
 
   get enabled() { return !this.panel.hidden }
@@ -154,12 +158,21 @@ export class Input {
     this.root.classList.toggle('no-hints',!settings.hints)
     this.root.classList.toggle('still',settings.reducedMotion)
     this.root.classList.toggle('simple',settings.reducedEffects)
+    this.root.style.setProperty('--control-inset',settings.inset+'px')
     this.root.style.setProperty('--control-size',settings.size+'px')
     this.root.style.setProperty('--control-opacity',String(settings.opacity/100))
   }
 
-  hand(value:boolean,canRecall=false){
-    this.orb.classList.toggle('recall',canRecall)
+  // The ring follows simulation time, including partial holds and pauses.
+  private charge(value:number){
+    const next=Math.round(Math.min(1,Math.max(0,value))*100)
+    if(this.progress===next)return
+    this.progress=next
+    this.orb.style.setProperty('--remaining',String(100-next))
+  }
+
+  hand(value:boolean,light?:Light){
+    this.charge(light ? light.recalling || (light.charge-tuning.hold)/tuning.charge : 0)
     const icon = value ? icons.hand : icons.light
     if (this.pressIcon.getAttribute('d') !== icon) {
       this.pressIcon.setAttribute('d',icon)
@@ -174,6 +187,7 @@ export class Input {
         target.releasePointerCapture(touch.pointerId)
     }
     this.touches.clear()
+    this.charge(0)
     this.tap=undefined
     this.targetStarts.clear()
     this.pressed.clear()
@@ -190,7 +204,7 @@ export class Input {
     const z = this.z + key('KeyS','ArrowDown') - key('KeyW','ArrowUp')
     const length = Math.max(1, Math.hypot(x,z))
     const light = this.touches.has('Light') || this.pressed.has('KeyE')
-    const result = {x:x/length,z:z/length, jump:this.jump,light,release:this.release,aimX:this.aimX,aimZ:this.aimZ,
+    const result = {x:x/length,z:z/length, jump:this.jump,light,release:this.release && !light,aimX:this.aimX,aimZ:this.aimZ,
       ...(this.tap && {tap:this.tap})}
     this.tap=undefined
     this.jump = this.release = false

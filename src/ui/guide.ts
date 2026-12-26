@@ -1,5 +1,5 @@
 import type { Run } from '../game/run'
-import { Hints,crossing,help,lesson } from '../game/guide'
+import { Hints,crossing,danger,help,lesson } from '../game/guide'
 import { settings } from '../game/settings'
 import './guide.css'
 
@@ -43,19 +43,22 @@ export class Guide {
   update(run:Run,dt:number){
     this.ribbon.hidden=false
     this.time-=dt
-    const {wind,light,eclipse}=run
+    const {wind,light}=run
     const air=run.level.weather?(Math.abs(wind)<.01?'· Still ·':(wind>0?'→':'←').repeat(Math.ceil(Math.abs(wind)*1.5))):''
     if(this.air.textContent!==air)this.air.textContent=air
     const tier=settings.hints?this.hints.update(dt,run.stone):0
-    const danger=eclipse.warning?'Shadow approaching':
-      run.summit?.ram.threatening?'Step out of the ram’s path':
-      run.summit?.boss.phase==='warning'?'Move out of the ring':null
     this.prompt.hidden=tier<3
     if(tier<3)this.expanded=false
-    const next=light.recalling?'Calling light…':danger ?? (this.time>0?this.message:
-      !settings.hints?'':this.expanded?help(run):crossing(run) || (tier>=2?
+    if(this.prompt.getAttribute('aria-expanded')!==String(this.expanded))
+      this.prompt.setAttribute('aria-expanded',String(this.expanded))
+    const priority=danger(run) || (light.recalling?'Calling light…':
+      this.time>0?this.message:this.expanded?help(run):'')
+    const suggestion=priority || !settings.hints?'':crossing(run) || (tier>=2?
       (run.canRecall?'↶  Hold to recall':run.canPick?'✦  Pick up':'Follow the light  →'):
-      tier===1?'✦':lesson(run)))
+      tier===1?'✦':lesson(run))
+    const next=priority || this.hints.suggest(suggestion,dt)
+    const opacity=priority || settings.reducedMotion || settings.reducedEffects?'':String(this.hints.opacity)
+    if(this.cue.style.opacity!==opacity)this.cue.style.opacity=opacity
     if(this.cue.textContent!==next)this.cue.textContent=next
   }
 }

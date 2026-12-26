@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest'
-import { Hints,crossing,help } from '../src/game/guide'
+import { Hints,crossing,danger,help } from '../src/game/guide'
 import { Run } from '../src/game/run'
 import { river } from '../src/levels/meadow-1'
+import { forest } from '../src/levels/meadow-4'
 import { frozen } from '../src/levels/meadow-6'
 import { tree } from '../src/levels/meadow-7'
 import { tuning as t } from '../src/game/tuning'
@@ -17,6 +18,37 @@ it('escalates optional guidance after delays or mistakes and resets at a new sto
   expect(hints.update(.01,2)).toBe(0)
 })
 
+
+it('retires repeat suggestions until the context or checkpoint changes',()=>{
+  const hints=new Hints()
+  hints.update(0,1)
+  expect(hints.suggest('Aim',4.8)).toBe('Aim')
+  expect(hints.opacity).toBeGreaterThan(0)
+  expect(hints.opacity).toBeLessThan(1)
+  expect(hints.suggest('Aim',.3)).toBe('')
+  expect(hints.suggest('Aim',3)).toBe('')
+  expect(hints.suggest('Cross',.1)).toBe('Cross')
+  expect(hints.opacity).toBe(1)
+  hints.update(0,2)
+  expect(hints.suggest('Cross',.1)).toBe('Cross')
+})
+
+it('distinguishes growing, safe and expired vines and limits warnings to the nearby bank',()=>{
+  const run=new Run(forest,1), puzzle=run.puzzle!
+  run.light.mode='ground'
+  run.light.pos={...puzzle.relays[0].spec.socket}
+  puzzle.update(.1)
+  expect(help(run)).toMatch(/form/)
+  puzzle.update(t.grow)
+  expect(help(run)).toMatch(/Cross/)
+  puzzle.update(t.vineTime-t.grow-t.warning)
+  expect(danger(run)).toBe('')
+  run.player.x=11.8
+  expect(danger(run)).toMatch(/fading/)
+  puzzle.update(t.warning)
+  expect(danger(run)).toBe('')
+  expect(help(run)).toMatch(/relight/)
+})
 
 it('keeps the crossing lit instead of prompting premature recall',()=>{
   const run=new Run(river,1)

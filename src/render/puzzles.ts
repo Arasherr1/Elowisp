@@ -142,9 +142,9 @@ function pathMesh(bridge:Bridge){
   const path=new Shape(), length=to.x-from.x
   const steps=Math.ceil(length/.44)
   const crystal=kind==='prism'
+  const edge=(s:number,j:number,h:number):Point=>[s*length,s*(to.y-from.y)+h,s*(to.z-from.z)+j*t.bridgeWidth*.5]
   for(let i=0;i<steps;i++){
     const u=i/steps,v=(i+1)/steps
-    const edge=(s:number,j:number,h:number):Point=>[s*length,s*(to.y-from.y)+h,s*(to.z-from.z)+j*t.bridgeWidth*.5]
     for(const sign of [-1,1]){
       const offset=sign*(.94+.05*Math.cos(3*i))
       const mid=edge((u+v)/2,0,.048)
@@ -159,7 +159,26 @@ function pathMesh(bridge:Bridge){
       path.face(crystal?0xe2f4ff:0xbce994,mid,tip,edge(u+.19/steps,offset*.9,.06))
     }
   }
-  return path.mesh()
+  // Draw paired, pointed leaves along the safe edge, from the far bank back.
+  // They vanish in order during the warning without shortening the real deck.
+  const deck=path.vertices.length/3
+  const pairs=Math.ceil(length/.7)
+  for(let i=pairs-1;i>=0;i--){
+    const u=(i+.5)/pairs
+    for(const sign of [-1,1]){
+      const tip=edge(u+.23/length,.78*sign,.12)
+      const stem=edge(u-.22/length,.78*sign,.12)
+      path.face(0x26323c,stem,edge(u-.04/length,.57*sign,.11),tip,edge(u,.98*sign,.11))
+      path.face(sun,edge(u-.16/length,.78*sign,.14),edge(u,.64*sign,.14),
+        edge(u+.16/length,.78*sign,.14),edge(u,.92*sign,.14))
+    }
+  }
+  const stride=(path.vertices.length/3-deck)/pairs
+  const mesh=path.mesh()
+  mesh.name='crossing'
+  return {mesh,mark(fraction:number){
+    mesh.geometry.setDrawRange(0,deck+stride*Math.ceil(pairs*fraction))
+  }}
 }
 
 // A moon butterfly unfolds and leads the player across the long descent.
@@ -268,6 +287,8 @@ export function puzzles(run:Run){
   const {map}=puzzle
   const effects=fire(), {glow}=effects
   const fixed=new Shape()
+  let reduced=false
+  let time=0
   function place(mesh:ReturnType<Shape['mesh']>,p:Position){
     mesh.position.copy(p)
     root.add(mesh)
@@ -288,9 +309,10 @@ export function puzzles(run:Run){
     pose.quaternion.setFromUnitVectors(axis,delta.normalize())
     pose.updateMatrix()
     rays.setMatrixAt(rays.count++,pose.matrix)
+    if(reduced)return
     const count=Math.ceil(pose.scale.y/.72)
     for(let i=0;i<count;i++){
-      const u=(i+run.time*1.6%1)/count
+      const u=(i+time*1.6%1)/count
       glow(p.x+(q.x-p.x)*u,p.y+.72,p.z+(q.z-p.z)*u,.47)
     }
   }
@@ -299,12 +321,12 @@ export function puzzles(run:Run){
     const model=place(spring(),cap)
     ticks.push(()=>{
       const lit=run.light.mode==='ground' && Math.hypot(cap.x-run.light.pos.x,cap.z-run.light.pos.z)<t.socketRadius
-      model.scale.y=.81+.054*Math.sin(run.time*2+cap.x)+(lit?.21:0)
+      model.scale.y=.81+(reduced?0:.054*Math.sin(time*2+cap.x))+(lit?.21:0)
       model.material.color.setScalar(lit?1.65:1)
       glow(cap.x,cap.y+.69,cap.z,lit?2.86:1.52)
       // Ascending motes follow the intended launch direction.
       for(let j=0;j<6;j++){
-        const u=(j/6+run.time*.58)%1
+        const u=(j/6+time*.58)%1
         const sway=.33*Math.sin(7*u)
         glow(cap.x+(cap.z<-1?sway:1.56*u),cap.y+.58+u*2.8,
           cap.z+(cap.z<-1?-1.8*u:sway),.41*(1-u*.4))
@@ -326,9 +348,9 @@ export function puzzles(run:Run){
     const {socket:s,wall,bridge,circuit,root:order}=relay.spec
     socket(fixed,s)
     ticks.push(()=>{
-      const at=run.time*2+s.x
+      const at=time*2+s.x
       glow(s.x,s.y+.28,s.z,relay.lit?2.3:1+.28*Math.sin(at))
-      if(relay.lit)for(let j=0;j<5;j++){
+      if(relay.lit && !reduced)for(let j=0;j<5;j++){
         const a=at+tau*j/5
         glow(...polar(s.x,s.y+.49+.25*Math.sin(a*3),s.z,a,.68),.32)
       }
@@ -340,7 +362,7 @@ export function puzzles(run:Run){
           const live=relay.mirrors[i]
           model.rotation.y=-live.direction*tau/4
           const near=live===puzzle.nearby
-          model.material.color.setScalar(near?1.32+.28*Math.sin(run.time*5):1)
+          model.material.color.setScalar(near?1.32+.28*Math.sin(time*5):1)
           if(near)glow(live.x,live.y+1.22,live.z,1.56)
         })
       }
@@ -348,11 +370,13 @@ export function puzzles(run:Run){
       if(circuit.vault)sockets.push(circuit.vault)
       for(const target of sockets){
         const model=place(receiver(),target)
+        model.name='receiver'
         ticks.push(()=>{
           const solved=target===circuit.vault?run.revealed:relay.solved
+          const bloom=solved?(reduced || target===circuit.vault?1:relay.growth):0
           model.material.color.setScalar(solved?1.79:.85)
-          model.scale.y=1+.042*Math.sin(run.time*3)
-          if(solved)glow(target.x,target.y+.83,target.z+.15,2.72)
+          model.scale.set(.8+.46*bloom,1+.18*bloom+.03*Math.sin(time*3),1)
+          if(solved)glow(target.x,target.y+.81*model.scale.y,target.z+.15,2.26)
         })
       }
       ticks.push(()=>{
@@ -380,8 +404,8 @@ export function puzzles(run:Run){
         const h=1-relay.warmth
         const warning=!relay.lit && relay.warning
         model.scale.y=relay.solved?.017:Math.max(warning?.238:.057,h)
-        model.material.color.setScalar(warning?1.51+.51*Math.cos(14*run.time):1)
-        if(!relay.solved && (relay.lit || relay.remaining>0)){
+        model.material.color.setScalar(warning?1.51+.32*Math.sin(9*time):1)
+        if(!reduced && !relay.solved && (relay.lit || relay.remaining>0)){
           for(let i=0;i<9;i++){
             const u=(run.time+i*.34)%1,offset=Math.sin(i*5)*1.43
             glow(wall.x+(falls?offset:0),wall.y+.25+u*(.35+2*h),
@@ -391,18 +415,21 @@ export function puzzles(run:Run){
       })
     }
     if(bridge){
-      const model=place(pathMesh(bridge),bridge.from)
+      const path=pathMesh(bridge)
+      const model=place(path.mesh,bridge.from)
       ticks.push(()=>{
         model.visible=relay.growth>0
         model.scale.set(relay.growth,relay.growth,relay.growth)
-        if(relay.warning)model.material.color.setRGB(1.84,1+.42*Math.sin(run.time*12),.38)
+        path.mark(relay.growth<1?0:relay.warning?relay.remaining/t.warning:1)
+        if(relay.warning)model.material.color.setRGB(1.84,1+.27*Math.sin(time*9),.38)
         else model.material.color.setScalar(1)
+        if(reduced)return
         for(let i=0;i<13;i++){
-          const u=(i+run.time*.7%1)/13
+          const u=(i+time*.7%1)/13
           const x=bridge.from.x*(1-u)+bridge.to.x*u
           const y=bridge.from.y*(1-u)+bridge.to.y*u
           const z=bridge.from.z*(1-u)+bridge.to.z*u
-          glow(x,y+.17+Math.cos(i+run.time*3)*.12,z+(i%2?.92:-.92),relay.growth>=u?.34:.18)
+          glow(x,y+.17+Math.cos(i+time*3)*.12,z+(i%2?.92:-.92),relay.growth>=u?.34:.18)
         }
       })
       if(bridge.kind==='spirit'){
@@ -410,9 +437,9 @@ export function puzzles(run:Run){
         ticks.push(()=>{
           const progress=relay.solved?Math.min(1,Math.max(0,(run.player.x+2-bridge.from.x)/(bridge.to.x-bridge.from.x))):0
           sprite.position.copy(relay.solved?bridge.from:s).lerp(bridge.to,progress)
-          sprite.position.y+=1.17+.22*Math.sin(2.3*run.time)
+          sprite.position.y+=1.17+.22*Math.sin(2.3*time)
           sprite.position.z-=1
-          sprite.scale.x=relay.solved?.72+.31*Math.sin(10*run.time):.32
+          sprite.scale.x=relay.solved?.72+.31*Math.sin(10*time):.32
           sprite.material.color.setScalar(relay.solved?1.45:.52)
           glow(sprite.position.x,sprite.position.y,sprite.position.z,1.8)
         })
@@ -436,19 +463,19 @@ export function puzzles(run:Run){
     ticks.push(()=>{
       const strength=puzzle.roots/3
       gem.material.color.setScalar(.47+strength*.69+puzzle.heart)
-      gem.rotation.y=.18*Math.sin(run.time*1.56)
+      gem.rotation.y=.18*Math.sin(time*1.56)
       glow(h.x,h.y+1.91,h.z-.43,2+strength+puzzle.heart*3)
       for(let j=0;j<3;j++){
-        const a=j*tau/3+run.time*.59
+        const a=j*tau/3+time*.59
         if(j<puzzle.roots)glow(h.x+1.48*Math.sin(a),h.y+1.91+1.46*Math.cos(a),h.z-.43,1.18)
       }
     })
   }
 
   root.add(fixed.mesh(),effects.points)
-  let reduced=false
   function update(simple:boolean){
     reduced=simple
+    time=simple?0:run.time
     rays.count=0
     for(const tick of ticks)tick()
     rays.instanceMatrix.needsUpdate=true

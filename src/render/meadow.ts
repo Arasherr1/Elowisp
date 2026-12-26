@@ -12,9 +12,11 @@ import { stone as rock } from './biomes/rocks'
 function banks(g:Grove,lands:Land[],scene:T.Group){
   const {p,rand}=g
   const face=g.face.bind(g),disk=g.disk.bind(g)
+  const wildflowers=['daisy','poppy','bells','orchid','star','berry','goldenrod'] as const
+  const foliage=['iris','barley','bracken','fern','coral','sage','clover'] as const
   // Rings, from the white waterline through shale to a scalloped moss lip.
   for (const {x,y,z,w,d,stone,foothold} of lands) {
-    const count = Math.max(24,Math.ceil((w+d)*6))
+    const count = Math.max(24,Math.ceil((w+d)*4))
     const rim = Array.from({length:count},(_,i)=>{
       const a=tau*i/count
       const power=(n:number)=>Math.sign(n)*Math.pow(Math.abs(n),stone ? .93 : .19)
@@ -82,20 +84,22 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
         face(color,[u-r,y+.012,v],[u,y+.012,v-r*.24],[u+dx,y+.012,v],[u,y+.012,v+r*.12])
       }
     }
-    for(let i=0;i<w*(g.quality+2);i++){
-      const u=x+(rand()-.5)*(w-.36),v=z+(rand()>.5?1:-1)*(.35+rand()*.11)*d
-      const r=.19+rand()*.21
-      disk(u,y+.009,v,r*.55,r*.43,p.grass[1])
-      plant(g,u,y+.01,v,r,g.id===1?'daisy':g.id===4?'orchid':g.id===5?'star':undefined)
-      if(i%3===0){
-        const edge=z+d/2+.04,h=.19+rand()*.36
-        face(p.grass[0],[u-.11,y-.045,edge],[u+.12,y-.045,edge],[u,y-h,edge+.11])
+    // Taller flowering clusters on the far rim, low foliage along the near
+    // edge. Leave the middle of the bank clear for landings and light rings.
+    for(let i=0;i<w*.8;i++){
+      const u=x+(rand()-.5)*(w-1.2),side=i%2?1:-1
+      const scale=(side===1?.23:.42)+rand()*.16
+      for(let j=0;j<g.quality+2;j++){
+        const a=u+(rand()-.5)*1.02,v=z+side*(.36+rand()*.087)*d
+        const r=scale*(j===0?1:.38+rand()*.47)
+        disk(a,y+.009,v,r*.61,r*.44,p.grass[0])
+        plant(g,a,y+.01,v,r,j%2?foliage[g.id-1]:wildflowers[g.id-1])
       }
     }
   }
   const ground=lands.filter(l=>!l.stone)
   if(!ground.length || g.id===6 || g.id===5)return
-  const count=Math.min([3000,5200,7600][g.quality],ground.reduce((sum,l)=>sum+Math.round(l.w*l.d*(18+g.quality*15)),0))
+  const count=Math.min([2600,4500,6300][g.quality],ground.reduce((sum,l)=>sum+Math.round(l.w*l.d*(16+g.quality*13)),0))
   // Distribute grass by area so narrow side ledges never become solid walls.
   const area=ground.reduce((sum,l)=>sum+l.w*l.d,0)
   const patch=grass(count,r=>{

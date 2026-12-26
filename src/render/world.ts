@@ -11,11 +11,13 @@ import { breeze } from './foliage'
 import * as T from 'three'
 import { magic,lily } from './magic'
 import { meadow } from './meadow'
+import { stone } from './models/stone'
 import { gate } from './models/gate'
 import { wisp } from './models/wisp'
 import { leaf } from './models/leaf'
 import { batch,oval } from './art'
-import { animate } from './actor'
+import { animate,routeReactions } from './actor'
+import type { Preferences } from '../game/settings'
 import type { Run } from '../game/run'
 
 function crawler(){
@@ -38,6 +40,7 @@ export function world(run:Run,detail:Detail=2){
   const scene=new T.Scene()
   scene.background=new T.Color(0xcbe9fc)
   const actor=wisp(), spell=magic(), flower=blossom()
+  const reaction=routeReactions(run)
   const {level}=run
   const effects=traces(run)
   scene.add(effects.root)
@@ -77,35 +80,31 @@ export function world(run:Run,detail:Detail=2){
   const shadow=oval(0,.022,0,4,.014,2,0x393651)
   shadow.material.transparent=true
   shadow.material.opacity=.37
-  const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(p=>{
-    const ring=new T.Mesh(new T.RingGeometry(.43,.52,8),new T.MeshBasicMaterial({color:0xfff1aa}))
-    ring.rotation.x=-Math.PI/2
-    ring.position.set(p.x,p.y+.043,p.z)
-    return ring
-  })
+  const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(stone)
   const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},crawler)
   scene.add(meadow(level.lands,level.number,detail),actor,spell.root,flower,conceal,entry,exit,shade,shadow,
-    ...pads.map(p=>p.root),...crawlers,...stones)
+    ...pads.map(p=>p.root),...crawlers,...stones.map(s=>s.ring))
 
-  function update(walking:boolean,reduced=false){
+  function update(walking:boolean,{reducedMotion,reducedEffects}:Pick<Preferences,'reducedMotion'|'reducedEffects'>){
+    const reduced=reducedMotion || reducedEffects
     effects.update(reduced)
     const {player:p,light,eclipse,time}=run
     puzzle?.update(reduced)
     peak?.update(time,reduced)
     breeze.gust.value=run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
-    animate(actor,p,time,walking,light)
-    spell.update(light,p)
+    animate(actor,p,time,walking,light,reducedMotion,reaction())
+    spell.update(light,p,p.grounded?p.y:run.floor(p),reduced)
     const next=light.mode==='held' && !light.charge && !peak
       ? aimTarget(run,{aimX:0,aimZ:0},0) : undefined
     hint.visible=!!next
     if(next){
-      const pulse=time/1.6%1
+      const pulse=reduced?.42:time/1.6%1
       hint.position.set(next.x,next.y+(run.puzzle?.map.springs?.includes(next)?.74:puzzle?.185:.036),next.z)
       hint.scale.setScalar(.78+.61*pulse)
       hint.material.opacity=.91*Math.sin(Math.PI*pulse)
     }
-    pads.forEach((pad,i)=>pad.update(run.buds[i],time))
+    pads.forEach((pad,i)=>pad.update(run.buds[i],time,reduced))
     if(run.ferry){
       ferry.position.set(run.ferry.x,reduced?0:.029*Math.sin(time*3),run.ferry.z)
       ferry.rotation.z=reduced?0:.041*Math.sin(time*2.3)
@@ -127,7 +126,7 @@ export function world(run:Run,detail:Detail=2){
       mesh.scale.set(enemy.x>p.x?1:-1,enemy.stun>0?.44:1+Math.sin(time*8)*.13,1)
       mesh.material.color.setScalar(enemy.stun>0?5:1)
     })
-    stones.forEach((stone,i)=>stone.material.color.setHex(i<=run.stone?0xfffddd:0x8ca758))
+    stones.forEach((s,i)=>s.update(i<=run.stone))
   }
   return {scene,update}
 }

@@ -104,3 +104,11 @@
   .folio [role=tablist] svg {display:none}
   .folio button.primary { margin-top:0 }
 }
+@media(orientation:landscape) and (max-height:500px) {
+  .folio {width:min(96%,630px);padding:10px 18px}
+  .folio h2 {font-size:21px;margin:0}
+  .folio [role=tabpanel] {display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-content:start}
+  .folio .modes {grid-column:1/-1}
+  .folio .slider {height:58px}
+  .folio button.primary {width:52%;min-height:48px}
+}

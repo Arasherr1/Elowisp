@@ -7,11 +7,12 @@ import { plant } from './plants'
 import { barley, fauna, weather } from './motion'
 import { landmarks } from './landmarks'
 import { breeze } from '../foliage'
+import { random } from '../art'
 
 function ridges(g:Grove){
   const {id,p,rand}=g
   const craggy=[3,5,6].includes(id)
-  const meadow=id<=2
+  const open=id<=2
   for(const [i,z] of [-28,-20,-14,-10.5].entries()){
     const h=[3.4,2.7,1.4,.23][i]
     const shade=i===0?p.mountains[2]:blend(p.hills[i-1],p.trees[0],i*.12)
@@ -22,21 +23,32 @@ function ridges(g:Grove){
       const y=Math.max(.14,crest(x)),swell=Math.sin(.73*x+z)*.23
       return [[x,-1,z],[x,y-.25+swell,z],[x,y+.17+swell,z-1.38],[x,y+.65,z-3.5]]
     }
-    for(let x=-24;x<g.end+24;x+=.5){
-      const a=profile(x),b=profile(x+.5)
-      const slope=blend(shade,sun,.52)
+    // Spend the skyline budget on broken silhouettes instead of tiny facets
+    // on the distant hills. Each stand has a different height and a clearing.
+    const slope=blend(shade,sun,.52)
+    const interval=i<2?1:.75
+    for(let x=-24;x<g.end+24;x+=interval){
+      const a=profile(x),b=profile(x+interval)
       ;[shade,slope,sun].forEach((color,j)=>g.face(color,a[j],b[j],b[j+1],a[j+1]))
       if(i===0)continue
-      if(!meadow || Math.sin(x*.78+z)+rand()>.4){
-        const y=crest(x)+.64,w=.13+rand()*.34,height=.29+rand()**2*(meadow?1.35:4.28)
+      const stand=.5+.5*Math.sin(x*.54+z)
+      if(stand+rand()*.65<(open?.72:.44))continue
+      const y=a[3][1]-.21,d=z-3.46,w=.33+rand()*.5
+      const height=(.38+rand()*.62)*(.6+stand*(open?1.14:3.47))
+      if(id===5){
+        // Tilted stalagmites, silhouetted behind the brighter crystal clusters.
+        const tip=x+rand()*.84-.42
+        g.face(shade,[x-w,y,d],[x+w,y,d],[tip+.21,y+height*.86,d],[tip,y+height,d])
+      }else if(open||id===7){
+        const h=y+height
+        g.face(slope,[x-w,y,d],[x-w,h-.37,d],[x-.31*w,h,d],[x+.58*w,h-.13,d],
+          [x+w,h-.44,d],[x+w,y,d])
+      }else{
         for(let j=0;j<3;j++){
-          const v=y+height*j*.18,u=w*(1-j*.21)
-          g.face(slope,[x-u,v-.2,z-3.46],[x,v+height*.66,z-3.46],[x+u,v-.2,z-3.46])
+          const v=y+height*j*.21,u=w*(1-j*.24)
+          g.face(slope,[x-u,v,d],[x,v+height*.6,d],[x+u,v,d])
         }
       }
-      if(i!==3||g.quality===0)continue
-      const u=x+rand()*.5,v=crest(u)-.18+rand()*.41
-      g.disk(u,v,z+.06,.2+rand()*.29,.14+rand()*.4,slope,true)
     }
   }
 }
@@ -52,9 +64,11 @@ function cliffs(g:Grove){
   }
 }
 
+// Frame the long throw, the secret sun mark and the final approach.
+const mills=[13,33,53]
 function windmills(g:Grove,scene:T.Group) {
   const {p}=g
-  for(let x=8;x<g.end+14;x+=19.8){
+  for(const x of mills){
     const z=-12.7,y=-.55,h=4.66
     g.face(0xa38365,[x-.76,y,z],[x+.76,y,z],[x+.38,h,z],[x-.38,h,z])
     g.face(0xf7e1ab,[x-.12,y,z+.05],[x+.74,y,z+.05],[x+.37,h,z+.05],[x-.09,h,z+.05])
@@ -130,7 +144,7 @@ function shoals(g:Grove){
 }
 
 export function landscape(g:Grove,scene:T.Group){
-  const {rand,id}=g
+  const {id}=g
   ridges(g)
   if(id===3 || id===5 || id===6)cliffs(g)
   if(id===2){
@@ -141,12 +155,16 @@ export function landscape(g:Grove,scene:T.Group){
   if(id>=3)weather(g,scene)
   const pool=forms[id-1]
   if(pool.length){
+    // Keep these landmarks in place when Auto changes decorative detail.
+    const rand=random(id*461)
     const gap=id===2?8:id===6?3.1:4.1
     for(let i=0,x=-12;x<g.end+13;x+=gap*(.7+rand()*.72),i++){
       const type=pool[i%pool.length]
-      const h=3.3+rand()*2.7+(id===4?5:id===6?1.7:0)
+      const h=3.1+rand()*3.2+(id===4?4.4:id===6?1.7:0)
       if(id===7&&x>g.end-14)break
-      tree(g,x,-.45,-10.56+rand()*.75,h,type)
+      if(id===2&&mills.some(m=>Math.abs(m-x)<3))continue
+      const depth=rand()
+      tree(g,x,-.45,-9.34-depth*2.2,h*(1-.17*depth),type)
     }
   }
   shoals(g)

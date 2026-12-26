@@ -151,15 +151,15 @@ try{
       const jump=box('.Jump'), light=box('.Light'), canvas=box('canvas')
       const controls=[jump,light,box('[aria-label="Pause"]')]
       return {
-        overlay:getComputedStyle(document.querySelector('aside')).display!=='none',
+        overlay:!!document.querySelector('aside'),
         viewport:Math.abs(canvas.width-innerWidth)<1&&Math.abs(canvas.height-innerHeight)<1,
         controls:controls.every(r=>r.width>=56&&r.height>=56&&r.top>=0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight),
         separate:jump.top>=light.bottom || jump.right<=light.left || light.right<=jump.left
       }
     })
-    const scale=Math.max(1,Math.round(width*dpr/360))
+    const scale=Math.max(1,Math.round(Math.min(width,height)*dpr/360))
     const pass=state.width===Math.ceil(width*dpr/scale) && state.height===Math.ceil(height*dpr/scale)
-      && layout.viewport && (width>height?layout.overlay:!layout.overlay && layout.controls && layout.separate)
+      && layout.viewport && !layout.overlay && layout.controls && layout.separate
     sizes.push([mobile?'Touch':'Desktop',width+'×'+height,dpr,state.width+'×'+state.height,layout.overlay?'Rotate':'Play',pass?'Pass':'Check'])
     if(!pass)errors.push('Layout '+width+' '+JSON.stringify(layout))
   }
@@ -170,7 +170,7 @@ try{
   const still=await tick()
   await page.keyboard.down('d')
   await tick()
-  check((await tick()).player===still.player,'Landscape blocks movement')
+  check((await tick()).player!==still.player,'Landscape allows movement')
   await page.keyboard.up('d')
   await resize(360,640,2)
   const before=await visit(1,2)
@@ -250,7 +250,7 @@ try{
     'Times start at navigation. One WebGL pixel readback confirms the first render. Frame intervals use native canvas updates after three warm-up submissions. No synthetic time steps are included in the FPS sample.',
     '## Viewports and controls',
     table(['Input','CSS pixels','DPR','Render pixels','Overlay','Result'],sizes),
-    'The portrait checks verify canvas coverage and separate on-screen jump and light buttons. The landscape check verifies the rotation overlay and stopped movement.',
+    'Both orientations check canvas coverage and separate on-screen jump and light buttons. The landscape check also verifies movement.',
     '## Quality and lifecycle',
     table(['Setting','Detail','Draws','Triangles'],tiers),
     'The automatic quality controller received deterministic samples of 500 ms, 40 ms and 16 ms in sequence. Detail changed from '+adaptation.join(' → ')+'. Functional checks after the native sample use controlled frame steps. The river test drives the character off checkpoint 2 repeatedly using the W key.',

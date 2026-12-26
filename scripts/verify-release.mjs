@@ -18,7 +18,7 @@ for (const entry of files) {
     const manifest=JSON.parse(bytes)
     assert.equal(manifest.name,'Elowisp')
     assert.equal(manifest.start_url,'/')
-    assert.equal(manifest.orientation,'portrait')
+    assert.equal(manifest.orientation,'any')
     assert.ok(manifest.icons.every(icon=>files.some(f=>'/'+f.name===icon.src)))
   }
   if(route==='/'){
