@@ -172,3 +172,9 @@ Reviewed the riverbank, successful first crossing, ferry, marsh and night pools 
 ### Enchanted Nature · 3 · Atmosphere
 
 A shallow band of light and layered mist sits between the trees and the path. Falling leaves, floating leaf silhouettes and luminous motes share the decor clock. Reduced motion or effects stops it and omits the extra light layer and motes. Adjusted the balance of Bayer shading, rock strata, crystal faces and ice. The last flowering sapling uses tapered forks, the new canopy atlas and small faceted buds. Reviewed all eleven stage views, the opening and the green and amber forest at 390 × 705. Typecheck, 235 tests and build passed. Next are character, gate and interface details.
+
+### Enchanted Nature · 4 · Character, gate and controls
+
+Shared the portal stone and spill buffers per scene. Added jamb highlights, climbing vines and a restrained approach light for open thresholds. The two faces now blink separately. A short secondary lift follows landing and the scout reacts to discovery. Reused the map flower for the live counter and aligned the controls, guide and HUD. At 320 × 480 with mirrored 88 px buttons, the first review showed little room beneath the character. Lowered the upper row there and compacted the map label.
+
+Typecheck, 237 tests and production build passed. New tests cover the locked threshold and the companion blink. A preliminary 844 × 390 tour with the golden tree in view reached 143,578 triangles. Next are reducing the cost of the forest edges and repeating browser checks.

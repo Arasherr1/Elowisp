@@ -1,5 +1,19 @@
-import { Group } from 'three'
+import { Group, type Mesh } from 'three'
 import { batch, oval } from '../art'
+
+// Only dark eye vertices take part in the morph. The scout's two eyes
+// close around different centres because its head is tilted.
+function eyelids(mesh:Mesh,front:boolean){
+  const {position,color}=mesh.geometry.attributes
+  const closed=position.clone()
+  for(let i=0;i<position.count;i++){
+    if(color.getX(i)>.05)continue
+    const y=front?.405:position.getX(i)<-.05?.034:.054
+    closed.setY(i,y+(position.getY(i)-y)*.12)
+  }
+  mesh.geometry.morphAttributes.position=[closed]
+  mesh.updateMorphTargets()
+}
 
 export function wisp(brightness = 1) {
   const cream = 0xfff8e8, milk = 0xfdf4e7
@@ -31,13 +45,8 @@ export function wisp(brightness = 1) {
     oval(-.027,.187,.069,.119,.132,.108,0xfff9e7),
     oval(-.063,.067,.088,.041,.072,.042,0xfff9e7)
   ])
-  // batch expands the indices in order. Only the two eyes change during
-  // a blink, with no separate draw or per-frame vertex uploads.
-  const closed=body.geometry.attributes.position.clone()
-  const count=eyes.reduce((n,eye)=>n+eye.geometry.index!.count,0)
-  for(let i=0;i<count;i++)closed.setY(i,eyeY+(closed.getY(i)-eyeY)*.12)
-  body.geometry.morphAttributes.position=[closed]
-  body.updateMorphTargets()
+  eyelids(body,true)
+  eyelids(companion,false)
   body.name='player'
   body.position.x=-.36
   for(const mesh of [companion,body])mesh.material.color.setScalar(brightness)

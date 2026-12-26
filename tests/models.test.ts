@@ -4,7 +4,7 @@ import { expect,it } from 'vitest'
 import { Mesh, Vector3 } from 'three'
 import { mushroom, rock } from '../src/render/models/props'
 import { wisp } from '../src/render/models/wisp'
-import { gate } from '../src/render/models/gate'
+import { gate,gateKit } from '../src/render/models/gate'
 import { leaf } from '../src/render/models/leaf'
 import { ground,View,at } from '../src/game/camera'
 
@@ -59,4 +59,15 @@ it('flattens indexed and pigmented shapes into a single world-space buffer in or
   expect(color.getX(0)).toBeCloseTo(a.material.color.r)
   expect(position.getZ(n)).toBeCloseTo(b.geometry.attributes.position.getZ(0)+5)
   expect(color.getZ(n)).toBeCloseTo(b.geometry.attributes.color.getZ(0))
+})
+
+it('shares portal buffers without lighting the locked threshold',()=>{
+  const kit=gateKit()
+  const [locked,available,completed]=[0,1,.85].map(power=>gate(power,0xffffff,kit))
+  for(const portal of [locked,available,completed]){
+    const [stone,pool]=portal.children as Mesh[]
+    expect(stone.geometry).toBe(kit.geometry)
+    expect(pool.geometry).toBe(kit.pool)
+    expect(pool.visible).toBe(portal!==locked)
+  }
 })

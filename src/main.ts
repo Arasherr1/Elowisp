@@ -269,7 +269,7 @@ function updateForest(dt:number,walking:boolean,cue?:Reaction){
   }
   camera.orbit(settings.reducedMotion?4.2:t)
   camera.follow(focus.set(player.x-tuning.homeSpawn.x,Math.min(1.4,Math.max(0,player.y-1.5)),player.z-tuning.homeSpawn.z),dt)
-  animate(stage.actors,player,t,walking,undefined,settings.reducedMotion,cue)
+  animate(stage.actors,player,t,walking,undefined,still,cue)
   stage.contact(player.grounded)
   stage.lights.material.uniforms.time.value=still?4.2:t
 }

@@ -34,9 +34,17 @@ button:focus-visible,input:focus-visible {outline:2px solid #effab9; outline-off
 .menu input::placeholder {color:#91ae9e}
 .menu p {line-height:1.5; color:#c7ded8; margin:6px auto 15px; min-height:24px; max-width:26ch}
 .hud {position:absolute; inset:0; pointer-events:none;}
-.hud button,.flowers {position:absolute;top:10px; display:grid; place-items:center; background:#0a1927ac; border:1px solid #c9e9d448; border-radius:50%; color:var(--ivory)}
+.hud button,.flowers {
+  position:absolute; box-sizing:border-box; top:10px; display:flex; gap:5px; align-items:center; justify-content:center;
+  background:var(--glass); border:1px solid var(--rim); border-radius:50%; color:var(--ivory); box-shadow:var(--bezel);
+}
 .hud button {inset-inline-end:12px;width:56px;height:56px;pointer-events:auto}
-.flowers {inset-inline-start:16px;top:20px;width:60px;height:36px;border-radius:20px; color:#ffdcac;font-size:18px}
+.hud button:active,.wayfinder:active span {background:var(--pressed); border-color:var(--gold)}
+.hud button svg {display:block;shape-rendering:crispEdges}
+.flowers {direction:ltr;inset-inline-start:14px;top:19px;width:62px;height:38px;border-radius:20px}
+.mirrored .flowers {left:auto;right:14px}
+.flowers svg {width:18px; color:#ff9fad}
+.flowers b {font:600 16px Georgia,serif; font-variant-numeric:tabular-nums}
 .can-plant .Light {box-shadow:0 0 0 2px #ffe6ba,0 0 14px #ffd9639c; color:#ffebb1}
 @media(max-height:580px){.menu header{top:4%}.menu.title nav{bottom:0}.menu nav,.menu form{gap:3px}.menu .crown{width:120px}}
 

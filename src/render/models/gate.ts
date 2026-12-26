@@ -1,11 +1,11 @@
 import * as THREE from 'three'
+import { breeze } from '../foliage'
 import { bayer, random } from '../art'
 
 type Point = [number, number, number]
 
 // One mesh for the jambs, lintel, plants and the tiny world visible between them.
-export function gate(brightness = 1,tint=0xffffff): THREE.Group {
-  const root = new THREE.Group()
+function masonry() {
   const positions: number[] = []
   const colors: number[] = []
   const surfaces: number[] = []
@@ -123,27 +123,56 @@ export function gate(brightness = 1,tint=0xffffff): THREE.Group {
     face(color,2,[x-.024,y,z],[x+.022,y,z],[x+(rand()-.5)*.25,y+h,z])
   }
 
+  // Alternating pairs of heart-shaped leaves follow the wet stone.
+  for(const [x,top,n] of [[-.94,3.1,9],[.86,3.1,14],[-.74,.92,7]]){
+    for(let i=0;i<n;i++){
+      const y=top-.081*i,u=x+.041*Math.sin(i*.71),z=y>2.655?.336:.26
+      const h=(i%2?1:-1)*(.058+.045*rand())
+      const rim:Point=[u+h*1.6,y-.116,z+.01]
+      face(0x174445,1,[u,y,z],[u+h*1.31,y-.024,z+.014],rim)
+      face(i%4===0?0x77af75:0x397b5d,1,[u,y,z],rim,[u+.2*h,y-.09,z+.015])
+    }
+  }
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions,3))
   geometry.setAttribute('paint',new THREE.Uint8BufferAttribute(colors,3,true))
   geometry.setAttribute('surface',new THREE.Float32BufferAttribute(surfaces,1))
+  return geometry
+}
+
+// Share the carved stone, vines and field for this room's entire lifetime.
+// The existing brightness parameter also controls the threshold light.
+export function gateKit(player=new THREE.Vector3()) {
+  const geometry=masonry()
+  const pool=new THREE.PlaneGeometry(2.48,1.85).rotateX(-Math.PI/2).translate(0,.061,.68)
+  return {geometry,pool,player}
+}
+
+export function gate(brightness=1,tint=0xffffff,{geometry,pool,player}=gateKit()){
+  const root=new THREE.Group()
+  const uniforms={...breeze,player:{value:player},brightness:{value:brightness},
+    tint:{value:new THREE.Color(tint).convertLinearToSRGB()}}
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { brightness: { value: brightness }, tint:{value:new THREE.Color(tint).convertLinearToSRGB()} },
+    uniforms,
     vertexShader: `
+      uniform vec3 player;
+      varying float nearGate;
       attribute vec3 paint;
       attribute float surface;
       varying vec3 rgb;
       varying float kind;
       varying vec3 local;
       void main() {
+        nearGate=1.-smoothstep(.42,2.13,distance(modelMatrix[3].xyz,player));
         rgb = paint;
         kind = surface;
         local = position;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
       }`,
     fragmentShader: `
-      uniform float brightness;
+      uniform float brightness,time,decorations;
+      varying float nearGate;
       uniform vec3 tint;
       varying vec3 rgb;
       varying float kind;
@@ -155,25 +184,64 @@ export function gate(brightness = 1,tint=0xffffff): THREE.Group {
       void main() {
         float d = pattern();
         vec3 c = rgb;
+        float edge=abs(local.x-.102*local.y);
+        vec3 rim=mix(vec3(1.,.89,.64),tint,.62);
         if (kind < .5) {
           vec2 uv = local.xy+local.z*vec2(.44,-.18);
           float fleck = noiseAt(uv*27.);
           float vein = noiseAt(uv*vec2(10.,6.)+.46*fleck);
-          float shade = fleck*.46 + .28*d + vein*.26;
+          float shade = fleck*.43 + .14*d + vein*.43;
           if (local.y>2.35 && local.y<2.82) shade-=.18;
           if (vein<.13 && fleck<.6) c=mix(c,vec3(.27,.15,.14),.47);
           c *= shade < .29 ? .79 : shade > .746 ? 1.15 : 1.;
+          if(local.y<.29)c*=.81;
+          if(local.y<2.67 && edge<.78 && local.z>-.18){
+            c+=rim*(edge<.72?.31:.13)*brightness*(1.+.36*nearGate*decorations);
+          }
         } else if (kind>1.5 && rgb.b>.95) {
           // Fine atmospheric dots carry through from the moonlit forest.
           if (d<.065) c *= .92;
           if (local.y+d*.13>2.58) c *= .88;
         }
         if(kind>1.5 && min(tint.r,min(tint.g,tint.b))<.99) c=mix(c,tint,.66)*(.33+.75*c.g);
+        if(kind>1.5 && brightness>0.){
+          float shine=sin(local.y*3.9-time*1.55+local.x*1.4);
+          float spark=step(.987,noiseAt(local.xy*21.))*step(.31,shine);
+          c+=rim*decorations*(.14*nearGate+.049*step(.81,shine)+.47*spark);
+          if(edge>.63)c+=.13*rim;
+        }
         vec3 dark = kind > 1.5 ? vec3(.06,.09,.126) : c*.56;
         gl_FragColor = vec4(mix(dark,c,brightness),1.);
       }`,
   })
   root.add(new THREE.Mesh(geometry,material))
+  const spill=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms,
+    vertexShader:`
+      varying vec2 p;
+      varying float approach;
+      uniform vec3 player;
+      void main(){
+        approach=1.-smoothstep(.42,2.13,distance(modelMatrix[3].xyz,player));
+        p=position.xz;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:bayer+`
+      varying vec2 p;
+      varying float approach;
+      uniform float brightness,time,decorations;
+      uniform vec3 tint;
+      void main(){
+        float v=length((p-vec2(0.,.22))*vec2(.84,.74));
+        float beam=1.-smoothstep(.19,1.,v);
+        float light=floor(beam*5.+pattern()*.51)*.2;
+        float strength=.18+decorations*(.11*approach+.014*sin(time*2.));
+        gl_FragColor=vec4(mix(vec3(1.,.83,.44),tint,.49),light*brightness*strength);
+      }`
+  })
+  const light=new THREE.Mesh(pool,spill)
+  light.visible=brightness>0
+  root.add(light)
   root.rotation.y = -.48
   return root
 }

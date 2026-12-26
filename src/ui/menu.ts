@@ -1,3 +1,4 @@
+import { flower } from './map'
 import type { Input } from '../game/input'
 import type { Saves } from '../net/saves'
 import type { Soundscape } from '../game/audio'
@@ -60,6 +61,7 @@ export class Menu {
   private panel=document.createElement('section')
   private hud=document.createElement('div')
   private count:HTMLElement
+  private total:HTMLElement
   private screen:Screen='title'
   private returnTo:'pause'|'title'='title'
   private waiting=false
@@ -69,8 +71,9 @@ export class Menu {
     this.hud.className='hud'
     this.hud.innerHTML=`<button aria-label="Pause"><svg width="24" height="24" viewBox="0 0 24 24">
       <path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
-      <span class="flowers"></span>`
+      <span class="flowers" role="img">${flower}<b></b></span>`
     this.count=this.hud.querySelector('span')!
+    this.total=this.count.querySelector('b')!
     this.hud.querySelector('button')!.onclick=()=>this.show('pause')
     this.panel.className='menu'
     root.append(this.panel,this.hud)
@@ -196,7 +199,10 @@ export class Menu {
 
   update(flowerCount:number,plantable:boolean) {
     this.count.hidden=flowerCount===0
-    if(this.count.textContent!=='✿  '+flowerCount)this.count.textContent='✿  '+flowerCount
+    if(this.total.textContent!==String(flowerCount)){
+      this.total.textContent=String(flowerCount)
+      this.count.setAttribute('aria-label',flowerCount+' flower'+(flowerCount===1?'':'s'))
+    }
     this.hud.parentElement!.classList.toggle('can-plant',plantable)
     if(this.screen==='code') {
       const label=this.panel.querySelector('output')!

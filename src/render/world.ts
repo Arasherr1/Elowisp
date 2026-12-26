@@ -15,7 +15,7 @@ import * as T from 'three'
 import { magic,lily } from './magic'
 import { meadow } from './meadow'
 import { stone } from './models/stone'
-import { gate } from './models/gate'
+import { gate,gateKit } from './models/gate'
 import { wisp } from './models/wisp'
 import { leaf } from './models/leaf'
 import { batch,oval } from './art'
@@ -59,7 +59,8 @@ export function world(run:Run,detail:Detail=2){
   const bow=run.ferry?wake(.85):undefined
   if(bow)scene.add(ferry,bow)
   const reflectedStar=new T.Vector3()
-  const entry=gate(), exit=gate()
+  const kit=gateKit(actor.position)
+  const entry=gate(1,undefined,kit),exit=gate(1,undefined,kit)
   entry.position.copy(opening)
   exit.position.copy(run.exit)
   exit.position.z-=.28
@@ -92,7 +93,7 @@ export function world(run:Run,detail:Detail=2){
     peak?.update(time,reduced)
     breeze.gust.value=run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
-    animate(actor,p,time,walking,light,reducedMotion,reaction())
+    animate(actor,p,time,walking,light,reduced,reaction())
     if(morning)morning.value=run.complete?1:run.journey!.sunrise
     chapter?.(reduced)
     spell.update(light,p,p.grounded?p.y:run.floor(p),reduced,run.journey?.friend.carries)

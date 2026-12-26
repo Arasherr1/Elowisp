@@ -1,7 +1,7 @@
 import { sight } from './sight'
 import { understory } from './understory'
 import * as T from 'three'
-import { gate } from './models/gate'
+import { gate,gateKit } from './models/gate'
 import { wisp } from './models/wisp'
 import { woods } from './woods'
 import { fireflies } from './particles'
@@ -54,9 +54,10 @@ function inscription(i:number,unlocked:number,flower:boolean){
 
 export function home(data:SaveData,detail:Detail=2,explore=false) {
   const scene=new T.Scene()
+  const actors=wisp(),kit=gateKit(actors.position)
   catalog.forEach(({level,color,gate:p},i)=>{
     if(!explore && i>=data.unlockedLevel)return
-    const portal=gate(i>=data.unlockedLevel?0:i+1<data.unlockedLevel?.85:1,i?color:undefined)
+    const portal=gate(i>=data.unlockedLevel?0:i+1<data.unlockedLevel?.85:1,i?color:undefined,kit)
     portal.position.set(p.x,0,p.z)
     if(explore || data.unlockedLevel>1){
       if(i>0)portal.rotation.y=i%2?.27:-.33
@@ -66,7 +67,6 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
   })
   if(explore || data.unlockedLevel>3)scene.add(glades(data.unlockedLevel,detail))
   const trees=woods(data,detail,explore)
-  const actors=wisp()
   const shade=new T.Mesh(new T.CircleGeometry(1,12),new T.MeshBasicMaterial({
     color:0x0a1020,transparent:true,depthWrite:false,opacity:.57
   }))

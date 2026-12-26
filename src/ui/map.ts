@@ -22,7 +22,7 @@ const crests=[
 const arrow=icon('M7 1h2v2h2v2h2v2h2v2h-3V8h-2V7H9v7H7V7H6v1H4v1H1V7h2V5h2V3h2z')
 const compass=icon('M2 3h1V2h3v1h1v1h2V3h2V2h3v1h1v10h-4v1H9v1H7v-1H5v-1H1V3zM3 4v7h3V5H5V4zM10 5v6h3V4h-2v1z')
 const lock=icon('M5 2h6v1h1v4h2v7H2V7h2V3h1zM6 4v3h4V4zM7 9v3h2V9z')
-const flower=icon('M6 1h4v3h3v1h2v4h-3v2h1v2h-2v2H9v-2H7v2H5v-2H3v-2h1V9H1V5h2V4h3z','M7 6h2v1h1v2H9v1H7V9H6V7h1z')
+export const flower=icon('M6 1h4v3h3v1h2v4h-3v2h1v2h-2v2H9v-2H7v2H5v-2H3v-2h1V9H1V5h2V4h3z','M7 6h2v1h1v2H9v1H7V9H6V7h1z')
 const close=icon('M2 2h2v1h1v1h1v1h1v1h2V5h1V4h1V3h1V2h2v2h-1v1h-1v1h-1v1h-1v2h1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1H9v-1H7v1H6v1H5v1H4v1H2v-2h1v-1h1v-1h1V9h1V7H5V6H4V5H3V4H2z')
 
 export class Atlas {
