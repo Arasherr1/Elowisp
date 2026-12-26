@@ -25,14 +25,14 @@ export function leaf(brightness = 1, seed = 1): Mesh {
   const lobes = 9
   // Narrow ridges on either side of a central rib give each lobe a
   // long triangular shadow that tapers out before it reaches the rim.
-  const ribs = [0, .1, .24, .36, .46, .5, .54, .65, .76, .9]
-  const rings = [0, .09, .27, .53, .72, .86, .96, 1]
+  const ribs = [0, .1, .23, .33, .435, .504, .61, .73, .85, .93]
+  const rings = [0, .08, .24, .49, .65, .79, .93, 1]
   const phase = random() * .55
   const shape = Array.from({ length: lobes }, () => ({
-    length: .94 + random() * .09,
+    length: .94 + random() * .105,
     lift: .015 + random() * .07,
-    curl: random() * .11 - .055,
-    gloss: random() > .4
+    curl: random() * .15 - .075,
+    gloss: random()
   }))
 
   const blade: Vector3[][] = []
@@ -40,12 +40,12 @@ export function leaf(brightness = 1, seed = 1): Mesh {
     for (const t of ribs) {
       const angle = phase + (index + t) * 2 * Math.PI / lobes
       const arc = Math.sin(t * Math.PI)
-      const edge = lobe.length * (.88 + .12 * Math.sqrt(arc)) + .055 * (random() - .5)
+      const edge = lobe.length * (.905 + .095 * Math.sqrt(arc)) + .068 * (random() - .5)
       blade.push(rings.map(r => {
         const radius = r * (1 + (edge - 1) * r ** 3)
-        const theta = angle + lobe.curl * r
-        const fold = .023 * Math.cos(t * 2 * Math.PI) + .019 * Math.sin(t * 4 * Math.PI)
-        const y = r * (.1 + lobe.lift + fold + .016 * random()) - .08 * r ** 5
+        const theta = angle + lobe.curl * r + .024 * Math.sin(6*r) * arc
+        const fold = .021 * Math.cos(t * 2 * Math.PI) + .013 * Math.sin(t * 4 * Math.PI)
+        const y = r * (.1 + lobe.lift + fold + .023 * random()) - .08 * r ** 5
         return new Vector3(Math.cos(theta) * radius, y, Math.sin(theta) * radius)
       }))
     }
@@ -56,17 +56,25 @@ export function leaf(brightness = 1, seed = 1): Mesh {
     const lobe = shape[Math.floor(i / ribs.length)]
     const stripe = i % ribs.length
     for (let j = 0; j < rings.length - 1; j++) {
-      const rimLight = a[j].z > .4 && j >= 3
-      const rib = stripe === 4 && lobe.gloss && j < 6
-      const shadow = stripe >= 5 && stripe < 8 && j < 4
+      const rimLight = a[j].z > .43 && (stripe < 4 || stripe > 7) && j >= 3
+      const rib = stripe === 4 && j < (lobe.gloss > .45 ? 6 : 3)
+      // Fold shadows narrow towards the outside and pool at the stalk.
+      const shadow = stripe >= 5 && stripe <= 8 && j < (stripe===8 ? 3 : stripe===7 ? 4 : 5)
       const base = shadow || j === 0 ? 0 : rib ? 2 : 1
       const tone = base + Number(rimLight)
-      facet(a[j], b[j + 1], a[j + 1], tone)
+      if (j === rings.length - 2) {
+        // Break up the silhouette with fine teeth between the broader lobes.
+        const tooth = a[j+1].clone().lerp(b[j+1],.35+random()*.3)
+        tooth.multiplyScalar(.971+.065*random())
+        tooth.y += (random()-.5)*.039
+        facet(a[j], b[j+1], tooth, tone)
+        facet(a[j], tooth, a[j+1], random()<.27 ? 0 : tone)
+      } else facet(a[j], b[j + 1], a[j + 1], tone)
       // Tiny irregular flecks sit just above the surface, mostly near the rim.
-      if (j >= 4) {
+      if (j >= 2) {
         const p = a[j].clone().lerp(b[j + 1], random())
-        p.y += .003
-        const size = .007 + .009 * random()
+        p.y += .012
+        const size = .009 + .014 * random()
         const q = p.clone(), r = p.clone()
         q.x += size * 1.65
         r.z += size * 2

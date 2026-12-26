@@ -1,12 +1,57 @@
-import { Group } from 'three'
+import { Group, MathUtils } from 'three'
 import type { Player } from '../game/player'
+import type { Light } from '../game/light'
+import { tuning } from '../game/tuning'
 
-export function animate(actor:Group,p:Player,time:number,walking:boolean){
+type Follow = { last:number, side:number, angle:number, lagX:number, lagY:number, lagZ:number }
+const follows=new WeakMap<Group,Follow>()
+
+export function animate(actor:Group,p:Player,time:number,walking:boolean,light?:Light){
+  const [companion,body]=actor.children
+  const scale=actor.scale.y
+  let state=follows.get(actor)
+  const step=time-(state?.last??time)
+  // Respawning and changing rooms must not drag the companion across the map.
+  if(!state || step<0 || step>.5 || actor.position.distanceToSquared(p)>4){
+    const side=light ? -1 : 1
+    state={last:time,side,angle:side>0?0:Math.PI,lagX:0,lagY:0,lagZ:0}
+    follows.set(actor,state)
+    actor.position.set(p.x,p.y,p.z)
+    body.position.x=!light && p.x===tuning.homeSpawn.x && p.z===tuning.homeSpawn.z ? -.36 : 0
+  }
+  const dt=MathUtils.clamp(step,0,.1)
+  state.last=time
+  // The lower creature walks and jumps. The upper one lags behind world
+  // displacement, gliding over its partner when the player changes direction.
+  const decay=Math.exp(-7*dt)
+  state.lagX=(state.lagX+(actor.position.x-p.x)/scale)*decay
+  state.lagY=(state.lagY+(actor.position.y-p.y)/scale)*Math.exp(-11*dt)
+  state.lagZ=(state.lagZ+(actor.position.z-p.z)/scale)*decay
   actor.position.set(p.x,p.y,p.z)
-  if(walking)actor.scale.x=actor.scale.y*(p.facing.x>.1?-1:1)
-  actor.visible=true
-  actor.rotation.y=p.shieldTime>0?.22*Math.sin(26*time):0
-  actor.children[0].position.y=.035*Math.sin(time*2)+(walking?.08*Math.abs(Math.sin(time*11)):0)
-  actor.children[1].position.y=.025*Math.sin(time*3)
-  actor.rotation.z=p.grounded?0:p.vy*.023
+  if(walking && Math.abs(p.facing.x)>.15)state.side=-Math.sign(p.facing.x)
+  const turn=state.side>0 ? -1 : 1
+  state.angle=MathUtils.clamp(state.angle+turn*dt*6,0,Math.PI)
+  const side=Math.cos(state.angle)
+  const lift=Math.sin(state.angle)
+
+  if(walking){
+    body.scale.x=state.side
+    body.position.x*=decay
+  }
+  body.position.y=.014*Math.sin(time*2)+(walking ? .073*Math.abs(Math.sin(time*11)) : 0)
+  body.rotation.y=p.shieldTime>0 ? .22*Math.sin(26*time) : 0
+  body.rotation.z=p.grounded?0:p.vy*.023
+
+  const x=(light ? .87 : .475)*side+state.lagX
+  let height=(light ? .91 : .64)+.052*Math.sin(time*2.85)
+  height+=MathUtils.clamp(state.lagY,-.12,.32)
+  // A held star sits over the player. Arc above it rather than through it.
+  height+=lift*(light?.mode==='held'?1.23:.56)
+  if(light?.mode==='ground'){
+    const gap=Math.hypot(light.pos.x-p.x-x*scale,light.pos.z-p.z-state.lagZ*scale)
+    height+=.36*(1-MathUtils.smoothstep(gap,.1,.95))
+  }
+  companion.position.set(body.position.x+x,height,state.lagZ)
+  companion.scale.x=x<0?-1:1
+  companion.rotation.z=.046*Math.sin(time*2.2)+state.lagX*.17
 }

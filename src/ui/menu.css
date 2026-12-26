@@ -39,3 +39,6 @@ button:focus-visible,input:focus-visible {outline:2px solid #effab9; outline-off
 .flowers {left:16px;top:20px;width:60px;height:36px;border-radius:20px; color:#ffdcac;font-size:18px}
 .can-plant .Light {box-shadow:0 0 0 2px #ffe6ba,0 0 14px #ffd9639c; color:#ffebb1}
 @media(max-height:580px){.menu header{top:4%}.menu.title nav{bottom:0}.menu nav,.menu form{gap:3px}.menu .crown{width:120px}}
+
+.menu.reveal { animation:reveal .45s ease-out both }
+@keyframes reveal { from {opacity:0} to {opacity:1} }

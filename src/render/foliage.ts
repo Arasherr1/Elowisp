@@ -3,26 +3,32 @@ import { bayer, random } from './art'
 
 export const breeze = { time: { value: 0 }, gust: { value: 0 } }
 
-// A shared patch shader keeps the grass and its soil in the same light.
+// A shared tuft shader keeps the grass and its soil in the same light.
 const groundColor = bayer + `
 varying vec3 world;
 varying float hue;
 float noise(vec2 p){ return fract(sin(dot(floor(p), vec2(12.9898,78.233)))*43758.5453); }
 void main(){
+  vec2 tuft = world.xz + .09*vec2(sin(world.z*11.),sin(14.*world.x));
+  float shadePatch = noise(tuft*vec2(1.8,2.4))*.34 + noise(tuft*4.)*.34 + noise(world.xz*9.)*.32;
   float grain = noise(world.xz*28.);
+  float litter = noise(world.xz*vec2(8.,16.)+grain*.38);
   float mottling = noise(world.xz*3.)*.45+noise(world.xz*11.)*.55;
-  float mottled = hue*.28 + grain*.18 + mottling*.54;
-  float spot = length(vec2(world.x-1.53+world.z*.62,world.z*.53));
-  float path = length(vec2(world.x-.9+world.z*.62,world.z*.115));
-  float edge = max(world.z-6.21+abs(world.x)*.13,-world.z-.92+abs(world.x)*.28);
-  float shade = mottled + (pattern()-.55)*.21;
-  float lit = .86 - spot*.76 + (shade-.5)*1.5;
-  float moss = 1. - path*.42 + (shade-.5)*1.28;
-  vec3 c = shade<.36 ? vec3(10,23,29) : shade<.49 ? vec3(15,37,38) : vec3(22,54,51);
-  if(moss>.35) c = moss<.65 ? vec3(23,64,57) : moss<.93 ? vec3(34,78,64) : vec3(39,90,75);
-  if(world.z>-.22 && lit>-.23) c = lit<.19 ? vec3(63,114,66) : lit<.54 ? vec3(163,202,78) : vec3(192,225,100);
-  if (lit>.62 && hue>.81) c=vec3(255,255,223);
-  if(edge+(1.-mottling)*.68+pattern()*.4 > .37) discard;
+  float mottled = hue*.13 + grain*.125 + mottling*.24 + shadePatch*.505;
+  float spot = length(vec2(world.x-1.53+world.z*.62,world.z*.64));
+  float path = length(vec2(world.x-.64+world.z*.509,world.z*.041));
+  float edge = max(world.z-6.02+abs(world.x)*.13,-world.z-1.02+abs(world.x)*.14);
+  float shade = mottled + (pattern()-.55)*.14;
+  float shadow = max(0.,.53-shadePatch)*1.2;
+  float lit = .86 - spot*.79 + (shade-.5)*1.82;
+  float moss = 1.24 - path*.44 + (shade-.5)*1.35 - shadow;
+  vec3 c = shade<.36 ? vec3(10,19,30) : shade<.49 ? vec3(13,29,34) : vec3(18,43,45);
+  if(moss>.35) c = moss<.65 ? vec3(20,49,49) : moss<.93 ? vec3(28,78,68) : vec3(41,94,78);
+  if(moss>.35 && litter>.86 && hue>.52) c = moss>.73 ? vec3(52,107,85) : vec3(34,71,64);
+  if(world.z>-.22 && lit>-.23) c = lit<.19 ? vec3(63,114,66) : lit<.54 ? vec3(163,202,78) : vec3(189,224,103);
+  if (lit>.32 && hue>.83) c=vec3(255,255,223);
+  if(world.z>3.9 && world.x< -2.55 && litter<.86) c=vec3(15,35,40);
+  if(edge+(1.-shadePatch)*1.13+pattern()*.09 > .48) discard;
   gl_FragColor=vec4(c/255.,1.);
 }`
 

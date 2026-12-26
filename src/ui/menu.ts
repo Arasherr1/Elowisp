@@ -21,6 +21,7 @@ export class Menu {
   private count:HTMLElement
   private screen:Screen='title'
   private waiting=false
+  private opening=false
   constructor(root:HTMLElement,private input:Input,private audio:Soundscape,private saves:Saves,
     private start:()=>void,private restart:()=>void,initial:Screen) {
     this.hud.className='hud'
@@ -53,6 +54,26 @@ export class Menu {
       else if(this.screen==='code')this.show('pause')
     })
     this.show(initial)
+    if(initial==='title' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      this.opening=true
+      this.panel.hidden=true
+    }
+  }
+
+  // Let the forest paint first. A tap or key skips the opening shot.
+  present(){
+    if(!this.opening)return
+    this.opening=false
+    const reveal=()=>{
+      clearTimeout(timer)
+      window.removeEventListener('pointerup',reveal)
+      window.removeEventListener('keydown',reveal)
+      this.panel.hidden=false
+      this.panel.classList.add('reveal')
+    }
+    const timer=window.setTimeout(reveal,1800)
+    window.addEventListener('pointerup',reveal)
+    window.addEventListener('keydown',reveal)
   }
   get playing(){return this.screen==='play'}
   get paused(){return this.screen==='pause'||this.screen==='code'}

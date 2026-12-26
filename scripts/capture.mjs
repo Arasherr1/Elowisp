@@ -16,6 +16,7 @@ try {
     isMobile: true,
     hasTouch: true,
   })
+  page.setDefaultTimeout(90_000)
   const report = error => {
     console.error(error)
     process.exitCode = 1
@@ -36,7 +37,9 @@ try {
   console.log(path, await canvas.evaluate(({ width, height, dataset }) => ({
     width, height, dataset: { ...dataset },
   })))
-  await page.screenshot({ path })
+  if(await page.locator('[data-action=start]').count())
+    await page.locator('[data-action=start]').waitFor({state:'visible'})
+  await page.screenshot({ path, animations:'disabled' })
 } finally {
   await browser.close()
 }
