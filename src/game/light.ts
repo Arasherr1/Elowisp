@@ -26,6 +26,7 @@ export class Light {
   power = 0
   recalling = 0
   private recalled = false
+  get finishingRecall(){ return this.recalled || this.recalling>0 }
   valid = false
   assisted = false
   path:Position[] = []

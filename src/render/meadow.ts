@@ -71,6 +71,15 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
         }
       }
     }
+    if(g.id===5||g.id===6){
+      for(let i=0;i<w*d*2;i++){
+        const u=x+(rand()-.5)*w*.91,v=z+(rand()-.5)*d*.9
+        const r=.11+rand()*.38
+        const color=rand()>.61?p.grass[1]:p.grass[3]
+        const dx=r*(.62+rand()*.76)
+        face(color,[u-r,y+.012,v],[u,y+.012,v-r*.24],[u+dx,y+.012,v],[u,y+.012,v+r*.12])
+      }
+    }
     for(let i=0;i<w*(g.quality+2);i++){
       const u=x+(rand()-.5)*(w-.36),v=z+(rand()>.5?1:-1)*(.35+rand()*.11)*d
       const r=.19+rand()*.21

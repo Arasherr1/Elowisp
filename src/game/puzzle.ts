@@ -168,12 +168,14 @@ export class Puzzle {
 
   get hint(){
     const {player:p,light}=this.run
+    if(light.mode==='ground' && this.relays.some(r=>r.lit && r.spec.wall && r.warmth<1))
+      return 'Wait for the ice to melt.'
+    if(light.mode==='ground' && this.relays.some(r=>r.lit && r.spec.circuit && !r.solved) && !this.canInteract)
+      return 'Follow the beam. Turn each crystal toward the receiver.'
     if(this.run.canPick)return 'Tap the star to pick up your light.'
     if(this.canInteract)return 'Tap the crystal or the star to turn it.'
     if(this.map.heart && this.roots===3)return 'Return your light to the heart of the tree.'
     if(light.mode==='ground') {
-      if(this.relays.some(r=>r.lit && r.spec.circuit && !r.solved))return 'Follow the beam. Turn each crystal toward the receiver.'
-      if(this.relays.some(r=>r.lit && r.spec.wall && r.warmth<1))return 'Wait for the ice to melt.'
       if(this.map.springs?.some(s=>near(s,light.pos,t.socketRadius)))return 'Step onto the glowing mushroom.'
       return 'Hold the star to call your light back.'
     }
@@ -208,7 +210,7 @@ export class Puzzle {
     const mirror=this.nearby
     if(!mirror)return false
     const touch=input.tap && tap && tap(pos(mirror.x,mirror.z,mirror.y+.57))<t.mirrorTap
-    if(!touch && !(input.release && this.run.light.charge<=t.hold && !this.run.light.recalling))return false
+    if(!touch && !(input.release && this.run.light.charge<=t.hold && !this.run.light.finishingRecall))return false
     mirror.direction=(mirror.direction+1)%4
     this.run.sound('crystal')
     return true

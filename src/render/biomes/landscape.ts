@@ -5,6 +5,7 @@ import { forms, tree, crown } from './trees'
 import { stone, stones } from './rocks'
 import { plant } from './plants'
 import { barley, fauna, weather } from './motion'
+import { landmarks } from './landmarks'
 import { breeze } from '../foliage'
 
 function ridges(g:Grove){
@@ -119,6 +120,7 @@ function shoals(g:Grove){
       const h=size*(id===5?1.9:.53)
       g.disk(x,-.541,z,size*1.1,size*.9,p.water[3])
       stone(g,x,-.58,z,size,h,kind)
+      if(id===5)continue
       for(let i=0;i<=g.quality;i++)plant(g,x+rand()*.41,-.58+h*.63,z,.35+rand()*.87)
     }
   }
@@ -140,8 +142,10 @@ export function landscape(g:Grove,scene:T.Group){
     for(let i=0,x=-12;x<g.end+13;x+=gap*(.7+rand()*.72),i++){
       const type=pool[i%pool.length]
       const h=3.3+rand()*2.7+(id===4?5:id===6?1.7:0)
+      if(id===7&&x>g.end-14)break
       tree(g,x,-.45,-10.56+rand()*.75,h,type)
     }
   }
   shoals(g)
+  landmarks(g,scene)
 }

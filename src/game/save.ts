@@ -1,6 +1,4 @@
-import { river } from '../levels/meadow-1'
-import { wind } from '../levels/meadow-2'
-import { summit } from '../levels/meadow-3'
+import { levels } from '../levels/catalog'
 import { spots } from './home'
 
 export type SaveData={
@@ -16,7 +14,6 @@ export function fresh():SaveData {
   return {v:1,unlockedLevel:1,checkpoint:null,flowers:[],planted:[],awakened:[],plantedAt:0}
 }
 
-const levels=[river,wind,summit]
 const places=spots.map(s=>s.id)
 const fields=Object.keys(fresh())
 
@@ -77,7 +74,9 @@ function progress(local:SaveData,remote:SaveData) {
 export function merge(local:SaveData,remote:SaveData):SaveData {
   const cp=progress(local,remote)
   // A newer empty placement list is meaningful: the last flower was picked up.
-  const latest=(local.plantedAt??0)>=(remote.plantedAt??0)?local:remote
+  const latest=local.plantedAt===undefined && remote.plantedAt===undefined
+    ? (remote.planted.length ? remote : local)
+    : (local.plantedAt??0)>=(remote.plantedAt??0)?local:remote
   return {
     v:1,
     unlockedLevel:Math.max(local.unlockedLevel,remote.unlockedLevel),

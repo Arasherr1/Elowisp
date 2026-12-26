@@ -63,3 +63,7 @@ Integrated the shared deterministic biome renderer. Compared the same River bank
 ## D · Touch, guidance and audio
 
 Added persistent control size, opacity, joystick sensitivity and mirroring, audio buses, mute, graphics and motion options. Added pressure smoothing, look-back framing, a charge ring, recall, wind strength, landing and checkpoint sounds, optional progressive hints and shared support for positioned interactions. Only the active scene is held. Typecheck, 58 tests, production build, phone captures, touch and settings scripts passed. Inspected Audio, Controls, Display and River at phone size. Next, instantiate four routes and their interactive artwork, and extend completion.
+
+## E · Seven routes
+
+Added a shared, ordered catalog and elevated checkpoints. Glowing Forest uses spring caps and light-grown walkways, Crystal Cave uses turning mirrors and a side vault, Frozen Forest thaws barriers and times crossings, and Tree of Life binds three roots to a heart and a skippable awakening. Progress is recorded before the ending plays. Reviewed seven playable checkpoints and the Tree sequence from the new capture script. Each of the four new routes has input-driven completion, secret and recovery coverage. Typecheck, 73 tests and build passed. A menu script run during a Vite reload was interrupted and is due a clean repeat during integration. Next, extend the home forest and compatibility layer.

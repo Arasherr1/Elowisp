@@ -1,0 +1,64 @@
+import * as T from 'three'
+import { catalog } from '../levels/catalog'
+import type { Run } from '../game/run'
+import type { View } from '../game/camera'
+import { bayer,random } from './art'
+
+// Seeds spiral out of the carried light. At the last gate they travel back
+// along the roots, up the trunk and out through the branches of the crown.
+export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean){
+  const final=!!run.level.puzzle?.heart
+  const entry=catalog[run.level.number-1]
+  const duration=final && !reduced?15:2.6
+  const start=camera.position.clone()
+  const destination=new T.Vector3(run.exit.x,start.y+(final?6:0),start.z+(final?3:-3))
+  const age={value:0}
+  const rand=random(901)
+  const geometry=new T.BufferGeometry()
+  const seeds=Array.from({length:reduced?34:final?560:85},()=>[rand(),rand(),rand()])
+  geometry.setAttribute('position',new T.Float32BufferAttribute(seeds.flat(),3))
+  const sparkles=new T.Points(geometry,new T.ShaderMaterial({
+    depthWrite:false,transparent:true,
+    uniforms:{age,tint:{value:new T.Color(entry.color)},finale:{value:final&&!reduced}},
+    vertexShader:`
+      uniform float age;
+      uniform bool finale;
+      varying float glow;
+      void main(){
+        float a=position.x*6.283185,delay=position.z;
+        float u=clamp((age-delay*.34)*1.75,0.,1.);
+        float r=u*(1.+4.*position.y);
+        vec3 p=vec3(r*sin(a+u*2.),1.2+u*(4.+5.*delay),r*cos(a+u*2.));
+        if(finale){
+          u=clamp((age-delay*.42)*2.,0.,1.);
+          float canopy=smoothstep(.4,.9,u);
+          r=.18+sin(u*3.14)*1.38+canopy*(1.5+8.*position.y);
+          float w=a+u*6.;
+          p=vec3(r*sin(w),1.55+u*(10.+5.*delay)+sin(a)*canopy*3.,-6.4*smoothstep(.0,.52,u)+r*.36*cos(w));
+          p.y-=max(0.,age-.83)*18.;
+        }
+        glow=smoothstep(0.,.06,u)*(.72+.28*cos(62.*age+a))*(1.-smoothstep(.87,1.,age));
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+        gl_PointSize=(3.+position.y*10.)*glow;
+      }`,
+    fragmentShader:bayer+`
+      uniform vec3 tint;
+      varying float glow;
+      void main(){
+        vec2 q=abs(gl_PointCoord-.5)*2.;
+        float v=max(q.x,q.y)+3.*min(q.x,q.y);
+        if(v>1.2 && pattern()>max(0.,.42-length(q)*.41))discard;
+        gl_FragColor=vec4(mix(tint,vec3(1.,.99,.73),v<.77?.96:.27),glow);
+      }`
+  }))
+  sparkles.frustumCulled=false
+  sparkles.position.copy(run.exit)
+  scene.add(sparkles)
+  return {duration,update(seconds:number){
+    age.value=Math.min(1,seconds/duration)
+    if(reduced)return
+    const u=T.MathUtils.smootherstep(age.value,0,.73)
+    camera.position.lerpVectors(start,destination,u)
+    camera.rotation.x=T.MathUtils.degToRad(-25+(final?10:0)*u)
+  }}
+}

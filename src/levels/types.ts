@@ -40,7 +40,6 @@ export type PuzzleStep = {
   bridge?:Bridge
   circuit?:Circuit
   wall?:Position
-  spring?:boolean
   root?:number
 }
 export type PuzzleMap = {
