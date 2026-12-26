@@ -2,7 +2,7 @@ import type { SaveData } from '../game/save'
 import { active } from '../game/home'
 import * as T from 'three'
 import { at, sizeAt, ground } from '../game/camera'
-import { batch, oval, random, bayer } from './art'
+import { batch, random, bayer } from './art'
 import { leaf } from './models/leaf'
 import { rock, mushroom } from './models/props'
 
@@ -15,6 +15,13 @@ export function woods(data:SaveData,detail=2,explore=false) {
     const mesh = new T.Mesh(new T.CylinderGeometry(radius*.7,radius,p.distanceTo(q),6),new T.MeshBasicMaterial({color}))
     mesh.position.lerpVectors(p,q,.5)
     mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),p.clone().sub(q).normalize())
+    return mesh
+  }
+  // Tiny buds need a highlight and a folded lip, not a full sphere.
+  function bud(x:number,y:number,z:number,w:number,h:number,d:number,color:number){
+    const mesh=new T.Mesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color}))
+    mesh.position.set(x,y,z)
+    mesh.scale.set(w,h,d)
     return mesh
   }
   // Each distant bark streak is a tapered ribbon in the trunk plane.
@@ -64,9 +71,9 @@ export function woods(data:SaveData,detail=2,explore=false) {
   ]
   leaves.forEach(([x,y,z,w,tilt,angle,brightness],i)=>{
     const p=at(x,y,z), radius=sizeAt(p,w/2)
-    // Preserve the title composition. Small leaves behind the gates can
-    // use the distant pleats once the camera starts to follow the player.
-    const distant=(detail===0 && i>1) || (explore && z<0 && w<120)
+    // Use fewer pleats on small and deeply shaded leaves while exploring.
+    // Preserve all of the hand-framed shapes on the title screen.
+    const distant=(detail===0 && i>1) || (explore && (w<121 || brightness<.56))
     const model=leaf(brightness,9+i,distant)
     model.position.copy(p)
     model.rotation.set(angle,0,-tilt,'ZXY')
@@ -126,7 +133,7 @@ export function woods(data:SaveData,detail=2,explore=false) {
   for (let i=0;i<18;i++){
     const p=ground(rng()*360,403+rng()*104)
     if(Math.abs(p.x-1.5+p.z*.68)<1.3)continue
-    const flower=oval(p.x,.15+rng()*.21,p.z,.061,.075,.056,i%2?0x8d5267:0x663e58)
+    const flower=bud(p.x,.15+rng()*.21,p.z,.061,.075,.056,i%2?0x8d5267:0x663e58)
     props.push(flower,stem(flower.position,new T.Vector3(p.x,0,p.z),.012,0x255242))
   }
   // Small meadow flowers and clusters of wild ginger on the edge of the light.
@@ -148,7 +155,7 @@ export function woods(data:SaveData,detail=2,explore=false) {
   for (const [x,y] of [[154,471],[175,458],[193,387],[169,391],[325,512],[67,444]]){
     const p=ground(x,y)
     for(let i=0;i<3;i++){
-      const m=oval(p.x+i*.039,.17+rng()*.09,p.z,.049,.061,.052,
+      const m=bud(p.x+i*.039,.17+rng()*.09,p.z,.049,.061,.052,
         [0x754159,0xb46574,0x925470][i])
       m.rotation.z=rng()-.5
       props.push(m)

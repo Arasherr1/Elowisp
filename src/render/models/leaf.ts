@@ -2,7 +2,7 @@ import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshBa
 
 /** A cupped, pleated woodland leaf, centered where the stem meets its blade.
  * Positive Z is the near edge. Brightness only affects pigment. */
-export function leaf(brightness = 1, seed = 1, distant = false): Mesh {
+export function leaf(brightness = 1, seed = 1, distant = false, floating = false): Mesh {
   let state = seed >>> 0
   function random() {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0
@@ -11,7 +11,8 @@ export function leaf(brightness = 1, seed = 1, distant = false): Mesh {
 
   const positions: number[] = []
   const colors: number[] = []
-  const palette = [0x0c2224, 0x163132, 0x1e4845, 0x2a6459].map(
+  const pigments = floating ? [0x115355,0x258166,0x72bf68,0xc3e27e] : [0x0c2224, 0x163132, 0x1e4845, 0x2a6459]
+  const palette = pigments.map(
     tint => new Color(tint).multiplyScalar(brightness ** 1.8)
   )
   function facet(a: Vector3, b: Vector3, c: Vector3, tone: number) {

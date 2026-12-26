@@ -11,7 +11,10 @@ try {
   const errors=[]
   page.on('pageerror',err=>errors.push(err.message))
   page.on('console',m=>{ if(m.type()==='error')errors.push(m.text()) })
-  await page.goto(process.argv[2] || 'http://127.0.0.1:5173/')
+  const url=new URL(process.argv[2] || 'http://127.0.0.1:5173/')
+  assert.ok(['localhost','127.0.0.1','[::1]'].includes(url.hostname))
+  await page.route('**/api/**',route=>route.fulfill({status:201,json:{token:'a'.repeat(64),recoveryCode:'ABCD2345WXYZ'}}))
+  await page.goto(url.href)
   await page.getByRole('button',{name:'Start',exact:true}).tap()
   const game=page.locator('canvas')
   const client=await page.context().newCDPSession(page)

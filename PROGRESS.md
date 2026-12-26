@@ -156,3 +156,39 @@ The first D typecheck caught a duplicate import, now removed. The client and Wor
 - Measured the mirrored Stay and Come button at 84 CSS pixels and 55% opacity and used the hand twice to take and return the star. The extended normal-profile browser test exposed a duplicate write on retry after a committed response timed out. An identical 409 snapshot now acknowledges the pending change. Divergent snapshots still follow the regular merge path. Added regression coverage for this case, an offline chapter conflict and recovery of all eleven flowers.
 - The full atlas retest confirmed the transition from the three-gate cache through seven cleared gates, entry into Still Marsh, recovery of the last summit stone and eleven completed map entries after saving, skipping and reloading. It retained the old cache. Worker validation advances with the catalog. A full rollback is unsafe after saving new progress. No schema or binding changes.
 - Final local checks passed with 230 Vitest tests across 31 files, both TypeScript targets, production build and test:api on disposable Miniflare. Vite warned about the 509.13 kB Three.js chunk (129.03 kB gzip). The application chunk was 93.92 kB gzip.
+
+### Enchanted Nature · 1 · Botanical models
+
+Started from 86c1a6d. Captured the original scenes locally at 390 × 705, including the back perch in Still Marsh, and profiled the eleven-gate tour. The new collectible uses 8 outer and 5 inner folded petals, a curled stem, a gold disk, stamens and a short release of petals. Its only inputs are existing route state and time. New and restored flowers, lots of small wildflowers and decorative lotus cups share folded shapes. Tree branches carry curved clusters with a seeded relief texture, drooping moss and stepped leaf colours. The opening keeps the reference framing and broad pleated leaves.
+
+Reviewed reveal, collection, River, both forest wings and the eleven route samples. Changed the petal gaps, reduced the amber canopy width, curved the main boughs and seated far trees in low vegetation. Typecheck, 233 tests and build passed. Next are the water and bank passes. The current reference capture script and comparison set will be included with the final QA notes.
+
+### Enchanted Nature · 2 · Living water
+
+The water plane samples a route-local depth, shelter and reflection field, plus a reusable ripple tile. Shore contacts, reeds and rocks contribute to the field as their geometry is built. No extra camera or render target. Added instanced lily ripples, a moving bow wave, leaf veins and a warmer cut surface on the marsh stumps. The home pool and restored stream share the wave function. Frost stays still. Decreased the length of highlights after the first River capture showed long continuous bands.
+
+Reviewed the riverbank, successful first crossing, ferry, marsh and night pools at 390 × 705. Typecheck, 235 tests and build passed. Added field and warning-state regressions. Next are sky, ambient lighting and the biome-specific atmosphere pass.
+
+### Enchanted Nature · 3 · Atmosphere
+
+A shallow band of light and layered mist sits between the trees and the path. Falling leaves, floating leaf silhouettes and luminous motes share the decor clock. Reduced motion or effects stops it and omits the extra light layer and motes. Adjusted the balance of Bayer shading, rock strata, crystal faces and ice. The last flowering sapling uses tapered forks, the new canopy atlas and small faceted buds. Reviewed all eleven stage views, the opening and the green and amber forest at 390 × 705. Typecheck, 235 tests and build passed. Next are character, gate and interface details.
+
+### Enchanted Nature · 4 · Character, gate and controls
+
+Shared the portal stone and spill buffers per scene. Added jamb highlights, climbing vines and a restrained approach light for open thresholds. The two faces now blink separately. A short secondary lift follows landing and the scout reacts to discovery. Reused the map flower for the live counter and aligned the controls, guide and HUD. At 320 × 480 with mirrored 88 px buttons, the first review showed little room beneath the character. Lowered the upper row there and compacted the map label.
+
+Typecheck, 237 tests and production build passed. New tests cover the locked threshold and the companion blink. A preliminary 844 × 390 tour with the golden tree in view reached 143,578 triangles. Next are reducing the cost of the forest edges and repeating browser checks.
+
+### Enchanted Nature · 5 · Browser testing and optimisation
+
+Reduced the number of folds in distant leaf clusters, grass and forest edges. With the elder in view at 844 × 390 the sample dropped from 143,578 to 127,091 triangles. The walk across the grove reached 73 calls and 127,398 triangles. In River the trailing scout now makes room for the opening flower. The interaction coordinates and all companion perches stay fixed.
+
+Typecheck, 238 tests in 33 files and build passed. Local Playwright checks passed for the menu, movement, touch, settings, gates, atlas, rotation, living forest, chapters 8–11, the matched gallery, mobile layouts and performance. Chromium covered six portrait sizes, landscape, tablet and desktop. WebKit covered both iPhone orientations on Linux. The profiler initially compared different orbit phases and the release probe expected the new flower counter on both builds. Matched the orbit and accepted the old icon alongside the unchanged count. Both comparisons passed on rerun.
+
+The eleven-stage tours retained matching geometry and texture counts between visits. The three-run median submission rate in local production builds decreased from 6.26 to 5.06 per second on SwiftShader. No physical GPU measurements. Next is publishing the evidence alongside the design notes in the branch.
+
+### Enchanted Nature · 6 · Documentation and delivery
+
+Added [31 matched pairs and nine layout and chapter captures](docs/enchanted-nature/README.md), the two full profiles, reproduction commands, scope and measurement limitations. Updated the design notes, route links and development instructions. Final npm test passed 238 tests in 33 files. Typecheck and build passed. The Three.js chunk still triggers the 500 kB Vite advisory. The measured initial encoded resource bodies totalled 240,483 bytes. The images are documentation only.
+
+Delivery is on feature/enchanted-nature-update. Merging is reserved for the owner. No gameplay, save, Worker or database change is required. No deployment was performed.

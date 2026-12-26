@@ -1,4 +1,10 @@
 :root { background: #0a0f1e; color: #fdf4e7; font-family: Georgia, serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#ui {
+  --glass:#0b1928da;
+  --rim:#bddecc9c;
+  --bezel:inset 0 0 0 2px #071421cc,inset 0 0 0 3px #b6dbcd40,0 2px 0 #040d1c63;
+  --pressed:#1d5149f2;
+}
 body { margin: 0; overflow: hidden; overscroll-behavior: none; }
 canvas { display: block; width: 100vw; height: 100dvh; image-rendering: pixelated; }
 #ui { position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }

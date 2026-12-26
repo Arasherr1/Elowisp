@@ -1,3 +1,5 @@
+import { cup } from './models/blossom'
+import { blend } from './biomes/palette'
 import { Grove } from './biomes/mesh'
 import { plant } from './biomes/plants'
 import type { GardenVisit } from '../game/home'
@@ -56,16 +58,14 @@ export function garden(data:SaveData) {
 
   function bloom(x:number,y:number,z:number,palette:number[]){
     face(0xaccf6c,[x-.047,y-.37,z],[x+.047,y-.37,z],[x,y+.02,z])
-    for(let i=0;i<10;i++){
-      const a=tau*i/10
-      const petal=(r:number,h:number,b=0):Point=>[x+r*Math.cos(a+b),y+h,z+r*Math.sin(a+b)]
-      const base=petal(0,0),tip=petal(i%2?.24:.37,i%2?.29:.17)
-      const ridge=petal(.161,i%2?.21:.163)
-      face(palette[0],base,petal(.18,.072,-.56),tip,ridge)
-      face(palette[1],base,ridge,tip,petal(.18,.072,.56))
-      face(0xffffc9,petal(.087,.152),petal(.087,.152,.63),petal(0,.274))
+    const [tint,cream]=palette
+    cup(face,x,y,z,.425,.25,[blend(tint,0x52203e,.39),tint,blend(tint,cream,.5)],8)
+    cup(face,x,y+.075,z,.25,.239,[tint,blend(tint,cream,.68),cream],5,.31)
+    for(let i=0;i<7;i++){
+      const tip=(a:number):Point=>[x+.088*Math.cos(a),y+.27,z+.088*Math.sin(a)]
+      face(i%2?0xffcf74:cream,tip(tau*i/7),tip(tau*(i+1)/7),[x,y+.36,z])
     }
-    glow(x,y+.175,z+.045,1.7,palette[1])
+    glow(x,y+.175,z+.045,1.25,tint)
   }
 
   function bridge(sign:number,z:number){

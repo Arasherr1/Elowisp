@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { bayer, random } from './art'
 
-export const breeze = { time: { value: 0 }, gust: { value: 0 } }
+export const breeze = { time: { value: 0 }, gust: { value: 0 }, decorations: { value: 1 } }
 
 // A shared tuft shader keeps the grass and its soil in the same light.
 const groundColor = bayer + `
@@ -58,7 +58,10 @@ export function grass(count: number, sample: (r:()=>number)=>T.Vector3, meadow =
   for(let i=0;i<clump;i++){
     const angle=rand()*Math.PI*2, d=Math.sqrt(rand())*radius
     const a=rand()*Math.PI*2, hue=rand(),w=.5+rand()*1.7,h=.03+rand()**2*.15
-    for(const [x,y,z] of points){
+    // A second blade shorter than a couple of pixels disappears into
+    // the noise of the ground. Keep the taller forks and every clump.
+    const blades=!meadow && h<.089?points.slice(0,3):points
+    for(const [x,y,z] of blades){
       positions.push(d*Math.cos(angle)+Math.cos(a)*x*w+Math.sin(a)*z,y*h,
         d*Math.sin(angle)+Math.cos(a)*z-Math.sin(a)*x*w)
       tips.push(y,hue)

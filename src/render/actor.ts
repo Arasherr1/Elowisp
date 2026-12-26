@@ -68,6 +68,9 @@ export function animate(actor:Group,p:Player,time:number,walking:boolean,light?:
   const blinkAt=beat*4.5+2.5+Math.sin(beat*2.4)
   const eyes=(body as Mesh).morphTargetInfluences
   if(eyes)eyes[0]=motion*(1-MathUtils.smoothstep(Math.abs(time-blinkAt),.012,.075))
+  const scoutEyes=(companion as Mesh).morphTargetInfluences
+  const echo=blinkAt+.42+.17*Math.cos(beat*2.73)
+  if(scoutEyes)scoutEyes[0]=motion*Math.max(1-MathUtils.smoothstep(Math.abs(time-echo),.01,.084),joy*.77)
   // The lower creature walks and jumps. The upper one lags behind world
   // displacement, gliding over its partner when the player changes direction.
   const decay=motion*Math.exp(-7*dt)
@@ -97,14 +100,17 @@ export function animate(actor:Group,p:Player,time:number,walking:boolean,light?:
   const bounce=Math.sin(state.bounce*Math.PI)
   const liftOff=1-MathUtils.smoothstep(time-state.launch,.015,.09)
   const fall=MathUtils.smoothstep(-p.vy,1,8)
+  // Lift after compression, then settle. Never move the physics anchor.
+  const rebound=state.bounce<.46?Math.sin(state.bounce*Math.PI/.46):0
+  const listen=!walking && p.grounded?Math.sin(time*1.71)*Math.sin(time*.49):0
   const stretch=motion*MathUtils.clamp(.026*Math.sin(time*3.4)+.12*MathUtils.smoothstep(p.vy,0,5)
-    -.23*liftOff+.075*fall-bounce*.14-(light?.charge?.06:0)+.07*joy-.1*welcome,-.16,.16)
+    -.23*liftOff+.075*fall-bounce*.16+.092*rebound-(light?.charge?.06:0)+.07*joy-.1*welcome,-.16,.16)
   body.scale.y=1+stretch
   body.scale.x=Math.sign(body.scale.x)*(1-stretch*.68)
   const stride=walking?.06*Math.abs(Math.sin(time*11)):0
-  body.position.y=motion*(.014*Math.sin(time*2)+(p.grounded?.09*joy+stride:0))
+  body.position.y=motion*(.014*Math.sin(time*2)+(p.grounded?.153*joy+stride+.017*rebound:0))
   body.rotation.y=motion*.13*p.shieldTime*Math.sin(18*time)
-  body.rotation.z=motion*(p.grounded?(walking?-.12*p.facing.x:0)+.13*side*joy+
+  body.rotation.z=motion*(p.grounded?(walking?-.12*p.facing.x:.071*listen)+.18*side*joy+
     (light?.mode==='flight'?-.24*bounce:0):MathUtils.clamp(p.vy*.018,-.16,.14))
 
   const x=(light ? .87 : .475)*side+state.lagX
@@ -118,5 +124,6 @@ export function animate(actor:Group,p:Player,time:number,walking:boolean,light?:
   }
   companion.position.set(body.position.x+x,height,state.lagZ)
   companion.scale.x=x<0?-1:1
-  companion.rotation.z=motion*(.046*Math.sin(time*2.2)+state.lagX*.17+side*(.22*joy-.16*welcome))
+  companion.scale.y=1+motion*(.03*Math.sin(2.41*time)+.066*joy-.09*bounce+.05*rebound)
+  companion.rotation.z=motion*(.07*Math.sin(time*2.2)-.065*listen+state.lagX*.17+side*(.22*joy-.16*welcome))
 }

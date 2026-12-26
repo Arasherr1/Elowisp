@@ -1,3 +1,4 @@
+import { current } from './biomes/water'
 import * as T from 'three'
 import { leaf } from './models/leaf'
 import { batch, bayer, random } from './art'
@@ -18,7 +19,7 @@ function pool(restored:boolean){
       p=position.xz;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
-    fragmentShader:bayer+`
+    fragmentShader:bayer+current+`
       varying vec2 p;
       uniform float time,flow;
       void main(){
@@ -28,9 +29,13 @@ function pool(restored:boolean){
         float d=abs(p.y-6.6-sin(p.x*.73)*.47-leaf*.14);
         float shade=pattern()*.38+dust*.62;
         vec3 rock=vec3(12.,20.,31.)+vec3(3.,12.,11.)*step(.7,shade+leaf*.27);
-        float gleam=sin(q.y*4.3+p.x*4.1-time*.81*flow);
+        vec3 wave=waves(p,time*flow*.42,0.);
+        float gleam=.51*wave.y+.49*wave.z;
+        float shadow=sin(p.x*2.12+p.y*.56+.31*wave.x+.17*wave.y);
         vec3 water=vec3(12.,34.,48.)+vec3(4.,15.,14.)*step(.55,shade*.48+leaf*.27+gleam*.17);
-        if(gleam>.92 && shade>.59)water+=vec3(28.,61.,62.)*flow;
+        if(shadow<-.24) water*=.74;
+        if(gleam>.6 && wave.x>.1)water+=vec3(12.,35.,33.)*flow;
+        if(gleam>.89 && shade>.41)water+=vec3(45.,77.,65.)*flow;
         vec3 c=mix(water,rock,smoothstep(.6,1.8,d+shade*.55));
         gl_FragColor=vec4(mix(c,vec3(9.,14.,26.),smoothstep(8.,14.,p.y))/255.,1.);
       }`

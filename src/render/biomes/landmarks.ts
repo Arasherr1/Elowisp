@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Grove, type Point, polar, tau } from './mesh'
-import { crown, wood } from './trees'
+import { bough, crown, wood } from './trees'
 import { stone } from './rocks'
 import { bayer } from '../art'
 import { breeze } from '../foliage'
@@ -98,6 +98,7 @@ function forest(g:Grove,lights:Lights){
 function crystal(g:Grove,lights:Lights,x:number,y:number,z:number,r:number,h:number,lean:number,colors:number[]){
   const axis=(t:number):Point=>[x+lean*t,y+h*t,z]
   const tip=axis(1)
+  if(y<0 && h>0)g.bed?.reflect(x+lean*.4,z+h*.49,r*.97,h*.61,226)
   for(let i=0;i<6;i++){
     const a=i*tau/6,b=(i+1)*tau/6
     const left=polar(...axis(0),a,r), right=polar(...axis(0),b,r)
@@ -106,7 +107,13 @@ function crystal(g:Grove,lights:Lights,x:number,y:number,z:number,r:number,h:num
     g.face(colors[tone],left,right,next,shoulder)
     g.face(colors[tone+1],shoulder,next,tip)
     if(i===1)g.face(colors[3],polar(...axis(.36),a,r),shoulder,polar(...axis(.77),a+.114,r*.9))
-    if(i===1||i===0)g.face(colors[0],left,right,polar(...axis(.45),a,r*.97))
+    if(i===1||i===0){
+      g.face(colors[0],left,right,polar(...axis(.45),a,r*.97))
+      const v=.28+.16*Math.sin(x+y+i*3.41)
+      const band=(a:number,t:number)=>polar(...axis(t),a,r*(1.015-.14*t))
+      g.face(colors[tone+1],band(a,v),band(b,v+.19),band(b,v+.23),band(a,v+.044))
+      g.face(colors[3],band(b,v+.23),band(b,v+.28),band(b-.22,v+.19))
+    }
   }
   lights.dot([tip[0],tip[1],z+.084],Math.min(2.8,r*4),colors[3])
 }
@@ -222,7 +229,7 @@ function cave(g:Grove,lights:Lights,scene:T.Group){
         vec3 c=line<-.3?vec3(.19,.39,.68):vec3(.25,.62,.82);
         if(flow>.67)c=vec3(.48,.8,.9);
         if(p.y<.07+pattern()*.44)c=vec3(.68,.92,.91);
-        if(p.y>3.+flow*.23 && pattern()<.48)discard;
+        if(p.y>3.+flow*.23 && line<-.38 && pattern()<.21)discard;
         gl_FragColor=vec4(c,1.);
       }`
   })))
@@ -329,9 +336,10 @@ function groveOfArches(g:Grove,lights:Lights){
       const knee:Point=[x+side*5.1,4.1,z]
       const shoulder:Point=[x+side*3.4,6.51+rand(),z+.13]
       const end:Point=[x,8.32,z]
-      wood(g,root,knee,.81,.63)
-      wood(g,knee,shoulder,.63,.4)
-      wood(g,shoulder,end,.42,.19)
+      bough(g,root,knee,shoulder,.96,p.bark)
+      bough(g,shoulder,[x+side*2.1,8.6,z],end,.33,p.bark)
+      bough(g,[x+side*4.52,1.45,z],[x+side*5.8,.17,z+.59],[x+side*7,-.56,z+1.1],.47,p.bark)
+      g.canopy.add(x+side*3.6,5.83,z+.11,.7,1.51,p.trees,true)
       for(let i=0;i<4;i++)crown(g,x+i*1.11*side,8.3-i*.39+rand(),z+.24,1.23,1.32,p.trees,true)
       for(let i=0;i<20;i++)lights.dot([x+side*rand()*4,rand()*7,z+.71],.38+rand()*.41,p.flowers[0])
     }

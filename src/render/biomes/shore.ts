@@ -5,12 +5,12 @@ import { plant } from './plants'
 import { stone } from './rocks'
 
 // Flecks of light on the upstream side, a broken reflection below the overhang.
-// A tiny depth stagger prevents adjacent reflections from sharing a plane.
+// A tiny height offset separates neighbouring glints.
 function wetEdge(g:Grove,x:number,z:number,r:number){
   const {p,rand}=g
   const offset=.002*Math.sin(x*5)
-  g.disk(x-.12,-.573+offset,z+.04,r*1.45,r*.82,p.water[0])
-  for(let j=0;j<4+g.quality;j++){
+  g.bed?.obstruction(x,z,r*.81)
+  for(let j=0;j<2+g.quality;j++){
     const side=j%2?1:-1
     const u=x+side*r*(.89+rand()*.57),v=z+(rand()-.5)*1.36*r
     const w=r*(.13+rand()*.52)
@@ -121,7 +121,10 @@ export function shore(g:Grove,lands:Land[]){
       const r=.16+rand()*.25
       if(y<.3){
         wetEdge(g,u,front+.1,r)
-        stone(g,u,-.58,front+.037,r,.16+rand()*.29,'shingle',rand()<.64?moss:p.stone)
+        const height=.16+rand()*.29
+        stone(g,u,-.58,front+.037,r,height,'shingle',rand()<.64?moss:p.stone)
+        g.face(p.water[3],[u,-.57+height,front+.05],[u+r*.58,-.57+height,front+.044],
+          [u+r*.3,-.55+height,front+.14])
         if(quality)stone(g,u+.29,-.58,front+.24,r*.52,.14,'flint')
       }
       if(id>=4 && rand()<.29)overhang(g,u,y,front)

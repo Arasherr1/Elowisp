@@ -61,6 +61,12 @@ function cliffs(g:Grove){
     const tint=p.stone.map(c=>blend(c,p.hills[1],.34))
     stone(g,x,-.5,z,1.44,h,rand()>.55?'column':'basalt',tint)
     if(rand()>.5)stone(g,x+.53,-.5,z+.71,.86,h*.72,'stack',tint)
+    if(g.id===3 && g.quality){
+      for(let i=1;i<=3;i++){
+        const w=i*.12,v=h*(.58-.072*i)
+        g.face(tint[1],[x-w,v,z+1.2],[x+.53,v+.23,z+1.29],[x+.64,v+.31,z+1.29],[x-w,v+.062,z+1.2])
+      }
+    }
   }
 }
 
@@ -110,7 +116,7 @@ function shoals(g:Grove){
     if(id!==5)crown(g,x,-.34+r*.24,z,r,r,p.trees,false)
     const type=kinds[Math.floor(rand()*kinds.length)]
     stone(g,x+.1,-.56,z+.67,.28+rand()*.32,r*.42,type)
-    if(g.quality)plant(g,x,-.51,z+1.1,.48+rand()*.58)
+    if(g.quality && (id!==1 || Math.sin(x*1.57)>.05))plant(g,x,-.51,z+1.1,.48+rand()*.58)
     if(g.quality===2 && id<=2){
       for(let i=0;i<4;i++){
         const u=x+rand()*.45,v=-.34+rand()*r*.66,d=z+.68
@@ -159,12 +165,18 @@ export function landscape(g:Grove,scene:T.Group){
     const rand=random(id*461)
     const gap=id===2?8:id===6?3.1:4.1
     for(let i=0,x=-12;x<g.end+13;x+=gap*(.7+rand()*.72),i++){
-      const type=pool[i%pool.length]
+      const type=id===1 && i%3===1?'willow':pool[i%pool.length]
       const h=3.1+rand()*3.2+(id===4?4.4:id===6?1.7:0)
       if(id===7&&x>g.end-14)break
       if(id===2&&mills.some(m=>Math.abs(m-x)<3))continue
       const depth=rand()
-      tree(g,x,-.45,-9.34-depth*2.2,h*(1-.17*depth),type)
+      const z=-9.06-depth*1.11
+      tree(g,x,-.59,z,h*(1-.17*depth),type)
+      // A mound of low growth seats each tree in the far bank.
+      if(id<=2){
+        g.disk(x,-.33,z+.26,1.56,.79,g.p.trees[0])
+        for(let j=-1;j<2;j++)crown(g,x+j*.62,-.26,z+.59,.74,.37+depth*.23,g.p.trees,false)
+      }
     }
   }
   shoals(g)

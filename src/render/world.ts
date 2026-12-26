@@ -1,3 +1,5 @@
+import { padRipples,wake } from './biomes/water'
+import { blossom } from './models/blossom'
 import { journeyView } from './journey'
 import { sight } from './sight'
 import { tuning } from '../game/tuning'
@@ -13,7 +15,7 @@ import * as T from 'three'
 import { magic,lily } from './magic'
 import { meadow } from './meadow'
 import { stone } from './models/stone'
-import { gate } from './models/gate'
+import { gate,gateKit } from './models/gate'
 import { wisp } from './models/wisp'
 import { leaf } from './models/leaf'
 import { batch,oval } from './art'
@@ -27,20 +29,10 @@ function crawler(){
     ...[-.39,0,.39].map(x=>oval(x,.11,.17,.16,.12,.2,0x181628))])
 }
 
-export function blossom(){
-  const petals=Array.from({length:7},(_,i)=>{
-    const theta=i*Math.PI*2/7
-    const petal=oval(Math.sin(theta)*.19,.58+Math.cos(theta)*.19,0,.114,.182,.086,0xff95a8)
-    petal.rotation.z=-theta
-    return petal
-  })
-  return batch([...petals,oval(0,.58,.08,.155,.155,.12,0xfff29e),oval(0,.22,0,.036,.26,.031,0x407c54)])
-}
-
 export function world(run:Run,detail:Detail=2){
   const scene=new T.Scene()
   scene.background=new T.Color(0xcbe9fc)
-  const actor=wisp(), spell=magic(), flower=blossom()
+  const actor=wisp(), spell=magic(), flower=blossom(run)
   const reaction=routeReactions(run)
   const {level}=run
   const chapter=run.journey?journeyView(run.journey,scene,actor,detail):undefined
@@ -56,15 +48,19 @@ export function world(run:Run,detail:Detail=2){
   const peak=run.summit?summitView(run.summit):undefined
   if(peak)scene.add(peak.root)
   const pads=run.buds.map(()=>lily())
+  const ripples=padRipples(scene,pads)
   // A single quiet ripple marks the next reachable tap, including wind windows.
   const hint=new T.Mesh(new T.RingGeometry(.92,1,32),
     new T.MeshBasicMaterial({color:0xfff5ba,transparent:true,depthWrite:false}))
   hint.rotation.x=-Math.PI/2
   scene.add(hint)
-  const ferry=leaf(2.9)
+  const ferry=leaf(1,17,false,true)
   ferry.scale.setScalar(.85)
-  if(run.ferry)scene.add(ferry)
-  const entry=gate(), exit=gate()
+  const bow=run.ferry?wake(.85):undefined
+  if(bow)scene.add(ferry,bow)
+  const reflectedStar=new T.Vector3()
+  const kit=gateKit(actor.position)
+  const entry=gate(1,undefined,kit),exit=gate(1,undefined,kit)
   entry.position.copy(opening)
   exit.position.copy(run.exit)
   exit.position.z-=.28
@@ -85,18 +81,19 @@ export function world(run:Run,detail:Detail=2){
   shadow.material.opacity=.37
   const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(stone)
   const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},crawler)
-  scene.add(meadow(level.lands,level.number,detail,morning),actor,spell.root,flower,conceal,entry,exit,shade,shadow,
+  scene.add(meadow(level.lands,level.number,detail,morning,reflectedStar),actor,spell.root,flower.root,conceal,entry,exit,shade,shadow,
     ...pads.map(p=>p.root),...crawlers,...stones.map(s=>s.ring))
 
   function update(walking:boolean,{reducedMotion,reducedEffects}:Pick<Preferences,'reducedMotion'|'reducedEffects'>){
     const reduced=reducedMotion || reducedEffects
     effects.update(reduced)
     const {player:p,light,eclipse,time}=run
+    reflectedStar.set(light.pos.x,light.pos.z,light.mode==='lost' || reduced?0:1)
     puzzle?.update(reduced)
     peak?.update(time,reduced)
     breeze.gust.value=run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
-    animate(actor,p,time,walking,light,reducedMotion,reaction())
+    animate(actor,p,time,walking,light,reduced,reaction())
     if(morning)morning.value=run.complete?1:run.journey!.sunrise
     chapter?.(reduced)
     spell.update(light,p,p.grounded?p.y:run.floor(p),reduced,run.journey?.friend.carries)
@@ -110,16 +107,27 @@ export function world(run:Run,detail:Detail=2){
       hint.material.opacity=.91*Math.sin(Math.PI*pulse)
     }
     pads.forEach((pad,i)=>pad.update(run.buds[i],time,reduced))
-    if(run.ferry){
+    ripples?.()
+    if(run.ferry && bow){
+      bow.position.set(run.ferry.x,-.553,run.ferry.z)
       ferry.position.set(run.ferry.x,reduced?0:.029*Math.sin(time*3),run.ferry.z)
       ferry.rotation.z=reduced?0:.041*Math.sin(time*2.3)
     }
     conceal.visible=!peak&&!puzzle&&!chapter
     conceal.rotation.x=run.revealed?.02:.67
     conceal.position.y=run.revealed?-.12:.72
-    flower.visible=run.revealed&&!run.flower
-    flower.position.copy(level.flower)
-    flower.position.y+=Math.sin(time*4)*.08
+    const openingAmount=flower.update(reduced)
+    // A trailing scout can drift across the newly opened petals from the
+    // fourth River stone. Make room as they unfold, then ease back. Chapter
+    // perches always keep their own precise presentation and interaction.
+    if(openingAmount && !chapter){
+      const scout=actor.children[0].position
+      const dx=(level.flower.x-p.x)/actor.scale.x
+      const close=1-T.MathUtils.smoothstep(Math.abs(scout.x-dx),.54,1.1)
+      const sameDepth=1-T.MathUtils.smoothstep(Math.abs(level.flower.z-p.z),1.65,3)
+      const pull=T.MathUtils.smoothstep(Math.abs(dx),.86,1.21)*close*sameDepth
+      scout.x-=Math.sign(dx)*.365*pull*T.MathUtils.smoothstep(openingAmount,0,.51)
+    }
     shade.material.uniforms.opacity.value=eclipse.shade
     shadow.visible=eclipse.warning
     shadow.position.x=p.x+6*(1-eclipse.shade)

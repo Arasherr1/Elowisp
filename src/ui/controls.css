@@ -4,8 +4,8 @@
 .move-zone { inset-inline-end:50%; pointer-events:auto; background:transparent; touch-action:none; }
 .controls .action, .move-zone i {
   box-sizing:border-box; width:var(--control-size); height:var(--control-size); border-radius:50%;
-  opacity:var(--control-opacity); background:#091925bd; border:2px solid #eee4b99e;
-  box-shadow:inset 0 0 0 3px #0b1720bf,inset 0 0 0 4px #e9e5c747,0 3px 0 #06122761;
+  opacity:var(--control-opacity); background:var(--glass); border:2px solid var(--rim);
+  box-shadow:var(--bezel);
 }
 .controls .action {
   position:absolute; padding:0; display:grid; place-items:center;
@@ -14,9 +14,10 @@
 .controls .Light { inset-inline-end:calc(6px + var(--control-inset)); bottom:calc(34px + var(--control-inset) + var(--control-size)); color:#ffdc83; }
 .controls .Jump { inset-inline-end:min(50% - var(--control-size),70px + var(--control-inset)); bottom:calc(23px + var(--control-inset)); }
 .controls svg { pointer-events:none; }
-.controls .glyph { width:52%;fill:currentColor; filter:drop-shadow(0 2px 0 #241d34); }
+.controls .glyph { display:block;width:52%;height:auto;fill:currentColor;shape-rendering:crispEdges; filter:drop-shadow(0 2px 0 #241d34); }
+.controls .Light {border-color:#f6d28bbf}
 .controls .Light.hand { color:#fff4cf; border-color:#fff1bb; }
-.controls .action:is(.held,.key-held,:focus-visible) { opacity:1; background-color:#335e52ed; border-color:#fff8db; }
+.controls .action:is(.held,.key-held,:focus-visible) { opacity:1; background-color:var(--pressed); border-color:#fff8db; }
 .controls .action:is(.held,.key-held) .glyph { transform:translateY(2px) scale(.92); }
 .charge { position:absolute; inset:0; width:100%; transform:rotate(-90deg); fill:none;
   stroke:var(--gold); stroke-width:2.5; stroke-dasharray:100; stroke-dashoffset:var(--remaining,100); }
@@ -38,15 +39,15 @@
   animation:nudge 1.7s infinite;
 }
 @keyframes nudge { 0%,100%{opacity:.45} 50%{opacity:1; transform:translate(5px,-5px)} }
-#ui.still .move-zone::after,#ui.still .Light::before,#ui.still .menu {animation:none}
-#ui.still .action .glyph {transform:none}
+#ui:is(.still,.simple) .move-zone::after,#ui:is(.still,.simple) .Light::before,#ui:is(.still,.simple) .menu {animation:none}
+#ui:is(.still,.simple) .action .glyph {transform:none}
 .simple .controls .glyph {filter:none}
 
 /* On short phones, keep the thumbs below the player's feet even at 88px. */
 @media(max-height:570px) {
-  .controls { --lift:min(12px,var(--control-inset)) }
+  .controls { --lift:clamp(0px,50dvh - 240px,min(12px,var(--control-inset))) }
   .controls .Jump {bottom:calc(6px + var(--lift))}
-  .controls .Light {bottom:calc(16px + var(--lift) + var(--control-size))}
+  .controls .Light {bottom:calc(12px + var(--lift) + var(--control-size))}
 }
 @media(orientation:landscape) {
   .controls .Jump,.controls .Light {bottom:calc(10px + var(--control-inset) * .65)}
@@ -57,12 +58,12 @@
 .controls .Companion {
   inset-inline-end:calc(14px + var(--control-inset) + var(--control-size));
   bottom:calc(34px + var(--control-inset) + var(--control-size));
-  border-color:#9edec6; color:#cefff0; background:#0b282fef;
+  border-color:#9edec6; color:#cefff0; background:#0b282fef;line-height:1;
   font:600 clamp(14px, var(--control-size) * .24, 19px) Georgia,serif;
 }
 .controls .Companion[hidden] {display:none}
 @media(max-height:570px) {
-  .controls .Companion {bottom:calc(16px + var(--lift) + var(--control-size))}
+  .controls .Companion {bottom:calc(12px + var(--lift) + var(--control-size))}
 }
 @media(orientation:landscape) {
   .controls .Companion {

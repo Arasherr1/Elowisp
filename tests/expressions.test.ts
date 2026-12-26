@@ -102,3 +102,14 @@ it.each(['home','route'])('keeps the face and companion still with reduced motio
   expect(body.rotation.z).toBeCloseTo(0)
   expect(companion.position).toEqual(resting)
 })
+
+it('lets the scout blink after the player, and holds both eyes open in still mode',()=>{
+  const actor=wisp(),p=homePlayer()
+  const eyes=()=>actor.children.map(c=>(c as Mesh).morphTargetInfluences![0])
+  animate(actor,p,2.5,false)
+  expect(eyes()).toEqual([0,1])
+  animate(actor,p,3.09,false)
+  expect(eyes()).toEqual([1,0])
+  animate(actor,p,3.09,false,undefined,true)
+  expect(eyes()).toEqual([0,0])
+})

@@ -258,8 +258,8 @@ function trackRun(current:Run,dt:number,snap:boolean,direction:number,aiming:boo
 function updateForest(dt:number,walking:boolean,cue?:Reaction){
   if(!stage)return
   waveAge+=dt
-  const still=settings.reducedMotion
-  stage.life.update(still?4.2:t,still||settings.reducedEffects?Infinity:waveAge)
+  const still=settings.reducedMotion || settings.reducedEffects
+  stage.life.update(still?4.2:t,still?Infinity:waveAge)
   if(menu.playing && stage.greeting){
     if(gardenVisit.update(player,data,dt)){
       cue='solve'
@@ -269,7 +269,7 @@ function updateForest(dt:number,walking:boolean,cue?:Reaction){
   }
   camera.orbit(settings.reducedMotion?4.2:t)
   camera.follow(focus.set(player.x-tuning.homeSpawn.x,Math.min(1.4,Math.max(0,player.y-1.5)),player.z-tuning.homeSpawn.z),dt)
-  animate(stage.actors,player,t,walking,undefined,settings.reducedMotion,cue)
+  animate(stage.actors,player,t,walking,undefined,still,cue)
   stage.contact(player.grounded)
   stage.lights.material.uniforms.time.value=still?4.2:t
 }
@@ -295,7 +295,8 @@ loop(dt=>{
   if(frame===null)t+=dt
   audio.update(!run?'night':run.eclipse.active?'cloud':'sun',run?.level.number,run?.wind)
   const move=input.read()
-  breeze.time.value=settings.reducedMotion?4.2:t
+  breeze.decorations.value=settings.reducedMotion || settings.reducedEffects?0:1
+  breeze.time.value=breeze.decorations.value?t:4.2
   const walking=!!(move.x || move.z)
   if(walking)root.classList.remove('learning')
   if(run && meadow){

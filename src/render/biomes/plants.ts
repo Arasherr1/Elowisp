@@ -1,3 +1,4 @@
+import { cup } from '../models/blossom'
 import { Grove, type Point, polar, tau } from './mesh'
 
 type Plant='lily'|'iris'|'lotus'|'rush'|'cattail'|'sedge'|'daisy'|'poppy'|'barley'|'thistle'|'flax'|'reed'|
@@ -13,6 +14,7 @@ const types:Plant[][]=[
 ]
 export function plant(g:Grove,x:number,y:number,z:number,s:number,kind?:Plant){
   const {rand,p,id}=g
+  if(y<-.32)g.bed?.obstruction(x,z,s*.9,true)
   const list=types[id-1]
   kind??=list[Math.floor(rand()*list.length)]
   const [dark,mid,light,gloss]=p.grass
@@ -29,12 +31,10 @@ export function plant(g:Grove,x:number,y:number,z:number,s:number,kind?:Plant){
       if(Math.sin(a)<.32)g.face(light,left,outer,right)
     }
     if(kind==='lily')return
-    for(let j=0;j<7;j++){
-      const a=j*tau/7,tip=at(a,.34,.54),ridge=at(a,.45,.26)
-      g.face(p.flowers[2],at(a,.09,0),at(a-.61,.23,.29),tip,ridge)
-      g.face(p.flowers[0],at(a,.09,0),at(a+.61,.23,.29),tip,ridge)
-    }
-    g.disk(x,y+s*.46,z,s*.18,s*.18,gloss)
+    const petals=[p.flowers[2],p.flowers[1],p.flowers[0]]
+    cup(g.face.bind(g),x,y+.09*s,z,.63*s,.33*s,petals,7,tilt)
+    if(g.quality)cup(g.face.bind(g),x,y+.17*s,z,.35*s,.38*s,petals,4,tilt+.61)
+    g.disk(x,y+s*.47,z,s*.18,s*.18,0xffcf70)
     return
   }
   if(kind==='bracken'||kind==='fern'||kind==='nettle'){
@@ -75,10 +75,14 @@ export function plant(g:Grove,x:number,y:number,z:number,s:number,kind?:Plant){
     }
   }else{
     const r=s*(kind==='poppy'?.26:kind==='berry'?.1:.18)
-    for(let i=0;i<5;i++){
-      const a=tau*i/5
-      g.face(tint,[x,top-.08*s,z],polar(x,top+.08*s,z,a,r),polar(x,top+.03*s,z,a+.9,r))
+    const count=kind==='berry'?3:5
+    for(let i=0;i<count;i++){
+      const a=tau*i/count+x,tip=polar(x,top+s*.11,z,a,r)
+      const ridge=polar(x,top+s*.08,z,a+.36,r*.81)
+      const base:Point=[x,top,z]
+      g.face(tint,base,polar(x,top+s*.043,z,a-.55,r*.83),tip,ridge)
+      g.face(i%2?tint:p.flowers[0],ridge,polar(x,top+s*.03,z,a+.66,r*.55),base)
     }
-    g.disk(x,top+.08*s,z,r*.38,r*.39,gloss)
+    g.disk(x,top+.085*s,z,r*.38,r*.39,id===4?gloss:0xffc565)
   }
 }

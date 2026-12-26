@@ -1,6 +1,8 @@
+import { atmosphere } from './biomes/atmosphere'
+import { current } from './biomes/water'
 import * as T from 'three'
 import { Grove,polar,tau,type Point } from './biomes/mesh'
-import { wood,tree,crown } from './biomes/trees'
+import { tree,woodland } from './biomes/trees'
 import { plant } from './biomes/plants'
 import { stone } from './biomes/rocks'
 import { gates,trail } from '../game/home'
@@ -10,13 +12,13 @@ import { bayer } from './art'
 
 export function glades(unlocked:number,detail:Detail){
   const group=new T.Group()
+  atmosphere(group,0,detail,56)
   for(const side of [-1,1]){
     const lit=unlocked>(side<0?3:5),bloom=unlocked>(side<0?4:6)
     const g=new Grove(side<0?4:7,detail,16)
     const {rand}=g
     const cx=11.72*side
     const moss=lit?[0x123935,0x1e5c50,0x30755c,0x63975a]:[0x101e26,0x152c31,0x204039,0x24534b]
-    const bark=[0x110f1e,0x211628,0x393043]
     const rock=[0x101521,0x1b2330,0x2d3c47,0x455461]
     const rim=(a:number,r:number,h:number):Point=>[cx+4.54*Math.cos(a)*r,h,.64+Math.sin(a)*2.73*r]
     for(let j=0;j<48;j++){
@@ -51,12 +53,7 @@ export function glades(unlocked:number,detail:Detail){
     }
     for(let j=0;j<7;j++){
       const x=cx-5.6+j*1.95,z=-4.2-rand()*2,h=5+rand()*6
-      wood(g,[x,-1,z],[x+.8,h,z],.45+rand()*.66,.31,bark)
-      for(let k=0;k<3;k++){
-        const top:Point=[x+rand()*2-1,h*.56+k,z+1]
-        wood(g,[x+.35,h*.42,z],top,.24,.09,bark)
-        crown(g,...top,2.2,.76,moss,false)
-      }
+      woodland(g,x,z,h+1,lit)
     }
     if(lit)tree(g,cx,-.22,-2.85,7.8,side<0?'elder':'cypress')
     if(bloom)for(let i=0;i<19;i++){
@@ -80,12 +77,7 @@ export function glades(unlocked:number,detail:Detail){
       for(let j=0;j<4;j++){
         const x=gate.x+side*(j*1.24-1.76)
         const z=-3.71-.91*rand(),height=7+rand()*4
-        wood(g,[x,-1,z],[x+.6,height,z],.52,.29,bark)
-        for(let k=0;k<4;k++){
-          const end:Point=[x+rand()*2.8-1.4,3.75+k+rand(),z+.38]
-          wood(g,[x+.24,2+k*.71,z],end,.18,.08,bark)
-          crown(g,...end,1.68,.66,k===3 && bloom?g.p.trees:moss,false)
-        }
+        woodland(g,x,z,height,lit)
       }
       for(let j=0;j<18;j++){
         const x=gate.x+side*(rand()*4.9-3)
@@ -103,14 +95,17 @@ export function glades(unlocked:number,detail:Detail){
     const water=new T.Mesh(new T.PlaneGeometry(2*Math.max(...gates.map(g=>Math.abs(g.x)))+5,2.2),new T.ShaderMaterial({
       uniforms:breeze,transparent:true,depthWrite:false,
       vertexShader:`varying vec2 xy;void main(){xy=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader:bayer+`
+      fragmentShader:bayer+current+`
         uniform float time; varying vec2 xy;
         void main(){
           float t=xy.y+sin(xy.x*1.48)*.18;
           float d=abs(t);
-          float glint=sin(floor(t*17.)*4.+xy.x*6.-time*2.);
-          if(d>.91 || d+pattern()*.5>1.) discard;
-          gl_FragColor=vec4(glint>.87?vec3(.31,.76,.7):vec3(.05,.24,.32),.72);
+          vec3 w=waves(xy,time*.67,d);
+          float glint=w.y*.62+w.z*.38;
+          if(d>.91 || d+pattern()*.19>.97) discard;
+          vec3 c=glint>.83?vec3(.39,.71,.65):glint>.34?vec3(.11,.39,.41):vec3(.04,.17,.24);
+          if(w.x<-.32)c*=.7;
+          gl_FragColor=vec4(c,.74);
         }`
     }))
     water.rotation.x=-Math.PI/2

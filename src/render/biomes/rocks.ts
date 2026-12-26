@@ -13,6 +13,10 @@ export const stones:Stone[][]=[
 ]
 
 export function stone(g:Grove,x:number,y:number,z:number,r:number,h:number,kind:Stone,palette=g.p.stone){
+  if(y<-.32 && z> -11 && h>0){
+    g.bed?.obstruction(x,z,r)
+    if(h>.53)g.bed?.reflect(x,z+h*.61,r,h*.84,kind==='quartz'?218:90)
+  }
   const [sides,shoulder,flat,skew,depth]=shapes[kind]
   const rot=g.rand()*tau,lean=skew*(g.rand()>.5?1:-1)
   const row=(size:number,t:number)=>Array.from({length:sides},(_,i):Point=>{

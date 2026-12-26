@@ -4,18 +4,18 @@
 }
 .wayfinder span {
   box-sizing:border-box; height:38px; padding:0 12px; display:flex; align-items:center;
-  gap:8px; border:1px solid #9bab8866; border-radius:24px;
-  background:#0a1927c7; box-shadow:0 2px #070f1970;
+  gap:8px; max-width:100%; border:1px solid var(--rim); border-radius:24px;
+  background:var(--glass); box-shadow:var(--bezel);
 }
 .wayfinder:hover span,.wayfinder:focus-visible span {background:#173337; border-color:var(--gold)}
-.wayfinder b {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:16px Georgia,serif}
+.wayfinder b {min-width:0;white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:16px Georgia,serif}
 .wayfinder svg,.atlas svg {display:block; width:18px; color:var(--gold); flex:none}
 .wayfinder i {margin-left:2px}
-.wayfinder small {margin-left:-4px; font:15px Georgia,serif; font-variant-numeric:tabular-nums; color:var(--gold)}
+.wayfinder small {margin-left:-4px;flex:none; font:15px Georgia,serif; font-variant-numeric:tabular-nums; color:var(--gold)}
 .wayfinder i svg {width:14px}
-@media(max-width:355px){
-  .wayfinder span {padding:0 9px;gap:5px}
-  .wayfinder b {font-size:14px}
+@media(max-width:370px){
+  .wayfinder span {padding:0 8px;gap:4px}
+  .wayfinder b {font-size:13px}
   .wayfinder small {margin-left:-1px}
   .wayfinder span>svg {width:15px}
 }
