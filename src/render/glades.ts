@@ -77,8 +77,24 @@ export function glades(unlocked:number,detail:Detail){
         if(i%2===0)plant(g,x,0,2.89,.26+rand()*.37,'bells')
         if(i%3===0)stone(g,x,0,-1.38,.41,.54+rand(),'quartz')
       }
-      tree(g,gate.x-side*1.9,-.3,-3.6,10,side<0?'elder':'cypress')
-      tree(g,gate.x+side*1.75,-.3,-4.6,8,'cedar')
+      for(let j=0;j<4;j++){
+        const x=gate.x+side*(j*1.24-1.76)
+        const z=-3.71-.91*rand(),height=7+rand()*4
+        wood(g,[x,-1,z],[x+.6,height,z],.52,.29,bark)
+        for(let k=0;k<4;k++){
+          const end:Point=[x+rand()*2.8-1.4,3.75+k+rand(),z+.38]
+          wood(g,[x+.24,2+k*.71,z],end,.18,.08,bark)
+          crown(g,...end,1.68,.66,k===3 && bloom?g.p.trees:moss,false)
+        }
+      }
+      for(let j=0;j<18;j++){
+        const x=gate.x+side*(rand()*4.9-3)
+        stone(g,x,-.55,3.05+rand()*.36,.26+rand()*.42,.31+rand()*.31,'boulder',rock)
+        plant(g,x,-.07,3.17,.24+rand()*.4,j%3?'fern':'goldenrod')
+        const y=2.27*rand()-.5
+        stone(g,gate.x+side*2.11,-.53,y,.59,.38+rand()*.46,'boulder',rock)
+        if(j%3===0)plant(g,gate.x+side*1.93,0,y,.6,'bells')
+      }
     }
     g.finish(group)
   }

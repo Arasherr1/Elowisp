@@ -31,6 +31,7 @@ Tap to skip the opening or wait for **Start**. Drag on the left to walk. You con
 | [Still Marsh](docs/chapter/8-stay.png) | Send the light to a stump, call it across the lilies and guide a leaf boat. |
 | [Wind Cliffs](docs/chapter/9-stay.png) | Shelter the light, lure a thief past the branch and ride a gust from a mushroom. |
 | [Echo Cavern](docs/chapter/10-split.png) | Split a beam, read a reflection and line up a charge to move a heavy mirror. |
+| [Dawn Summit](docs/chapter/11-bloom.png) | Free the leaf, refreeze the river and stand together at the two roots. |
 
 Each route has one optional flower. Stand beside a garden mark and use the action button to plant a flower or lift it. Two mushrooms launch you to hidden ledges, two leaf sites grow bridges and three lanterns light the outer glades. The glow of a previously awakened site persists after you move a flower. After the seventh gate, walk back to an awakened site. Wildflowers open around the mark and the pair greet them. You can leave and return, even after moving the original flower.
 
@@ -43,11 +44,12 @@ Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npx wrangler de
 | Both TypeScript targets, simulation, saves and routes | `npm run typecheck && npm test && npm run build` |
 | Disposable local D1 players and compatibility checks | `npm run test:api` |
 | Menu, movement and touch | `node scripts/menu-test.mjs && node scripts/play.mjs && node scripts/touch-test.mjs` |
-| Settings, seven gates, old saves and final completion | `node scripts/settings-test.mjs && node scripts/atlas-test.mjs` |
+| Settings, eleven gates, old saves and final completion | `node scripts/settings-test.mjs && node scripts/atlas-test.mjs` |
 | Walk back with a flower, survive a ram charge and finish without restarting | `node scripts/gates-test.mjs` |
 | Responsive layouts, hints, quality, resources | `node scripts/performance.mjs` |
 | Landscape, simultaneous input, rotation and lifecycle | `node scripts/landscape-test.mjs` |
-| Capture the seven routes and the root sequence | `node scripts/living-forest.mjs` |
+| Capture the original seven routes and the root sequence | `node scripts/living-forest.mjs` |
+| Check companion controls, checkpoints, mirrors and the dawn sequence | `for n in 8 9 10 11; do node scripts/chapter-test.mjs "$n" || break; done` |
 | Capture the gallery | `node scripts/gallery.mjs` |
 | Check built files against the local Worker | `node scripts/verify-release.mjs http://127.0.0.1:8787/` |
 
@@ -66,3 +68,5 @@ The shared [catalog](src/levels/catalog.ts) defines stable IDs, ordinal progress
 After the Tree of Life, **Stay** (C) sends the companion with your star to the marked perch. Tap a different eligible perch directly to choose it from the bank. Use the hand (E) to exchange the light while the companion stays there. **Come** (C) brings the companion back. A fall or restart restores both to the last stone.
 
 Open a development route with `?level=8&stone=0`, changing the stone to 1 or 2 to visit its later crossings. With local Vite running, `node scripts/chapter-test.mjs 8` checks the portrait controls and gate map. Set `CAPTURES` to a directory to save the screenshots.
+
+The forest map now has eleven gates. Use levels 8 through 11 with any stone from 0 to 2 in the local development link or chapter script. Completing Dawn Summit sets `unlockedLevel` to 12. The map still selects Dawn Summit for replay. The eleven flowers share the original seven planting sites. Lift a flower to free a site.

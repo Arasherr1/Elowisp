@@ -86,3 +86,19 @@
   .atlas-route .place {font-size:17px}
   .atlas-route small {margin-top:1px}
 }
+/* All eleven stops fit a 360 × 640 portrait. Keep a scrollable list on
+   shorter devices and when safe areas leave less than eleven touch rows. */
+@media(orientation:portrait) {
+  .atlas-route {grid-auto-rows:minmax(44px,1fr)}
+  .atlas-route button {min-height:44px}
+}
+@media(orientation:portrait) and (max-height:710px) {
+  .atlas header {min-height:52px}
+  .atlas header button {min-height:48px}
+  .atlas footer {height:34px}
+  .atlas-route button {gap:9px;padding:0 8px}
+  .atlas-route .crest {width:34px;height:34px}
+  .atlas-route .crest svg {width:23px}
+  .atlas-route .place {font-size:16px}
+  .atlas-route small {margin-top:0}
+}

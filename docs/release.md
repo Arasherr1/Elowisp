@@ -23,7 +23,7 @@ The new assets are original code in this repository. No new runtime libraries, t
 - [Gate](../src/render/models/gate.ts) and plant brightness vary without swapping between lit and unlit geometry. The opening keeps the original camera orbit, central gate and two independent white figures.
 - [Web Audio](../src/game/audio.ts) synthesizes sound and original ambient phrases. The audio context is initialized on interaction. Pause, visibility and orientation changes suspend playback.
 
-## Validation and limitations
+## Original seven gates — validation and limitations
 
 Node 24.22.3 ran clean installation, both strict TypeScript targets, 113 Vitest checks in 24 files, the Vite production build and a Wrangler deployment dry run. All seven routes have input-driven tests. Browser coverage includes pointer interruption, mirrored multi-touch, keyboard, the menu and recovery flow, settings, graphics changes, hints, orientation, map states, restart, return, the final throw, skip and persisted completion. The local D1 test covers authentication, validation, stale revisions, mixed catalogs, recovery and throttling. Production verification reads the built assets and checks anonymous API rejection. Browser tests use isolated save data.
 
@@ -31,14 +31,18 @@ The client output contains nine files totaling 733,615 bytes. The app and Three.
 
 The [performance report](performance.md) records frame submission times on cloud Chromium using software WebGL. The measured intervals cover a short run in the restored forest. No mobile GPU, iOS Safari or physical Android result is implied. Neither 60 FPS nor five to eight minutes per first playthrough has been verified. The portrait-only layout asks landscape users to rotate. The procedural opening differs from the source in some leaf edges, particle positions and the distance between companions.
 
-## Save deployment and rollback
+## Original seven gates — historical rollback notes
 
 The D1 schema, database binding, credential formats and v1 save payload are unchanged. There is no SQL migration for this release. New clients identify the seven-level catalog on API requests. Old clients receive a projected three-level save and can still update that portion. Hidden placements are protected. Revision or placement conflicts return 409 for reconciliation. An unreadable local record is preserved. The former browser cache remains available while the new client uses a separate key.
 
-The previous seven-route deployment `ad804955-4ce8-47c2-adeb-6cfd884aa7c0` can be restored as a unit. The compatible Worker with the three-route interface is `fb139838-bd48-41f2-b88d-e1788e24b3a6`. Keep the new validator on the server once a seven-level save exists. The three-level validator cannot read newer progress. Do not reverse D1 migrations or discard player rows.
+Before any later-gate progress exists, the previous seven-route deployment `ad804955-4ce8-47c2-adeb-6cfd884aa7c0` can be restored as a unit. The compatible Worker with the three-route interface is `fb139838-bd48-41f2-b88d-e1788e24b3a6`. Keep the new validator on the server once a seven-level save exists. The three-level validator cannot read newer progress. Do not reverse D1 migrations or discard player rows.
 
 ## Incremental releases after Tree of Life
 
 The v1 payload and database stay unchanged. The catalog length sets the maximum accepted unlock to one beyond the last gate. The existing catalog header identifies the seven-site garden. An additional `X-Elowisp-Gates` header reports the exact installed gate count. Missing counts on a garden client mean seven. Older clients see only known flowers, unlocks and stones. Their writes preserve hidden progress and reject planting collisions. A client without either header retains the three-meadow protocol.
 
 Rolling back the entire Worker after a new gate has written progress is **unsafe**. The previous validator rejects newer records, including a new flower or checkpoint before completion. Keep a Worker that understands the largest released catalog and roll back only presentation or gameplay if needed. Do not edit or migrate player rows.
+
+Dawn Summit is gate 11. The map clamps the post-completion unlock of 12 to its last entry. A synthetic full v1 save with all eleven flowers, seven occupied and awakened sites, the last checkpoint and the largest accepted planting timestamp serialized to 625 UTF-8 bytes. The D1 limit remains 8192 bytes. Each API run used the existing schema in an isolated local database.
+
+[Marsh](chapter/8-stay.png) · [Mirrored controls](chapter/8-mirrored.png) · [Cliffs](chapter/9-lure.png) · [Splitter](chapter/10-split.png) · [Thaw](chapter/11-stay.png) · [Both roots](chapter/11-roots.png) · [Sunrise](chapter/11-sunrise.png) · [Bloom](chapter/11-bloom.png) · [Forest](chapter/11-arrival.png) · [Compact map](chapter/11-compact.png)

@@ -15,7 +15,8 @@ const crests=[
   icon('M6 1h4v1h2v2h2v2h1v3h-3v1h-2v2h1v1h2v1H3v-1h2v-1h1v-2H4V9H1V6h1V4h2V2h2zM7 7H5V6H4v2h2v1h1zM9 7h2V6h1v2h-2v1H9z','M7 3h2v1h1v1H9v1H7V5H6V4h1z'),
   icon('M7 1h2v7h2V5h3v4h-2v2H9v1H7v-1H4V9H2V5h3v3h2zM1 13h14v2H1z'),
   icon('M2 1h2v1h5v1h5v6H9V8H4v7H2z'),
-  icon('M1 2h3v2h2v2h4V4h2V2h3v4h-2v2h-3v6H6V8H3V6H1z')
+  icon('M1 2h3v2h2v2h4V4h2V2h3v4h-2v2h-3v6H6V8H3V6H1z'),
+  icon('M7 1h2v3H7zM2 4h2v2H2zM12 4h2v2h-2zM3 10V8h2V6h6v2h2v2zM1 11h14v2H1z')
 ]
 
 const arrow=icon('M7 1h2v2h2v2h2v2h2v2h-3V8h-2V7H9v7H7V7H6v1H4v1H1V7h2V5h2V3h2z')

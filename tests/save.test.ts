@@ -10,7 +10,7 @@ it('accepts fresh and legacy v1 saves, including checkpoints during replay',()=>
   expect(isSave(fresh())).toBe(true)
   expect(isSave(legacy)).toBe(true)
   expect(isSave({...fresh(),unlockedLevel:4})).toBe(true)
-  for(const [i,last] of [6,7,5,4,4,5,3,2,2,2].entries()){
+  for(const [i,last] of [6,7,5,4,4,5,3,2,2,2,2].entries()){
     const data={...fresh(),unlockedLevel:i+1,checkpoint:{level:'meadow-'+(i+1),stone:last}}
     expect(isSave(data)).toBe(true)
     data.checkpoint.stone++
@@ -24,7 +24,7 @@ it('rejects invalid versions, ranges, identifiers, fields and duplicate placemen
   expect(isSave(save)).toBe(true)
   for(const bad of [null,[],false,{},'save'])expect(isSave(bad)).toBe(false)
   for(const bad of [
-    {v:2},{unknown:0},{unlockedLevel:0},{unlockedLevel:1.5},{unlockedLevel:12},
+    {v:2},{unknown:0},{unlockedLevel:0},{unlockedLevel:1.5},{unlockedLevel:13},
     {checkpoint:{}},{checkpoint:{level:'meadow-3',stone:0}},{checkpoint:{level:'meadow-2',stone:-1}},
     {plantedAt:-2},{plantedAt:Infinity},{plantedAt:'now'},{flowers:['meadow-3']},
     {flowers:['meadow-1','meadow-1']},{awakened:['alien']},{awakened:[]},{planted:[null]},

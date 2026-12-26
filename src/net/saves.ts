@@ -162,7 +162,12 @@ export class Saves {
       const change=this.change
       const result=await api('save',entry.token,{baseRevision:entry.revision,data:entry.data})
       entry.revision=result.revision
-      if(result.conflict){
+      // A timed-out PUT can have committed before its reply was lost. If
+      // the retry reads back exactly our current snapshot, the server has
+      // already durably acknowledged this change. Never bump the revision twice.
+      const alreadySaved=result.conflict && change===this.change &&
+        JSON.stringify(result.data)===JSON.stringify(entry.data)
+      if(result.conflict && !alreadySaved){
         reconcile(entry,result.data)
         this.onChange()
         if(++conflicts>3)throw new Error('Busy save')

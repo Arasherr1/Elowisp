@@ -116,7 +116,7 @@ export function spring(){
   return piece.mesh()
 }
 
-function iceWall(width:number){
+export function iceWall(width:number){
   const shape=new Shape()
   const rng=random(967)
   for(let i=0;i<Math.ceil(width/.37);i++){

@@ -110,3 +110,41 @@ it('hydrates a seven-gate projection at the same server revision, including a la
   expect(new Saves(disk).data).toEqual(current)
   expect(disk.getItem('elowisp.v1')).toBe(legacy)
 })
+
+it('recovers a full eleven-gate garden under the original schema and code format',async()=>{
+  const disk=device(complete)
+  const restored={...complete,unlockedLevel:12,flowers:levels.map(l=>l.id)}
+  const request=vi.fn()
+    .mockResolvedValueOnce(Response.json({token:'local-recovered'}))
+    .mockResolvedValueOnce(Response.json({revision:50,data:restored}))
+  vi.stubGlobal('fetch',request)
+  const game=new Saves(disk)
+  await game.recover(account.code)
+  expect(request.mock.calls.map(c=>c[1].method)).toEqual(['POST','GET'])
+  expect(request.mock.calls[1][1].headers.get('X-Elowisp-Gates')).toBe('11')
+  expect(game.data).toEqual(restored)
+  expect(new Saves(disk).data).toEqual(restored)
+  expect(disk.getItem('elowisp.v1')).toBe(legacy)
+  expect(disk.getItem('elowisp.settings.v1')).toBe(settings)
+})
+
+it('merges an offline chapter flower and later server checkpoint across a revision conflict',async()=>{
+  const disk=device(complete)
+  const cloud={...complete,unlockedLevel:11,checkpoint:{level:'meadow-11',stone:2},
+    flowers:[...complete.flowers,'meadow-10']}
+  const request=vi.fn()
+    .mockResolvedValueOnce(Response.json({revision:51,data:cloud},{status:409}))
+    .mockResolvedValueOnce(Response.json({revision:52,data:cloud}))
+  vi.stubGlobal('fetch',request)
+  const game=new Saves(disk)
+  rememberFlower(game.data,'meadow-8',true)
+  recordProgress(game.data,'meadow-8',null)
+  await game.save()
+  const write=JSON.parse(request.mock.calls[1][1].body)
+  expect(write.baseRevision).toBe(51)
+  expect(write.data.unlockedLevel).toBe(11)
+  expect(write.data.checkpoint).toEqual(cloud.checkpoint)
+  expect(write.data.flowers).toEqual([...cloud.flowers,'meadow-8'].sort())
+  expect(isSave(write.data)).toBe(true)
+  expect(new Saves(disk).data).toEqual(write.data)
+})

@@ -60,3 +60,22 @@ it('syncs queued progress from a reload before accepting a recovery code',async(
   expect(b.queued).toBe(false)
   expect(b.data.unlockedLevel).toBe(3)
 })
+
+it('acknowledges a lost final save reply without a second revision increment',async()=>{
+  vi.useFakeTimers()
+  const disk=storage()
+  const request=vi.fn().mockResolvedValueOnce(created())
+    .mockRejectedValueOnce(new Error('response timed out after commit'))
+  vi.stubGlobal('fetch',request)
+  const game=new Saves(disk)
+  game.data.unlockedLevel=12
+  game.data.flowers=['meadow-1','meadow-11']
+  await game.save()
+  expect(game.queued).toBe(true)
+  request.mockResolvedValueOnce(Response.json({revision:1,data:game.data},{status:409}))
+  const retry=new Saves(disk)
+  await retry.sync()
+  expect(request.mock.calls.map(c=>c[1].method)).toEqual(['POST','PUT','PUT'])
+  expect(retry.queued).toBe(false)
+  expect(new Saves(disk).data).toEqual(game.data)
+})

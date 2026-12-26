@@ -122,11 +122,11 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
   scene.add(patch)
 }
 
-export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2):T.Group{
+export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2,dawn?:{value:number}):T.Group{
   const scene=new T.Group()
-  const form=[1,3,5][levelNumber-8]??levelNumber
+  const form=[1,3,5,6][levelNumber-8]??levelNumber
   const g=new Grove(form,quality,Math.max(...lands.map(l=>l.x+l.w/2)),palettes[levelNumber-1])
-  skyAndWater(g,scene)
+  skyAndWater(g,scene,dawn)
   landscape(g,scene)
   banks(g,lands,scene)
   shore(g,lands)

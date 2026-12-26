@@ -15,6 +15,7 @@ export abstract class Journey {
   get cue(){return ''}
   get tether(){return 10}
   get finished(){return true}
+  sunrise=0
   get twin(){return false}
   get hand(){return false}
   get choices(){return this.posts}
