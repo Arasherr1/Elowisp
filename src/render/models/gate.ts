@@ -194,6 +194,38 @@ export function gate(brightness=1,tint=0xffffff,{geometry,pool,player}=gateKit()
           if (local.y>2.35 && local.y<2.82) shade-=.18;
           if (vein<.13 && fleck<.6) c=mix(c,vec3(.27,.15,.14),.47);
           c *= shade < .29 ? .79 : shade > .746 ? 1.15 : 1.;
+
+          // Broad weathered strata, shallow carved borders and small lichen
+          // colonies live inside the existing stone silhouette.
+          float x=local.x-.102*(local.y-.022);
+          float y=local.y;
+          float front=step(.16,local.z);
+          float pillar=step(.69,abs(x))*step(abs(x),1.01)*step(y,2.67);
+          float course=fract((y+.04*sin(x*22.))*3.1);
+          if(pillar>0. && front>0.){
+            if(course<.045)c*=.67;
+            if(course>.045 && course<.091)c*=1.17;
+            float rail=abs(abs(x)-.878);
+            if(rail<.055)c*=.78;
+            if(rail>.044 && rail<.064)c=mix(c,vec3(.56,.61,.63),.39);
+            float inset=abs(abs(x)-.88)+abs(fract(y*2.65)-.5)*.21;
+            if(inset<.044 && y>.30 && y<2.35)c=mix(c,vec3(.24,.29,.34),.72);
+            if(inset>.044 && inset<.062 && y>.30 && y<2.35)c+=vec3(.11,.14,.13);
+          }
+          if(y>2.71 && y<3.08 && abs(x)<1.04 && local.z>.22){
+            float band=abs(y-2.91);
+            if(band>.105 && band<.148)c*=.67;
+            if(band>.148 && band<.174)c+=vec3(.12,.14,.16);
+            // A shallow interlocking diamond frieze; leave the central mark clear.
+            float diamond=abs(fract(x*3.65)-.5)*.16+abs(y-2.91);
+            if(abs(x)>.24 && diamond<.075)c*=.66;
+            if(abs(x)>.24 && diamond>.075 && diamond<.095)c+=vec3(.13,.15,.16);
+          }
+          float patch=noiseAt(uv*vec2(4.8,7.2));
+          if(front>0. && patch>.67 && (y<.58 || y>2.82 || abs(x)>.93)){
+            if(fleck>.43)c=mix(c,vec3(.20,.34,.28),.54);
+            if(fleck>.88)c=mix(c,vec3(.46,.56,.38),.48);
+          }
           if(local.y<.29)c*=.81;
           if(local.y<2.67 && edge<.78 && local.z>-.18){
             c+=rim*(edge<.72?.31:.13)*brightness*(1.+.36*nearGate*decorations);
@@ -201,14 +233,29 @@ export function gate(brightness=1,tint=0xffffff,{geometry,pool,player}=gateKit()
         } else if (kind>1.5 && rgb.b>.95) {
           // Fine atmospheric dots carry through from the moonlit forest.
           if (d<.065) c *= .92;
+
           if (local.y+d*.13>2.58) c *= .88;
+          // A few broken cloud and hill silhouettes provide depth behind the
+          // existing foreground meadow, without covering the opening or lock.
+          if(local.y>1.69){
+            vec2 q=vec2(local.x-.102*local.y,local.y);
+            float hill=1.80+.05*sin(q.x*8.)+.075*sin(q.x*3.8+1.2);
+            if(q.y<hill)c=mix(c,vec3(.54,.72,.60),.72);
+            float cloud=sin(q.x*8.2+q.y*4.)+.57*sin(q.x*15.1-q.y*3.);
+            float cloudBand=abs(q.y-2.27-.055*sin(q.x*7.));
+            if(cloud>.30 && cloudBand<.055+.027*d)c=mix(c,vec3(.93,.98,.97),.77);
+            if(cloud>.82 && abs(q.y-2.45)<.035)c=mix(c,vec3(.89,.96,.98),.57);
+          }
         }
         if(kind>1.5 && min(tint.r,min(tint.g,tint.b))<.99) c=mix(c,tint,.66)*(.33+.75*c.g);
         if(kind>1.5 && brightness>0.){
           float shine=sin(local.y*3.9-time*1.55+local.x*1.4);
           float spark=step(.987,noiseAt(local.xy*21.))*step(.31,shine);
           c+=rim*decorations*(.14*nearGate+.049*step(.81,shine)+.47*spark);
-          if(edge>.63)c+=.13*rim;
+          // Inner bevel catches a narrow pixel highlight rather than a broad glow.
+          if(edge>.63)c+=rim*(edge>.69?.19:.075);
+          if(local.y>2.57)c+=rim*.055;
+          if(local.y<.22)c+=rim*.07*nearGate;
         }
         vec3 dark = kind > 1.5 ? vec3(.06,.09,.126) : c*.56;
         gl_FragColor = vec4(mix(dark,c,brightness),1.);

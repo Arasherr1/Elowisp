@@ -188,7 +188,16 @@ function cave(g:Grove,lights:Lights,scene:T.Group){
       crystal(g,lights,x+i*.5,-.45,z+Math.abs(i)*.34,scale*.16,scale,i*.74,colors[Math.floor(rand()*3)])
     }
   }
-  const strips:number[]=[]
+  // One batched surface for the falls, impact foam and dithered spray.
+  // Per-vertex local coordinates keep the water pattern continuous across facets.
+  const strips:number[]=[], flow:number[]=[]
+  function patch(kind:number,a:Point,b:Point,c:Point,d:Point,uv:number[][]){
+    const points=[a,b,c,d]
+    for(const i of [0,1,2,0,2,3]){
+      strips.push(...points[i])
+      flow.push(uv[i][0],uv[i][1],kind)
+    }
+  }
   for(let x=3;x<g.end;x+=13){
     const h=4+rand()*4
     const z=-8.95
@@ -201,38 +210,98 @@ function cave(g:Grove,lights:Lights,scene:T.Group){
       stone(g,x+side*1.46,-.49,z-.37,.61,h*.68,'basalt')
       crystal(g,lights,x+side*.94,h-.23,z-.38,.19,.81,side*.29,colors[1])
     }
+
+    // Preserve the original seeded layout and random consumption.
+    let left=x-.66,right=left,top=h-.23
     for(let i=0;i<4;i++){
       const u=x+i*.26-.66,w=.13+rand()*.38
-      const top=h-rand()*.23
-      strips.push(u,top,z, u+w,top,z, u,.25,z+.28, u,.25,z+.28, u+w,top,z, u+w,.25,z+.28)
-      g.disk(u,.28,z+.39,w*2,w*1.8,0x91d8da)
-      lights.dot([u,.33,z+.67],1.67,0x57dbee)
+      top=Math.max(top,h-rand()*.23)
+      right=Math.max(right,u+w)
+      g.disk(u,.28,z+.39,w*1.65,w*1.35,0x4b8b9d)
+      lights.dot([u,.33,z+.67],1.23,0x57dbee)
     }
-    for(let i=0;i<14;i++)g.disk(x+rand()*1.6-.75,.24+rand()*.34,z+.71,.084,.106,0xaceaed,true)
+    const width=right-left,center=(right+left)*.5
+    const columns=8,rows=5
+    function water(u:number,v:number):Point{
+      const base=(1-v)**4
+      return [center+u*width*.5*(.96+base*.16)+.035*Math.sin(v*9.+x),
+        .25+v*(top-.25),z+.28*(1-v)+.095*Math.cos(u*5.+v*2.)+base*.09]
+    }
+    for(let i=0;i<columns;i++)for(let j=0;j<rows;j++){
+      const u=-1+2*i/columns,U=-1+2*(i+1)/columns,v=j/rows,V=(j+1)/rows
+      patch(0,water(u,v),water(U,v),water(U,V),water(u,V),
+        [[u,v*(top-.25)],[U,v*(top-.25)],[U,V*(top-.25)],[u,V*(top-.25)]])
+    }
+    // Foamy rings spread across the upper pool; no additional render pass.
+    const r=width*.89
+    patch(1,[center-r,.303,z+.13],[center+r,.303,z+.13],
+      [center+r,.303,z+1.38],[center-r,.303,z+1.38],[[-1,-1],[1,-1],[1,1],[-1,1]])
+    if(g.quality>0)patch(2,[center-r,.29,z+.85],[center+r,.29,z+.85],
+      [center+r,1.43,z+.85],[center-r,1.43,z+.85],[[-1,0],[1,0],[1,1],[-1,1]])
+    for(let i=0;i<14;i++){
+      const u=x+rand()*1.6-.75,v=.24+rand()*.34
+      g.disk(u,v,z+.71,.044,.065,0x78b7c5,true)
+    }
   }
   const geo=new T.BufferGeometry()
+
   geo.setAttribute('position',new T.Float32BufferAttribute(strips,3))
-  scene.add(new T.Mesh(geo,new T.ShaderMaterial({
+  geo.setAttribute('flow',new T.Float32BufferAttribute(flow,3))
+  const falls=new T.Mesh(geo,new T.ShaderMaterial({
     uniforms:breeze,side:T.DoubleSide,
-    vertexShader:`varying vec2 p;
+    vertexShader:`attribute vec3 flow;
+      varying vec3 p;
       void main(){
-        p=position.xy;
+        p=flow;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:bayer+`
-      uniform float time;
-      varying vec2 p;
+      uniform float time,decorations;
+      varying vec3 p;
+      float hash(vec2 v){return fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453);}
       void main(){
-        float line=sin(floor(p.x*9.)*14.);
-        float speed=3.+line;
-        float flow=sin(p.y+time*speed+line*15.);
-        vec3 c=line<-.3?vec3(.19,.39,.68):vec3(.25,.62,.82);
-        if(flow>.67)c=vec3(.48,.8,.9);
-        if(p.y<.07+pattern()*.44)c=vec3(.68,.92,.91);
-        if(p.y>3.+flow*.23 && line<-.38 && pattern()<.21)discard;
+        float d=pattern(),t=time;
+        vec3 c;
+        if(p.z<.5){
+          // Wide interleaved ribbons with smaller downward-moving streaks.
+          float u=p.x+.023*sin(p.y*4.+t*.68);
+          float lane=floor((u+1.)*8.);
+          float seed=hash(vec2(lane,2.));
+          float ribbon=sin(u*26.+sin(p.y*2.1+t*.7)*.88);
+          float streak=sin((p.y+t*(2.7+seed*1.9))*7.+seed*18.);
+          float small=hash(vec2(floor(u*24.),floor((p.y+t*3.7)*7.)));
+          float shade=ribbon*.44+streak*.23+seed*.37+small*.13;
+          c=shade<-.08?vec3(.13,.29,.49):shade<.34?vec3(.19,.48,.66):vec3(.32,.66,.78);
+          if(shade>.67)c=vec3(.52,.83,.88);
+          if(streak>.82 && ribbon>.63)c=vec3(.72,.91,.91);
+          if(abs(u)>.86){
+            if(abs(u)+d*.09>.995 && p.y>.35)discard;
+            c=mix(c,vec3(.31,.64,.74),.52);
+          }
+          float impact=1.-smoothstep(.03,.58,p.y);
+          if(impact>.18 && d<impact*.88)c=vec3(.69,.86,.87);
+        }else if(p.z<1.5){
+          vec2 q=p.xy-vec2(0.,-.31);
+          float radius=length(q*vec2(.92,1.05));
+          float rings=sin(radius*26.-t*5.+sin(q.x*9.)*.6);
+          float grit=hash(floor(q*21.));
+          if(radius>.94 || (rings<.38 && radius>.30) || d>(1.-radius)*.83+.16)discard;
+          c=rings>.82 || (radius<.23 && grit>.58)?vec3(.76,.93,.92):vec3(.43,.73,.79);
+        }else{
+          if(decorations<.5)discard;
+          vec2 q=p.xy;
+          float envelope=(1.-q.y)*max(0.,1.-abs(q.x)*.88);
+          vec2 cell=floor(vec2(q.x*20.,q.y*12.));
+          float seed=hash(cell);
+          float cycle=fract(t*.65+seed*7.);
+          if(seed<.81 || abs(q.y-cycle)>.21 || d>envelope*.71)discard;
+          c=vec3(.56,.82,.88);
+        }
         gl_FragColor=vec4(c,1.);
       }`
-  })))
+  }))
+  falls.name='cave-waterfalls'
+  scene.add(falls)
   for(let x=-9;x<g.end+10;x+=2.1+rand()*2.1){
     const z=7.45+rand()*4
     const tint=colors[Math.floor(rand()*3)]

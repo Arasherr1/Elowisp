@@ -7,6 +7,10 @@ import { wisp } from '../src/render/models/wisp'
 import { gate,gateKit } from '../src/render/models/gate'
 import { leaf } from '../src/render/models/leaf'
 import { ground,View,at } from '../src/game/camera'
+import { Group,ShaderMaterial } from 'three'
+import { Grove } from '../src/render/biomes/mesh'
+import { landmarks } from '../src/render/biomes/landmarks'
+import { breeze } from '../src/render/foliage'
 
 it.each([leaf,mushroom,rock,wisp,gate])('uses a single silhouette across brightness modes for %s', build=>{
   const positions = (brightness:number) => {
@@ -70,4 +74,20 @@ it('shares portal buffers without lighting the locked threshold',()=>{
     expect(pool.geometry).toBe(kit.pool)
     expect(pool.visible).toBe(portal!==locked)
   }
+})
+
+
+it.each([0,1,2] as const)('batches cave water surfaces and respects detail %s',detail=>{
+  const group=new Group()
+  landmarks(new Grove(5,detail,20),group)
+  const water=group.getObjectByName('cave-waterfalls') as Mesh
+  const {position,flow}=water.geometry.attributes
+  expect(position.count).toBe(flow.count)
+  expect(Array.from(position.array).every(Number.isFinite)).toBe(true)
+  expect(Array.from(flow.array).every(Number.isFinite)).toBe(true)
+  const kinds=new Set(Array.from({length:flow.count},(_,i)=>flow.getZ(i)))
+  expect([...kinds]).toEqual(detail===0?[0,1]:[0,1,2])
+  const {uniforms}=water.material as ShaderMaterial
+  expect(uniforms.time).toBe(breeze.time)
+  expect(uniforms.decorations).toBe(breeze.decorations)
 })

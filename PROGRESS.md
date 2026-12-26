@@ -192,3 +192,10 @@ The eleven-stage tours retained matching geometry and texture counts between vis
 Added [31 matched pairs and nine layout and chapter captures](docs/enchanted-nature/README.md), the two full profiles, reproduction commands, scope and measurement limitations. Updated the design notes, route links and development instructions. Final npm test passed 238 tests in 33 files. Typecheck and build passed. The Three.js chunk still triggers the 500 kB Vite advisory. The measured initial encoded resource bodies totalled 240,483 bytes. The images are documentation only.
 
 Delivery is on feature/enchanted-nature-update. Merging is reserved for the owner. No gameplay, save, Worker or database change is required. No deployment was performed.
+
+
+### Waterfall and gate art refinement
+
+The cave's decorative falls use a curved continuous sheet with layered pixel bands, downward streaks, a shared foam surface and optional dithered spray. The existing seeded placement and biome layout remain unchanged. Gate stone uses inset carved rails, a weathered diamond frieze, strata, lichen and a deeper miniature landscape. The shared gate geometry, footprint, entry triggers, state marks and tint logic remain unchanged. No new textures, dependencies or render passes. The ice waterfall puzzle, gameplay, saves and deployment are out of scope.
+
+Added a structural regression for the batched cave surfaces and detail settings. Typecheck, Vitest, build and browser captures are pending: the editing runtime cannot resolve GitHub or install the dependencies. Do not merge or deploy before the required checks and mobile visual review.
