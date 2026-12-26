@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { breeze } from '../foliage'
 import { bayer } from '../art'
-import type { Grove } from './mesh'
+import { gladeLight, type Grove } from './mesh'
 
 // Quantized atmosphere and broken reflected light. All shader colors are sRGB.
 const water=`
@@ -17,6 +17,10 @@ const water=`
   if(shore < -7.4) c = band<.5 ? colors[0] : colors[1];
   if (p.y>5.+sun*3.) c=mix(c,colors[0],.33);
   if (p.y>9.+band*.45) c=mix(c,colors[0],.51);
+  if(p.y> -5.) c=mix(c,dapple(c,world,time),.67);
+  float fringe=abs(shore-5.9-band*.3);
+  if(fringe<.79 && glint<.61)c=mix(c,colors[0],.51);
+  if(shore< -4. && glint<.71)c=mix(c,colors[0],.18);
   float ribbon = sin(p.y*31.+time*1.8+sin(p.x*2.2+time)*1.5);
   if (ribbon>.68 && sun>.2 && band>.0) c=colors[3];
   if (band>.72 && glint>.82) c=mix(colors[3],colors[4],.32);
@@ -67,7 +71,7 @@ export function skyAndWater(g:Grove,scene:T.Group){
           world=position;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         }`,
-      fragmentShader:bayer+`
+      fragmentShader:bayer+gladeLight+`
         uniform float time;
         uniform vec3 colors[5],mountains[3];
         varying vec3 world;

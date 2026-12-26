@@ -1,3 +1,5 @@
+import { tuning } from '../game/tuning'
+import { entry as opening } from '../game/gates'
 import { puzzles } from './puzzles'
 import type { Detail } from './quality'
 import { traces } from './traces'
@@ -38,7 +40,7 @@ export function world(run:Run,detail:Detail=2){
   const {level}=run
   const effects=traces(run)
   scene.add(effects.root)
-  actor.scale.setScalar(1.18)
+  actor.scale.setScalar(tuning.meadowScale)
   const weather=level.weather?windFX(level.weather.thief):undefined
   if(weather)scene.add(weather.root)
   const puzzle=run.puzzle?puzzles(run):undefined
@@ -54,8 +56,8 @@ export function world(run:Run,detail:Detail=2){
   const ferry=leaf(2.9)
   ferry.scale.setScalar(.85)
   if(run.ferry)scene.add(ferry)
-  const entry=gate(.68), exit=gate()
-  entry.position.set(-1.56,0,-1.49)
+  const entry=gate(), exit=gate()
+  entry.position.copy(opening)
   exit.position.copy(run.exit)
   exit.position.z-=.28
   exit.visible=!level.puzzle?.heart

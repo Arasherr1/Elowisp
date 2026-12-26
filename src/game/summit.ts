@@ -24,7 +24,7 @@ export class Summit {
   update(dt:number){
     const run=this.run
     const {player:p,light}=run
-    if(this.ram.update(dt,p,light))run.hit()
+    if(this.ram.update(dt,p,light))run.sound('hurt')
     if(this.ram.secret)run.revealed=true
     this.ramp.update(dt,light)
     if(this.boss.phase!=='idle' && this.boss.phase!=='ride' && this.boss.phase!=='done'){

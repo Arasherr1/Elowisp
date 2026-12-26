@@ -2,6 +2,12 @@
 
 [Gallery](gallery.md) · [Diagnostic results](performance.md) · [Build history](../PROGRESS.md)
 
+## Portrait fixes
+
+A lit entrance now returns the player to the matching gate, preserving the checkpoint and any flower. Completion and return take separate paths through the simulation. Re-entering a gate takes a fresh approach. The ram signals its charge with arrows, dust, a lowered head and a warning that stays visible with hints off. The first bump grants a second of protection and leaves the light and wall puzzle intact.
+
+At 390 × 844, projecting the standing body from ground to 0.52 model units gives about 27.6 CSS pixels tall in the standard meadow view, up from 13.8. Framing widens during long throws and charge warnings. Both forest actors have depth-aware cutaways through the foreground. New near banks, ground cover, reflected light and a forest pool occupy the lower part of the frame. The title orbit stays unchanged.
+
 ## Changes
 
 The original River, Wind and Moth routes now have separate landscapes, palettes, wildlife and weather. Four further journeys reuse the same fixed-step movement and light simulation. The Glowing Forest uses light-powered jumps and temporary paths, the Crystal Cave connects mirrors, the Frozen Forest combines thawing with momentum, and the Tree of Life binds these mechanics to three roots and a final awakening. The ending can be skipped after progress is recorded.
@@ -19,14 +25,14 @@ The new assets are original code in this repository. No new runtime libraries, t
 
 ## Validation and limitations
 
-Node 24.22.3 ran clean installation, both strict TypeScript targets, 85 Vitest checks in 21 files, the Vite production build and a Wrangler deployment dry run. All seven routes have input-driven tests. Browser coverage includes pointer interruption, mirrored multi-touch, keyboard, the menu and recovery flow, settings, graphics changes, hints, orientation, map states, restart, return, the final throw, skip and persisted completion. The local D1 test covers authentication, validation, stale revisions, mixed catalogs, recovery and throttling. Production verification reads the built assets and checks anonymous API rejection. Browser tests use isolated save data.
+Node 24.22.3 ran clean installation, both strict TypeScript targets, 113 Vitest checks in 24 files, the Vite production build and a Wrangler deployment dry run. All seven routes have input-driven tests. Browser coverage includes pointer interruption, mirrored multi-touch, keyboard, the menu and recovery flow, settings, graphics changes, hints, orientation, map states, restart, return, the final throw, skip and persisted completion. The local D1 test covers authentication, validation, stale revisions, mixed catalogs, recovery and throttling. Production verification reads the built assets and checks anonymous API rejection. Browser tests use isolated save data.
 
-The client output contains nine files totaling 721,950 bytes. The app and Three.js chunks gzip to 71.79 and 128.81 kB respectively. Vite flags the 508.46 kB uncompressed Three.js chunk. The Worker dry run reported 20.27 KiB, 6.62 KiB gzipped.
+The client output contains nine files totaling 733,615 bytes. The app and Three.js chunks gzip to 76.42 and 128.82 kB respectively. Vite flags the 508.48 kB uncompressed Three.js chunk. The Worker dry run reported 20.29 KiB, 6.63 KiB gzipped.
 
-The [performance report](performance.md) records frame submission times on cloud Chromium using software WebGL. The 31 measured intervals cover a short run in the restored forest. No mobile GPU, iOS Safari or physical Android result is implied. Neither 60 FPS nor five to eight minutes per first playthrough has been verified. The portrait-only layout asks landscape users to rotate. The procedural opening differs from the source in some leaf edges, particle positions and the distance between companions.
+The [performance report](performance.md) records frame submission times on cloud Chromium using software WebGL. The measured intervals cover a short run in the restored forest. No mobile GPU, iOS Safari or physical Android result is implied. Neither 60 FPS nor five to eight minutes per first playthrough has been verified. The portrait-only layout asks landscape users to rotate. The procedural opening differs from the source in some leaf edges, particle positions and the distance between companions.
 
 ## Save deployment and rollback
 
 The D1 schema, database binding, credential formats and v1 save payload are unchanged. There is no SQL migration for this release. New clients identify the seven-level catalog on API requests. Old clients receive a projected three-level save and can still update that portion. Hidden placements are protected. Revision or placement conflicts return 409 for reconciliation. An unreadable local record is preserved. The former browser cache remains available while the new client uses a separate key.
 
-Deploy the compatible Worker first with the previous static build, then publish the full client with the same Worker. To roll back the UI, restore that compatibility deployment or rebuild static files from a0a223a and pair them with the updated Worker. Keep the new validator on the server once a seven-level save exists. The three-level validator cannot read newer progress. Do not reverse D1 migrations or discard player rows.
+The previous seven-route deployment `ad804955-4ce8-47c2-adeb-6cfd884aa7c0` can be restored as a unit. The compatible Worker with the three-route interface is `fb139838-bd48-41f2-b88d-e1788e24b3a6`. Keep the new validator on the server once a seven-level save exists. The three-level validator cannot read newer progress. Do not reverse D1 migrations or discard player rows.

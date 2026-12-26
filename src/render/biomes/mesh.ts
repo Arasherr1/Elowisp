@@ -7,6 +7,22 @@ export type Point=[number,number,number]
 export const tau=Math.PI*2
 export const polar=(x:number,y:number,z:number,a:number,r:number):Point=>[x+Math.cos(a)*r,y,z+Math.sin(a)*r]
 
+// A single world-space canopy pattern ties grass blades, rock faces, water
+// and flowers together. Quantize the light after the grain to keep pixels sharp.
+export const gladeLight=`
+  float fleck(vec2 p){return fract(sin(dot(floor(p),vec2(16.,37.)))*12567.);}
+  vec3 dapple(vec3 c, vec3 q, float t) {
+    vec2 p=q.xz + vec2(-.58,.21)*q.y;
+    float leaf=fleck(p*vec2(4.,6.))*.43+fleck(p*vec2(14.,21.))*.57;
+    float canopy=sin(p.x*1.24+p.y*.79+t*.14)*.64+sin(p.y*1.72-p.x*.62+t*.11)*.41;
+    float spot=canopy+(leaf-.5)*2.+(pattern()-.5)*.23;
+    if(spot<-.69)c*=vec3(.66,.8,.93);
+    else if(spot<-.21)c*=vec3(.83,.92,.97);
+    if(spot>.95)c*=vec3(1.13,1.09,1.025);
+    if(q.z>3.7)c*=mix(vec3(1.),vec3(.66,.76,.85),smoothstep(3.7,7.4,q.z));
+    return c;
+  }`
+
 // Partition high-detail geometry by world section and depth. One material across
 // the clusters means off-screen trees cost no vertices in a long level.
 export class Grove {
@@ -38,9 +54,9 @@ export class Grove {
     }))
   }
 
-  finish(scene:T.Group){
+  finish(scene:T.Group,meadow=false){
     const material=new T.ShaderMaterial({
-      side:T.DoubleSide, uniforms:breeze,
+      side:T.DoubleSide, uniforms:{...breeze,haze:{value:new T.Color(this.p.sky[2]).convertLinearToSRGB()}},
       vertexShader:`
         attribute vec3 pigment;
         uniform float time,gust;
@@ -55,8 +71,9 @@ export class Grove {
           rgb=pigment;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(world,1.);
         }`,
-      fragmentShader:bayer+`
+      fragmentShader:bayer+(meadow?gladeLight:'')+`
         uniform float time;
+        uniform vec3 haze;
         varying vec3 rgb,world;
         void main(){
           vec2 p=world.xy+world.zx;
@@ -73,6 +90,14 @@ export class Grove {
             float shade=sin(world.x*.43+time*.18)+sin(world.z*.7-world.x*.61+time*.11);
             if(shade+value*.24< -1.15)c*=vec3(.83,.91,.97);
           }
+          ${meadow?`
+          if(world.z> -5.) c=dapple(c,world,time);
+          else {
+            float stripe=sin(world.x*1.4-world.y*.62+time*.057-world.z*.28);
+            float ray=.032+.088*smoothstep(.66,1.,stripe+.09*pattern());
+            float mist=.14*smoothstep(10.,26.,-world.z);
+            c=mix(c,haze,ray+mist);
+          }`:''}
           gl_FragColor=vec4(c,1.);
         }`
     })

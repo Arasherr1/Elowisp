@@ -15,5 +15,5 @@ export const tuning = {
   recallHold:.7, socketRadius:.78, prismReach:1.26, mirrorTap:36,
   bridgeWidth:2.08, grow:.58, vineTime:7.5, afterglow:3.35, warning:1.1,
   defrost:1.12, refreeze:2.65, slide:.29, capHeight:4.6, heartTime:1.7,
-  follow: 6, homeSpawn: {x: .883, z: 1.24}
+  meadowScale:1.46, follow: 6, homeSpawn: {x: .883, z: 1.24}
 }

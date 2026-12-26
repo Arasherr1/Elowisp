@@ -40,6 +40,8 @@ export class Light {
     this.pos = this.start = this.end = {...spawn}
   }
 
+  get landing(){return this.mode==='flight'?this.end:this.path.at(-1)}
+
   private cancel() {
     this.assisted = false
     this.charge = 0

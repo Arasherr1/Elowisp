@@ -35,7 +35,7 @@ export class View extends PerspectiveCamera {
   }
 
   private offset=new Vector3()
-  resetFollow(){this.offset.set(0,0,0)}
+  resetFollow(x=0,z=0){this.offset.set(x,0,z)}
 
   follow(player: Vector3,dt:number) {
     this.offset.lerp(player,1-Math.exp(-dt*tuning.follow))
@@ -43,13 +43,23 @@ export class View extends PerspectiveCamera {
   }
 
   private target=new Vector3()
-  private ahead=2.7
-  track(x:number,y:number,z:number,dt:number,snap:boolean,direction=0,aiming=false){
-    if(snap)this.ahead=2.7
-    else if(!aiming && Math.abs(direction)>.15)this.ahead+=((direction<0?-.75:2.7)-this.ahead)*(1-Math.exp(-dt*3))
-    const pitch=MathUtils.degToRad(25)
-    const depth=d*1.54
-    const target=this.target.set(x+this.ahead,y+depth*Math.sin(pitch)+1.75,z+depth*Math.cos(pitch)-.82)
+  private ahead=2
+  track(x:number,y:number,z:number,dt:number,snap:boolean,direction=0,aiming=false,from=x,to=x){
+    // Keep the return arch on screen at the start. Ease the view ahead as the
+    // player leaves it and widen only for throws beyond the normal framing.
+    const bias=1.12+1.02*MathUtils.smoothstep(x,0,3.4)
+    if(snap)this.ahead=bias
+    else if(!aiming){
+      const lead=direction<-.15?-.58:bias
+      this.ahead+=(lead-this.ahead)*(1-Math.exp(-dt*4))
+    }
+    const pitch=MathUtils.degToRad(22)
+    const span=Math.abs(to-from)
+    const depth=d*.96+Math.max(0,span-6)*1.98
+    const shift=Math.min(2.6,.058*depth/this.aspect)
+    const lead=span?MathUtils.clamp((from+to)/2-x,-3.7,3.7):this.ahead
+    const target=this.target.set(x+lead,y+depth*Math.sin(pitch)+shift*Math.cos(pitch),
+      z+depth*Math.cos(pitch)-shift*Math.sin(pitch))
     this.position.lerp(target,snap?1:1-Math.exp(-dt*tuning.follow))
     this.rotation.set(-pitch,0,0)
   }

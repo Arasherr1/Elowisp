@@ -1,3 +1,5 @@
+import { sight } from './sight'
+import { understory } from './understory'
 import * as T from 'three'
 import { gate } from './models/gate'
 import { wisp } from './models/wisp'
@@ -59,17 +61,20 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
     scene.add(portal)
   })
   if(explore || data.unlockedLevel>3)scene.add(glades(data.unlockedLevel,detail))
-  const trees=woods(data,detail)
+  const trees=woods(data,detail,explore)
   const actors=wisp()
   const lights=fireflies()
   const life=awakening(data.unlockedLevel)
   scene.add(...floor(detail),...trees.chunks,actors,lights,life.root)
+  if(explore)scene.add(understory(data.unlockedLevel,detail))
+  const reveal=explore?sight(scene,actors,trees.chunks[0]):undefined
   let flowers:T.Group|undefined
   function tend(){
     if(flowers){scene.remove(flowers);dispose(flowers)}
     trees.relight()
     if(data.flowers.length){
       flowers=garden(data)
+      reveal?.(flowers)
       scene.add(flowers)
     }
   }

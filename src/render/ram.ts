@@ -88,6 +88,30 @@ function wall(x:number,z:number,width:number,height:number) {
   return {root,update}
 }
 
+// One batched strip from the hooves to the locked target. Keep the
+// directional pattern readable with all motion and particles disabled.
+function chargePath(){
+  const marks:T.Mesh[]=[]
+  for(const [y,width,color] of [[0,.53,0x441936],[.006,.28,0xfe6142]]){
+    const rail=new T.PlaneGeometry(1,width).rotateX(-Math.PI/2)
+    marks.push(piece(rail,color,.5,y,0))
+  }
+  for(let i=1;i<=5;i++){
+    for(const [y,w,h,color] of [[.012,.095,.55,0x3a1832],[.02,.069,.41,0xffffd8]]){
+      const arrow=new T.Shape()
+      arrow.moveTo(0,0)
+      arrow.lineTo(-w,h)
+      arrow.lineTo(-w*.48,h)
+      arrow.lineTo(w*.52,0)
+      arrow.lineTo(-w*.48,-h)
+      arrow.lineTo(-w,-h)
+      const mark=new T.ShapeGeometry(arrow).rotateX(-Math.PI/2)
+      marks.push(piece(mark,color,i/6,y,0))
+    }
+  }
+  return batch(marks)
+}
+
 export function ramScene(){
   const root=new T.Group(),ramModel=new T.Group()
   const main=wall(7.5,0,4,2.1), side=wall(5.3,-1.5,1.2,1.65)
@@ -123,8 +147,12 @@ export function ramScene(){
   }
   const body=batch(back),head=batch(crown),legs=feet.map(batch)
   ramModel.add(body,head,...legs)
-  root.add(ramModel,main.root,side.root)
-  function update(ram:Ram,time:number){
+  const path=chargePath()
+  const dust=new T.InstancedMesh(new T.IcosahedronGeometry(),new T.MeshBasicMaterial({color:0xffdea0}),12)
+  const puff=new T.Matrix4()
+  ramModel.add(dust)
+  root.add(ramModel,main.root,side.root,path)
+  function update(ram:Ram,time:number,reduced=false){
     main.update(ram.broken,time)
     side.update(ram.secret,time)
     ramModel.position.set(ram.x,0,ram.z)
@@ -133,13 +161,30 @@ export function ramScene(){
       const dx=ram.target.x-ram.x,dz=ram.target.z-ram.z
       if(Math.hypot(dx,dz)>.15)ramModel.rotation.y=-Math.atan2(dz,dx)
     }else ramModel.rotation.y=0
+    path.visible=winding
+    dust.visible=winding && !reduced
+    if(winding){
+      path.position.set(ram.x,.115,ram.z)
+      path.rotation.y=ramModel.rotation.y
+      path.scale.x=Math.hypot(ram.target.x-ram.x,ram.target.z-ram.z)
+    }
+    if(dust.visible){
+      ramModel.position.x+=.064*Math.sin(time*51)
+      for(let i=0;i<dust.count;i++){
+        const age=(time*1.7+i*.37)%1
+        const r=.135*Math.sin(Math.PI*age)
+        puff.makeScale(r,r*.75,r).setPosition(-.38-age*(.61+i*.05),.065+age*.53,(i%2?1:-1)*(.24+age*.38))
+        dust.setMatrixAt(i,puff)
+      }
+      dust.instanceMatrix.needsUpdate=true
+    }
     const stride=running?Math.sin(time*(ram.phase==='charge'?28:16)):0
     const lift=running?Math.abs(stride)*.088:.023*Math.sin(time*3.5)
     body.position.y=winding?-.15:lift
     body.rotation.z=winding?-.14:stride*.04
-    head.position.set(.402+(winding?.04*Math.sin(time*42):0),winding?.514:.868+lift,0)
+    head.position.set(.402+(dust.visible?.04*Math.sin(time*42):0),winding?.514:.868+lift,0)
     head.rotation.z=winding?-.59:running?-.35:-.08
-    head.material.color.setScalar(winding?1.35+.19*Math.cos(time*7):1)
+    head.material.color.setScalar(winding?1.35+(reduced?0:.19*Math.cos(time*7)):1)
     for(const [i,pair] of legs.entries()){
       const step=i?stride:-stride
       pair.position.set(step*.17,Math.max(0,step)*.148,0)

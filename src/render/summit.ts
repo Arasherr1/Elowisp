@@ -39,7 +39,7 @@ export function summitView(level:Summit) {
   root.add(indicator,rise)
   function update(time:number,reduced=false){
     const {ramp,boss:b}=level
-    ram.update(level.ram,time)
+    ram.update(level.ram,time,reduced)
     const height=ramp.lift*t.arena
     blade.position.set(ramp.x+t.rampLength/2,height/2,0)
     blade.rotation.z=Math.atan2(height,t.rampLength)

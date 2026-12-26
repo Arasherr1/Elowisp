@@ -6,7 +6,7 @@ import { batch, oval, random, bayer } from './art'
 import { leaf } from './models/leaf'
 import { rock, mushroom } from './models/props'
 
-export function woods(data:SaveData,detail=2) {
+export function woods(data:SaveData,detail=2,explore=false) {
   const rng = random(9)
   const backdrop: T.Mesh[] = []
   const foreground: T.Mesh[] = []
@@ -174,7 +174,7 @@ export function woods(data:SaveData,detail=2) {
   sky.renderOrder=-1
   const front=batch(foreground)
   const center = { value:new T.Vector2(-1,-1) }
-  front.material.onBeforeCompile = shader => {
+  if(!explore)front.material.onBeforeCompile = shader => {
     shader.uniforms.center = center
     shader.fragmentShader = 'uniform vec2 center;\n'+bayer+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
       if(distance(gl_FragCoord.xy,center)<42. && pattern()>.25) discard;

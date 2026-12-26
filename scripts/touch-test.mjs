@@ -67,7 +67,7 @@ try {
   await restart()
   await page.touchscreen.tap(230,280)
   assert.equal((await tick()).light,'held','tapping empty sky should do nothing')
-  await page.touchscreen.tap(280,401)
+  await page.touchscreen.tap(334,429)
   assert.equal((await tick()).light,'flight','tap the gold stone to throw')
   await land()
   await capture('landing')
@@ -75,7 +75,7 @@ try {
   // the same stone must not count as a tap, but a stationary tap should.
   await page.goto(new URL('?level=1&stone=4',origin).href)
   assert.equal((await tick()).light,'held')
-  const side={x:90,y:356,id:1}
+  const side={x:56,y:365,id:1}
   await touch('touchStart',side)
   await touch('touchMove',{...side,x:125})
   await touch('touchMove',side)
