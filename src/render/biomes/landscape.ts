@@ -80,7 +80,10 @@ function windmills(g:Grove,scene:T.Group) {
     geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
     const rotor=new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
     rotor.position.set(x,h,z+.21)
-    rotor.onBeforeRender=()=>{rotor.rotation.z=-breeze.time.value*.64+x}
+    rotor.onBeforeRender=()=>{
+      rotor.rotation.z=-breeze.time.value*.64+x
+      rotor.updateMatrixWorld()
+    }
     scene.add(rotor)
   }
 }
@@ -102,7 +105,7 @@ function shoals(g:Grove){
       }
     }
   }
-  for(let x=-12;x<g.end+12;x+=1.06){
+  for(let x=-12;x<g.end+12;x+=[1.65,1.33,1.06][g.quality]){
     const z=6.7+rand()*5.6
     if(id===1){
       for(let j=0;j<2+g.quality;j++)plant(g,x+rand()*1.31,-.55+j*.014,z+rand()*1.7,.24+rand()*.43,rand()<.16?'lotus':'lily')
@@ -134,7 +137,7 @@ export function landscape(g:Grove,scene:T.Group){
     windmills(g,scene)
     barley(g,scene)
   }
-  if(id!==5)fauna(g,scene)
+  if(id!==5 && g.quality)fauna(g,scene)
   if(id>=3)weather(g,scene)
   const pool=forms[id-1]
   if(pool.length){

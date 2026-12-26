@@ -22,7 +22,7 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
       [y-.23,.045,p.stone[1]],[y-.11,.02,stone?0x9396a5:p.grass[0]],
       [y,-.04,stone?0xbebfbc:p.grass[1]]]
     let previous: Point[]=[]
-    for (const [row,[height,pad,color]] of layers.entries()){
+    for (const [row,[height,pad]] of layers.entries()){
       const ring = rim.map(({u,v,j}):Point=>{
         const offset=pad+(j-.5)*.095
         const top=height+(row===3||row===4?(j-.5)*.14:0)
@@ -93,9 +93,12 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
   }
   const ground=lands.filter(l=>!l.stone)
   if(!ground.length || g.id===6 || g.id===5)return
-  const count=Math.min(7600,ground.reduce((sum,l)=>sum+Math.round(l.w*l.d*(18+g.quality*15)),0))
+  const count=Math.min([3000,5200,7600][g.quality],ground.reduce((sum,l)=>sum+Math.round(l.w*l.d*(18+g.quality*15)),0))
+  // Distribute grass by area so narrow side ledges never become solid walls.
+  const area=ground.reduce((sum,l)=>sum+l.w*l.d,0)
   const patch=grass(count,r=>{
-    const l=ground[Math.floor(r()*ground.length)]
+    let pick=r()*area
+    const l=ground.find(bank=>(pick-=bank.w*bank.d)<0)??ground[0]
     return new T.Vector3(l.x+(r()-.5)*(l.w-.18),l.y,l.z+(r()-.5)*(l.d-.18))
   },true)
   patch.material.uniforms.tones={value:p.grass.map(c=>new T.Color(c).convertLinearToSRGB())}

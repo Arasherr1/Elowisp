@@ -28,7 +28,7 @@ export function wood(g:Grove,a:Point,b:Point,r:number,t:number,bark=g.p.bark){
 
 export function crown(g:Grove,x:number,y:number,z:number,r:number,h:number,palette:number[],detail:boolean){
   const {rand}=g
-  const sides=detail?10:7
+  const sides=detail?6+g.quality*2:5+g.quality
   const ring=(size:number,lift:number)=>Array.from({length:sides},(_,i):Point=>{
     const a=i*tau/sides,w=r*size*(.82+rand()*.29)
     return [x+Math.cos(a)*w,y+(lift+.32*rand())*h,z+Math.sin(a)*w*.79]
@@ -39,7 +39,7 @@ export function crown(g:Grove,x:number,y:number,z:number,r:number,h:number,palet
     g.face(palette[0],[x,y-.56*h,z],lip[i],lip[next])
     g.face(palette[i>sides*.28?1:2],lip[i],lip[next],hood[next],hood[i])
     g.face(palette[i>sides*.32&&i<sides*.67&&g.id!==6?2:3],hood[i],hood[next],[x+.13*r,y+.69*h,z])
-    if(detail){
+    if(detail && g.quality){
       const [u,v,d]=hood[i],size=.17*r
       g.face(palette[4],[u-size,v,d],[u+size,v+size,d],[u+size,v-size,d+.08])
       const [a,b,c]=lip[i]
@@ -79,7 +79,7 @@ export function tree(g:Grove,x:number,y:number,z:number,height:number,kind:Tree)
         g.face(shade,tip,right,hood)
         g.face(i<3?color[3]:shade,left,hood,peak)
         g.face(i<3?color[3]:color[1],hood,right,peak)
-        for(let j=0;j<3;j++){
+        for(let j=0;j<=g.quality;j++){
           const k=a+j*.19
           g.face(i<3?color[2]:color[1],hood,polar(u,v,w,k-.2,width),
             polar(u,v-height*.05*rand(),w,k,width*(1.1+rand()*.28)))

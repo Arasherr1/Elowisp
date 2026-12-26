@@ -1,3 +1,5 @@
+import { Atlas } from './ui/map'
+import { spots } from './game/home'
 import { Guide } from './ui/guide'
 import { Quality } from './render/quality'
 import { settings } from './game/settings'
@@ -40,7 +42,7 @@ let stage:ReturnType<typeof home>|undefined
 let waveAge=Infinity
 function rebuild(){
   if(stage)dispose(stage.scene)
-  stage=home(data,quality.detail)
+  stage=home(data,quality.detail,menu.playing)
   stage.lights.material.uniforms.zoom.value=canvas.width/360
 }
 const player=homePlayer()
@@ -60,6 +62,7 @@ let snap=false
 saves.onChange=()=>{if(!run)rebuild()}
 function begin(){
   if(!debug)void saves.sync()
+  rebuild()
   audio.play('open')
   if(data.unlockedLevel===1)root.classList.add('learning')
 }
@@ -68,12 +71,25 @@ function restart(){
   else player.reset(tuning.homeSpawn)
 }
 const menu=new Menu(root,input,audio,saves,begin,restart,frame!==null?'frame':debug?'play':'title')
+const atlas=new Atlas(root,data,visit,open=>{
+  input.enabled=!open && menu.playing
+  audio.pause(open||menu.paused||document.hidden)
+})
+menu.returnHome=()=>{if(run)leave()}
+function visit(index:number){
+  if(!menu.playing || run || index>=data.unlockedLevel)return
+  const level=levels[index]
+  enter(level,data.checkpoint?.level===level.id?data.checkpoint.stone:0)
+}
 window.addEventListener('online',()=>{if(!debug && menu.playing)void saves.sync()})
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
 window.addEventListener('keydown',()=>audio.unlock(),{once:true})
-document.addEventListener('visibilitychange',()=>audio.pause(menu.paused || document.hidden))
+document.addEventListener('visibilitychange',()=>audio.pause(atlas.open || menu.paused || document.hidden))
 
 function enter(level:Level,stone=0) {
+  menu.inLevel=true
+  atlas.update(false,0,0)
+  root.classList.remove('learning')
   if(stage)dispose(stage.scene)
   if(meadow)dispose(meadow.scene)
   guide.hide()
@@ -137,6 +153,8 @@ function celebrate(current:Run,field:ReturnType<typeof world>){
 }
 
 function leave(){
+  menu.inLevel=false
+  camera.resetFollow()
   guide.hide()
   quality.reset()
   breeze.gust.value=0
@@ -152,9 +170,10 @@ function leave(){
 
 if(!import.meta.env.DEV || !params.has('level'))rebuild()
 if(import.meta.env.DEV && params.has('forest')){
-  data.unlockedLevel=4
+  data.unlockedLevel=levels.length+1
   data.flowers=levels.map(l=>l.id)
-  data.awakened=['mushroom-a','mushroom-b','leaf-a','leaf-b']
+  data.awakened=spots.map(s=>s.id)
+  if(params.has('wing'))player.reset({x:Number(params.get('wing')),z:1.65})
   data.planted=data.flowers.slice(0,data.awakened.length).map((flower,i)=>({flower,spot:data.awakened[i]}))
   rebuild()
 }
@@ -172,12 +191,14 @@ function resize() {
   camera.resize(size.width,size.height)
   if(stage)stage.lights.material.uniforms.zoom.value=size.width/360
   input.reset()
-  audio.pause(menu.paused || innerWidth>innerHeight || document.hidden)
+  audio.pause(atlas.open || menu.paused || innerWidth>innerHeight || document.hidden)
 }
 resize()
 window.addEventListener('resize', resize)
 const focus=new Vector3()
 loop(dt=>{
+  atlas.update(menu.playing && !run,player.x,player.z)
+  if(atlas.open)return
   const action=interaction(player,data)
   menu.update(run ? Number(run.flower) : data.flowers.length-data.planted.length,!run&&action.plantable)
   if(menu.paused)return
@@ -218,13 +239,15 @@ loop(dt=>{
     meadow.update(walking,settings.reducedMotion || settings.reducedEffects)
     if(import.meta.env.DEV && params.has('finish')){
       run.player.reset(run.exit,run.exit.y)
+      if(run.puzzle?.map.heart){run.light.mode='ground';run.light.pos={...run.exit}}
+      else run.light.take(run.player)
       run.complete=true
       camera.track(run.exit.x,run.exit.y,run.exit.z,dt,true)
       if(run.puzzle)run.puzzle.heart=1
     }
     if(run.complete){
       celebrate(run,meadow)
-      if(import.meta.env.DEV)seconds=Number(params.get('finish'))||0
+      if(import.meta.env.DEV){seconds=Number(params.get('finish'))||0;params.delete('finish')}
     }
     return
   }
@@ -237,7 +260,7 @@ loop(dt=>{
     audio.play(action.hand?'pickup':'place')
     save()
     waveAge=0
-    rebuild()
+    stage.tend()
   }
   if(menu.playing && !move.release && spring(player,data))audio.play('jump')
   waveAge+=dt
@@ -247,13 +270,12 @@ loop(dt=>{
   animate(stage.actors,player,t,walking)
   stage.lights.material.uniforms.time.value=t
   if(menu.playing && action.gate>=0){
-    const level=levels[action.gate]
-    enter(level,data.checkpoint?.level===level.id?data.checkpoint.stone:0)
+    visit(action.gate)
     camera.track(0,0,0,dt,true)
     meadow?.update(false)
   }
 },()=>{
-  if(menu.paused)return
+  if(menu.paused || atlas.open)return
   camera.updateMatrixWorld()
   if(meadow)renderer.render(meadow.scene,camera)
   else if(stage){

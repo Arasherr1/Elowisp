@@ -67,3 +67,7 @@ Added persistent control size, opacity, joystick sensitivity and mirroring, audi
 ## E · Seven routes
 
 Added a shared, ordered catalog and elevated checkpoints. Glowing Forest uses spring caps and light-grown walkways, Crystal Cave uses turning mirrors and a side vault, Frozen Forest thaws barriers and times crossings, and Tree of Life binds three roots to a heart and a skippable awakening. Progress is recorded before the ending plays. Reviewed seven playable checkpoints and the Tree sequence from the new capture script. Each of the four new routes has input-driven completion, secret and recovery coverage. Typecheck, 73 tests and build passed. A menu script run during a Vite reload was interrupted and is due a clean repeat during integration. Next, extend the home forest and compatibility layer.
+
+## F · Home forest
+
+Added two curved side paths leading to separate mushroom, quartz, winter and amber glades. Seven distinct lintels share one brightness-controlled gate mesh. A compact compass opens a seven-gate atlas with locks, completion and secret markers. The earlier ledges and optional leaf bridges still work. Three lantern plantings join the original four sites. Plant changes now rebuild the flower patch and recolor living mushrooms in place. Typecheck, 74 tests and build passed. Checked both wings, the full forest (38 draws / 103,306 triangles), and the original reference angle (10 / 76,027). Leaf edges and actor spacing differ slightly from the reference. Next, test mixed-version saves.

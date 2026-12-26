@@ -94,6 +94,8 @@ export function woods(data:SaveData,detail=2) {
     shrub.scale.setScalar(sizeAt(p,width/2))
     backdrop.push(shrub)
   }
+  const living:T.Mesh[]=[]
+  const caps:Array<()=>void>=[]
   for (const [x,y,width,light] of [[119,420,43,1.03],[128,430,28,.63],[280,445,28,.82],[302,432,31,.64],[3,423,42,.73],[361,445,40,.79],[55,495,36,.59],[88,502,28,.78]]) {
     const id=x===119?'mushroom-a':x===280?'mushroom-b':''
     const brightness=active(data,id)?1.78:data.awakened.includes(id)?1.35:light
@@ -101,7 +103,15 @@ export function woods(data:SaveData,detail=2) {
     mesh.position.copy(ground(x,y))
     mesh.scale.setScalar(sizeAt(mesh.position,width))
     if(light<.9)mesh.rotation.y=.49
-    props.push(mesh)
+    if(id && data.flowers.length){
+      // Keep only plantable caps separate from the static clearing.
+      const material=mesh.material as T.MeshBasicMaterial
+      caps.push(()=>{
+        const target=active(data,id)?1.78:data.awakened.includes(id)?1.35:light
+        material.color.setScalar((target/brightness)**2)
+      })
+      living.push(mesh)
+    }else props.push(mesh)
   }
   for (const [x,y,width,light] of [[294,486,55,.94],[248,442,29,1.16],[268,456,36,.87],[141,437,22,1.2],[165,420,28,1.2],[176,466,30,1.17],[391,497,114,.98]]) {
     const mesh=rock(light,x)
@@ -184,5 +194,5 @@ export function woods(data:SaveData,detail=2) {
         diffuseColor.rgb*=shade<.23?.70:shade>.79?1.27:1.;
       `)
   }
-  return { chunks:[sky,batch(backdrop),clearing,front],center }
+  return { chunks:[sky,batch(backdrop),clearing,front,...living],center,relight:()=>caps.forEach(fn=>fn()) }
 }

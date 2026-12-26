@@ -1,0 +1,79 @@
+.wayfinder {
+  position:absolute; top:10px; height:56px; left:50%; transform:translateX(-50%);
+  max-width:calc(100% - 164px); color:var(--ivory); pointer-events:auto;
+}
+.wayfinder span {
+  box-sizing:border-box; height:38px; padding:0 12px; display:flex; align-items:center;
+  gap:8px; border:1px solid #9bab8866; border-radius:24px;
+  background:#0a1927c7; box-shadow:0 2px #070f1970;
+}
+.wayfinder:hover span,.wayfinder:focus-visible span {background:#173337; border-color:var(--gold)}
+.wayfinder b {white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:16px Georgia,serif}
+.wayfinder svg,.atlas svg {display:block; width:18px; color:var(--gold); flex:none}
+.wayfinder i {margin-left:2px}
+.wayfinder small {margin-left:-4px; font:15px Georgia,serif; font-variant-numeric:tabular-nums; color:var(--gold)}
+.wayfinder i svg {width:14px}
+@media(max-width:355px){
+  .wayfinder span {padding:0 9px;gap:5px}
+  .wayfinder b {font-size:14px}
+  .wayfinder small {margin-left:-1px}
+  .wayfinder span>svg {width:15px}
+}
+.atlas::backdrop {background:#040b14cb}
+.atlas {
+  position:fixed; padding:0 15px; color:var(--ivory);
+  inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  margin:auto; box-sizing:border-box; width:min(94vw,382px); max-width:none;
+  height:min(610px,95dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height:none; overflow:hidden;
+  background:#10252e; border:2px solid #82a28f; border-radius:10px;
+  box-shadow:inset 0 0 0 4px #091923,inset 0 0 0 5px #3e6964,0 4px 0 2px #0a131f;
+}
+.atlas[open] {display:flex;flex-direction:column}
+.atlas header {position:relative; padding:0 32px; min-height:72px; display:grid; place-items:center}
+.atlas header::before {
+  content:""; position:absolute; left:14px; width:9px;height:9px;
+  transform:rotate(45deg); background:var(--gold); box-shadow:0 0 0 3px #10252e,0 0 0 4px #518777;
+}
+.atlas h2 {font:normal clamp(23px,7.4vw,29px)/1 Georgia,serif; margin:0; color:#ffe4ac}
+.atlas header button {position:absolute; right:-7px; width:56px; display:grid; place-items:center}
+.atlas button:focus-visible {outline-offset:-3px}
+.atlas-route {
+  display:grid; grid-template-rows:repeat(7,minmax(56px,1fr)); gap:3px;
+  overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; flex:1;
+  scrollbar-width:thin; scrollbar-color:#3e6964 transparent;
+}
+.atlas-route button {
+  position:relative; display:flex; gap:12px; align-items:center; text-align:left;
+  touch-action:pan-y; border-radius:5px; padding:0 11px; color:var(--ivory); background:#142e36;
+}
+.atlas-route button:disabled {background:#0d202a; color:#abbdc3; cursor:default}
+.atlas-route .current {
+  background:#21433f;
+  box-shadow:inset 0 0 0 1px #ceac75,inset 0 0 0 4px #183536;
+}
+.atlas-route button:enabled:is(:hover,:active) {background:#2d514b}
+.atlas-route .crest {
+  position:relative; display:grid; place-items:center; width:40px; height:40px;
+  border-radius:50%; box-shadow:inset 0 0 0 1px #55797a; background:#0a1a27;
+}
+.atlas-route .crest::after {
+  content:"";position:absolute; width:2px; top:100%; height:35px; background:#476868;
+}
+.atlas-route button:last-child .crest::after {display:none}
+.atlas-route .crest svg {width:28px; color:var(--gem); filter:drop-shadow(0 2px #0a0f1e)}
+.atlas-route button:disabled .crest {opacity:.64}
+.atlas-route .place {font-size:clamp(16px,5vw,19px); line-height:1.15}
+.atlas-route small {display:block; font:12px/1.3 system-ui,sans-serif; color:#9dc7c0; margin-top:3px}
+.atlas-route .current small {color:#ffe4a7}
+.atlas-route .token {margin-left:auto}
+.atlas-route button:disabled .token svg {color:#86a5a9}
+.atlas-route .token svg,.atlas footer svg {color:#ef9caa}
+.atlas-route i {transform:rotate(90deg)}
+.atlas-route i svg {width:15px}
+.atlas footer {
+  flex:none; display:flex; align-items:center; justify-content:center;
+  gap:8px; height:52px; font-size:15px; color:#d0e5d8;
+}
+@media(max-height:570px){.atlas header {min-height:56px}.atlas footer{height:40px}}
+@media(orientation:landscape){.atlas[open]{display:none}.atlas::backdrop{background:none}}

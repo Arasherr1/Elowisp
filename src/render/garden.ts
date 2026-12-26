@@ -1,3 +1,4 @@
+import {catalog} from '../levels/catalog'
 import * as T from 'three'
 import { active, spots } from '../game/home'
 import type { SaveData } from '../game/save'
@@ -116,19 +117,26 @@ export function garden(data:SaveData) {
     const planted=active(data,id)
     const mushroom=id.startsWith('mushroom')
     sigil(x,z,mushroom?.632:.535,awake)
-    if(!mushroom){
-      sprout(x,z)
+    if(!mushroom)sprout(x,z)
+    if(id.startsWith('leaf-')){
       island(Math.sign(x)*8,0,z,1.22,[0x56a0a4,0x92ffd6])
     }
     if(awake){
       glow(x,.22,z,2.65,0x87ffaf)
+      if(id.startsWith('lantern-')){
+        for(let i=0;i<9;i++){
+          const a=tau*i/9
+          const d=.25+i*.055
+          glow(x+Math.cos(a)*d,.59+.16*i,z+Math.sin(a)*d,planted?1.1:.48,planted?0xffdf73:0x68bbec)
+        }
+      }
       if(mushroom)island(x,tuning.ledge,-1.6,1.12,[0xac5e98,0xf699b4])
     }
     if(planted){
       const flower=data.planted.find(item=>item.spot===id)?.flower
-      const petals=flower==='meadow-1'?[0x4ecfc8,0xcfffff]:flower==='meadow-2'?[0xffac36,0xfff479]:[0xeb6698,0xffbdce]
+      const petals=[catalog.find(entry=>entry.level.id===flower)!.color,0xfffce4]
       bloom(x,mushroom?(id==='mushroom-a'?1.2:.84):.4,z,petals)
-      if(!mushroom)bridge(Math.sign(x),z)
+      if(id.startsWith('leaf-'))bridge(Math.sign(x),z)
     }
   }
   const geometry=new T.BufferGeometry()

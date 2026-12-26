@@ -1,34 +1,78 @@
-import { Scene } from 'three'
+import * as T from 'three'
 import { gate } from './models/gate'
 import { wisp } from './models/wisp'
 import { woods } from './woods'
 import { fireflies } from './particles'
 import { floor } from './foliage'
-import { gates } from '../game/home'
+import { catalog } from '../levels/catalog'
 import type { SaveData } from '../game/save'
 import { awakening } from './awakening'
 import { garden } from './garden'
-import { oval } from './art'
+import { glades } from './glades'
+import { dispose } from './art'
+import type { Detail } from './quality'
 
-export function home(data:SaveData,detail=2) {
-  const scene=new Scene()
-  gates.slice(0,data.unlockedLevel).forEach((p,i)=>{
-    const portal=gate()
+// Seven small carved lintels. Additional marks show a sealed gate, a restored
+// path and a flower even if the garden has since been rearranged.
+const marks=[
+  ['0011000','0100101','1000010','0011000','1100111'],
+  ['0111000','0000100','1111000','0000111','0011000'],
+  ['1000001','1101011','1111111','0111110','1101011'],
+  ['0011100','0111110','1111111','0001000','0011100'],
+  ['0001000','0011100','0111110','0011100','0001000'],
+  ['0101010','0011100','1111111','0011100','0101010'],
+  ['0101010','1111111','0011100','0001000','0111110']
+]
+function inscription(i:number,unlocked:number,flower:boolean){
+  const g=new T.BufferGeometry()
+  const xyz:number[]=[],rgb:number[]=[]
+  function carve(rows:string[],x:number,y:number,z:number,s:number,tint:number){
+    for(const [j,row] of rows.entries())for(const [k,v] of [...row].entries()){
+      if(v!=='1')continue
+      const u=x+(k-row.length/2)*s,w=y-j*s
+      xyz.push(u,w,z,u+s,w,z,u,w+s,z,u+s,w,z,u+s,w+s,z,u,w+s,z)
+      for(let t=0;t<6;t++)rgb.push(tint>>16,(tint>>8)&255,tint&255)
+    }
+  }
+  carve(marks[i],.31,3.25,.36,.073,i<unlocked?catalog[i].color:0x72798b)
+  if(i>=unlocked)carve(['01110','10001','10001','11111','11011','11111'],.18,1.8,.14,.09,0xaaa7ad)
+  if(i+1<unlocked)carve(['00001','00010','10100','01000'],-.43,3.2,.35,.063,0xffeda3)
+  if(flower)carve(['00100','10101','01110','10101','00100'],1.02,3.27,.35,.068,0xffb2ba)
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  g.setAttribute('pigment',new T.Uint8BufferAttribute(rgb,3,true))
+  return new T.Mesh(g,new T.ShaderMaterial({
+    side:T.DoubleSide,vertexShader:'attribute vec3 pigment; varying vec3 c; void main(){c=pigment;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 c; void main(){gl_FragColor=vec4(c,1.);}'
+  }))
+}
+
+export function home(data:SaveData,detail:Detail=2,explore=false) {
+  const scene=new T.Scene()
+  catalog.forEach(({level,color,gate:p},i)=>{
+    if(!explore && i>=data.unlockedLevel)return
+    const portal=gate(i>=data.unlockedLevel?0:i+1<data.unlockedLevel?.85:1,i?color:undefined)
     portal.position.set(p.x,0,p.z)
-    if(data.unlockedLevel>1) {
-      for(let j=0;j<=i;j++) {
-        const gem=oval((j-i/2)*.26+.25,3.61,0,.059,.126,.059,
-          i+1===data.unlockedLevel ? 0xffde80 : 0xb9e4f3)
-        portal.add(gem)
-      }
+    if(explore || data.unlockedLevel>1){
+      if(i>0)portal.rotation.y=i%2?.27:-.33
+      portal.add(inscription(i,data.unlockedLevel,data.flowers.includes(level.id)))
     }
     scene.add(portal)
   })
+  if(explore || data.unlockedLevel>3)scene.add(glades(data.unlockedLevel,detail))
   const trees=woods(data,detail)
   const actors=wisp()
   const lights=fireflies()
   const life=awakening(data.unlockedLevel)
   scene.add(...floor(detail),...trees.chunks,actors,lights,life.root)
-  if(data.flowers.length)scene.add(garden(data))
-  return {scene,actors,lights,trees,life}
+  let flowers:T.Group|undefined
+  function tend(){
+    if(flowers){scene.remove(flowers);dispose(flowers)}
+    trees.relight()
+    if(data.flowers.length){
+      flowers=garden(data)
+      scene.add(flowers)
+    }
+  }
+  tend()
+  return {scene,actors,lights,trees,life,tend}
 }

@@ -12,9 +12,9 @@
 #ui:has(.menu:not([hidden])) .guide { display:none }
 .finale {
   position:absolute; inset:0; text-align:center; color:var(--ivory);
-  background:linear-gradient(#07091bab,transparent 16%,transparent 62%,#07091bea);
+  background:linear-gradient(#07091bde,transparent 28%,transparent 62%,#07091bea);
   opacity:var(--fade,0)
 }
-.finale p { position:absolute; bottom:12%; left:12%; right:12%; font-size:clamp(24px,7vw,42px);
+.finale p { position:absolute; top:6%; left:12%; right:12%; font-size:clamp(24px,7vw,42px);
   text-shadow:0 2px 4px #1b0f2d; text-wrap:balance }
 .finale button { position:absolute; right:12px; bottom:6px; font-size:17px; min-width:68px }

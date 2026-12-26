@@ -55,6 +55,8 @@ function options(tab:Tab){
 }
 
 export class Menu {
+  returnHome=()=>{}
+  inLevel=false
   private panel=document.createElement('section')
   private hud=document.createElement('div')
   private count:HTMLElement
@@ -100,6 +102,7 @@ export class Menu {
       if(action==='back')this.show(this.screen==='code'?'pause':'title')
       if(action==='code')this.show('code')
       if(action==='resume')this.show('play')
+      if(action==='home')this.returnHome()
       if(action==='restart'){this.restart();this.show('play')}
       if(action==='sound'){
         this.audio.enabled=!this.audio.enabled
@@ -229,7 +232,7 @@ export class Menu {
     }else if(screen==='pause'){
       this.panel.innerHTML=`<nav>${crown}<h2>Paused</h2>${button('resume','Resume','primary')}
         ${button('restart','Restart from Checkpoint')}<div class="paired">${button('sound','Sound')}${button('settings','Settings')}</div>
-        ${button('code','Recovery Code')}</nav>`
+        ${button('code','Recovery Code')}${this.inLevel?button('home','Return to Forest','quiet'):''}</nav>`
       this.updateSound()
       this.panel.querySelector<HTMLButtonElement>('[data-action=resume]')!.focus({preventScroll:true})
     }else if(screen==='code'){

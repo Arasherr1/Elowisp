@@ -35,6 +35,8 @@ export class View extends PerspectiveCamera {
   }
 
   private offset=new Vector3()
+  resetFollow(){this.offset.set(0,0,0)}
+
   follow(player: Vector3,dt:number) {
     this.offset.lerp(player,1-Math.exp(-dt*tuning.follow))
     this.position.add(this.offset)
@@ -44,7 +46,7 @@ export class View extends PerspectiveCamera {
   private ahead=2.7
   track(x:number,y:number,z:number,dt:number,snap:boolean,direction=0,aiming=false){
     if(snap)this.ahead=2.7
-    else if(!aiming && direction)this.ahead+=((direction<0?-.75:2.7)-this.ahead)*(1-Math.exp(-dt*3))
+    else if(!aiming && Math.abs(direction)>.15)this.ahead+=((direction<0?-.75:2.7)-this.ahead)*(1-Math.exp(-dt*3))
     const pitch=MathUtils.degToRad(25)
     const depth=d*1.54
     const target=this.target.set(x+this.ahead,y+depth*Math.sin(pitch)+1.75,z+depth*Math.cos(pitch)-.82)

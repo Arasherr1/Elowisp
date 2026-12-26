@@ -171,10 +171,10 @@ function cave(g:Grove,lights:Lights,scene:T.Group){
   }
   for(let x=-12;x<g.end+12;x+=3.9+rand()*2.7){
     const z=-10.6+rand()*.8
-    const h=2.5+rand()*4
+    const h=3.61+rand()*4
     for(let j=0;j<6;j++){
       const u=x+(j-3)*.74
-      stone(g,u,-.56,z+.72,.7+rand()*.31,.86+rand()*1.64,'basalt')
+      stone(g,u,-.56,z+.72,.7+rand()*.31,.6+rand()*.89,'basalt')
     }
     for(let i=-2;i<=2;i++){
       const scale=(1-Math.abs(i)*.31)*h
@@ -188,6 +188,12 @@ function cave(g:Grove,lights:Lights,scene:T.Group){
     basin(g,x,-.17,z+.31,1.86,false)
     basin(g,x+.45,.26,z+.16,.92,false)
     stone(g,x-.25,-.52,z-1.15,1.56,h*1.02,'column')
+    stone(g,x-.07,h-.36,z-.46,1.41,.43,'stack')
+    for(const side of [-1,1]){
+      stone(g,x+side*.99,-.49,z-.12,.48,h*.98,'column')
+      stone(g,x+side*1.46,-.49,z-.37,.61,h*.68,'basalt')
+      crystal(g,lights,x+side*.94,h-.23,z-.38,.19,.81,side*.29,colors[1])
+    }
     for(let i=0;i<4;i++){
       const u=x+i*.26-.66,w=.13+rand()*.38
       const top=h-rand()*.23

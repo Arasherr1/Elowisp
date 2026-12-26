@@ -4,7 +4,7 @@ import { bayer, random } from '../art'
 type Point = [number, number, number]
 
 // One mesh for the jambs, lintel, plants and the tiny world visible between them.
-export function gate(brightness = 1): THREE.Group {
+export function gate(brightness = 1,tint=0xffffff): THREE.Group {
   const root = new THREE.Group()
   const positions: number[] = []
   const colors: number[] = []
@@ -129,7 +129,7 @@ export function gate(brightness = 1): THREE.Group {
   geometry.setAttribute('surface',new THREE.Float32BufferAttribute(surfaces,1))
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { brightness: { value: brightness } },
+    uniforms: { brightness: { value: brightness }, tint:{value:new THREE.Color(tint).convertLinearToSRGB()} },
     vertexShader: `
       attribute vec3 paint;
       attribute float surface;
@@ -144,6 +144,7 @@ export function gate(brightness = 1): THREE.Group {
       }`,
     fragmentShader: `
       uniform float brightness;
+      uniform vec3 tint;
       varying vec3 rgb;
       varying float kind;
       varying vec3 local;
@@ -167,6 +168,7 @@ export function gate(brightness = 1): THREE.Group {
           if (d<.065) c *= .92;
           if (local.y+d*.13>2.58) c *= .88;
         }
+        if(kind>1.5 && min(tint.r,min(tint.g,tint.b))<.99) c=mix(c,tint,.66)*(.33+.75*c.g);
         vec3 dark = kind > 1.5 ? vec3(.06,.09,.126) : c*.56;
         gl_FragColor = vec4(mix(dark,c,brightness),1.);
       }`,

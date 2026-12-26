@@ -77,7 +77,7 @@ export function weather(g:Grove,scene:T.Group){
         p.z+=.39*cos(phase*.73);
         power=.58+.34*cos(id*.6+time);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-        gl_PointSize=(${weather?'2.8':'6.5'}+sin(id)*1.9)*power;
+        gl_PointSize=(${weather?'4.5':'6.5'}+sin(id)*1.9)*power;
       }`,
     fragmentShader:bayer+`
       varying float power;
