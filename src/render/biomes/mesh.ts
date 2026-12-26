@@ -33,9 +33,9 @@ export class Grove {
   readonly canopy=new Canopy()
   readonly p
   readonly rand
-  constructor(readonly id:number, readonly quality:0|1|2,readonly end:number,palette=palettes[id-1]){
+  constructor(readonly id:number, readonly quality:0|1|2,readonly end:number,palette=palettes[id-1],seed=6173*id){
     this.p=palette
-    this.rand=random(6173*id)
+    this.rand=random(seed)
   }
 
   face(color:number,...pts:Point[]) {

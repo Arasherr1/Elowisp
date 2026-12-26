@@ -196,3 +196,7 @@ Delivery is on feature/enchanted-nature-update. Merging is reserved for the owne
 ### Living Horizons · A · Baseline
 
 Started from 2aa25ae. Captured all 11 entrances, middle stones and late checkpoints in portrait and landscape with the same controlled clock (66 local images). The old air shader drew a ridge behind four repeating strips. The later routes inherited their silhouettes from earlier ones. Trees hide much of the middle distance in landscape. Place details at several elevations and keep the original short-axis camera. Added a per-route native timing window to the existing two-tour diagnostic. The initial full profile passed. Baseline typecheck, 238 tests and build passed with the existing Three.js size advisory. Next is a single distant landscape system.
+
+### Living Horizons · B · Terrain and air
+
+Added typed profiles for all eleven routes, a shared nearest-filtered relief tile and three distance bands divided into cullable sections. The sky, terrain and shore use separate data. Shore seeds match the random state following the previous ridge pass so the existing vegetation keeps its positions. Dawn Summit uses its sunrise uniform. The new native diagnostic completed all eleven stages. Typecheck, 238 tests and build passed. The phone captures showed overly vertical rock shading and an open ceiling in the cave. Next are sculpted silhouettes, landmark placement and lighting in the four representative environments.
