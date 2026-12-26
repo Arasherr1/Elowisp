@@ -204,3 +204,7 @@ Added typed profiles for all eleven routes, a shared nearest-filtered relief til
 ### Living Horizons · C · Representative environments
 
 Added cullable strips of architecture and vegetation in perspective behind the original shore. Reviewed the river, giant trees, cave ceiling and layered cloud deck at three checkpoints in portrait. Replaced a suspended ice strip with anchored ridges, opened a clearing for moonlight, gave the aqueduct abutments, increased snow separation and broke up the vertical rock shading. A live reload interrupted one development capture. Repeated it after the edits. Typecheck, 261 tests in 34 files and build passed. New tests check independent styles, matching LOD samples, deterministic terrain, valid geometry and disposal. Next are the seven other environments.
+
+### Living Horizons · D · Remaining routes
+
+Completed the other seven sets of formations. The millet slopes retain the original animated mill sites. Separated the layered mesas from the narrow stacks, the drowned causeway from the flowing valley, and Echo’s stepped arches from the turquoise geodes. The high root system sits behind the playable tree. Checked the three portrait stops on every new route. Typecheck, 261 tests and build passed. Next are the shared clock, reactions, mist and wildlife. The art pass will address overlapping crown planes in the marsh and amber grove, cliff colour separation and the cloud edges.
