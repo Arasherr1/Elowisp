@@ -7,6 +7,7 @@ import { frozen } from './meadow-6'
 import { tree } from './meadow-7'
 import { marsh } from './meadow-8'
 import { cliffs } from './meadow-9'
+import { echo } from './meadow-10'
 
 // Order defines progression. IDs and checkpoint indices are durable save keys.
 export const catalog=[
@@ -18,6 +19,7 @@ export const catalog=[
   {level:frozen,name:'Frozen Forest',color:0xc6ecff,gate:{x:9.2,z:1.3},ending:'The first buds break the ice.'},
   {level:tree,name:'Tree of Life',color:0xffdf70,gate:{x:13.5,z:-.6},ending:'The forest remembers your light.'},
   {level:marsh,name:'Still Marsh',color:0x72efd2,gate:{x:-18.3,z:0},ending:'A glimmer of your own.'},
-  {level:cliffs,name:'Wind Cliffs',color:0xffb366,gate:{x:18.3,z:0},ending:'Follow the leaves into the mountain.'}
+  {level:cliffs,name:'Wind Cliffs',color:0xffb366,gate:{x:18.3,z:0},ending:'Follow the leaves into the mountain.'},
+  {level:echo,name:'Echo Cavern',color:0xc79bff,gate:{x:-22.5,z:1.24},ending:'The mountain remembers each song.'}
 ]
 export const levels=catalog.map(entry=>entry.level)

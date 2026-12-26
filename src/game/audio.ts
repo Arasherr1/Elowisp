@@ -39,6 +39,7 @@ const palettes = [
   {air:590, noise:.04, step:.86, roots:[131,196,165,175], notes:[392,523,659,0,494,740,587,0]},
   {air:750,noise:.03,step:1.29,roots:[131,165,147,110],notes:[659,0,440,0,587,880,0,0]},
   {air:610,noise:.048,step:.89,roots:[131,147,165,196],notes:[392,0,494,659,0,784,0,587]},
+  {air:340,noise:.016,step:1.53,roots:[98,131,110,123],notes:[392,0,0,523,0,659,0,0]},
 ]
 
 function note(bus:GainNode, when:number, [hz,length,volume,end=hz,delay=0]:Note,
@@ -113,6 +114,7 @@ function wildlife(sfx:GainNode, level:number, beat:number, at:number){
     case 4: // Short insect trills in alternating clusters.
       if(beat%3===0)for(let j=0;j<4;j++)note(sfx,at,[3580,.065,.013,3810,.09*j],.018)
       break
+    case 10:
     case 5: // Droplet followed by two softer reflections in the cave.
       if(beat%3===1){
         for(let j=0;j<3;j++)note(sfx,at,[536,.32,.066*.45**j,1032,.28*j])
@@ -184,6 +186,13 @@ export class Soundscape {
     if(!this.context || !this.buses || !this.enabled || this.paused)return
     const now=this.context.currentTime
     for(const cue of cues[event])note(this.buses.sfx,now,cue)
+    // Answer the cave with short echoes of the original river and wind phrases.
+    if(event==='complete' && this.level===10){
+      for(const [i,pitch] of [palettes[1].notes[0],palettes[1].notes[1],palettes[2].notes[2],palettes[2].notes[4]].entries()){
+        note(this.buses.music,now,[pitch,1.1,.072,pitch,i*.37])
+        note(this.buses.music,now,[pitch,.84,.032,pitch,i*.37+.26])
+      }
+    }
     if(event==='roots' || event==='bloom' || event==='spring'){
       const {leaves}=this.buses
       leaves.cancelScheduledValues(now)
@@ -204,7 +213,7 @@ export class Soundscape {
       this.level=level
       this.beat=0
       this.next=now
-      const water=scene==='cloud'?0:level===8?.024:level===1?.042:level===0?.017:level===5?.011:0
+      const water=scene==='cloud'?0:level===8?.024:level===1?.042:level===0?.017:level===10||level===5?.011:0
       buses.brook.setTargetAtTime(water,now,.46)
     }
     // The wind meadow rises and falls with the grass, even between musical beats.

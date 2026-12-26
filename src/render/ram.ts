@@ -112,7 +112,7 @@ function chargePath(){
   return batch(marks)
 }
 
-export function ramScene(){
+export function ramScene(walls=true){
   const root=new T.Group(),ramModel=new T.Group()
   const main=wall(7.5,0,4,2.1), side=wall(5.3,-1.5,1.2,1.65)
   const back=[
@@ -152,6 +152,7 @@ export function ramScene(){
   const puff=new T.Matrix4()
   ramModel.add(dust)
   root.add(ramModel,main.root,side.root,path)
+  main.root.visible=side.root.visible=walls
   function update(ram:Ram,time:number,reduced=false){
     main.update(ram.broken,time)
     side.update(ram.secret,time)

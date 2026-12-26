@@ -13,6 +13,7 @@ export abstract class Journey {
   get help(){return this.hint}
   get warning(){return ''}
   get cue(){return ''}
+  get tether(){return 10}
   get finished(){return true}
   get twin(){return false}
   get hand(){return false}
@@ -98,7 +99,7 @@ class Companion {
       }
     }
     if(!this.away)return handled
-    if(distance(p,this.pos)>10)this.come()
+    if(distance(p,this.pos)>this.journey.tether)this.come()
     const target=this.state==='return'?p:this.post!
     const length=Math.hypot(target.x-this.pos.x,target.y-this.pos.y,target.z-this.pos.z)
     const t=Math.min(1,dt*6/Math.max(length,.001))

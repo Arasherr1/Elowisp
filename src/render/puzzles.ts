@@ -71,7 +71,7 @@ function socket(shape:Shape,{x,y,z}:Position){
   for(let i=0;i<4;i++)shape.star(...polar(x,y+.097,z,i*tau/4,.79),.134,sun)
 }
 
-function mirror(){
+export function mirror(){
   const piece=new Shape()
   piece.shell(0,0,8,[[0,.53,0],[.15,.44,0x493259],[.18,.37,0x95b8ef],[.19,0,dark]])
   piece.shell(0,0,5,[[.19,0,0],[.66,.47,0x754bc5],[.96,.29,0x97c3ff],[1.23,0,0xf3efff]])
@@ -87,7 +87,7 @@ function mirror(){
   return piece.mesh()
 }
 
-function receiver(){
+export function receiver(){
   const piece=new Shape()
   piece.shell(0,0,8,[[0,.44,0],[.14,.34,0x382e69],[.19,.24,cyan],[.3,.14,0x7161aa]])
   for(let i=0;i<8;i++){

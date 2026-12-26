@@ -112,7 +112,7 @@ assert.deepEqual(await success(await fullWrite(4,complete)),{revision:5,data:com
 assert.deepEqual(await success(await read(nextToken)),{revision:5,data:moved})
 
 // Old browsers can still edit the garden without dropping newer checkpoints.
-const shipped=9
+const shipped=10
 let revision=5,chapter=complete
 for(let n=8;n<=shipped;n++){
   const id='meadow-'+n
