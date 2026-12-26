@@ -168,7 +168,7 @@ function celebrate(current:Run,field:ReturnType<typeof world>){
   seconds=0
   input.companion()
   closing=ending(current,field.scene,camera,settings.reducedMotion||settings.reducedEffects)
-  audio.play(current.level.puzzle?.heart?'awakening':'complete')
+  audio.play(current.level.puzzle?.heart || current.journey?.twin?'awakening':'complete')
   finale.hidden=false
   finale.querySelector('p')!.textContent=catalog[current.level.number-1].ending
 }

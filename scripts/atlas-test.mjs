@@ -14,7 +14,7 @@ const token='b'.repeat(64),code='ABCD2345WXYZ'
 const legacy={v:1,unlockedLevel:4,checkpoint:null,flowers:['meadow-1'],
   planted:[{flower:'meadow-1',spot:'mushroom-a'}],awakened:['mushroom-a'],plantedAt:25}
 let remote={revision:3,data:legacy},writes=0
-const names=['River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh','Wind Cliffs','Echo Cavern']
+const names=['River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit']
 
 async function profile(old=false){
   const page=await browser.newPage({viewport,deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'})
@@ -25,6 +25,7 @@ async function profile(old=false){
     if(!old && path==='/api/players' && req.method()==='POST')
       return route.fulfill({status:201,json:{token,recoveryCode:code}})
     if(old && path==='/api/save' && req.headers().authorization==='Bearer '+token){
+      if(req.headers()['x-elowisp-gates']!==String(names.length))errors.push('Missing gate count')
       if(req.headers()['x-elowisp-catalog']!=='7')errors.push('Missing catalog version')
       if(req.method()==='GET')return route.fulfill({json:remote})
       if(req.method()==='PUT'){
@@ -141,6 +142,46 @@ try{
   await start()
   await map(8)
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('elowisp.v1')).data),legacy)
+  await tap(gate(8))
+  assert.equal((await tick(3)).level,'meadow-8')
+  assert.ok(await button('Stay').isVisible())
+  await tap('Pause')
+  await tap('Return to Forest')
+  await tick(2)
+  assert.equal(writes,1)
+
+  // Load a checkpoint written by another device. Complete the paired roots
+  // with real controls and verify the durable unlock before skipping.
+  remote={revision:6,data:{...remote.data,unlockedLevel:11,checkpoint:{level:'meadow-11',stone:2}}}
+  await start()
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('elowisp.v2')).revision===6,null,{polling:100})
+  await tick()
+  await map(11)
+  await tap(gate(11))
+  assert.equal((await tick(3)).level,'meadow-11')
+  await tap('Stay')
+  await tick(10)
+  await page.keyboard.down('d')
+  await tick(20)
+  await page.keyboard.up('d')
+  await tick(25)
+  await page.keyboard.down('d')
+  // Yield to the network between the approach and completion frames.
+  await tick(18)
+  await tick()
+  await tick()
+  await page.keyboard.up('d')
+  assert.ok(await button('Skip').isVisible())
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('elowisp.v2')).revision===7,null,{polling:100})
+  assert.equal(remote.data.unlockedLevel,12)
+  assert.equal(remote.data.checkpoint,null)
+  assert.equal(writes,2)
+  await tap('Skip')
+  assert.equal((await tick(3)).level,'home')
+  await start()
+  await map(12)
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('elowisp.v1')).data),legacy)
+  console.log('Still Marsh unlock, final stone, Dawn Summit clear and eleven completed gates after reload passed.')
   await page.close()
   console.log('Final light, save before skip, all seven completions after reload and legacy cache retention passed.')
 

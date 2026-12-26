@@ -44,6 +44,7 @@ export function world(run:Run,detail:Detail=2){
   const reaction=routeReactions(run)
   const {level}=run
   const chapter=run.journey?journeyView(run.journey,scene,actor,detail):undefined
+  const morning=level.journey==='dawn'?{value:0}:undefined
   const effects=traces(run)
   scene.add(effects.root)
   actor.scale.setScalar(tuning.meadowScale)
@@ -67,7 +68,7 @@ export function world(run:Run,detail:Detail=2){
   entry.position.copy(opening)
   exit.position.copy(run.exit)
   exit.position.z-=.28
-  exit.visible=!level.puzzle?.heart
+  exit.visible=!level.puzzle?.heart && !morning
   const conceal=leaf(2.1)
   conceal.scale.setScalar(1.29)
   conceal.rotation.x=.67
@@ -84,7 +85,7 @@ export function world(run:Run,detail:Detail=2){
   shadow.material.opacity=.37
   const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(stone)
   const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},crawler)
-  scene.add(meadow(level.lands,level.number,detail),actor,spell.root,flower,conceal,entry,exit,shade,shadow,
+  scene.add(meadow(level.lands,level.number,detail,morning),actor,spell.root,flower,conceal,entry,exit,shade,shadow,
     ...pads.map(p=>p.root),...crawlers,...stones.map(s=>s.ring))
 
   function update(walking:boolean,{reducedMotion,reducedEffects}:Pick<Preferences,'reducedMotion'|'reducedEffects'>){
@@ -96,6 +97,7 @@ export function world(run:Run,detail:Detail=2){
     breeze.gust.value=run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
     animate(actor,p,time,walking,light,reducedMotion,reaction())
+    if(morning)morning.value=run.complete?1:run.journey!.sunrise
     chapter?.(reduced)
     spell.update(light,p,p.grounded?p.y:run.floor(p),reduced,run.journey?.friend.carries)
     const next=light.mode==='held' && !light.charge && !peak && !chapter

@@ -16,7 +16,9 @@ try{
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   await page.addInitScript(()=>{
-    localStorage.setItem('elowisp.settings.v1',JSON.stringify({quality:'high',muted:true}))
+    const left=new URL(location.href).searchParams.has('left')
+    localStorage.setItem('elowisp.settings.v1',JSON.stringify({quality:'high',muted:true,
+      ...(left && {mirrored:true,size:84,opacity:55,hints:false})}))
     let frame,t=100
     window.requestAnimationFrame=fn=>{frame=fn;return 1}
     window.advance=n=>{while(n--)frame(t+=100)}
@@ -51,6 +53,26 @@ try{
       await page.touchscreen.tap(286,461)
       await shot('split')
     }
+    if(gate===11 && stone===2){
+      await tap('Stay')
+      await tick(10)
+      await page.keyboard.down('d')
+      await tick(20)
+      await page.keyboard.up('d')
+      await shot('roots')
+      const morning=await tick(25)
+      assert.equal(morning.companion,'follow')
+      assert.equal(morning.light,'held')
+      await shot('sunrise')
+      await page.keyboard.down('d')
+      await tick(20)
+      await page.keyboard.up('d')
+      await tick(28)
+      await shot('bloom')
+      assert.ok(await page.getByText('Now we each carry the dawn.').isVisible())
+      assert.equal((await tick(25)).level,'home')
+      await shot('arrival')
+    }
     if(stone)continue
     await tap('Stay')
     const away=await tick(14)
@@ -68,7 +90,7 @@ try{
   await page.goto(new URL('?forest',base).href)
   await tick(2)
   await tap('Gate map')
-  assert.equal(await page.locator('[data-gate]').count(),gate)
+  assert.equal(await page.locator('[data-gate]').count(),11)
   const selected=page.locator('[data-gate="'+gate+'"]')
   assert.equal(await selected.isEnabled(),true)
   const box=await selected.boundingBox()
@@ -76,5 +98,34 @@ try{
   await shot('map')
   await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
   assert.equal((await tick(3)).level,'meadow-'+gate)
+  if(gate===11){
+    await page.evaluate(()=>window.tour(0))
+    await page.setViewportSize({width:360,height:640})
+    await tick(3)
+    await tap('Gate map')
+    const rows=await page.locator('[data-gate]').evaluateAll(nodes=>nodes.map(n=>{
+      const r=n.getBoundingClientRect(),area=n.parentElement.getBoundingClientRect()
+      return r.top>=area.top-.5 && r.bottom<=area.bottom+.5 && r.height>=44
+    }))
+    assert.deepEqual(rows,Array(11).fill(true))
+    await shot('compact')
+    await tap('Close map')
+  }
+  if(gate===8){
+    await page.goto(new URL('?level=8&left',base).href)
+    await tick(3)
+    const buttonStyle=await button('Stay').evaluate(el=>{
+      const rect=el.getBoundingClientRect()
+      return [rect.width,getComputedStyle(el).opacity,rect.x<innerWidth/2]
+    })
+    assert.deepEqual(buttonStyle,[84,'0.55',true])
+    await tap('Stay')
+    assert.equal((await tick(14)).companion,'stay')
+    await tap('Light')
+    assert.equal((await tick(2)).light,'held')
+    await tap('Light')
+    assert.equal((await tick(2)).light,'ground')
+    await shot('mirrored')
+  }
   assert.deepEqual(errors,[])
 }finally{await browser.close()}

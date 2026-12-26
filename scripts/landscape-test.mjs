@@ -58,10 +58,10 @@ try {
   await capture('wide-home')
   checkBudget(start)
   await tap('.wayfinder')
-  assert.equal(await page.locator('.atlas-route button:enabled').count(),7)
+  assert.equal(await page.locator('.atlas-route button:enabled').count(),11)
   await capture('wide-map')
   await tap('[aria-label="Close map"]')
-  for(const [i,s] of [[1,1],[2,2],[3,3],[4,2],[5,2],[6,4],[7,2]]){
+  for(const [i,s] of [[1,1],[2,2],[3,3],[4,2],[5,2],[6,4],[7,2],[8,1],[9,2],[10,1],[11,2]]){
     const state=await visit(i,s)
     assert.equal(state.level,'meadow-'+i)
     checkBudget(state)
@@ -122,5 +122,5 @@ try {
     await capture('phone-'+width)
   }
   assert.deepEqual(errors,[])
-  console.log('First frame, map, seven routes, multi-touch, charge, cancellation, tab freeze and rotation passed.')
+  console.log('First frame, map, eleven routes, multi-touch, charge, cancellation, tab freeze and rotation passed.')
 } finally {await browser.close()}

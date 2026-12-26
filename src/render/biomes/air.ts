@@ -60,24 +60,34 @@ const air=`
   if(p.y<ridge-1.5+.67*sin(p.x*.51))c=mountains[1];
 `
 
-export function skyAndWater(g:Grove,scene:T.Group){
+export function skyAndWater(g:Grove,scene:T.Group,dawn?:{value:number}){
   const palette=(colors:number[])=>colors.map(c=>new T.Color(c).convertLinearToSRGB())
   function plane(geo:T.BufferGeometry,paint:string,colors:number[]){
     scene.add(new T.Mesh(geo,new T.ShaderMaterial({
-      side:T.DoubleSide,defines:{BIOME:g.id},
-      uniforms:{...breeze,colors:{value:palette(colors)},mountains:{value:palette(g.p.mountains)}},
+      side:T.DoubleSide,defines:{BIOME:g.id,DAWN:dawn?(paint===air?1:2):0},
+      uniforms:{...breeze,dawn:dawn??{value:0},colors:{value:palette(colors)},mountains:{value:palette(g.p.mountains)}},
       vertexShader:`varying vec3 world;
         void main(){
           world=position;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         }`,
       fragmentShader:bayer+gladeLight+`
-        uniform float time;
+        uniform float time,dawn;
         uniform vec3 colors[5],mountains[3];
         varying vec3 world;
         float hash(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*6315.3); }
         void main(){
           `+paint+`
+          #if DAWN == 1
+            float grain=pattern()-.5;
+            vec3 light=mix(vec3(1.,.77,.5),vec3(.51,.82,.98),smoothstep(5.,19.,world.y+2.*grain));
+            c=mix(c,light,dawn*.88);
+            float sun=length(vec2(world.x-cameraPosition.x-5.,world.y-3.-8.*dawn));
+            if(sun+grain*4.<6.)c=mix(c,vec3(1.,.79,.53),.58*dawn);
+            if(sun<2.2)c=mix(c,vec3(1.,1.,.88),dawn);
+          #elif DAWN == 2
+            c=mix(c,c*vec3(1.5,1.42,1.08)+vec3(.13,.18,.21),dawn);
+          #endif
           gl_FragColor=vec4(c,1.);
         }`
     })))

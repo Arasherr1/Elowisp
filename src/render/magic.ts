@@ -29,6 +29,19 @@ function disk(fragment: string, billboard = false) {
   return new T.Mesh(geometry,material)
 }
 
+export function starlight(){
+  return disk(`
+    vec2 q=abs(p);
+    float star=pow(q.x,.5)+pow(q.y,.5);
+    if(r<.145 || star<.73) gl_FragColor=vec4(1.,1.,.95,1.);
+    else if(r<.235) gl_FragColor=vec4(1.,.91,.35,1.);
+    else if(r<.289 || star<.88) gl_FragColor=vec4(.96,.55,.09,1.);
+    else {
+      if(d>1.66*pow(1.-r,2.)) discard;
+      gl_FragColor=vec4(1.,.97,.6,.81);
+    }`,true)
+}
+
 export function magic() {
   const root = new T.Group()
   const shade = disk(`
@@ -42,16 +55,7 @@ export function magic() {
       if(d>.16+pow(1.-r,2.)) discard;
       gl_FragColor=vec4(1.,.89,.44,.38);
     }`)
-  const core = disk(`
-    vec2 q=abs(p);
-    float star=pow(q.x,.5)+pow(q.y,.5);
-    if(r<.145 || star<.73) gl_FragColor=vec4(1.,1.,.95,1.);
-    else if(r<.235) gl_FragColor=vec4(1.,.91,.35,1.);
-    else if(r<.289 || star<.88) gl_FragColor=vec4(.96,.55,.09,1.);
-    else {
-      if(d>1.66*pow(1.-r,2.)) discard;
-      gl_FragColor=vec4(1.,.97,.6,.81);
-    }`,true)
+  const core = starlight()
   const target = disk(`
     vec2 q=abs(p);
     float star=sqrt(q.x)+sqrt(q.y);

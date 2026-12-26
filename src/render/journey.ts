@@ -5,6 +5,8 @@ import { Cliffs } from '../game/cliffs'
 import { cliffsView } from './cliffs'
 import { Echo } from '../game/echo'
 import { echoView } from './echo'
+import { Dawn } from '../game/dawn'
+import { dawnView } from './dawn'
 import { Marsh } from '../game/marsh'
 import { marshView } from './marsh'
 import { ring,box } from './perch'
@@ -12,7 +14,8 @@ import { batch,oval } from './art'
 
 export function journeyView(stage:Journey,scene:T.Scene,actor:T.Group,detail:Detail){
   const {friend,run}=stage
-  const update=stage instanceof Echo?echoView(stage,scene,detail):
+  const update=stage instanceof Dawn?dawnView(stage,scene,actor,detail):
+    stage instanceof Echo?echoView(stage,scene,detail):
     stage instanceof Cliffs?cliffsView(stage,scene,detail):
     stage instanceof Marsh?marshView(stage,scene,detail):undefined
   const markers=stage.posts.map(q=>{
