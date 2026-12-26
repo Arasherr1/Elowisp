@@ -2,7 +2,7 @@ import type { Sound } from './run'
 import { settings, setSettings } from './settings'
 
 type Scene = 'night'|'sun'|'cloud'
-type Cue = Sound|'checkpoint'|'landing'|'spring'|'crystal'|'melt'|'complete'|'awakening'
+type Cue = Sound|'bloom'|'checkpoint'|'landing'|'spring'|'crystal'|'melt'|'complete'|'awakening'
 // Frequency, duration, peak gain, optional pitch destination and delay.
 type Note = [number, number, number, number?, number?]
 const cues: Record<Cue, Note[]> = {
@@ -16,6 +16,7 @@ const cues: Record<Cue, Note[]> = {
   hurt:   [[220,.44,.17,70],[207,.35,.12,55,.04]],
   gate:   [[294,1.6,.13],[440,1.7,.12,440,.12],[659,1.8,.11,659,.24],[988,2,.07,988,.4]],
   checkpoint: [[440,.44,.12],[880,.8,.08,880,.1],[1319,.58,.04,1319,.12]],
+  bloom: [[776,.17,.036,1240],[1410,.34,.029,1060,.12]],
   landing: [[132,.12,.11,60],[250,.082,.048,120,.018]],
   spring: [[136,.32,.13,718],[264,.38,.09,1180,.04],[1480,.19,.052,1319,.25]],
   crystal: [[988,1.28,.085],[1481,1.4,.063,1481,.042],[2473,.85,.04,2473,.13]],
@@ -75,8 +76,20 @@ function mixer(ctx:AudioContext) {
   noise.buffer=buffer
   noise.loop=true
   noise.connect(filter).connect(wind).connect(sfx)
+  // Two narrow bands share the same three-second buffer. Change their
+  // envelopes at scene boundaries or interactions, never once per frame.
+  function layer(frequency:number,q:number){
+    const band=ctx.createBiquadFilter(),gain=ctx.createGain()
+    band.type='bandpass'
+    band.frequency.value=frequency
+    band.Q.value=q
+    gain.gain.value=0
+    noise.connect(band).connect(gain).connect(sfx)
+    return gain.gain
+  }
+  const brook=layer(930,.74),leaves=layer(3140,1.34)
   noise.start()
-  return {master,music,sfx,wind:wind.gain,air:filter.frequency}
+  return {master,music,sfx,wind:wind.gain,air:filter.frequency,brook,leaves}
 }
 
 function wildlife(sfx:GainNode, level:number, beat:number, at:number){
@@ -166,7 +179,14 @@ export class Soundscape {
 
   play(event:Cue){
     if(!this.context || !this.buses || !this.enabled || this.paused)return
-    for(const cue of cues[event])note(this.buses.sfx,this.context.currentTime,cue)
+    const now=this.context.currentTime
+    for(const cue of cues[event])note(this.buses.sfx,now,cue)
+    if(event==='roots' || event==='bloom' || event==='spring'){
+      const {leaves}=this.buses
+      leaves.cancelScheduledValues(now)
+      leaves.setTargetAtTime(event==='roots'?.067:.035,now,.06)
+      leaves.setTargetAtTime(0,now+.13,event==='roots'?.21:.1)
+    }
   }
 
   update(scene:Scene,levelNumber=0,gust=0){
@@ -181,6 +201,8 @@ export class Soundscape {
       this.level=level
       this.beat=0
       this.next=now
+      const water=scene==='cloud'?0:level===1?.042:level===0?.017:level===5?.011:0
+      buses.brook.setTargetAtTime(water,now,.46)
     }
     // The wind meadow rises and falls with the grass, even between musical beats.
     const strength=level===2?Math.min(1,Math.abs(gust)/2):0
