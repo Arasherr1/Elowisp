@@ -56,8 +56,8 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
           vec3 base=mix(sky[1],sky[3],.46);
           vec3 lit=mix(base,sky[3],deck>.12+vapour.g?.86:.21);
           if(deck<-.16)lit=mix(base,c,.45);
-          if(stage==11)lit=mix(lit,vec3(1.,.83,.72),dawn);
-          c=mix(c,lit,stage==4?.18:stage==11?.32:.89);
+          if(stage==11)lit=mix(vec3(.53,.41,.69),vec3(1.,.83,.72),dawn);
+          c=mix(c,lit,stage==4?.18:stage==11?.14:.89);
         }
         if(seed.b>.47 && seed.r>.57 && abs(y-12.4-vapour.r)<.18)c=mix(c,sky[3],.27);
         gl_FragColor=vec4(c,1.);

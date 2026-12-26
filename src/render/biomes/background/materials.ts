@@ -54,14 +54,14 @@ export function rockMaterial(uniforms:Light) {
         float layer=slope.x;
         float y=world.y;
         float depth=slope.z;
-        vec2 p=world.xy+vec2(world.z*.57,world.z*.14);
+        vec2 p=world.xy+vec2(world.z*.24,world.z*.14);
         vec4 grain=texture2D(field,p*vec2(.055,.079));
         // Lean gullies downhill from the divide, widening as they descend.
         float tilt=sign(sun.x);
-        vec2 rock=vec2(p.x+.32*depth*tilt+.28*grain.r, y-.15*world.z);
-        vec4 seam=texture2D(field,rock*vec2(.092,.025));
+        vec2 rock=vec2(p.x+.59*depth*tilt+.41*grain.r+.17*grain.g, y-.15*world.z);
+        vec4 seam=texture2D(field,rock*vec2(.094,.04));
         float wear=seam.g+.3*grain.b+.15*grain.a;
-        float inc=-tilt*slope.y+1.4*seam.r-.66+.29*(grain.g-.38);
+        float inc=-tilt*slope.y/(1.+depth*.68)+1.81*seam.r-.88+.51*(grain.g-.38);
         float light=step(-.36,inc)*.47+step(.33,inc)*.53;
         float face=light*.78+step(.57,wear)*.22;
         if(wear<.23) face*=.48;
@@ -73,9 +73,10 @@ export function rockMaterial(uniforms:Light) {
         bool cave=stage==5 || stage==10;
         if(snow){
           float cap=stage==6?5.15:5.7;
-          float ledge=step(cap+.95*abs(slope.y)+1.7*seam.g-.9*light,y+.65*grain.b);
-          vec3 snowColor=stage==6?vec3(.99,.97,1.):vec3(.76,.69,.87);
-          c=mix(c,mix(stone[2],snowColor,.19+.81*light),ledge);
+          float chute=abs(slope.y)/(1.+depth*.33)+1.8*seam.g;
+          float ledge=step(cap+1.47*chute-light,y+.42*grain.b);
+          vec3 snowColor=stage==6?vec3(.99,.97,1.):vec3(.89,.8,.94);
+          c=mix(c,mix(stone[1],snowColor,.21+.79*light),ledge);
           if(layer>.5 && layer<1.5 && wear>.71)
             c=mix(c,vec3(.54,.81,.94),stage==6?.46:.21);
         }else if(stage==3 || stage==9 || cave){
@@ -84,7 +85,7 @@ export function rockMaterial(uniforms:Light) {
           else if(strata>.89)c=mix(c,stone[2],.23);
         }
         if(!cave && (!snow || layer>1.5)){
-          float green=step(abs(slope.y)+.22*wear,.49+.39*layer);
+          float green=step(abs(slope.y)/(1.+depth*.39)+.22*wear,.46+.32*layer);
           if(stage==3 || stage==9)green*=step(1.5,layer);
           float growth=grain.b+.37*grain.a-.21*depth;
           float value=light*.6+.33*step(.54,growth)+.12*step(.91,growth);
@@ -100,6 +101,7 @@ export function rockMaterial(uniforms:Light) {
         float haze=layer<.5?.51:layer<1.5?.28:.105;
         float valley=1.-smoothstep(.2,4.,y);
         haze+=.20*valley+.08*step(.72,grain.r)*valley;
+        if(snow)haze*=.62;
         vec3 air=cave?fogTint:mix(fogTint,sky[2],.23);
         c=mix(c,air,haze);
         gl_FragColor=vec4(morning(c,world,face),1.);

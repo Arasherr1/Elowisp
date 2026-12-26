@@ -200,3 +200,7 @@ Started from 2aa25ae. Captured all 11 entrances, middle stones and late checkpoi
 ### Living Horizons · B · Terrain and air
 
 Added typed profiles for all eleven routes, a shared nearest-filtered relief tile and three distance bands divided into cullable sections. The sky, terrain and shore use separate data. Shore seeds match the random state following the previous ridge pass so the existing vegetation keeps its positions. Dawn Summit uses its sunrise uniform. The new native diagnostic completed all eleven stages. Typecheck, 238 tests and build passed. The phone captures showed overly vertical rock shading and an open ceiling in the cave. Next are sculpted silhouettes, landmark placement and lighting in the four representative environments.
+
+### Living Horizons · C · Representative environments
+
+Added cullable strips of architecture and vegetation in perspective behind the original shore. Reviewed the river, giant trees, cave ceiling and layered cloud deck at three checkpoints in portrait. Replaced a suspended ice strip with anchored ridges, opened a clearing for moonlight, gave the aqueduct abutments, increased snow separation and broke up the vertical rock shading. A live reload interrupted one development capture. Repeated it after the edits. Typecheck, 261 tests in 34 files and build passed. New tests check independent styles, matching LOD samples, deterministic terrain, valid geometry and disposal. Next are the seven other environments.

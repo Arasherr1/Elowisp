@@ -44,7 +44,7 @@ export const profiles: readonly Profile[] = [
     feature:'greatwood',seed:791,distances:[36,25,15],skyline:[2,4,2,5,1,7,3,5,2],
     hills:[1.9,4.1],slope:[.3,1.5],erosion:.48,
     stone:[0x0a172c,0x16405a,0x35768a],foliage:[0x103248,0x27786f],mist:0x448f9f,
-    sun:[-5,9.8],clouds:.13,trees:'broad',life:'spores',sites:[4,19,36,53],stands:[18,36,57]
+    sun:[5.8,9.4],clouds:.13,trees:'broad',life:'spores',sites:[4,19,36,53],stands:[18,36,57]
   },{
     feature:'cathedral',seed:343,distances:[37,24,16],skyline:[2,4,2,3.2,1.7,4,2,4,1.8,3.8],
     hills:[.25,3.4],slope:[.1,1],erosion:.72,
@@ -76,9 +76,9 @@ export const profiles: readonly Profile[] = [
     stone:[0x0e0b26,0x221b50,0x574990],foliage:[0x222052,0x494679],mist:0x433779,
     sun:[-4,4],clouds:0,trees:'none',life:'dust',sites:[2,13,26,38],stands:[4,9,13]
   },{
-    feature:'summit',seed:109,distances:[38,29,17],skyline:[7.1,10.5,4.7,8.6,5.2,9.8,6.2],
-    hills:[2,7.4],slope:[.3,1.1],erosion:1.06,
-    stone:[0x34325d,0x695a90,0xb294b4],foliage:[0x3d3565,0x9485be],mist:0xd995a8,
+    feature:'summit',seed:109,distances:[38,29,17],skyline:[6.9,10.25,5.3,9.31,6.1,10.25,5.3],
+    hills:[1.35,6.9],slope:[.3,1.1],erosion:.63,
+    stone:[0x23204e,0x534776,0x977da0],foliage:[0x3d3565,0x9485be],mist:0x976699,
     sun:[-5,10],clouds:.39,trees:'fir',life:'snow',sites:[-5,12,28,38],stands:[8,18,28]
   }
 ]

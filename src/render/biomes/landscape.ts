@@ -12,7 +12,7 @@ import { random } from '../art'
 function cliffs(g:Grove){
   const {p,rand}=g
   for(let x=-17;x<g.end+19;x+=1.64){
-    const h=.54+(1+Math.sin(x*.5))**2*1.3+rand()
+    const h=(.54+(1+Math.sin(x*.5))**2*1.3+rand())*(g.id===6?.32:g.id===3?.38:.61)
     const z=-11.7-rand()*2
     const tint=p.stone.map(c=>blend(c,p.hills[1],.34))
     stone(g,x,-.5,z,1.44,h,rand()>.55?'column':'basalt',tint)

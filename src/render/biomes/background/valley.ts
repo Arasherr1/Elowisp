@@ -1,0 +1,166 @@
+import { random } from '../../art'
+import { blend } from '../palette'
+import { arch, cascade, Scenery, type XY } from './scenery'
+import { heightAt } from './terrain'
+
+// The stems are rooted along the actual contour. Seed a new stand at each
+// clearing so extra foliage at high detail can't move the next clearing.
+export function woodland(g:Scenery) {
+  const {p}=g
+  if(p.trees==='none')return
+  for(const tier of [1,2] as const) {
+    for(let start=-35;start<g.end+35;start+=10) {
+      const rng=random(p.seed*121+start*47+tier)
+      const z=-p.distances[tier]+.97
+      const count=p.stands[g.detail]*(tier===1?.39:.65)
+      const clearing=start+rng()*9
+      for(let i=0;i<count;i++){
+        const x=start+rng()*10
+        const density=Math.min(1,Math.abs(x-clearing)*.32)
+        const y=heightAt(p,tier,x)
+        const w=(.18+.35*rng())*(tier===1?.78:1)*density
+        if (w<.1 || (tier===1 && p.trees==='fir' && y>4.6))continue
+        const c=blend(p.foliage[0],p.foliage[1],.12+.49*rng())
+        const d=z+rng()*.28
+        if(p.trees==='fir'){
+          for(let j=0;j<3;j++){
+            const a=w*(.63-j*.15)
+            const h=y+w*j*.54
+            g.plane(d,c,[[x-a,h-.2],[x+a,h-.19],[x+w*.1,h+w*1.7]])
+            if(j===2 && p.life==='snow')g.plane(d+.02,0xc0ccde,[[x-a,h],[x,h+.08],[x+w*.1,h+w*1.76]])
+          }
+        }else {
+          g.crown(x,y+w*.16,d,w*1.4,c)
+          if(g.detail && i%4===0)g.crown(x+.17,y+w*.5,d+.05,w*.83,blend(c,p.foliage[1],.28))
+        }
+      }
+    }
+  }
+}
+
+export function river(g:Scenery) {
+  const {p}=g
+  for(const [i,center] of p.sites.entries()){
+    const x=center+(i===1?-3:2)
+    const z=-20.8
+    const start=heightAt(p,1,x)-.17
+    // Spill over a second shelf. The waterway broadens towards the viewer.
+    cascade(g,x,start,z,.87,1.85)
+    cascade(g,x-.82,Math.min(start,heightAt(p,1,x-.82))-.26,z,.24,1.86)
+    let left:XY=[x-.64,1.9],right:XY=[x+.7,1.9]
+    for(let j=1;j<=27;j++){
+      const t=j/27, w=.49+t*1.41
+      const u=x+Math.sin(t*7)*3.9, y=1.9-t*1.64
+      const a:XY=[u-w,y],b:XY=[u+w,y]
+      g.plane(z+.1,0x62c6ce,[left,right,b,a],'river')
+      g.plane(z+.14,0xb7e1d5,[left,a,[a[0]-.23,y], [left[0]-.22,left[1]]])
+      left=a
+      right=b
+    }
+    const count=[5,3,6][i],r=i===1?1.06:1.21
+    const deck=i===1?2.95:3.93
+    for(let j=0;j<count;j++) {
+      const u=center+(j-(count-1)*.5)*2*r
+      arch(g,u,-.1,-18.4,r,deck+.1,0x36676a)
+      if(j%2===0) {
+        g.crown(u+r,deck,-18.1,.43,0x66934c)
+        for(let k=0;k<3;k++)g.patch('moss',u+r+.13*k,deck-.18,-18,.088,.33+g.rand()*.31,0x517453)
+      }
+    }
+    for(const side of [-1,1]){
+      const u=center+side*count*r
+      const cliff=u+side*4
+      g.plane(-18.61,0x457866,[[u,0],[cliff,0],[cliff,deck+.4],[u,deck-.4]])
+      for(let k=0;k<8;k++){
+        const edge=u+side*k*.57
+        const h=deck-.54+g.rand()*.47
+        g.patch('bark',edge,h*.5,-18.56,.39,h*.5,k%2?0x33625f:0x39595c)
+        g.crown(edge,h,-18.3,.75+g.rand()*.61,0x4d935e)
+      }
+    }
+  }
+}
+
+function giant(g:Scenery,x:number,z:number,h:number,spread:number,far=false) {
+  const {p}=g
+  const rand=random(p.seed+Math.round(x*126))
+  const gold=p.feature==='heartwood'
+  const bark=gold?0x65374a:far?0x17314b:0x101a35
+  const rim=gold?0xcb7050:far?0x275371:0x215065
+  const wide=spread*.14
+  const bend=spread*.25
+  const base:XY=[x,0],elbow:XY=[x-bend,h*.64],tip:XY=[x+bend*.26,h]
+  g.bow(z,base,elbow,tip,wide*1.3,wide*.46,bark,'bark',16)
+  for(const side of [-1,1]){
+    g.bow(z+.04,[x+side*wide,0],[x-bend+side*wide*.69,h*.64],tip,wide*.17,.06,rim,'bark')
+    for(let j=1;j<=3;j++){
+      const toe:XY=[x+side*spread*(.56+.27*j),.42+rand()*.7]
+      const knee:XY=[x+side*wide*(.68+j),j*.96+rand()]
+      const foot:XY=[x-wide*.47,4.8-j*.81]
+      g.bow(z+.15,foot,knee,toe,wide*.71,.05,bark,'bark')
+      g.bow(z+.21,[foot[0],foot[1]+.31],[knee[0],knee[1]+.19],toe,.08,.04,rim,'root')
+    }
+    for(let j=0;j<(gold?4:3);j++){
+      const heel:XY=[x-wide*.49,h*((gold?.38:.55)+j*.109+side*.038)]
+      const end:XY=[x+side*spread*(1.03-.16*j),heel[1]+h*(.18+rand()*.21)]
+      const fork:XY=[heel[0]+side*spread*.42,heel[1]+h*(.018+rand()*.13)]
+      g.bow(z+.08,heel,fork,end,wide*.49,.062,bark,'bark')
+      g.bow(z+.09,heel,fork,[end[0]*.59+x*.41,end[1]+1.28],wide*.24,.046,bark,'bark')
+      for(let i=0;i<8;i++){
+        const u=end[0]+(rand()-.5)*spread*.6
+        const y=end[1]+(rand()-.36)*1.6
+        const color=blend(p.foliage[0],p.foliage[1],.12+rand()*.64)
+        const width=spread*(.18+rand()*.19)
+        const length=.43+rand()*2
+        if(i>=4+g.detail*2)continue
+        g.crown(u,y,z+.24+i*.05,width,color)
+        if (g.detail && i%2) {
+          g.patch('moss',u,y-length,z+.11,.085,length,color)
+        }
+      }
+    }
+  }
+}
+
+export function greatwood(g:Scenery) {
+  const {p}=g
+  const rand=random(p.seed+501)
+  for(let i=-5;i<g.end/4+6;i++){
+    const x=i*4.1+rand()*1.7
+    // Leave a moonlit clearing to the west of each rooted tree.
+    const width=.21+rand()*.34
+    if(p.sites.some(site=>Math.abs(site+6-x)<3.4))continue
+    g.bow(-32,[x,0],[x+rand()*5-3,9],[x+rand()*6-4,23],width,.4,0x172540,'bark')
+    if(i%5===0)giant(g,x,-31,16+rand()*3,3.59,true)
+  }
+  for(const [i,x] of p.sites.entries()){
+    const y=7+rand()*2
+    giant(g,x,-20.5,15.4+i%3,5.36)
+    arch(g,x-3,1,-18,1.74,4,0x215064,true)
+    cascade(g,x+3.2,y,-20,.63,.8)
+    g.crown(x+3.3,y+.04,-19.82,1.65,0x193953)
+    for(let j=0;j<11;j++){
+      const h=4.3+j*.62
+      const side=j%3?1:-1
+      const u=x-1.02+side*(.65+rand()*.59)
+      const w=.28+rand()*.46
+      g.bow(-19.42,[u-side*w,h-.46],[u,h-.45],[u,h],.14,.061,0x405880,'bark',4)
+      g.plane(-19.36,0x372f71,[[u-w,h],[u-w*.47,h+w*.35],[u+w*.27,h+w*.43],
+        [u+w*.88,h+w*.23],[u+w,h-.04]],'gem')
+      g.plane(-19.29,j%3===0?0x62dbb4:0x638bda,
+        [[u-w,h],[u+w,h-.04],[u+w*.25,h-.13],[u-w*.34,h-.11]],'gem')
+      if(g.detail)g.patch('moss',u+.59*w,h-.46,-19.33,.053,.47,0x33747c)
+    }
+  }
+}
+
+export function worldTree(g:Scenery) {
+  const [tree,...stones]=g.p.sites
+  giant(g,tree,-26,10.8,12.6)
+  for(const x of stones){
+    for(let i=-1;i<=1;i++)arch(g,x+i*2.7,.4,-19,1.35,4.1-Math.abs(i)*.81,0x99514a)
+    cascade(g,x-4.1,3.7,-22.5,.73,.3)
+    g.bow(-18.2,[x-12,0],[x-3,5.7],[x+12,1],1.27,.35,0x5f2643,'bark',22)
+    g.bow(-18,[x-12,.38],[x-3,6.6],[x+12,1.17],.082,.05,0xdf8053,'root',22)
+  }
+}
