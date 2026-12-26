@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import * as T from 'three'
+import { Grove } from '../src/render/biomes/mesh'
+import { landmarks } from '../src/render/biomes/landmarks'
 import { HorizonMotion } from '../src/render/biomes/background/motion'
 import { Run } from '../src/game/run'
 import { levels } from '../src/levels/catalog'
@@ -127,6 +129,35 @@ it.each(samples)('retains the structural points of $stage through quality change
   }
 })
 
+it.each([[4,4],[5,5],[6,6],[7,7],[10,5],[11,6]])(
+  'keeps stage %i shoreline landmarks independent of vegetation density',(stage,form)=>{
+    function positions(detail:0|1|2) {
+      const grove=new Grove(form,detail,extents[stage-1])
+      // The preceding shore pass consumes a different stream per detail.
+      for(let n=0;n<detail*37;n++)grove.rand()
+      const root=new T.Group()
+      landmarks(grove,root,stage)
+      grove.finish(root)
+      const batches=new Map<string,Float32Array>()
+      for(const mesh of root.children){
+        if(mesh instanceof T.Mesh && mesh.name)
+          batches.set(mesh.name,mesh.geometry.attributes.position.array)
+      }
+      dispose(root)
+      return batches
+    }
+    const high=positions(2)
+    expect(high.size).toBeGreaterThan(0)
+    for(const tier of [0,1] as const){
+      const other=positions(tier)
+      expect(other.size).toBe(high.size)
+      for(const [key,xyz] of high){
+        const positions=other.get(key)
+        expect(positions?.length).toBe(xyz.length)
+        expect(xyz.every((v,i)=>v===positions?.[i])).toBe(true)
+      }
+    }
+  })
 
 it.each([[360,640],[390,844],[412,915],[430,932],[768,1024],[844,390],[1920,1080]])(
   'covers the view through takeoff, aiming and the final lift at %i × %i',(width,height)=>{

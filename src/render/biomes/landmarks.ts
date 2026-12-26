@@ -2,7 +2,7 @@ import * as T from 'three'
 import { Grove, type Point, polar, tau } from './mesh'
 import { bough, crown, wood } from './trees'
 import { stone } from './rocks'
-import { bayer } from '../art'
+import { bayer, random } from '../art'
 import { breeze } from '../foliage'
 import { blend } from './palette'
 
@@ -352,7 +352,16 @@ function groveOfArches(g:Grove,lights:Lights){
   }
 }
 
+// The original High layouts at the end of the shoal pass. Decorations on
+// the banks consume different numbers of random samples at each quality.
+// Start a separate stream here so the falls, crystals and roots stay put.
+const siteSeeds:Partial<Record<number,number>>={
+  4:18666999,5:2155813783,6:3026648471,7:1106637208,10:3504175054,11:1697013164
+}
+
 export function landmarks(g:Grove,scene:T.Group,stage:number){
+  const seed=siteSeeds[stage]
+  if(seed!==undefined)g.rand=random(seed)
   const lights=new Lights()
   if(g.id===4)forest(g,lights)
   if(g.id===5)cave(g,lights,scene,stage===10)

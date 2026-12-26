@@ -32,7 +32,7 @@ export class Grove {
   bed?:Riverbed
   readonly canopy=new Canopy()
   readonly p
-  readonly rand
+  rand
   constructor(readonly id:number, readonly quality:0|1|2,readonly end:number,palette=palettes[id-1],seed=6173*id){
     this.p=palette
     this.rand=random(seed)

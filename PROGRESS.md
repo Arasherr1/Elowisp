@@ -222,3 +222,9 @@ Inspected all eleven stages and iterated on the distant amber crown, submerged r
 The first two-tour profile of the new scenery measured 229.4 ms median scene replacement. The revised grid shares indices, reuses crest samples and draws opaque relief from front to back. Median replacement measured 180.4 ms (original 151.5 ms). Separate alternating CPU-only trials of 44 warm constructions per version measured 107.40 ms before and 103.75 ms after. The eleven-stage software-rendered submission rate decreased from 6.44 to 4.71 per second. Geometry and texture counts matched on repeated visits. These timings are sensitive to machine load.
 
 All eleven sites retain their structural points through quality changes. Camera tests cover all requested sizes and the final lift. Typecheck, 281 tests in 34 files and build passed. Reviewed the new entrance in portrait. Next is the complete Playwright matrix, final captures and documentation.
+
+### Living Horizons · H · Stable shore landmarks
+
+The quality contact sheet exposed a change in waterfall height and crystal placement when the near bank added plants. Preserved each affected stage's original High stream at the start of its landmark pass. Added six tests for identical landmark positions across quality settings. Recaptured all eleven middle stops in Low, Medium and High. Compared the High meadow vertex, index and instance buffers against 436471b across all stages. All matched, so the original High comparison captures still represent the final layout. The separate middle-only sweep uses a shorter global animation sequence than the three-stop sweep.
+
+All 287 tests in 34 files, typecheck and build passed. The existing Three.js chunk advisory remains. The 143 stage views stayed below the draw and triangle limits. Next is the completed browser report and comparison gallery.
