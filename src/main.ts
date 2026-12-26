@@ -44,7 +44,7 @@ let waveAge=Infinity
 function rebuild(){
   if(stage)dispose(stage.scene)
   stage=home(data,quality.detail,menu.playing)
-  stage.lights.material.uniforms.zoom.value=canvas.width/360
+  stage.lights.material.uniforms.zoom.value=Math.min(canvas.width,canvas.height)/360
 }
 const player=homePlayer()
 const forestGate=new GateLatch()
@@ -86,7 +86,10 @@ function visit(index:number){
 window.addEventListener('online',()=>{if(!debug && menu.playing)void saves.sync()})
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
 window.addEventListener('keydown',()=>audio.unlock(),{once:true})
-document.addEventListener('visibilitychange',()=>audio.pause(atlas.open || menu.paused || document.hidden))
+const syncAudio=()=>audio.pause(atlas.open || menu.paused || document.hidden)
+document.addEventListener('visibilitychange',syncAudio)
+document.addEventListener('freeze',()=>audio.pause(true))
+document.addEventListener('resume',syncAudio)
 
 function enter(level:Level,stone=0) {
   menu.inLevel=true
@@ -205,20 +208,31 @@ if(import.meta.env.DEV && debug){
   }})
 }
 
+let viewportWidth=innerWidth, repaint=false
 function resize() {
   const size = resolution(innerWidth, innerHeight, devicePixelRatio)
-  renderer.setSize(size.width,size.height,false)
+  if(canvas.width!==size.width || canvas.height!==size.height){
+    renderer.setSize(size.width,size.height,false)
+    repaint=true
+  }
   camera.resize(size.width,size.height)
-  if(stage)stage.lights.material.uniforms.zoom.value=size.width/360
-  input.reset()
-  audio.pause(atlas.open || menu.paused || innerWidth>innerHeight || document.hidden)
+  if(stage)stage.lights.material.uniforms.zoom.value=Math.min(size.width,size.height)/360
+  // Mobile browser chrome can change height while the player is aiming.
+  // Only invalidate the pointer anchors when the horizontal layout changes.
+  if(viewportWidth!==innerWidth)input.reset()
+  viewportWidth=innerWidth
+  quality.reset()
+  syncAudio()
 }
 resize()
 window.addEventListener('resize', resize)
 const focus=new Vector3()
 function trackRun(current:Run,dt:number,snap:boolean,direction:number,aiming:boolean){
   const {player:p,light,puzzle,summit}=current
-  const height=puzzle?.cameraY??(summit && p.x>16?tuning.arena:0)
+  // Ignore ordinary hops. Start lifting the camera on a tall spring
+  // before the landing, leaving the bottom bank in the frame.
+  const bank=puzzle?.cameraY??(summit && p.x>16?tuning.arena:0)
+  const height=Math.max(bank,p.y-1.5)
   const last=light.landing
   const ram=summit?.ram
   // Show the whole warning lane, even if the player stands between its ends.
@@ -298,7 +312,7 @@ loop(dt=>{
     if(!wasGrounded && run.player.grounded)audio.play('landing')
     if(previous!=='lost' && run.light.mode==='lost')guide.hints.missed()
     guide.update(run,dt)
-    input.hand(run.canPick || !!run.puzzle?.canInteract,run.canRecall)
+    input.hand(run.canPick || !!run.puzzle?.canInteract,run.light)
     root.classList.toggle('aim-hint',run.light.mode==='held' && !move.light &&
       run.level.number===1 && run.player.x>=3.8 && run.player.x<=5.65)
     trackRun(run,dt,snap,move.x,move.light)
@@ -341,7 +355,9 @@ loop(dt=>{
     meadow?.update(false,settings)
   }
 },()=>{
-  if(menu.paused || atlas.open)return
+  // Resizing clears the drawing buffer, even behind a paused map.
+  if(!repaint && (menu.paused || atlas.open))return
+  repaint=false
   camera.updateMatrixWorld()
   if(meadow)renderer.render(meadow.scene,camera)
   else if(stage){
@@ -351,7 +367,7 @@ loop(dt=>{
     stage.trees.center.value.set((p.x+1)*canvas.width/2,(p.y+1)*canvas.height/2)
     renderer.render(stage.scene,camera)
   }
-  if(!closing && frame===null && quality.sample(performance.now(),settings.quality)){
+  if(!menu.paused && !atlas.open && !closing && frame===null && quality.sample(performance.now(),settings.quality)){
     if(meadow && run){
       dispose(meadow.scene)
       meadow=world(run,quality.detail)

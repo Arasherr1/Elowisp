@@ -18,3 +18,8 @@ it('round-trips supported preferences and keeps toggles independent',()=>{
   expect(preferences(JSON.parse(JSON.stringify(chosen)))).toEqual(chosen)
   expect(chosen).toMatchObject({quality:'high',mirrored:true,assist:false,master:0,music:95,sfx:35})
 })
+it('loads the old control layout with the same inset and bounds new settings',()=>{
+  expect(preferences({size:74,mirrored:true})).toMatchObject({size:74,inset:12,mirrored:true})
+  expect(preferences({inset:-1}).inset).toBe(0)
+  expect(preferences({inset:155}).inset).toBe(32)
+})

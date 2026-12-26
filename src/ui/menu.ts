@@ -34,7 +34,7 @@ function slider(key:Slider,label:string){
 
 function readout(input:HTMLInputElement) {
   const ratio=(input.valueAsNumber-Number(input.min))/(Number(input.max)-Number(input.min))
-  const text=input.value+(input.dataset.slider==='size'?' px':'%')
+  const text=input.value+(['size','inset'].includes(input.dataset.slider!)?' px':'%')
   input.previousElementSibling!.textContent=text
   input.setAttribute('aria-valuetext',text)
   input.style.setProperty('--fill',(ratio*100)+'%')
@@ -48,7 +48,7 @@ function options(tab:Tab){
   if(tab==='Audio')return slider('master','Master volume')+slider('music','Music')+
     slider('sfx','Sound effects')+toggle('muted','Mute all')
   if(tab==='Controls')return slider('size','Control size')+slider('opacity','Opacity')+
-    slider('sensitivity','Joystick sensitivity')+toggle('mirrored','Mirror controls')+toggle('assist','Aim assist')
+    slider('sensitivity','Joystick sensitivity')+slider('inset','Button inset')+toggle('mirrored','Mirror controls')+toggle('assist','Aim assist')
   const modes=qualities.map(q=>`<button data-quality="${q}" aria-pressed="${q===settings.quality}">${q[0].toUpperCase()+q.slice(1)}</button>`).join('')
   return `<div class="modes" role="group" aria-label="Graphics quality"><span>Graphics quality</span><div>${modes}</div></div>`+
     toggle('hints','Hints')+toggle('reducedMotion','Reduced motion')+toggle('reducedEffects','Reduced effects')

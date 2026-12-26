@@ -57,3 +57,12 @@ button:focus-visible,input:focus-visible {outline:2px solid #effab9; outline-off
   .menu:is(.pause,.recover) .crown { display:none }
   .menu:is(.pause,.recover) h2 { margin-bottom:6px }
 }
+@media(orientation:landscape) and (max-height:510px) {
+  .menu.title header {width:48%;left:1%;top:30%}
+  .menu.title nav {width:43%;right:4%;bottom:22%}
+  .menu.title button.primary {width:85%}
+  .menu.pause nav {display:grid;width:min(88%,560px);grid-template-columns:1fr 1fr;gap:8px}
+  .menu.pause h2,.menu.pause .primary {grid-column:1/-1}
+  .menu.pause .crown,.menu.code .crown {display:none}
+  .menu.pause h2 {margin:6px}
+}

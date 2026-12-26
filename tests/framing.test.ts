@@ -27,3 +27,20 @@ it.each([[360,640],[390,705],[390,844],[412,915],[430,932]])('keeps both ends of
   expect(project(33).x).toBeGreaterThan(-.85)
   expect(project(42).x).toBeLessThan(.9)
 })
+
+it.each([[568,320],[844,390],[1366,768]])('frames the spring and landing in landscape at %i × %i',(w,h)=>{
+  const view=new View()
+  view.resize(w,h)
+  view.track(4.8,0,0,0,true)
+  view.updateMatrixWorld()
+  const project=(x:number,y:number)=>new Vector3(x,y,0).project(view)
+  expect(project(4.8,.75).y-project(4.8,0).y).toBeGreaterThan(.13)
+  expect(project(11.8,2.4).x).toBeLessThan(.9)
+  for(let i=0;i<=36;i++){
+    const y=tuning.capHeight*(1-(1-i/36)**2)
+    view.track(4.8+i*.05,Math.max(0,y-1.5),0,1/60,false,1)
+    view.updateMatrixWorld()
+    expect(project(4.8+i*.05,y+.75).y).toBeLessThan(.88)
+    expect(project(8.5,2.4).y).toBeGreaterThan(-.72)
+  }
+})
