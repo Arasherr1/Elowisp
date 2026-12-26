@@ -1,6 +1,6 @@
 # Elowisp
 
-[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Screenshot gallery](docs/gallery.md) · [Design](DESIGN.md) · [Living Forest review and captures](docs/living-forest/README.md) · [Browser measurements](docs/living-forest/after.md)
+[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Screenshot gallery](docs/gallery.md) · [Design](DESIGN.md) · [Living Forest review and captures](docs/living-forest/README.md) · [Enchanted Nature gallery](docs/enchanted-nature/README.md) · [Browser measurements](docs/enchanted-nature/after.md)
 
 Carry a little light through the gates and bring a sleeping forest back to life. Elowisp is an English-language 3D puzzle adventure in portrait and landscape with touch and keyboard controls.
 
@@ -21,17 +21,17 @@ Tap to skip the opening or wait for **Start**. Drag on the left to walk. You con
 
 | Gate | What changes |
 | --- | --- |
-| [River](docs/living-forest/after/route-1.png) | Open lilies and cross on a floating leaf. |
-| [Wind](docs/living-forest/after/route-2.png) | Read the gusts, wait for calm and catch the light thief. |
-| [Moth](docs/living-forest/after/route-3.png) | Guide a stone ram, raise a leaf ramp and befriend a moth. |
-| [Glowing Forest](docs/living-forest/after/route-4.png) | Spring up through the canopy and cross temporary roots. |
-| [Crystal Cave](docs/living-forest/after/route-5.png) | Turn mirrors to route beams to receivers. |
-| [Frozen Forest](docs/living-forest/after/route-6.png) | Melt ice and manage momentum before the river freezes again. |
-| [Tree of Life](docs/living-forest/after/route-7.png) | Wake three roots and return the light to the heart. Leave the star on the last ring until the roots part. |
-| [Still Marsh](docs/chapter/8-stay.png) | Send the light to a stump, call it across the lilies and guide a leaf boat. |
-| [Wind Cliffs](docs/chapter/9-stay.png) | Shelter the light, lure a thief past the branch and ride a gust from a mushroom. |
-| [Echo Cavern](docs/chapter/10-split.png) | Split a beam, read a reflection and line up a charge to move a heavy mirror. |
-| [Dawn Summit](docs/chapter/11-bloom.png) | Free the leaf, refreeze the river and stand together at the two roots. |
+| [River](docs/enchanted-nature/after/river.png) | Open lilies and cross on a floating leaf. |
+| [Wind](docs/enchanted-nature/after/stage-2.png) | Read the gusts, wait for calm and catch the light thief. |
+| [Moth](docs/enchanted-nature/after/stage-3.png) | Guide a stone ram, raise a leaf ramp and befriend a moth. |
+| [Glowing Forest](docs/enchanted-nature/after/stage-4.png) | Spring up through the canopy and cross temporary roots. |
+| [Crystal Cave](docs/enchanted-nature/after/stage-5.png) | Turn mirrors to route beams to receivers. |
+| [Frozen Forest](docs/enchanted-nature/after/stage-6.png) | Melt ice and manage momentum before the river freezes again. |
+| [Tree of Life](docs/enchanted-nature/after/stage-7.png) | Wake three roots and return the light to the heart. Leave the star on the last ring until the roots part. |
+| [Still Marsh](docs/enchanted-nature/after/marsh.png) | Send the light to a stump, call it across the lilies and guide a leaf boat. |
+| [Wind Cliffs](docs/enchanted-nature/after/stage-9.png) | Shelter the light, lure a thief past the branch and ride a gust from a mushroom. |
+| [Echo Cavern](docs/enchanted-nature/after/stage-10.png) | Split a beam, read a reflection and line up a charge to move a heavy mirror. |
+| [Dawn Summit](docs/enchanted-nature/after/stage-11.png) | Free the leaf, refreeze the river and stand together at the two roots. |
 
 Each route has one optional flower. Stand beside a garden mark and use the action button to plant a flower or lift it. Two mushrooms launch you to hidden ledges, two leaf sites grow bridges and three lanterns light the outer glades. The glow of a previously awakened site persists after you move a flower. After the seventh gate, walk back to an awakened site. Wildflowers open around the mark and the pair greet them. You can leave and return, even after moving the original flower.
 
@@ -50,10 +50,11 @@ Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npx wrangler de
 | Landscape, simultaneous input, rotation and lifecycle | `node scripts/landscape-test.mjs` |
 | Capture the original seven routes and the root sequence | `node scripts/living-forest.mjs` |
 | Check companion controls, checkpoints, mirrors and the dawn sequence | `for n in 8 9 10 11; do node scripts/chapter-test.mjs "$n" || break; done` |
+| Matched scenes, mobile layouts and bundled performance | [Run the local comparison scripts](docs/enchanted-nature/README.md#reproduce-locally) |
 | Capture the gallery | `node scripts/gallery.mjs` |
 | Check built files against the local Worker | `node scripts/verify-release.mjs http://127.0.0.1:8787/` |
 
-The API check exhausts the local recovery allowance for 15 minutes. Browser scripts expect Chromium or `CHROMIUM_PATH`. The movement script uses a disposable local player. Run it only against the local stack. The atlas test uses mock save traffic and completes the final heart with real movement and light inputs.
+The API check exhausts the local recovery allowance for 15 minutes. Browser scripts expect Chromium or `CHROMIUM_PATH`. Movement and visual checks use local fixtures or intercepted requests. Run them against local Vite. The atlas test uses mock save traffic and completes the final heart with real movement and light inputs.
 
 Use `?frame=0` for the original reference orbit, `?frame=4.2` for the opening shot and a fresh browser profile for either. Development-only locations include `?level=5&stone=2`, `?forest`, `?forest&wing=-11` and `?level=7&stone=3&finish=8`. The last view previews a point in the ending. The input-driven route tests and atlas script check actual completion.
 

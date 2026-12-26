@@ -186,3 +186,9 @@ Reduced the number of folds in distant leaf clusters, grass and forest edges. Wi
 Typecheck, 238 tests in 33 files and build passed. Local Playwright checks passed for the menu, movement, touch, settings, gates, atlas, rotation, living forest, chapters 8–11, the matched gallery, mobile layouts and performance. Chromium covered six portrait sizes, landscape, tablet and desktop. WebKit covered both iPhone orientations on Linux. The profiler initially compared different orbit phases and the release probe expected the new flower counter on both builds. Matched the orbit and accepted the old icon alongside the unchanged count. Both comparisons passed on rerun.
 
 The eleven-stage tours retained matching geometry and texture counts between visits. The three-run median submission rate in local production builds decreased from 6.26 to 5.06 per second on SwiftShader. No physical GPU measurements. Next is publishing the evidence alongside the design notes in the branch.
+
+### Enchanted Nature · 6 · Documentation and delivery
+
+Added [31 matched pairs and nine layout and chapter captures](docs/enchanted-nature/README.md), the two full profiles, reproduction commands, scope and measurement limitations. Updated the design notes, route links and development instructions. Final npm test passed 238 tests in 33 files. Typecheck and build passed. The Three.js chunk still triggers the 500 kB Vite advisory. The measured initial encoded resource bodies totalled 240,483 bytes. The images are documentation only.
+
+Delivery is on feature/enchanted-nature-update. Merging is reserved for the owner. No gameplay, save, Worker or database change is required. No deployment was performed.
