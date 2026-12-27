@@ -1,0 +1,35 @@
+name: Beyond the Dawn verification
+on:
+  push:
+    branches: [feature/beyond-the-dawn-expansion]
+permissions:
+  contents: read
+concurrency:
+  group: beyond-the-dawn
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - if: ${{ !cancelled() }}
+        run: npm test
+      - if: ${{ !cancelled() }}
+        run: npm run build
+      - run: npx playwright install chromium
+      - name: Exercise a complete journey in Chromium
+        run: |
+          npm run dev -- --host 127.0.0.1 > "$RUNNER_TEMP/vite.log" &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:5173/ > /dev/null && break || sleep 1; done
+          node scripts/chapter-test.mjs 11
+          if test -e scripts/beyond-test.mjs; then node scripts/beyond-test.mjs; fi
