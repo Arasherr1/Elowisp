@@ -33,6 +33,12 @@ function wing() {
         if(j>=3 && i%3===1)face(palette[2],z+.004,a,at(b,.96),d)
       })
     })
+    // Sparse branches fan out from the eye, fading into the scalloped border.
+    for(let i=1;i<outline.length;i+=3){
+      const a=at(outline[i],.51),b=at(outline[(i+1)%outline.length],.92)
+      face(palette[2],z+.006,a,b,[b[0]+.02,b[1]-.03])
+      jewel(b[0],b[1],.038,.049,gold,z+.008)
+    }
     const iris=[ink,ivory,gold,plum,ink]
     iris.forEach((tint,i)=>{
       const r=radius*(1-i*.155)
@@ -108,7 +114,8 @@ export function moth(brightness=1) {
     right.rotation.y=resting?-.38+beat*.12:.1+beat*.74
     left.rotation.y=-right.rotation.y
     torso.rotation.z=.035*Math.sin(time*3.2)
-    antennae.scale.y=1+beat*.052
+    antennae.scale.y=(resting?.74:1)+beat*.052
+    torso.rotation.x=resting?-.21:-.42+beat*.053
     body.scale.y=1-beat*.025
   }
   return {root,update}

@@ -39,6 +39,16 @@ function corolla(){
       ids.push(petal)
     }
   }
+  // A tight rosette sits inside the collection circle. It belongs to the
+  // flower mesh so neither the leaves nor pollen disclose the secret early.
+  for(let i=0;i<7;i++){
+    const a=i*tau/7
+    const q=(r:number,w:number,y:number):Point=>[Math.cos(a)*r+Math.sin(a)*w,y,Math.sin(a)*r-Math.cos(a)*w]
+    const tip=q(.42+i%3*.071,.04,.128+.046*(i%2))
+    face(0x194f45,q(0,0,.03),q(.29,-.123,.092),tip)
+    face(0x64ac66,q(0,0,.03),tip,q(.29,.123,.085))
+    face(0xc5dc65,q(.12,0,.07),q(.21,-.03,.099),tip)
+  }
   const stem=(u:number,side:number):Point=>[-.09*Math.sin(u*3.14)+side*(.027+.015*u),u*.7,-.022*u]
   for(let i=0;i<5;i++)for(const side of [-1,1]){
     face(side>0?0x9bc75e:0x197054,stem(i/5,side),stem(i/5,0),stem((i+1)/5,0),stem((i+1)/5,side))

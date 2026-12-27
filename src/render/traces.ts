@@ -1,13 +1,16 @@
 import * as T from 'three'
 import type { Run } from '../game/run'
 import type { Position } from '../game/player'
+import { Echo } from '../game/echo'
+import { Dawn } from '../game/dawn'
+import type { Detail } from './quality'
 import { random } from './art'
 
 // Pool a small number of world-space sparks, petal motes and droplets. Only
 // emission updates vertex buffers. The GPU advances each short-lived arc.
-export function traces(run:Run) {
+export function traces(run:Run,detail:Detail=2) {
   const root=new T.Group()
-  const count=96
+  const count=[36,64,96][detail]
   const geometry=new T.BufferGeometry()
   const make=(name:string,n:number)=>{
     const attr=new T.BufferAttribute(new Float32Array(n*count),n).setUsage(T.DynamicDrawUsage)
@@ -56,6 +59,7 @@ export function traces(run:Run) {
   const rng=random(188+run.level.number)
   let head=0, ripple=0, visibleUntil=0
   function emit(p:Position,n:number,h:number,water=false){
+    n=Math.ceil(n*(.45+.275*detail))
     for(let i=0;i<n;i++){
       const a=rng()*Math.PI*2,r=.26+rng()*(water?1.64:1.1)
       pos.setXYZ(head,p.x,p.y+h,p.z)
@@ -73,11 +77,54 @@ export function traces(run:Run) {
     emit(wave.ring.position,12,.015,true)
   }
   let previous=run.light.mode, grounded=true, stone=run.stone, flower=run.flower
-  const buds=run.buds.map(()=>false)
+  const buds=run.buds.map(b=>b.active)
+  // Sample already-resolved changes. Never replay a pulse on a scene rebuild,
+  // missed step, preference change or checkpoint restore.
+  const changes:((enabled:boolean)=>void)[]=[]
+  function watch(read:()=>boolean,on:()=>void){
+    let was=read()
+    changes.push(enabled=>{
+      const now=read()
+      if(enabled && now && !was)on()
+      was=now
+    })
+  }
+  for(const r of run.puzzle?.relays??[]){
+    const {wall,socket,circuit,bridge}=r.spec
+    watch(()=>r.lit,()=>emit(socket,6,.21))
+    if(bridge)watch(()=>r.growth===1,()=>emit(bridge.from,9,.1))
+    if(circuit)watch(()=>r.solved,()=>emit(circuit.receiver,12,.82))
+    if(wall)watch(()=>r.passable,()=>emit(wall,13,.25,r.spec.wallKind!=='roots'))
+  }
+  const j=run.journey
+  if(j){
+    for(const q of j.posts)watch(()=>j.friend.powers(q),()=>emit(q,6,.33))
+    if(j instanceof Echo)watch(()=>j.aligned,()=>emit(j.heavy,10,.59))
+    if(j instanceof Dawn)watch(()=>j.twin,()=>emit(j.root,15,.16))
+  }
+  const peak=run.summit
+  if(peak){
+    watch(()=>peak.ram.broken,()=>emit({x:7.5,y:0,z:0},21,.51))
+    watch(()=>peak.ram.secret,()=>emit(run.level.secret,13,.36))
+    watch(()=>peak.boss.phase==='stuck',()=>emit(peak.boss,10,.12))
+  }
+  let attempt=run.eclipse
+  let muted=false
   function update(reduced:boolean){
     const {player,light,time:t}=run
     time.value=t
-    if(!reduced){
+    const reset=attempt!==run.eclipse || reduced!==muted
+    if(reset){
+      head=visibleUntil=0
+      for(const wave of waves)wave.born=-2
+      ink.array.fill(0)
+      ink.needsUpdate=true
+      attempt=run.eclipse
+      muted=reduced
+    }
+    const enabled=!reset && !reduced
+    for(const change of changes)change(enabled)
+    if(enabled){
       if(previous!==light.mode){
         if(light.mode==='lost')splash(light.pos,-.54)
         if(light.mode==='ground' || light.mode==='held')emit(light.pos,13,.17)
@@ -88,10 +135,11 @@ export function traces(run:Run) {
         if(run.buds.some(b=>Math.hypot(b.x-player.x,b.z-player.z)<.9))splash(player,.038)
         else emit(player,5,.04)
       }
-      run.buds.forEach((b,i)=>{
-        if(!buds[i] && b.active)splash(b,.02)
-        buds[i]=b.active
-      })
+    }
+    for(let i=0;i<buds.length;i++){
+      const b=run.buds[i]
+      if(enabled && !buds[i] && b.active)splash(b,.02)
+      buds[i]=b.active
     }
     previous=light.mode
     grounded=player.grounded

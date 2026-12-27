@@ -234,3 +234,39 @@ All 287 tests in 34 files, typecheck and build passed. The existing Three.js chu
 [Gallery, reproduction and test evidence](docs/living-horizons/README.md) include all 66 matched pairs, a detail comparison, per-stage metrics and Dawn Summit. Reviewed three checkpoints per stage in portrait and landscape plus five additional sizes. The additional landscape test covered movement, charge, cancellation, rotation and freeze. The menu, play, touch, settings, gates, atlas, gallery, living forest, performance and chapter 8–11 browser runs passed with local data. The final build contains 841,298 bytes across all assets. Peak counts in 143 stage samples were 68 draws and 75,569 triangles. The separate wide home view had 67 draws and 120,813 triangles.
 
 The repeat on the final code measured 8.36 submissions/s and 116.3 ms median scene replacement. The earlier comparison was 6.44/s before and 4.71/s after. Even the unchanged home varied significantly, so neither a fixed speedup nor 60 FPS on mobile is established. Counts matched across both tours. Long-term hardware behaviour remains untested. Gameplay, UI, progression, saves and deployment configuration are unchanged. Integration is reserved for the owner.
+
+### Obstacle art · docs(art): trace gameplay sites and capture reproducible obstacle fixtures
+
+Baseline 602f999. Audited the stage catalog, Run, all four journey controllers and home. The inventory counts authored roles, including dynamic encounters. Captured 53 fixed views and 53 closer frames with save traffic blocked. Reviewed existing gameplay shots and the original opening references. npm ci, 287 tests, typecheck and production build passed. Three.js emits its existing chunk-size advisory. Next, replace generic forms and keep the reference camera and all simulation contracts.
+
+### Obstacle art · feat(art): carve relay mechanisms and align growing decks and optical paths
+
+Extracted a shared facet builder. Added inset sockets, turning lenses, receivers, gilled springs, three types of bridge, frosted barriers, slippery surfaces and the tree heart. Both ray systems now share one instanced renderer per scene. Reviewed close and normal frames, then added paired strands, glints and model-space wear. Fixed the local fixture intercept for hot module URLs. All 287 tests, typecheck and build passed. Next, tie shared marks, transport and hazards into the different routes.
+
+### Obstacle art · feat(art): fit carved seals, garden lanterns and ribbed vessels to their landings
+
+Added tiered gate fittings, planted cages, raised checkpoint joints, shoreline blocks, leaf blades and ribbed pads. Kept stalks with the hidden flower and the full radius under folding lilies. Compared River, Marsh and three forest views at actual scale. Verified 287 tests, typecheck and production build. Next, improve encounter silhouettes, anticipation and feedback.
+
+### Obstacle art · feat(animation): stage the ram, moth, shadow and thief encounters
+
+The ram leaves its lane on the ground through the charge. Added warm fracture walls, a fixed dive radius, a low plated crawler, thief face and scarf, and feedback from state edges in the bounded trace pool. Reviewed 17 frames across the first three stages. Typecheck, 287 tests and build passed. Companion mechanisms and final verification remain.
+
+### Obstacle art · feat(art): build the companion crossings, shutter, carriage and summit ice
+
+Reworked the four companion routes. Winged perches, lockwork and structural details follow their actual states, including independently latched return paths. The summit ice clips to iceEdge. Inspected matched portraits for the chapter, including the split light, lifted shutter and twin pads. Typecheck, 287 tests and build passed.
+
+### Obstacle art · perf(rendering): trim hidden scenery and bound obstacle effects across resets
+
+Skip unused walls, leaves, arches and shadow passes. Fit the eclipse warning to one scalloped plane. Drive the reflected receiver from the traced ray and ease back the secret leaf with the opening flower. Added 15 model, footprint, shader, lifecycle and state tests. Fixed two typing errors in the new tests. Typecheck, 302 tests and build passed. A paired construction run measured 105.15 → 98.85 ms median after warm-up on this host.
+
+### Obstacle art · fix(art): keep the stolen star visible and refine leaf ribs and spring caps
+
+A matched close-up showed the star buried in the thief. Lifted only its render position above the ears and tested return to the normal carry. Curved lateral veins replace the regular visual stripes and the cap freckles follow its shoulder. Inventory counts now check against level data and runtime journeys. Replaced a sampling-count assumption in the new soak test with an exact transition check over 36,000 ticks and 100 openings and closures. Typecheck, 306 tests and production build passed.
+
+### Obstacle art · test(art): add paired state captures and an input-driven charge replay
+
+The harness covers 53 normal poses plus 12 optional transitions and secret paths. It fixes the debug forest inventory for the unclaimed flower. A 31-frame real-input replay checks both player contact and wall break. Added a local sheet builder for paired views, lens detail, quality tiers and the reduced presentation. Typecheck, 306 tests, build, script parsing and whitespace checks passed.
+
+### Obstacle art · docs(qa): publish obstacle plates, browser evidence and release measurements
+
+[Catalog, capture instructions, before and after plates, input replay and browser results](docs/art/README.md) cover the 11 routes and home. Passed 306 tests, typecheck, production build, local Chromium regressions and WebKit layouts. After a navigation timeout the forest test now also samples the occupied crossing, recall and far bank. Paired High landscape peaks were 72 draws and 129,829 triangles. Tours matched live geometry and texture counts. Median construction changed from 96.75 to 99.65 ms. SwiftShader results varied by sample and do not establish mobile speed. No changes to simulation, persistence or deployment. Merge remains with the owner.

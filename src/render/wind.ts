@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { Shape,tau,polar } from './obstacles/carving'
 import type { Thief } from '../game/thief'
 import { batch, oval, random } from './art'
 
@@ -10,12 +11,25 @@ export function thiefModel() {
     ear.rotation.z=-side*.54
     return ear
   })
-  const body = batch([
+  const scarf=new Shape()
+  for(const side of [-1,1]){
+    const x=.13+side*.22
+    scarf.face(0xdc8a80,[x-.059,.808,.097],[x+side*.072,.989,.08],[x+.06,.818,.1])
+    for(let i=0;i<3;i++){
+      const y=.57-i*.037
+      scarf.face(i%2?0xa57581:0xe6ac94,[.15+side*.201,y,.32],
+        [.16+side*(.354-i*.025),y+.033,.282],[.15+side*.219,y-.015,.28])
+    }
+  }
+  for(const side of [-1,1])scarf.blade([-.074,.467,0],[-.614,.404+side*.154,side*.119],.123,.046,0xa8334b,0xf7794d)
+  scarf.spar([.13,.439,.231],[.13,.333,.286],.061,.041,0xde6740,0xffda83,5)
+  const body = batch([scarf.mesh(),
     oval(-.06,.38,0,.36,.29,.24,fur),
     oval(.13,.62,0,.35,.32,.28,fur),
     ...ears,
     oval(.16,.62,.17,.34,.21,.175,ink),
-    oval(.08,.69,.337,.052,.082,.032,0xfffce0),
+    oval(.08,.69,.337,.055,.085,.036,0xfffce0),
+    oval(.096,.691,.367,.021,.039,.012,ink),oval(.317,.691,.34,.021,.039,.012,ink),
     oval(.301,.69,.309,.049,.077,.034,0xfffce0),
     oval(.206,.55,.35,.067,.045,.041,0xf09f83),
     oval(.095,.32,.21,.11,.15,.07,ink),
@@ -29,7 +43,7 @@ export function thiefModel() {
   tail.position.set(-.29,.39,-.03)
   const legs = [-1,1].map(side=>{
     const leg=oval(0,-.128,0,.105,.173,.094,ink)
-    leg.geometry.translate(0,-.72,0)
+    leg.geometry.translate(0,-.64,0)
     leg.position.set(-.06+side*.155,.28,-side*.10)
     return leg
   })
@@ -39,21 +53,15 @@ export function thiefModel() {
 }
 
 function sundial() {
-  const stone = oval(0,.054,0,.48,.07,.48,0x777587)
-  const split = [-1,1].map(side=>{
-    const star = new T.Shape()
-    star.moveTo(0,-.34)
-    star.lineTo(.08,-.08)
-    star.lineTo(.31,0)
-    star.lineTo(.08,.08)
-    star.lineTo(0,.34)
-    const half=new T.Mesh(new T.ShapeGeometry(star),new T.MeshBasicMaterial({ color:0xffefab }))
-    half.rotation.x=-Math.PI/2
-    half.scale.x=side
-    half.position.set(side*.025,.134,0)
-    return half
-  })
-  const dial=batch([stone,...split,oval(.39,.084,0,.084,.046,.087,0xffde7c)])
+  const s=new Shape()
+  s.shell(0,0,12,[[.007,.62,0],[.093,.565,0x67434a],[.132,.456,0xe7b75f],[.143,0,0x4d354e]])
+  s.star(0,.154,0,.363,0xffed86)
+  s.spar([0,.136,0],[.124,.472,-.042],.063,.023,0xbb6036,0xffdf81)
+  for(let i=0;i<12;i++){
+    const a=tau*i/12
+    s.blade(polar(0,.143,0,a,.418),polar(0,.102,0,a,.649),i%3?.048:.088,.046,0xe0893e,0xffefaa)
+  }
+  const dial=s.mesh()
   dial.position.set(33,0,-1.45)
   return dial
 }
@@ -74,9 +82,12 @@ export function windFX(start:number) {
   motes.forEach((_,i)=>gust.setColorAt(i,new T.Color(i%4===2?0xffdf74:i%4===1?0x80a34c:0xfffeed)))
   gust.frustumCulled=false
   const node=new T.Object3D()
-  root.add(gust,animal,sundial())
+  const dial=sundial()
+  root.add(gust,animal,dial)
   let lastX=start, drift=0, previous=0
-  function update(time:number,wind:number,x:number,thief:Thief) {
+  function update(time:number,wind:number,x:number,thief:Thief,reduced=false) {
+    dial.material.color.setScalar(wind>0?1.36:.82)
+    if(reduced)time=0
     const running=thief.state==='steal'||thief.state==='flee'
     const stride=running?Math.sin(time*17):0
     if(Math.abs(lastX-thief.x)>.0001)animal.scale.x=1.25*Math.sign(thief.x-lastX)
@@ -88,8 +99,8 @@ export function windFX(start:number) {
     tail.rotation.z=.21*Math.sin(time*5)+.27*stride
     drift+=wind*(time-previous)*.58
     previous=time
-    gust.visible=!!wind
-    if(!wind)return
+    gust.visible=!!wind && !reduced
+    if(!gust.visible)return
     gust.material.opacity=Math.min(.83,Math.abs(wind)*.63)
     motes.forEach(({offset,y,z,speed},i)=>{
       const sweep=T.MathUtils.euclideanModulo(offset+drift*speed,22)-8.6

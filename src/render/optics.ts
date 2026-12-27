@@ -1,43 +1,29 @@
 import * as T from 'three'
 import type { Optics } from '../game/optics'
-import { mirror } from './puzzles'
-import { box } from './perch'
+import { mirror } from './obstacles/relics'
+import { beamPool } from './obstacles/rays'
+import type { Detail } from './quality'
 
-// A fixed pool keeps even a split path within five strips. Direction, endpoints
-// and whether a segment exists come from the same simulation as the relays.
-export function optics(stage:Optics,scene:T.Scene){
+export function optics(stage:Optics,scene:T.Scene,detail:Detail){
   const facets=stage.mirrors.map(m=>{
-    const mesh=mirror()
+    const mesh=mirror(stage.run.level.number,false,detail)
     mesh.position.copy(m)
     scene.add(mesh)
     return mesh
   })
-  const target=new T.Vector3()
-  const beams=Array.from({length:5},()=>{
-    const line=box(0,0,0,.075,.075,1,0xfffcbf)
-    const aura=box(0,0,0,.21,.21,1,0xffb964)
-    aura.material.transparent=true
-    aura.material.depthWrite=false
-    aura.material.opacity=.29
-    line.add(aura)
-    scene.add(line)
-    return line
-  })
-  return ()=>{
+  const beams=beamPool(5)
+  scene.add(beams.mesh)
+  return (time:number)=>{
+    const turning=stage.turning
     facets.forEach((f,i)=>{
-      f.rotation.y=-stage.mirrors[i].direction*Math.PI/2
+      const crystal=stage.mirrors[i]
+      f.rotation.y=-crystal.direction*Math.PI/2
+      f.material.color.setScalar(turning.includes(crystal)?1:.68)
     })
+    beams.start(time)
     const rays=stage.rays
-    beams.forEach((line,i)=>{
-      const segment=rays[i]
-      line.visible=!!segment
-      if(!segment)return
-      const {a,b}=segment
-      line.position.set(a.x,a.y+.79,a.z)
-      target.set(b.x,b.y<0?b.y+.055:b.y+.79,b.z)
-      line.scale.z=line.position.distanceTo(target)
-      line.lookAt(target)
-      line.position.lerp(target,.5)
-    })
+    for(const {a,b} of rays)beams.add(a,b,.79)
+    beams.finish()
+    return rays
   }
 }

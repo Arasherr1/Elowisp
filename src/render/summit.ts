@@ -1,17 +1,18 @@
 import * as T from 'three'
 import { tuning as t } from '../game/tuning'
+import type { Detail } from './quality'
 import type { Summit } from '../game/summit'
-import { leaf } from './models/leaf'
+import { vessel } from './obstacles/vessel'
 import { moth } from './models/moth'
 import { ramScene } from './ram'
 import { oval } from './art'
 
-export function summitView(level:Summit) {
+export function summitView(level:Summit,detail:Detail=2) {
   const root=new T.Group()
   const ram=ramScene()
   const baby=moth(1.3),boss=moth()
   baby.root.scale.setScalar(.28)
-  const blade=leaf(2.65)
+  const blade=vessel(3,detail)
   const shadow=oval(0,t.arena+.035,0,1.1,.025,1.1,0x432446)
   shadow.material.transparent=true
   shadow.material.opacity=.68
@@ -36,14 +37,21 @@ export function summitView(level:Summit) {
     indicator.add(m)
   }
   const rise=new T.Mesh(new T.ConeGeometry(.23,.33,4),pigment)
-  root.add(indicator,rise)
+  // A fixed inner band always traces the actual hit radius. The outer
+  // clock may close in on it without changing the advertised danger area.
+  const boundary=new T.Mesh(new T.RingGeometry(1.04,1.1,40),
+    new T.MeshBasicMaterial({color:0x662743,side:T.DoubleSide}))
+  boundary.rotation.x=-Math.PI/2
+  const hinge=oval(level.ramp.x,.022,0,.35,.09,.96,0x77483a)
+  root.add(indicator,rise,boundary,hinge)
   function update(time:number,reduced=false){
     const {ramp,boss:b}=level
+    if(reduced)time=0
     ram.update(level.ram,time,reduced)
     const height=ramp.lift*t.arena
     blade.position.set(ramp.x+t.rampLength/2,height/2,0)
     blade.rotation.z=Math.atan2(height,t.rampLength)
-    blade.scale.set(Math.hypot(t.rampLength,height)*.55,.38,1.12)
+    blade.scale.set(Math.hypot(t.rampLength,height)*.5,.45,.85)
     tip.position.set(ramp.tip,height+.087,0)
     tip.rotation.y=-blade.rotation.z
     baby.root.position.set(ramp.tip-1.2*(1-ramp.lift),height+.4+(1-ramp.lift)*(1.3+.3*Math.sin(3*time)),-.42)
@@ -60,8 +68,10 @@ export function summitView(level:Summit) {
     rise.position.set(b.x,b.y+1.56+wingBeat*.11,b.z)
     boss.update(time,b.phase==='stuck')
     warning.visible=shadow.visible=b.phase==='warning'||b.phase==='dive'
+    boundary.visible=warning.visible
     if(warning.visible) {
       shadow.position.set(b.target.x,t.arena+.052,b.target.z)
+      boundary.position.set(b.target.x,t.arena+.082,b.target.z)
       warning.position.copy(shadow.position)
       warning.position.y+=.04
       warning.scale.setScalar(1+b.remaining*.72)

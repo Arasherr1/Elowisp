@@ -1,7 +1,7 @@
 import { atmosphere } from './biomes/atmosphere'
 import * as T from 'three'
 import type { Land } from '../levels/types'
-import { bayer } from './art'
+import { bayer,random } from './art'
 import { palettes } from './biomes/palette'
 import { grass } from './foliage'
 import { gladeLight, Grove, type Point, tau } from './biomes/mesh'
@@ -13,7 +13,7 @@ import { landscape } from './biomes/landscape'
 import { shore } from './biomes/shore'
 import { stone as rock } from './biomes/rocks'
 
-function banks(g:Grove,lands:Land[],scene:T.Group){
+function banks(g:Grove,lands:Land[],scene:T.Group,stage:number){
   const {p,rand}=g
   const face=g.face.bind(g),disk=g.disk.bind(g)
   const wildflowers=['daisy','poppy','bells','orchid','star','berry','goldenrod'] as const
@@ -48,6 +48,17 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
         for(let i=0;i<count;i++)face(stone?0x97999e:p.grass[2],[x,y,z],ring[i],ring[(i+1)%count])
       }
     }
+    // Use a private seed to keep all shoreline flowers and landmarks fixed.
+    const wear=random(Math.round((x+13)*291+z*41))
+    const n=Math.ceil(w/.56)
+    if(!stone)for(let i=0;i<n;i++){
+      const u=x+w*((i+.5)/n-.5)
+      const near=z+d*.5*(1-.06*Math.pow(Math.abs(u-x)/(w*.5),6))
+      const h=y-.12-wear()*.12,l=.19+wear()*.102
+      face(p.stone[0],[u-l,h,near],[u+.16,h+.048,near+.04],[u+l,h-.11,near+.05],[u-.04,h-.22,near+.09])
+      face(p.stone[2],[u-l,h,near],[u-.11,h+.047,near-.04],[u+.16,h+.048,near+.04])
+      if(wear()>.49)face(p.grass[1],[u-l,y-.047,near],[u+.11,y-.036,near],[u-.081,h-.07,near+.088])
+    }
     if(foothold){
       // Only light targets have a gold inlay. The short jumps have worn stone.
       disk(x-.27,y+.009,z+.24,.19,.10,0x818991)
@@ -56,9 +67,17 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
     }
     if(stone){
       const r=Math.min(w,d)*.34
-      disk(x,y+.007,z,r,r,0xffed95)
-      disk(x,y+.013,z,r*.8,r*.8,0x6a6f84)
-      face(0xffd560,[x-r*.55,y+.02,z],[x,y+.02,z-r*.67],[x+r*.55,y+.02,z],[x,y+.02,z+r*.67])
+      if(stage>=8)continue // The companion's feathered setting occupies the same top.
+      disk(x,y+.006,z,r*1.26,r*1.26,0x344258)
+      for(let j=0;j<8;j++){
+        const a=j*tau/8
+        const q=(b:number,v:number,h:number):Point=>[x+r*v*Math.cos(b),y+h,z+r*v*Math.sin(b)]
+        face(0x85583e,q(a-.13,.94,.025),q(a,1.29,.036),q(a+.13,.94,.025))
+        face(j%2?0xffc566:0xffeda1,q(a-.07,.88,.026),q(a,1.21,.052),q(a+.07,.88,.026))
+      }
+      disk(x,y+.011,z,r,r,0xffed95)
+      disk(x,y+.022,z,r*.8,r*.8,0x263650)
+      face(0xffd560,[x-r*.55,y+.034,z],[x,y+.034,z-r*.67],[x+r*.55,y+.034,z],[x,y+.034,z+r*.67])
       continue
     }
     // Build out the exposed cliff in overlapping, irregular slabs. Their
@@ -137,7 +156,7 @@ export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2,dawn?:{value:n
   atmosphere(scene,levelNumber,quality,g.end,dawn)
   g.bed=new Riverbed(g.end,lands)
   landscape(g,scene,light)
-  banks(g,lands,scene)
+  banks(g,lands,scene,levelNumber)
   shore(g,lands)
   water(g,g.bed,scene,star,dawn)
   g.finish(scene,true)

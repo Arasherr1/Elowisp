@@ -133,6 +133,27 @@ function masonry() {
       face(i%4===0?0x77af75:0x397b5d,1,[u,y,z],rim,[u+.2*h,y-.09,z+.015])
     }
   }
+  // Two old bronze ties hold each jamb. A brass seed above the sunlit
+  // opening shares the threshold's brightness but keeps a dark engraved seat.
+  for(const side of [-1,1]){
+    const x=.848*side
+    for(const y of [.42,2.44]){
+      const end=(dx:number,dy:number,z=.273):Point=>[x+dx*side,y+dy,z]
+      face(0x251f35,0,end(-.199,-.143),end(.19,-.143),end(.19,.119),end(-.199,.119))
+      for(const dy of [-.113,.065]){
+        face(0xac7747,0,end(-.199,dy,.285),end(.19,dy,.285),end(.19,dy+.053,.285),end(-.199,dy+.053,.285))
+        face(0x8ca876,0,end(.19,dy,.285),end(.19,dy+.053,.285),end(.19,dy+.053,-.23),end(.19,dy,-.23))
+      }
+      face(0xd5bd77,3,end(-.077,0,.298),end(0,.093,.298),end(.077,0,.298),end(0,-.103,.298))
+    }
+    for(let i=0;i<5;i++){
+      const u=side*(.211+.093*i),y=2.799+.017*i
+      face(i%2?0xb48b59:0x539579,0,[u,y,.337],[u+side*.074,y+.087,.34],[u+side*.014,y+.109,.337])
+    }
+  }
+  for(const [r,z,c] of [[.235,.363,0x2b2437],[.174,.376,0xca8e52],[.119,.389,0x493855],[.075,.398,0xffdf89]]){
+    face(c,r<.1?3:0,[0,2.85+r,z],[.92*r,2.865,z],[0,2.85-r,z],[-.92*r,2.865,z])
+  }
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions,3))
   geometry.setAttribute('paint',new THREE.Uint8BufferAttribute(colors,3,true))
@@ -198,13 +219,16 @@ export function gate(brightness=1,tint=0xffffff,{geometry,pool,player}=gateKit()
           if(local.y<2.67 && edge<.78 && local.z>-.18){
             c+=rim*(edge<.72?.31:.13)*brightness*(1.+.36*nearGate*decorations);
           }
+        } else if(kind>2.5){
+          c=mix(rgb,rim,.55+.28*decorations*nearGate);
+          c*=1.+nearGate*.27*decorations;
         } else if (kind>1.5 && rgb.b>.95) {
           // Fine atmospheric dots carry through from the moonlit forest.
           if (d<.065) c *= .92;
           if (local.y+d*.13>2.58) c *= .88;
         }
-        if(kind>1.5 && min(tint.r,min(tint.g,tint.b))<.99) c=mix(c,tint,.66)*(.33+.75*c.g);
-        if(kind>1.5 && brightness>0.){
+        if(kind>1.5 && kind<2.5 && min(tint.r,min(tint.g,tint.b))<.99) c=mix(c,tint,.66)*(.33+.75*c.g);
+        if(kind>1.5 && kind<2.5 && brightness>0.){
           float shine=sin(local.y*3.9-time*1.55+local.x*1.4);
           float spark=step(.987,noiseAt(local.xy*21.))*step(.31,shine);
           c+=rim*decorations*(.14*nearGate+.049*step(.81,shine)+.47*spark);

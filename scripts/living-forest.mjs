@@ -75,11 +75,17 @@ try {
     const crossing=await hold('d',28)
     const [x,y]=JSON.parse(crossing.player)
     assert.ok(x>43 && x<47 && y===2.4,crossing.player)
+    // Check the loaded deck as well as its empty poses. Recording between
+    // long manual frame bursts also lets SwiftShader finish the queued work
+    // before the next navigation destroys the current WebGL context.
+    await shot('on-bridge')
     await hold('e',8)
     const safe=await tick(40)
     assert.equal(safe.light,'held')
     assert.equal(safe.player,crossing.player)
+    await shot('recalled')
     assert.ok(JSON.parse((await hold('d',15)).player)[0]>49)
+    await shot('across')
 
     // The completed-garden fixture starts outside the east lantern's radius.
     // Approach, lift its flower, leave, and check that the awakened site answers again.

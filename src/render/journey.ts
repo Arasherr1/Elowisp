@@ -9,8 +9,9 @@ import { Dawn } from '../game/dawn'
 import { dawnView } from './dawn'
 import { Marsh } from '../game/marsh'
 import { marshView } from './marsh'
-import { ring,box } from './perch'
-import { batch,oval } from './art'
+import { ring } from './perch'
+import { oval } from './art'
+import { Shape } from './obstacles/carving'
 
 export function journeyView(stage:Journey,scene:T.Scene,actor:T.Group,detail:Detail){
   const {friend,run}=stage
@@ -19,12 +20,14 @@ export function journeyView(stage:Journey,scene:T.Scene,actor:T.Group,detail:Det
     stage instanceof Cliffs?cliffsView(stage,scene,detail):
     stage instanceof Marsh?marshView(stage,scene,detail):undefined
   const markers=stage.posts.map(q=>{
-    const halo=ring(q,.76)
-    const mark=batch([-1,1].map(x=>{
-      const wing=box(x*.12,0,0,.36,.11,.12,0xffeca3)
-      wing.rotation.z=x*.67
-      return wing
-    }))
+    const halo=ring(q,.76,'perch')
+    const wings=new Shape()
+    for(const side of [-1,1]){
+      wings.face(0x34253b,[0,-.17,0],[side*.344,.098,0],[side*.368,.261,0],[0,.062,0])
+      wings.face(0xffdc7a,[0,-.102,.021],[side*.29,.116,.021],[side*.33,.195,.021],[0,.032,.021])
+      wings.face(0xfffcc3,[0,-.102,.027],[side*.14,.071,.027],[0,.032,.027])
+    }
+    const mark=wings.mesh()
     scene.add(halo,mark)
     return {halo,mark,q}
   })
@@ -41,7 +44,10 @@ export function journeyView(stage:Journey,scene:T.Scene,actor:T.Group,detail:Det
     for(const {halo,mark,q} of markers){
       mark.visible=!friend.away && !stage.twin && q===selected
       mark.position.set(q.x,q.y+.61+sway,q.z)
-      halo.material.color.setHex(friend.powers(q)?0xfaffcd:q===selected?0xffcb5e:0x8ccbbb)
+      const lit=friend.powers(q),occupied=friend.stationed && friend.post===q
+      halo.material.color.setHex(lit?0xffffdf:occupied?0xa9afcd:q===selected?0xffc056:0x84cccb)
+      halo.scale.y=lit?1.75:occupied?.24:1
+      halo.rotation.y=lit?Math.PI*.067:0
     }
     if(friend.away){
       const q=friend.pos

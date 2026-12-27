@@ -45,13 +45,21 @@ function wall(x:number,z:number,width:number,height:number) {
     const h=height/rows,d=width/count
     for(let j=0;j<count;j++){
       const y=(i+.5)*h,u=(j+.5)*d-face
-      const color=rand()>.48?0x77778b:0x68697e
+      const color=rand()>.48?0xa9604d:0x915044
       chunks.push(
         piece(new T.BoxGeometry(.91,h-.027,d-.022),color,0,y,u),
-        piece(new T.BoxGeometry(.928,.069,d-.02),0x9997a6,0,y+h*.5-.05,u),
-        piece(new T.BoxGeometry(.022,h-.023,d-.018),0x4e546e,.463,y,u),
-        piece(new T.BoxGeometry(.91,.018,d-.018),0xafabb1,0,y+h*.5-.01,u))
+        piece(new T.BoxGeometry(.928,.069,d-.02),0xca7d50,0,y+h*.5-.05,u),
+        piece(new T.BoxGeometry(.022,h-.023,d-.018),0x573347,.463,y,u),
+        piece(new T.BoxGeometry(.91,.018,d-.018),0xffcb88,0,y+h*.5-.01,u))
     }
+  }
+  // Keystones straddle the fault, leaving the fault itself uninterrupted.
+  for(const sign of [-1,1]){
+    for(let j=0;j<rows;j++){
+      const y=(j+.5)*height/rows
+      chunks.push(stone(j%2?0xb36445:0xd58050,sign*.385,y,face,.129,.17,.08))
+    }
+    chunks.push(stone(0x653346,sign*.38,.117,face,.187,.23,.16))
   }
   chunks.push(piece(new T.BoxGeometry(.86,height-.14,width-.035),0x393b56,0,height/2,0))
   // Carry the fissure across both surfaces visible from the play camera.
@@ -67,7 +75,7 @@ function wall(x:number,z:number,width:number,height:number) {
   for(let i=0;i<15;i++){
     const u=rand()*width-face,r=.08+rand()*.14
     chunks.push(stone(i%2?0x66774f:0x99b94c,.36+rand()*.085,height,u,r,r*.66,r))
-    rubble.push(stone(i%3?0x737587:0xaaaabb,(rand()-.5)*1.08,.025,u,r*1.38,r,r*1.2))
+    rubble.push(stone(i%3?0x984a42:0xcb7a53,(rand()-.5)*1.08,.025,u,r*1.38,r,r*1.2))
   }
   // Matching concentric marks on the masonry and the place to aim.
   for(const ground of [true,false]){
@@ -114,7 +122,7 @@ function chargePath(){
 
 export function ramScene(walls=true){
   const root=new T.Group(),ramModel=new T.Group()
-  const main=wall(7.5,0,4,2.1), side=wall(5.3,-1.5,1.2,1.65)
+  const main=walls?wall(7.5,0,4,2.1):undefined, side=walls?wall(5.3,-1.5,1.2,1.65):undefined
   const back=[
     stone(0x494e63,-.13,.57,0,.66,.42,.39,1),
     stone(0xa19fa8,-.63,.75,0,.23,.18,.16),
@@ -145,26 +153,41 @@ export function ramScene(walls=true){
         stone(0x373348,x,.12,sign*.22,.157,.173,.147))
     }
   }
+  for(const sign of [-1,1]){
+    for(let i=0;i<4;i++){
+      const u=-.56+i*.225
+      back.push(segment(walls?0xf6b952:0x7ddfe7,[u,.83,sign*.314],[u+.106,.65,sign*.443],.048,.018))
+      back.push(segment(0x34213a,[u+.106,.65,sign*.443],[u+.198,.77,sign*.392],.046,.019))
+    }
+    crown.push(segment(0x403043,[.035,.295,sign*.17],[-.13,.49,sign*.34],.09,.014))
+    crown.push(stone(0x2f1934,.459,.084,sign*.383,.03,.046,.051))
+  }
   const body=batch(back),head=batch(crown),legs=feet.map(batch)
-  ramModel.add(body,head,...legs)
+  const shadow=piece(new T.CircleGeometry(1,14).rotateX(-Math.PI/2),0x21152f,0,.031,0)
+  shadow.scale.set(.84,1,.433)
+  shadow.material.transparent=true
+  shadow.material.depthWrite=false
+  shadow.material.opacity=.49
+  ramModel.add(body,head,shadow,...legs)
   const path=chargePath()
   const dust=new T.InstancedMesh(new T.IcosahedronGeometry(),new T.MeshBasicMaterial({color:0xffdea0}),12)
   const puff=new T.Matrix4()
   ramModel.add(dust)
-  root.add(ramModel,main.root,side.root,path)
-  main.root.visible=side.root.visible=walls
+  root.add(ramModel,path)
+  if(main && side)root.add(main.root,side.root)
   function update(ram:Ram,time:number,reduced=false){
-    main.update(ram.broken,time)
-    side.update(ram.secret,time)
+    if(reduced)time=0
+    main?.update(ram.broken,time)
+    side?.update(ram.secret,time)
     ramModel.position.set(ram.x,0,ram.z)
     const winding=ram.phase==='windup',running=ram.phase==='charge'||ram.phase==='return'
     if(winding || running){
       const dx=ram.target.x-ram.x,dz=ram.target.z-ram.z
       if(Math.hypot(dx,dz)>.15)ramModel.rotation.y=-Math.atan2(dz,dx)
     }else ramModel.rotation.y=0
-    path.visible=winding
+    path.visible=ram.threatening
     dust.visible=winding && !reduced
-    if(winding){
+    if(path.visible){
       path.position.set(ram.x,.115,ram.z)
       path.rotation.y=ramModel.rotation.y
       path.scale.x=Math.hypot(ram.target.x-ram.x,ram.target.z-ram.z)
