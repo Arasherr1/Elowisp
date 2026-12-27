@@ -20,7 +20,7 @@ export function shelter(x:number,z:number){
   return batch(pieces)
 }
 
-export function cliffsView(c:Cliffs,scene:T.Scene,_detail:Detail){
+export function cliffsView(c:Cliffs,scene:T.Scene,detail:Detail){
   const still:T.Mesh[]=[],deck:T.Mesh[]=[]
   for(const [i,q] of c.posts.entries())if(i!==1)scene.add(shelter(q.x,q.z))
   for(let i=0;i<19;i++){
@@ -61,7 +61,7 @@ export function cliffsView(c:Cliffs,scene:T.Scene,_detail:Detail){
   })
   const stripes=ring(c.cap,1.06)
   const {animal,tail}=thiefModel()
-  const cap=spring()
+  const cap=spring(9,detail)
   cap.position.copy(c.cap)
   scene.add(batch(still),bridge,animal,cap,stripes)
   const startColor=new T.Color(0xc7859c),white=new T.Color(0xffffff)

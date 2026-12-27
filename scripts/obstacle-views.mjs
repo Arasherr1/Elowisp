@@ -20,7 +20,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   await page.route('**/api/**',r=>r.abort())
-  await page.route('**/src/main.ts',async r=>{
+  await page.route(url=>url.pathname==='/src/main.ts',async r=>{
     const response=await r.fetch()
     await r.fulfill({response,body:await response.text()+
       '\nwindow.inspectWorld=()=>({run,meadow,camera,renderer,settings,breeze,stage,player,updateForest,data,rebuild});'})

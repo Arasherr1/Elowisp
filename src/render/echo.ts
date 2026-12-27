@@ -7,8 +7,8 @@ import { optics } from './optics'
 import { box,ring } from './perch'
 import { ramScene } from './ram'
 
-export function echoView(e:Echo,scene:T.Scene,_detail:Detail){
-  const light=optics(e,scene)
+export function echoView(e:Echo,scene:T.Scene,detail:Detail){
+  const light=optics(e,scene,detail)
   const ram=ramScene(false)
   const prism=new T.Mesh(new T.OctahedronGeometry(.72),new T.MeshBasicMaterial({color:0x85feec}))
   prism.position.copy(e.splitter)
@@ -16,13 +16,13 @@ export function echoView(e:Echo,scene:T.Scene,_detail:Detail){
   const facets=new T.Mesh(new T.OctahedronGeometry(.81),new T.MeshBasicMaterial({color:0xcabaff,wireframe:true}))
   prism.add(facets)
   const stars=e.receivers.map(q=>{
-    const star=receiver()
+    const star=receiver(10)
     star.position.copy(q)
     scene.add(star)
     return star
   })
   // A mirrored star laid on the water plane. There is no solid receiver above it.
-  const reflection=receiver()
+  const reflection=receiver(10)
   reflection.rotation.x=Math.PI/2
   reflection.scale.set(1.1,1.58,.09)
   reflection.position.copy(e.run.level.secret)
@@ -42,7 +42,7 @@ export function echoView(e:Echo,scene:T.Scene,_detail:Detail){
   })
   const bridge=batch(Array.from({length:14},(_,i)=>
     box(15.28+i*.378,-.07,0,.35,.17,2.1,i%2?0xa89bff:0x89d3f4)))
-  const heavy=mirror()
+  const heavy=mirror(10,true,detail)
   heavy.scale.set(1.32,1.19,1.32)
   const rail=batch([-.63,.63].map(z=>box(29.16,.029,z,2.87,.051,.075,0xefa861)))
   const base=box(0,.15,0,1.33,.3,1.27,0x392c54)
@@ -57,7 +57,7 @@ export function echoView(e:Echo,scene:T.Scene,_detail:Detail){
   scene.add(ram.root,prism,reflection,bridge,heavy,rail,base,track,finale)
   return (reduced:boolean)=>{
     const t=reduced?0:e.run.time
-    light()
+    light(t)
     const open=e.open
     gates.forEach((door,i)=>{door.visible=!open[i]})
     bridge.visible=e.bridge

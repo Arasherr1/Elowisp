@@ -50,15 +50,15 @@ function youngTree(detail:Detail){
 }
 
 export function dawnView(d:Dawn,scene:T.Scene,actor:T.Group,detail:Detail){
-  const light=optics(d,scene)
+  const light=optics(d,scene,detail)
   const skiff=leaf(1.05,23,false,true)
   const bow=wake(1.18)
   scene.add(bow)
   skiff.scale.set(1.17,.72,1.26)
-  const frost=iceWall(1.63),wall=iceWall(3.43)
+  const frost=iceWall(1.63,921,detail),wall=iceWall(3.43,453,detail)
   frost.position.set(4.44,-.05,0)
   wall.position.set(17.94,0,0)
-  const star=receiver()
+  const star=receiver(11)
   star.position.copy(d.receiver)
   const plates=Array.from({length:13},(_,i)=>{
     const x=18.12+i*.5
@@ -108,7 +108,7 @@ export function dawnView(d:Dawn,scene:T.Scene,actor:T.Group,detail:Detail){
     if(complete)endingTime??=time
     const age=endingTime===undefined?0:time-endingTime
     const awake=d.twin || complete
-    light()
+    light(reduced?0:time)
     frost.visible=d.heat<1 && !d.crossed
     frost.scale.y=.62*(1-d.heat)
     skiff.position.copy(d.boat)

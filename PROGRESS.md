@@ -238,3 +238,7 @@ The repeat on the final code measured 8.36 submissions/s and 116.3 ms median sce
 ### Obstacle art · docs(art): trace gameplay sites and capture reproducible obstacle fixtures
 
 Baseline 602f999. Audited the stage catalog, Run, all four journey controllers and home. The inventory counts authored roles, including dynamic encounters. Captured 53 fixed views and 53 closer frames with save traffic blocked. Reviewed existing gameplay shots and the original opening references. npm ci, 287 tests, typecheck and production build passed. Three.js emits its existing chunk-size advisory. Next, replace generic forms and keep the reference camera and all simulation contracts.
+
+### Obstacle art · feat(art): carve relay mechanisms and align growing decks and optical paths
+
+Extracted a shared facet builder. Added inset sockets, turning lenses, receivers, gilled springs, three types of bridge, frosted barriers, slippery surfaces and the tree heart. Both ray systems now share one instanced renderer per scene. Reviewed close and normal frames, then added paired strands, glints and model-space wear. Fixed the local fixture intercept for hot module URLs. All 287 tests, typecheck and build passed. Next, tie shared marks, transport and hazards into the different routes.

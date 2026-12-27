@@ -44,7 +44,7 @@ export function world(run:Run,detail:Detail=2){
   actor.scale.setScalar(tuning.meadowScale)
   const weather=level.weather?windFX(level.weather.thief):undefined
   if(weather)scene.add(weather.root)
-  const puzzle=run.puzzle?puzzles(run):undefined
+  const puzzle=run.puzzle?puzzles(run,detail):undefined
   if(puzzle)scene.add(puzzle.root)
   if(puzzle?.barrier)sight(scene,actor,undefined,puzzle.barrier)
   const peak=run.summit?summitView(run.summit):undefined
