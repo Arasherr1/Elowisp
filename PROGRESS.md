@@ -322,3 +322,7 @@ Captured and inspected 77 matched pairs against 086b3a4 after incorporating the 
 ### Environment art · Integrated validation
 
 The 48 movement samples followed identical paths. The median SwiftShader step with readback changed from 292.3 to 252.9 ms. The separate restored-home production test measured 2.51 to 2.80 submissions per second on this software renderer. The rotated touch tour and atlas replay passed, including the final checkpoint, old cache, both endings and eleven cleared gates on reload. Repeated typecheck, 341 tests and build passed. See docs/master-environment-art/integrated.md for the camera counts, limitations and raw timings. A physical phone pass for sustained performance, safe areas and fine foliage in motion remains open. No live saves or deployment were used for verification.
+
+### Portal art · record isolated extents alongside matched camera views
+
+Started at 086b3a4 and fast-forwarded to 90eb3ee after the environmental update. The portal model and triggers match both trees. Local captures on 90eb3ee cover 41 poses, including 11 forest destinations, 11 entries, nine exits and the six orbit samples. The mask excludes only the ground spill. Fixed the initial Playwright URL argument. Clean install, typecheck, all 341 tests and the production build passed. Next compare three artistic treatments before integration.
