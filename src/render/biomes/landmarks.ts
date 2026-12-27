@@ -4,6 +4,7 @@ import { Grove, type Point, polar, tau } from './mesh'
 import { along } from './botany'
 import { crown, wood } from './trees'
 import { stone } from './rocks'
+import { waterfalls } from './waterfall'
 import { bayer, random } from '../art'
 import { breeze } from '../foliage'
 import { blend } from './palette'
@@ -118,8 +119,8 @@ function crystal(g:Grove,lights:Lights,x:number,y:number,z:number,r:number,h:num
   lights.dot([tip[0],tip[1],z+.084],Math.min(2.8,r*4),colors[3])
 }
 
-// Water wells over irregular stone bowls into the lower pool.
-function basin(g:Grove,x:number,y:number,z:number,r:number,ice:boolean){
+// The winter shelves remain frozen.
+function iceBasin(g:Grove,x:number,y:number,z:number,r:number){
   const {p,rand}=g
   const points=Array.from({length:11},(_,i)=>{
     const a=i*tau/11
@@ -131,17 +132,10 @@ function basin(g:Grove,x:number,y:number,z:number,r:number,ice:boolean){
   }
   for(let i=0;i<points.length;i++){
     const j=i+1
-    g.face(ice?p.stone[2]:p.stone[0],ring(i,1.06,-.55),ring(j,1.06,-.55),ring(j,1,y),ring(i,1,y))
-    g.face(ice?p.grass[2]:p.stone[2],ring(i,1,y),ring(j,1,y),ring(j,.81,y),ring(i,.81,y))
-    g.face(ice?p.grass[3]:p.water[3],ring(i,.82,y),ring(j,.82,y),[x,y,z])
-    g.face(ice?p.grass[2]:p.water[2],ring(i,.66,y+.006),ring(j,.68,y+.006),[x,y+.006,z])
-    if(!ice && i===3){
-      for(let k=0;k<5;k++){
-        const u=x-r*.4+k*.086
-        g.face(k%2?p.water[3]:p.water[4],[u,y,z+r*.48],[u+.08,y,z+r*.48],
-          [u+.09,-.54,z+r*.81],[u,-.54,z+r*.81])
-      }
-    }
+    g.face(p.stone[2],ring(i,1.06,-.55),ring(j,1.06,-.55),ring(j,1,y),ring(i,1,y))
+    g.face(p.grass[2],ring(i,1,y),ring(j,1,y),ring(j,.81,y),ring(i,.81,y))
+    g.face(p.grass[3],ring(i,.82,y),ring(j,.82,y),[x,y,z])
+    g.face(p.grass[2],ring(i,.66,y+.006),ring(j,.68,y+.006),[x,y+.006,z])
   }
 }
 
@@ -149,7 +143,7 @@ function winter(g:Grove){
   const {rand,p}=g
   for(let x=-18;x<g.end+17;x+=2.1+rand()*3.5){
     const z=-8.28+rand()*.4
-    basin(g,x,-.39,z,.61+rand()*.7,true)
+    iceBasin(g,x,-.39,z,.61+rand()*.7)
     for(let i=0;i<8;i++){
       const v=rand()*.23+.2
       g.disk(x+rand()*2.1,-.43,z+.68,v,v*.74,p.grass[2])
@@ -157,13 +151,13 @@ function winter(g:Grove){
   }
   for(let x=-9;x<g.end+9;x+=2.3+rand()*3.1){
     const z=5.36+rand()*.72
-    basin(g,x,-.46,z,.36+rand()*.41,true)
-    basin(g,x+.66,-.48,z+.62,.32,true)
+    iceBasin(g,x,-.46,z,.36+rand()*.41)
+    iceBasin(g,x+.66,-.48,z+.62,.32)
   }
 }
 
 function cave(g:Grove,lights:Lights,scene:T.Group,echo:boolean){
-  const {rand,p}=g
+  const {p,rand}=g
   const colors=[
     [0x2d1857,0x674caa,0xa175ed,0xf2c4ff],
     [0x163863,0x206cad,0x46b8cd,0xb8fff9],
@@ -195,56 +189,16 @@ function cave(g:Grove,lights:Lights,scene:T.Group,echo:boolean){
         side*(offset*.61+(echo?1.42:.21)),colors[i===0?(hue+1)%3:hue])
     }
   }
-  const strips:number[]=[]
-  for(const x of echo?[6,31]:[3,19,45,62]){
-    const h=(4+rand()*4)*(echo?.52:1)
-    const z=-8.95
-    basin(g,x,-.17,z+.31,1.86,false)
-    basin(g,x+.45,.26,z+.16,.92,false)
-    stone(g,x-.25,-.52,z-1.15,1.56,h*1.02,'column')
-    stone(g,x-.07,h-.36,z-.46,1.41,.43,'stack')
-    for(const side of [-1,1]){
-      stone(g,x+side*.99,-.49,z-.12,.48,h*.98,'column')
-      stone(g,x+side*1.46,-.49,z-.37,.61,h*.68,'basalt')
-      crystal(g,lights,x+side*.94,h-.23,z-.38,.19,.81,side*.29,colors[1])
-    }
-    for(let i=0;i<4;i++){
-      const u=x+i*.26-.66,w=.13+rand()*.38
-      const top=h-rand()*.23
-      strips.push(u,top,z, u+w,top,z, u,.25,z+.28, u,.25,z+.28, u+w,top,z, u+w,.25,z+.28)
-      g.disk(u,.28,z+.39,w*2,w*1.8,0x91d8da)
-      lights.dot([u,.33,z+.67],1.67,0x57dbee)
-    }
-    for(let i=0;i<14;i++)g.disk(x+rand()*1.6-.75,.24+rand()*.34,z+.71,.084,.106,0xaceaed,true)
-  }
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(strips,3))
-  scene.add(new T.Mesh(geo,new T.ShaderMaterial({
-    uniforms:breeze,side:T.DoubleSide,
-    vertexShader:`varying vec2 p;
-      void main(){
-        p=position.xy;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader:bayer+`
-      uniform float time;
-      varying vec2 p;
-      void main(){
-        float line=sin(floor(p.x*9.)*14.);
-        float speed=3.+line;
-        float flow=sin(p.y+time*speed+line*15.);
-        vec3 c=line<-.3?vec3(.19,.39,.68):vec3(.25,.62,.82);
-        if(flow>.67)c=vec3(.48,.8,.9);
-        if(p.y<.07+pattern()*.44)c=vec3(.68,.92,.91);
-        if(p.y>3.+flow*.23 && line<-.38 && pattern()<.21)discard;
-        gl_FragColor=vec4(c,1.);
-      }`
-  })))
-  for(let x=-9;x<g.end+10;x+=2.1+rand()*2.1){
-    const z=7.45+rand()*4
-    const tint=colors[Math.floor(rand()*3)]
-    for(let j=-1;j<=1;j++)crystal(g,lights,x+.33*j,-.58,z-.2+j*.21,.29,(j?1.1:1.91)*(.6+rand()*.45),j*.45,tint)
-    for(let i=0;i<6;i++)lights.dot([x-.64+rand(),rand()-.31,z+.2],.26,p.flowers[i%3])
+  waterfalls(g,scene,echo,([x,y,z],r,h,lean,amethyst)=>
+    crystal(g,lights,x,y,z,r,h,lean,colors[amethyst?0:1]))
+  // Resume the original bank sequence after the last spillway, independent
+  // of the number of rock fractures, ribbons or spray trajectories.
+  const bank=g.rand=random(echo?1728067658:307164733)
+  for(let x=-9;x<g.end+10;x+=2.1+bank()*2.1){
+    const z=7.45+bank()*4
+    const tint=colors[Math.floor(bank()*3)]
+    for(let j=-1;j<=1;j++)crystal(g,lights,x+.33*j,-.58,z-.2+j*.21,.29,(j?1.1:1.91)*(.6+bank()*.45),j*.45,tint)
+    for(let i=0;i<6;i++)lights.dot([x-.64+bank(),bank()-.31,z+.2],.26,p.flowers[i%3])
   }
 }
 

@@ -342,3 +342,11 @@ Recorded 104 paired camera poses with identical inclusive bounds, origins, yaw a
 ### Portal art · publish portal studies, matching bounds and browser measurements
 
 [Portal art and motion](docs/portal-redesign/README.md) includes all 31 structures, the 104 paired camera measurements, the six-second animation, the final color ramps and [test results](docs/portal-redesign/validation.md). All local browser checks passed, including two scene tours and simulated touch and WebKit. The three-pair SwiftShader preview median changed from 321.5 to 299.9 ms per frame. First readback increased from 2,396 to 3,265 ms with high variance. No physical hardware claim. Final npm test (358), typecheck, build and diff checks passed. The existing Vite size advisory remains. No changes to gameplay or data.
+
+### Cave art · Refine waterfall artistry
+
+The four Crystal Cave falls and two Echo Cavern falls now share a curved curtain, split flows, a broken rock basin, spillways and a bounded spray batch. Original mouth heights and the next shore samples come from 6bccd48. The new geometry uses independent seeds, the existing reflection field, the shared accessibility clock and scene disposal. The distant cascades, frozen puzzle, portals, game rules and save path are unchanged.
+
+[Matched frames, motion and diagnostics](docs/waterfall/README.md) cover all six sites, six viewport sizes and five display modes. The 66 pairs include identical Frozen Forest and River controls. In the standard High tour Crystal Cave used 42 calls / 34,969 triangles and Echo Cavern 46 / 32,094. The new spray costs one extra call. Three paired fixed-camera SwiftShader runs had median render times of 99.0 → 117.8 and 112.3 → 124.7 ms respectively, with a wide spread. Physical mobile frame rate remains unmeasured.
+
+All 366 tests including eight new waterfall cases, typecheck, production build and the local atlas, landscape, settings, gallery, performance and nature browser scripts passed. The existing Three.js size advisory remains. The full dist directory weighs 896,987 bytes. Owner review only.
