@@ -86,8 +86,15 @@
   .atlas-route .place {font-size:17px}
   .atlas-route small {margin-top:1px}
 }
-/* All eleven stops fit a 360 × 640 portrait. Keep a scrollable list on
-   shorter devices and when safe areas leave less than eleven touch rows. */
+/* Scroll to the current gate and preserve full-size touch rows. */
+.atlas-route button[data-gate] .place {min-width:0}
+.atlas-route button[data-gate] .crest {flex-shrink:0}
+@media(max-width:400px) {
+  .atlas-route button[data-gate] {gap:6px;padding:0 6px}
+  .atlas-route button[data-gate] .place {font-size:clamp(13px,4vw,16px)}
+  .atlas-route button[data-gate] small {font-size:11px}
+  .atlas h2 {font-size:clamp(19px,6vw,24px)}
+}
 @media(orientation:portrait) {
   .atlas-route {grid-auto-rows:minmax(44px,1fr)}
   .atlas-route button {min-height:44px}

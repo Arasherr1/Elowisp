@@ -61,14 +61,14 @@ it('allocates one 15 by 15 stamp per destination without duplicate glyphs',()=>{
     expect(s.some(Boolean)).toBe(true)
   }
   expect(catalog.map(c=>gateFamily(c.level.number))).toEqual([
-    'tide','solar','bloom','tide','bloom','tide','solar','tide','solar','bloom','solar'
+    'tide','solar','bloom','tide','bloom','tide','solar','tide','solar','bloom','solar','tide','solar','bloom','tide'
   ])
 })
 
-it('places the eleven forest frames and marks, then disposes shared buffers once',()=>{
+it('places the fifteen forest frames and marks, then disposes shared buffers once',()=>{
   const data={...fresh(),unlockedLevel:3,flowers:[catalog[0].level.id]}
   const {scene,portals}=home(data,2,true)
-  expect(portals.length).toBe(11)
+  expect(portals.length).toBe(15)
   const geometries=new Set<BufferGeometry>()
   portals.forEach((g,i)=>{
     const origin=catalog[i].gate

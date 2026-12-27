@@ -215,8 +215,20 @@ try{
   await display('[data-toggle=hints]')
   console.log('Hints',cues)
 
-  const names=['Home','River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit']
-  const checkpoints=[0,2,4,4,2,2,4,2,1,1,1,2]
+  const names=['Home','River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit','Rain Gardens','Amber Conservatory','Moonshadow Observatory','Sea of Memories']
+  const checkpoints=[0,2,4,4,2,2,4,2,1,1,1,2,2,3,4,5]
+  const routesInBuild=await page.evaluate(async()=>{
+    const {catalog}=await import('/src/levels/catalog.ts')
+    return catalog.map(({level,name})=>({name,id:level.id,stones:level.stones.length}))
+  })
+  assert.deepEqual(routesInBuild.map(r=>r.name),names.slice(1))
+  assert.deepEqual(routesInBuild.slice(11).map(r=>r.stones),[4,5,6,7])
+  const order=routesInBuild.map(({id,stones},i)=>{
+    assert.equal(id,'meadow-'+(i+1))
+    assert.ok(checkpoints[i+1]<stones,'Missing benchmark checkpoint in '+id)
+    return i+1
+  })
+  order.push(0)
   // The home camera orbits while visiting other scenes. Bringing an extra
   // mesh into view also uploads a geometry, so match the camera phase across
   // laps. Each visit takes one 100 ms step. Fill the rest of the orbit at
@@ -228,7 +240,7 @@ try{
       for(let i=0;i<n;i++)window.__qa.step()
     },orbitSteps-names.length)
     const snapshots=[]
-    for(const n of [1,2,3,4,5,6,7,8,9,10,11,0]){
+    for(const n of order){
       const state=await visit(n,checkpoints[n])
       const memory=JSON.parse(state.memory)
       const [calls,triangles]=counts(state)
@@ -312,7 +324,7 @@ try{
     'The automatic quality controller received deterministic samples of 500 ms, 40 ms and 16 ms in sequence. Detail changed from '+adaptation.join(' → ')+'. Functional checks after the native sample use controlled frame steps. The river test drives the character off checkpoint 2 repeatedly using the W key.',
     table(['Check','Result'],checks),
     '## Two scene tours',
-    'The development tour loads the eleven stages and returns home twice at high detail, one complete camera orbit apart. Counts show single views on the second pass. Geometry and texture columns show live Three.js counts for the first and second passes. A one-pixel read before timing drains the previous frame. Build time measures synchronous scene replacement. First submit includes that work and the next frame. GPU presentation is asynchronous.',
+    'The development tour loads the fifteen stages and returns home twice at high detail, one complete camera orbit apart. Counts show single views on the second pass. Geometry and texture columns show live Three.js counts for the first and second passes. A one-pixel read before timing drains the previous frame. Build time measures synchronous scene replacement. First submit includes that work and the next frame. GPU presentation is asynchronous.',
     table(['Scene','Stone','Draws','Triangles','Geometries','Textures','Build ms','First submit ms'],memoryRows),
     'Chromium reported '+mb(usage[0])+' MiB and '+mb(usage[1])+' MiB of JS heap after forced collection at the end of each tour. Two snapshots can indicate retention but cannot establish long-term memory stability or physical GPU memory use.',
     errors.length?'Open findings\n\n'+errors.map(e=>'- '+e).join('\n'):'All scripted checks passed.'

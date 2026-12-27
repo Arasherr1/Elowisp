@@ -112,15 +112,16 @@ assert.deepEqual(await success(await fullWrite(4,complete)),{revision:5,data:com
 assert.deepEqual(await success(await read(nextToken)),{revision:5,data:moved})
 
 // Old browsers can still edit the garden without dropping newer checkpoints.
-const shipped=11
+const shipped=15
+const lastStones=[2,2,2,2,3,4,5,6]
 let revision=5,chapter=complete
 for(let n=8;n<=shipped;n++){
   const id='meadow-'+n
   const put=(gates,data)=>request('PUT','save',{token:nextToken,full:true,gates,body:{baseRevision:revision,data}})
   const get=gates=>request('GET','save',{token:nextToken,full:true,gates}).then(success)
-  const cp={level:id,stone:2}
+  const cp={level:id,stone:lastStones[n-8]}
   const data={...chapter,checkpoint:cp,flowers:[...chapter.flowers,id]}
-  assert.equal((await put(n,{...data,checkpoint:{...cp,stone:3}})).status,400)
+  assert.equal((await put(n,{...data,checkpoint:{...cp,stone:cp.stone+1}})).status,400)
   assert.equal((await put(n-1,data)).status,400)
   await success(await put(n,data))
   revision++
@@ -134,6 +135,14 @@ for(let n=8;n<=shipped;n++){
   assert.equal((await get(n-1)).data.unlockedLevel,n)
   assert.deepEqual((await get(shipped)).data,chapter)
 }
+assert.equal(chapter.unlockedLevel,16)
+const restored=await success(await recover(recoveryCode))
+const readAs=gates=>request('GET','save',{token:restored.token,full:true,gates}).then(success)
+assert.deepEqual(await readAs(15),{revision,data:chapter})
+const projection=await readAs(11)
+assert.equal(projection.data.unlockedLevel,12)
+assert.deepEqual(projection.data.flowers,chapter.flowers.filter(id=>Number(id.slice(7))<=11))
+assert.equal((await request('GET','save',{token,full:true,gates:16})).status,400)
 assert.deepEqual((await success(await fullRead())).data,complete)
 assert.equal((await success(await read(nextToken))).data.unlockedLevel,4)
 

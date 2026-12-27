@@ -1,3 +1,7 @@
+import { Rain } from './rain'
+import { Amber } from './amber'
+import { Moon } from './moon'
+import { Memory } from './memory'
 import type { Journey } from './journey'
 import { Cliffs } from './cliffs'
 import { Echo } from './echo'
@@ -16,10 +20,11 @@ import { clamp,distance,Player,type Position } from './player'
 import { tuning as t } from './tuning'
 import { Eclipse } from './enemies'
 
-const chapters={dawn:Dawn,echo:Echo,cliffs:Cliffs,marsh:Marsh}
+const chapters={rain:Rain,amber:Amber,moon:Moon,memory:Memory,dawn:Dawn,echo:Echo,cliffs:Cliffs,marsh:Marsh}
 
 export type Controls=ReturnType<Input['read']>
 export type Sound='jump'|'pickup'|'throw'|'place'|'land'|'open'|'close'|'hurt'|'gate'|'spring'|'melt'|'roots'|'crystal'
+  |'route'|'grow'|'align'|'dissolve'|'record'|'recallNote'|'resolve'
 const point=(x:number,z=0,y=0)=>({x,y,z})
 
 export class Run {
@@ -198,7 +203,8 @@ export class Run {
       // New routes award stones on crossing the marker's lane, even
       // when a detour or a delayed recall brought the player in from a side.
       const index=this.puzzle || this.journey
-        ? this.checkpoints.reduce((i,q,j)=>p.x>=q.x-.49 && Math.abs(p.y-q.y)<.25 ? j : i,-1)
+        ? this.checkpoints.reduce((i,q,j)=>p.x>=q.x-.49 && Math.abs(p.y-q.y)<.25 &&
+          (!this.journey || this.journey.canCheckpoint(j)) ? j : i,-1)
         : level.stones.findIndex(x=>Math.abs(x-p.x)<.65 && Math.abs(p.z)<.95)
       if(index>this.stone && (!this.summit || index<3)){
         this.stone=index

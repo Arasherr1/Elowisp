@@ -263,6 +263,7 @@ function updateForest(dt:number,walking:boolean,cue?:Reaction){
   if(!stage)return
   waveAge+=dt
   const still=settings.reducedMotion || settings.reducedEffects
+  stage.keepsakes(t,still)
   stage.life.update(still?4.2:t,still?Infinity:waveAge)
   if(menu.playing && stage.greeting){
     if(gardenVisit.update(player,data,dt)){
@@ -318,11 +319,12 @@ loop(dt=>{
     }
     const tap=move.tap
     run.assist=settings.assist
-    const wasGrounded=run.player.grounded, previous=run.light.mode
+    const wasGrounded=run.player.grounded, previous=run.light.mode, hadFlower=run.flower
     run.update(dt,move,tap && (point=>{
       focus.copy(point).project(camera)
       return Math.hypot((focus.x+1)*innerWidth/2-tap.x, (1-focus.y)*innerHeight/2-tap.y)
     }))
+    if(!hadFlower && run.flower && rememberFlower(data,run.level.id,true))save()
     if(run.returning){
       meadow.update(false,settings)
       returnThroughGate(run)

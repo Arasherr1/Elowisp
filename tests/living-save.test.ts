@@ -3,6 +3,7 @@ import { Run,type Controls } from '../src/game/run'
 import { isSave,recordProgress,rememberFlower,type SaveData } from '../src/game/save'
 import { tuning } from '../src/game/tuning'
 import { levels } from '../src/levels/catalog'
+import { gateView } from '../src/game/legacy'
 import { Saves } from '../src/net/saves'
 
 // Synthetic pre-update IDs. Keep these independent of the current catalog and garden.
@@ -111,9 +112,9 @@ it('hydrates a seven-gate projection at the same server revision, including a la
   expect(disk.getItem('elowisp.v1')).toBe(legacy)
 })
 
-it('recovers a full eleven-gate garden under the original schema and code format',async()=>{
+it.each([11,15])('recovers a full %i-gate garden under the original schema and code format',async count=>{
   const disk=device(complete)
-  const restored={...complete,unlockedLevel:12,flowers:levels.map(l=>l.id)}
+  const restored={...complete,unlockedLevel:count+1,flowers:levels.slice(0,count).map(l=>l.id)}
   const request=vi.fn()
     .mockResolvedValueOnce(Response.json({token:'local-recovered'}))
     .mockResolvedValueOnce(Response.json({revision:50,data:restored}))
@@ -121,7 +122,7 @@ it('recovers a full eleven-gate garden under the original schema and code format
   const game=new Saves(disk)
   await game.recover(account.code)
   expect(request.mock.calls.map(c=>c[1].method)).toEqual(['POST','GET'])
-  expect(request.mock.calls[1][1].headers.get('X-Elowisp-Gates')).toBe('11')
+  expect(request.mock.calls[1][1].headers.get('X-Elowisp-Gates')).toBe('15')
   expect(game.data).toEqual(restored)
   expect(new Saves(disk).data).toEqual(restored)
   expect(disk.getItem('elowisp.v1')).toBe(legacy)
@@ -147,4 +148,58 @@ it('merges an offline chapter flower and later server checkpoint across a revisi
   expect(write.data.flowers).toEqual([...cloud.flowers,'meadow-8'].sort())
   expect(isSave(write.data)).toBe(true)
   expect(new Saves(disk).data).toEqual(write.data)
+})
+
+const sanctuary:SaveData={
+  ...complete,unlockedLevel:15,checkpoint:{level:'meadow-15',stone:6},
+  flowers:[...complete.flowers,'meadow-14'],
+  planted:[...complete.planted.slice(0,-1),{spot:'lantern-b',flower:'meadow-14'}]
+}
+it('hydrates an eleven-gate snapshot of the same revision including an unseen bloom',async()=>{
+  const disk=device(gateView(sanctuary,11))
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(Response.json({revision:40,data:sanctuary})))
+  const game=new Saves(disk)
+  expect(game.data.unlockedLevel).toBe(12)
+  await game.sync()
+  expect(game.data).toEqual(sanctuary)
+  expect(new Saves(disk).data).toEqual(sanctuary)
+})
+
+it.each([7,11])('protects plantings absent from a queued %i-gate inventory during a conflict',async count=>{
+  const prior=gateView(sanctuary,count)
+  // Lift the first flower and try to fill a seemingly vacant site.
+  prior.planted.shift()
+  prior.planted.push({spot:'lantern-b',flower:'meadow-1'})
+  prior.plantedAt=(prior.plantedAt??0)+1
+  const disk=device(prior)
+  disk.setItem('elowisp.v2',JSON.stringify({...account,revision:40,data:prior,queued:true}))
+  const request=vi.fn()
+    .mockResolvedValueOnce(Response.json({revision:40,data:sanctuary},{status:409}))
+    .mockResolvedValueOnce(Response.json({revision:41,data:sanctuary}))
+  vi.stubGlobal('fetch',request)
+  const game=new Saves(disk)
+  await game.sync()
+  expect(game.queued).toBe(false)
+  const write=JSON.parse(request.mock.calls[1][1].body)
+  expect(write.data.planted).toEqual(sanctuary.planted.slice(1))
+  expect(write.data.unlockedLevel).toBe(15)
+  expect(write.data.checkpoint).toEqual(sanctuary.checkpoint)
+  expect(write.data.flowers).toContain('meadow-1')
+  expect(write.data.flowers).toContain('meadow-14')
+  expect(isSave(write.data)).toBe(true)
+  expect(new Saves(disk).data).toEqual(write.data)
+})
+
+it('accepts a later lift when the full inventory already knows the bloom',async()=>{
+  const disk=device(sanctuary)
+  const request=vi.fn()
+    .mockResolvedValueOnce(Response.json({revision:41,data:sanctuary},{status:409}))
+    .mockResolvedValueOnce(Response.json({revision:42,data:sanctuary}))
+  vi.stubGlobal('fetch',request)
+  const game=new Saves(disk)
+  game.data.planted.pop()
+  game.data.plantedAt=(game.data.plantedAt??0)+1
+  await game.save()
+  expect(game.queued).toBe(false)
+  expect(game.data.planted).toEqual(sanctuary.planted.slice(0,-1))
 })

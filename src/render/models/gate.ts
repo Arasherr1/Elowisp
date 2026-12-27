@@ -125,8 +125,8 @@ export const palettes={
 }
 export function gateFamily(level:number):Family{
   switch(level){
-    case 2:case 7:case 9:case 11:return 'solar'
-    case 3:case 5:case 10:return 'bloom'
+    case 2:case 7:case 9:case 11:case 13:return 'solar'
+    case 3:case 5:case 10:case 14:return 'bloom'
     default:return 'tide'
   }
 }

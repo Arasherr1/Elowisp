@@ -30,7 +30,7 @@ export const lightShader = bayer+`
     return floor(v*count+.44+.12*pattern())/count;
   }
   vec3 morning(vec3 pigment, vec3 p, float exposure) {
-    if(stage!=11) return pigment;
+    if(stage!=11 && stage!=15) return pigment;
     float edge = smoothstep(1.02,1.31,dawn+.049*p.y+.29*exposure);
     vec3 rose = pigment*vec3(1.37,1.06,1.02)+vec3(.13,.045,.03);
     vec3 lit = mix(rose,vec3(1.,.8,.56),.68*edge);

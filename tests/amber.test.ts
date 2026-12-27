@@ -1,0 +1,148 @@
+import { expect,it } from 'vitest'
+import { Amber } from '../src/game/amber'
+import { walk } from './journey'
+
+function greenhouse(start=0){
+  const route=walk(13,start)
+  const {go,ticks,p,until}=route
+  const stage=route.run.journey as Amber
+  function grow(count=1){
+    for(let i=0;i<count;i++){
+      ticks(1,{release:true})
+      ticks(28)
+    }
+  }
+  function leap(x:number,y:number,z=0){
+    go(x,z,true)
+    until(()=>p.grounded)
+    expect(p.y).toBeCloseTo(y)
+  }
+  return {...route,stage,grow,leap}
+}
+
+it.each([true,false])('opens the roof by light, leaf and vine, optional balcony %s',flower=>{
+  const {run,go,leap,grow,stage,order,ticks}=greenhouse()
+  const sounds:string[]=[]
+  run.sound=id=>sounds.push(id)
+  go(3)
+  grow()
+  leap(4.2,.9)
+  leap(6.2,1.8)
+  expect(run.stone).toBe(1)
+  go(9.4)
+  grow(2)
+  leap(10.7,2.7)
+  leap(12.7,3.6)
+  go(13.5,-.56)
+  grow()
+  if(flower){
+    leap(14.68,4.5,-.56)
+    leap(14.68,5.4,-2.5)
+    go(14.68,-3.22)
+    expect(run.flower).toBe(true)
+    go(14.68,-2.32)
+    leap(14.68,4.5,-.56)
+    go(13.5,-.56)
+    ticks(30)
+  }
+  grow()
+  go(21,-.56)
+  expect(run.stone).toBe(2)
+  go(25.3)
+  ticks(24)
+  grow()
+  go(29.6)
+  expect(run.stone).toBe(3)
+  order()
+  go(30.6)
+  grow(2)
+  go(37.25)
+  grow()
+  leap(38.2,2.7)
+  leap(40.2,3.6)
+  go(40.6)
+  expect(stage.geared).toBe(true)
+  expect(run.stone).toBe(3)
+  order(130)
+  expect(run.stone).toBe(4)
+  go(43)
+  grow(2)
+  go(44.8)
+  grow(2)
+  leap(46.18,4.5)
+  leap(48,5.4)
+  go(49.2)
+  grow(2)
+  expect(stage.finished).toBe(false)
+  ticks(160)
+  expect(stage.finished).toBe(true)
+  go(58)
+  expect(run.complete).toBe(true)
+  expect(run.flower).toBe(flower)
+  expect(sounds.filter(s=>s==='resolve')).toHaveLength(1)
+  expect(sounds).not.toContain('hurt')
+})
+
+it('keeps an occupied leaf stable and restores the nursery after a fall',()=>{
+  const {stage,go,grow,leap,ticks,p,run}=greenhouse()
+  go(3)
+  grow()
+  leap(4.2,.9)
+  grow()
+  expect(stage.warning).toContain('Step off')
+  expect(p.y).toBeCloseTo(.9)
+  expect(stage.seeds[0].form).toBe('Vine')
+  ticks(55,{z:1})
+  ticks(60)
+  expect(run.stone).toBe(0)
+  expect(p.x).toBe(0)
+  expect(stage.seeds[0].form).toBe('Sprout')
+})
+
+it('keeps the shutter shut with a broad leaf, and the greenhouse mechanism dark without Stay',()=>{
+  const {go,ticks,grow,p,run,stage}=greenhouse(2)
+  go(25.4)
+  ticks(30,{x:1})
+  ticks(25,{x:1,jump:true})
+  expect(p.x).toBeLessThan(28)
+  ticks(20)
+  go(26)
+  grow()
+  go(30.6)
+  grow()
+  expect(stage.warning).toContain('Stay')
+  expect(stage.seeds[4].form).toBe('Sprout')
+  expect(run.stone).toBe(3)
+})
+
+it('can always return after recalling the light mid-crossing',()=>{
+  const {stage,order,grow,go,run}=greenhouse(3)
+  order()
+  go(30.6)
+  grow(2)
+  go(35)
+  order()
+  go(37.2)
+  grow()
+  expect(stage.seeds[5].form).toBe('Sprout')
+  go(30.6)
+  order()
+  expect(stage.circuit).toBe(true)
+  expect(run.stone).toBe(3)
+  run.restart()
+  expect(stage.circuit).toBe(false)
+  expect(stage.seeds[4].form).toBe('Sprout')
+  expect(stage.shutter).toBe(true)
+})
+
+it.each([0,1,2,3,4])('reconstructs only earlier completed steps at checkpoint %i',index=>{
+  const {run,stage,p,ticks}=greenhouse(index)
+  ticks(20)
+  expect(p).toMatchObject({...run.checkpoints[index],grounded:true})
+  expect(run.light.mode).toBe('held')
+  expect(stage.geared).toBe(index>=4)
+  expect(stage.shutter).toBe(index>=3)
+  expect(stage.seeds[2].solved).toBe(index>=2)
+  expect(stage.seeds[0].solved).toBe(index>=1)
+  expect(stage.finished).toBe(false)
+})

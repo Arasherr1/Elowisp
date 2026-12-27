@@ -34,7 +34,7 @@ export function world(run:Run,detail:Detail=2){
   const {level}=run
   const chapter=run.journey?journeyView(run.journey,scene,actor,detail):undefined
   const motion=new HorizonMotion(detail)
-  const morning=level.journey==='dawn'?{value:0}:undefined
+  const morning=level.journey==='dawn'||level.journey==='memory'?{value:0}:undefined
   const effects=traces(run,detail)
   scene.add(effects.root)
   actor.scale.setScalar(tuning.meadowScale)
@@ -68,7 +68,7 @@ export function world(run:Run,detail:Detail=2){
   const entry=gate(1,catalog[level.number-1].color,kit,level.number)
   entry.position.copy(opening)
   let exit:ReturnType<typeof gate>|undefined
-  if(!level.puzzle?.heart && !morning){
+  if(!level.puzzle?.heart && level.journey!=='dawn'){
     exit=gate(1,catalog[level.number-1].color,kit,level.number)
     exit.position.copy(run.exit)
     exit.position.z-=.28
@@ -105,6 +105,7 @@ export function world(run:Run,detail:Detail=2){
     breeze.gust.value=reduced?0:run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief,reduced)
     animate(actor,p,time,walking,light,reduced,reaction())
+    if(exit && level.number>=12)exit.visible=!!run.journey?.finished
     if(morning)morning.value=run.complete?1:run.journey!.sunrise
     chapter?.(reduced)
     spell.update(light,p,p.grounded?p.y:run.floor(p),reduced,run.journey?.friend.carries,run.canPick)

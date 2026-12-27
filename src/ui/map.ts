@@ -16,7 +16,11 @@ const crests=[
   icon('M7 1h2v7h2V5h3v4h-2v2H9v1H7v-1H4V9H2V5h3v3h2zM1 13h14v2H1z'),
   icon('M2 1h2v1h5v1h5v6H9V8H4v7H2z'),
   icon('M1 2h3v2h2v2h4V4h2V2h3v4h-2v2h-3v6H6V8H3V6H1z'),
-  icon('M7 1h2v3H7zM2 4h2v2H2zM12 4h2v2h-2zM3 10V8h2V6h6v2h2v2zM1 11h14v2H1z')
+  icon('M7 1h2v3H7zM2 4h2v2H2zM12 4h2v2h-2zM3 10V8h2V6h6v2h2v2zM1 11h14v2H1z'),
+  icon('M7 1h2v2h1v2h2v2h1v4h-2v2H5v-2H3V7h1V5h2V3h1z','M5 8h2v2h3v1H6v-1H5z'),
+  icon('M7 15V9H4V8H2V6H1V4h4v1h2v2h2V4h2V3h4v3h-1v2h-2V9H9v6z','M7 1h2v3H7z'),
+  icon('M6 1h4v1H7v2H5v5h1v2h2v1h5v-1h2v1h-2v2H5v-1H3v-2H2V5h1V3h3z','M11 3h1v2h2v1h-2v2h-1V6H9V5h2z'),
+  icon('M7 1h2v1h2v2h3v2h-1v6h1v1H9v2H7v-2H2v-1h1V6H2V4h3V2h2z','M5 6h6v5H5z')
 ]
 
 const arrow=icon('M7 1h2v2h2v2h2v2h2v2h-3V8h-2V7H9v7H7V7H6v1H4v1H1V7h2V5h2V3h2z')
@@ -98,6 +102,7 @@ export class Atlas {
     const {dialog,data}=this
     const route=dialog.querySelector('.atlas-route')!
     route.replaceChildren()
+    dialog.querySelector('h2')!.textContent=data.unlockedLevel>=12?'Beyond the Dawn':'Forest Gates'
     catalog.forEach(({name,level,color},index)=>{
       const status=level.number<data.unlockedLevel?'Completed':level.number===data.unlockedLevel?'Open':'Locked'
       const found=data.flowers.includes(level.id)
