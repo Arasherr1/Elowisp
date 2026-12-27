@@ -266,3 +266,7 @@ A matched close-up showed the star buried in the thief. Lifted only its render p
 ### Obstacle art · test(art): add paired state captures and an input-driven charge replay
 
 The harness covers 53 normal poses plus 12 optional transitions and secret paths. It fixes the debug forest inventory for the unclaimed flower. A 31-frame real-input replay checks both player contact and wall break. Added a local sheet builder for paired views, lens detail, quality tiers and the reduced presentation. Typecheck, 306 tests, build, script parsing and whitespace checks passed.
+
+### Obstacle art · docs(qa): publish obstacle plates, browser evidence and release measurements
+
+[Catalog, capture instructions, before and after plates, input replay and browser results](docs/art/README.md) cover the 11 routes and home. Passed 306 tests, typecheck, production build, local Chromium regressions and WebKit layouts. After a navigation timeout the forest test now also samples the occupied crossing, recall and far bank. Paired High landscape peaks were 72 draws and 129,829 triangles. Tours matched live geometry and texture counts. Median construction changed from 96.75 to 99.65 ms. SwiftShader results varied by sample and do not establish mobile speed. No changes to simulation, persistence or deployment. Merge remains with the owner.

@@ -1,6 +1,6 @@
 # Obstacle design catalog
 
-Baseline 602f999. Numbers are stage ordinals, H is the playable home. Count one functional site once per role. A platform can also carry a socket or a checkpoint. Repeated visits, poses, particle slots, individual planks, individual ray segments and triangles are excluded. For a spawn, count each authored spawn slot. Instance keys are stage / row ID / zero-based declaration index. The source index and dimensions come from the corresponding meadow-N definition and the owner below, in world units. H uses the order of gates and spots. See the verification ledger for evidence and status.
+Baseline 602f999. Numbers are stage ordinals, H is the playable home. Count one functional site once per role. A platform can also carry a socket or a checkpoint. Repeated visits, poses, particle slots, individual planks, individual ray segments and triangles are excluded. For a spawn, count each authored spawn slot. Instance keys are stage / row ID / zero-based declaration index. The source index and dimensions come from the corresponding meadow-N definition and the owner below, in world units. H uses the order of gates and spots. The following [verification ledger](verification.md) links the roles to their screen evidence. Counts are checked by [obstacle-coverage.test.ts](../../tests/obstacle-coverage.test.ts).
 
 ## Shared routes
 
@@ -28,7 +28,7 @@ Baseline 602f999. Numbers are stage ordinals, H is the playable home. Count one 
 
 | ID | Stages · sites | State owner → rendering source | Limits, state and art treatment |
 | --- | --- | --- | --- |
-| socket | 4–7 · 17 | game/puzzle.Relay → render/puzzles | Ground light r.78, vertical .42. Includes falls. Recessed gold well and closing petals. Heart counted separately. |
+| socket | 4–7 · 17 | game/puzzle.Relay → render/puzzles | Ground light r.78, vertical .42. Includes falls. Recessed gold well, leaf-shaped seat and segmented charging rim. Heart counted separately. |
 | cap | 4,6,7,9 · 7 | game/puzzle, cliffs → render/puzzles, cliffs | Six r.73 light springs, cliff jump r.97 with gust and friend. Fluted gills, crown and direction markings. |
 | weave | 4,5,6,7 · 12 | game/puzzle.Relay.floor → render/puzzles | Six vine, five prism and one spirit deck. Exact span and slope, width 2.08. .58 s growth. Temporary 7.5/3.35 s or latched. Shrink warning markers only. |
 | guide | 4 · 1 | game/puzzle.Relay.solved → render/puzzles | At x25.6, decorative butterfly leads over permanent spirit deck. Sleeping and unfolded wings. |
@@ -47,7 +47,7 @@ Baseline 602f999. Numbers are stage ordinals, H is the playable home. Count one 
 | pursuit | 9 · 1 | game/cliffs → render/cliffs | x14.35–20.45, ±.88. Lure stop x16.56, recall stripe x18.42. Reinforced timber and safety posts. |
 | shelter | 9,11 · 4 | game/cliffs, dawn → render/cliffs | Three cliff windbreaks and one dawn lee. Stone behind the safe posts. Exposed post has no shelter. |
 | splitter | 10 · 1 | game/echo.split → render/echo | x12 z−1.58. Twin refracting faces on a fixed cradle, two real exits. |
-| shutter | 10 · 3 | game/echo.open, passed → render/echo | x6.58,21.31,33.85. Stop −.49, latch +.29. Recessing portcullis, empty opening immediately when passable. |
+| shutter | 10 · 3 | game/echo.open, passed → render/echo | x6.58,21.31,33.85. Stop −.49, latch +.29. Portcullis clears immediately when passable. Floor shoes remain in place. |
 | echo-deck | 10 · 1 | game/echo.bridge → render/echo | x15–20.51 ±1.06. Keep retreat path separate from energized receiver. |
 | carriage | 10 · 1 | game/echo.heavy → render/echo | Heavy mirror x28.5→30. Track x31.2 and hoof cue. Socket latches at alignment. No rotation arrow for player input. |
 | thaw | 11 · 1 | game/dawn.heat, ride → render/dawn | 1.06 s thaw and 6.8 s crossing. Frost sheath and timed leaf rim. |

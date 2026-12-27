@@ -163,3 +163,11 @@ See the [Living Horizons comparison sheets](docs/living-horizons/README.md) for 
 Use the route number to select the background. Its elevation survey, slope, erosion, vegetation, sky, interest points and movement are independent of the shared foreground forms. Sample the same high points and architecture at every quality. Decorative foliage and weather can become sparser. Keep landmark seeds independent from the amount of vegetation that comes before them. Scene disposal releases the GPU resources.
 
 Let the simulation clock drive the landscape. Wind cues use the recorded gust. Checkpoint and completion state affect colour and ambient movement only. Keep Dawn Summit's sunrise tied to the existing journey, including its ending. Low detail or either visual reduction setting stops optional movement while preserving the narrative light change.
+
+### Obstacle art and feedback
+
+Keep [the obstacle catalog](docs/art/obstacle-design-catalog.md) in sync with the level definitions, chapter classes and home. A common visual language should make the same action legible through different materials. Light goes into a gold seat. A wing invites a companion. An outlined arrow travels with a rotating lens. A star receives a ray. A broken seal closes on a saved landing. A trail of inward teeth stays visible even when the player disables motion.
+
+Draw the simulation's surfaces. A growing crossing exposes its load-bearing strands before the walkable top. When it times out, count down with leaf pairs or rim marks while keeping the entire usable area. Preserve the separate receiver, door latch and retreat states in Echo. Follow the simulated edge of the ice on the summit. If a blocking object is nearer the camera than a character, reveal that character through a local cutaway.
+
+Only the renderer owns facet colours, physical trim, reaction poses and transient effects. A light attached to a moving carrier may have a display offset to keep its centre visible. Never feed that offset back to the solver. Level loads, checkpoint recovery and quality rebuilds sample the current state. The existing game clock drives every new reaction. See the [comparison plates and capture recipe](docs/art/README.md).

@@ -98,3 +98,20 @@ if (source / "quiet" / "split.png").exists():
         draw.text((9 + j*366, 8), pose, mint, bold)
         sheet.paste(shot, (6 + j*366, 36))
     save(sheet, "reduced")
+
+# Compact review panel for the pull request, at the same native scale.
+cases = [
+    ("Moth", "charge"), ("Glowing Forest", "vine"),
+    ("Wind Cliffs", "bridge"), ("Echo Cavern", "split"), ("Dawn Summit", "ice")
+]
+sheet = Image.new("RGB", (750, 54 + len(cases) * 209), bg)
+draw = ImageDraw.Draw(sheet)
+for j, label in enumerate(["Before", "After"]):
+    draw.text((11 + j*370, 12), label, cream, bold)
+for i, (name, pose) in enumerate(cases):
+    y = 43 + 209*i
+    draw.text((10, y), name, mint, small)
+    for j, folder in enumerate(["before", "after"]):
+        photo = capture(folder, pose)
+        sheet.paste(photo.crop((0, 270, 360, 448)), (10 + 370*j, y+22))
+save(sheet, "highlights")
