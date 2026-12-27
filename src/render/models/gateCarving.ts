@@ -127,6 +127,21 @@ export function carving(face:Face,family:Family,detail:number){
       const y=.13+.149*i
       leaf(a-s*.135,y,a+s*.025,y+.16,.064,.325,bloom&&i===1)
     }
+    // Leave a gap above each root. The crown sheds seeds, crystals
+    // or petals onto opposite shoulders, catching a few in the metalwork.
+    if(solar){
+      for(const j of [-1,1])leaf(a,2.035,a+j*.126,2.136,.043,.336)
+      leaf(a,2.028,a+.02*s,2.193,.05,.337)
+    }else if(bloom){
+      for(let k=0;k<4;k++){
+        const t=k*.5*Math.PI+.42
+        leaf(a,2.078,a+.137*Math.cos(t),2.078+.139*Math.sin(t),.056,.332,true)
+      }
+      cabochon(a,2.078,.35,.051,.057,4,glint,bronze)
+    }else{
+      cabochon(a,2.078,.336,.066,.132,4,0,gem)
+      for(const j of [-1,1])leaf(a,2.,a+j*.137,2.098,.034,.334,true)
+    }
     if(detail>0){
       leaf(b-.012*s,1.71,b-.097*s,1.59,.044,.31)
       leaf(a,.26,a-.115*s,.172,.054,.332)

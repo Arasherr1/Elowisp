@@ -330,3 +330,7 @@ Started at 086b3a4 and fast-forwarded to 90eb3ee after the environmental update.
 ### Portal art · carve sun, crystal and flower gates and recess their living vistas
 
 Compared three in-game studies at the same camera. The hybrid kept legible channels and a climbing side vine with 57 calls and 98,491 triangles in the central view. Chose this over the bare relief and the overgrown treatment. Reused the outer coordinates and the spring seed for the moss. The first nine paired masks match exactly. Typecheck, 341 tests and production build passed. Next add transition cues and refine each destination.
+
+### Portal art · give each destination a seal and time the crossing light to real visits
+
+Added eleven 15-pixel glyphs packed into row uniforms, three interior landscapes and contact lighting. An actual visit or completion drives the arrival light. The existing return fade drives the inward sweep while the clock is frozen. The geometry and game rules are unchanged by animation. Measured 2,221 / 2,253 / 2,261 triangles for tide / solar / bloom, down from 2,291. Verified the first and last idle mask at six seconds. Typecheck, 358 tests including 17 new portal checks and the production build passed.

@@ -82,6 +82,7 @@ function visit(index:number){
   if(!menu.playing || run || index>=data.unlockedLevel)return
   const level=levels[index]
   enter(level,data.checkpoint?.level===level.id?data.checkpoint.stone:0)
+  meadow?.entry.flash()
 }
 window.addEventListener('online',()=>{if(!debug && menu.playing)void saves.sync()})
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
@@ -167,6 +168,7 @@ function celebrate(current:Run,field:ReturnType<typeof world>){
   guide.hide()
   seconds=0
   input.companion()
+  field.exit?.flash()
   closing=ending(current,field.scene,camera,settings.reducedMotion||settings.reducedEffects)
   audio.play(current.level.puzzle?.heart || current.journey?.twin?'awakening':'complete')
   finale.hidden=false
@@ -184,6 +186,7 @@ function leave(){
   quality.reset()
   breeze.gust.value=0
   if(meadow)dispose(meadow.scene)
+  const through=run && (run.returning || closing)?run.level.number-1:-1
   waveAge=closing?0:Infinity
   meadow=run=closing=undefined
   finale.hidden=true
@@ -191,6 +194,7 @@ function leave(){
   player.reset(arrival)
   input.reset()
   rebuild()
+  if(through>=0)stage?.portals[through]?.flash()
   updateForest(0,false)
   atlas.update(true,player.x,player.z)
 }
@@ -279,6 +283,7 @@ loop(dt=>{
   if(!fade.hidden){
     if(run?.returning){
       fadeTime=Math.min(fadeDuration,fadeTime+dt)
+      meadow?.entry.depart(fadeTime/fadeDuration)
       fade.style.opacity=String(fadeTime/fadeDuration)
       if(fadeTime>=fadeDuration)leave()
       return

@@ -35,6 +35,7 @@ try{
   },{detail,still})
   await page.goto(new URL('?forest',base).href)
   assert.deepEqual(errors,[])
+  await page.evaluate(()=>{window.restored=structuredClone(window.viewPortal().data)})
   const poses=[
     ['trio',1],['gold',2],['tide',1],['rose',3],['lock',3],['unmarked',1],
     ['near',1],['entry1',1],['exit1',1]
@@ -50,6 +51,7 @@ try{
   if(film){
     poses.length=0
     for(let i=0;i<=60;i++)poses.push(['idle'+String(i).padStart(2,'0'),1,i/10])
+    for(let i=0;i<=8;i++)poses.push(['arrival'+i,1,i*.08])
   }
   for(const [name,index,at=4.2] of poses){
     const shot=await page.evaluate(({name,index,at,film})=>{
@@ -82,7 +84,6 @@ try{
           }
           forest(!plain)
         }
-        if(!window.restored)window.restored=structuredClone(data)
         const x=plain?.883:name==='trio'||film?1.5:gate.x+.86
         const z=plain?1.24:name==='near'?.83:name==='trio'||film?2:gate.z+1.48
         player.reset({x:name==='near'?gate.x:x,z},0)
@@ -93,12 +94,18 @@ try{
       const subject=scene.children.find(c=>c.children[0]?.geometry?.attributes?.surface &&
         Math.abs(c.position.x-(entry?-1:exit?run.exit.x:gate.x))<.0001)
       if(!subject)throw Error('No portal '+name)
+      if(name.startsWith('arrival')){
+        breeze.time.value=0
+        subject.flash()
+        breeze.time.value=time
+      }
       renderer.render(scene,camera)
       const {calls,triangles}=renderer.info.render
       const canvas=renderer.domElement
       const snap=()=>canvas.toDataURL().split(',')[1]
       const normal=snap()
-      if(film)return {normal,calls,triangles}
+      if(film && name.startsWith('idle') && !['idle00','idle15','idle30','idle45','idle60'].includes(name))
+        return {normal,calls,triangles}
       // Isolate the same object at the same perspective. Exclude the spill
       // plane, which is light on the ground rather than solid architecture.
       const isolated=new scene.constructor(),clone=subject.clone()
@@ -124,14 +131,21 @@ try{
     assert.ok(shot.calls<=100 && shot.triangles<=150000,name)
     const write=(stem,image)=>writeFileSync(dest+'/'+stem+'.png',Buffer.from(image,'base64'))
     write(name,shot.normal)
-    if(!film){
+    if(shot.mask){
       write(name+'-solo',shot.mask)
       assert.ok(shot.box[2]>shot.box[0]&&shot.box[3]>shot.box[1],name)
       bounds[name]={box:shot.box,origin:shot.origin,yaw:shot.yaw}
-      if(match && JSON.stringify(match[name])!==JSON.stringify(bounds[name]))mismatches.push([name,match[name],bounds[name]])
+      if(!film && match && JSON.stringify(match[name])!==JSON.stringify(bounds[name]))mismatches.push([name,match[name],bounds[name]])
       console.log(name,shot.calls,shot.triangles,shot.box.join(','))
     }
   }
-  if(!film)writeFileSync(dest+'/bounds.json',JSON.stringify(bounds,null,2)+'\n')
+  if(film){
+    for(const shot of Object.values(bounds))assert.deepEqual(shot,bounds.idle00)
+    const solo=name=>readFileSync(dest+'/'+name+'-solo.png')
+    assert.ok(solo('idle00').equals(solo('idle60')),'Expected a seamless six second cycle')
+    assert.equal(solo('idle00').equals(solo('idle30')),still)
+    assert.equal(solo('idle00').equals(solo('arrival3')),still)
+  }
+  writeFileSync(dest+'/bounds.json',JSON.stringify(bounds,null,2)+'\n')
   assert.deepEqual(mismatches,[])
 }finally{await browser.close()}

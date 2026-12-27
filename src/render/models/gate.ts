@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { breeze } from '../foliage'
 import { bayer, random } from '../art'
 import { carving, type Family, type Point } from './gateCarving'
+import { seals } from './gateSeals'
 import { portalFragment } from './gateMagic'
 
 // One mesh for the jambs, lintel, plants and the tiny world visible between them.
@@ -69,7 +70,7 @@ function masonry(family:Family,detail:number) {
   }
 
   function moss(x: number, y: number, z: number, h: number) {
-    const color = pick([0x23504b,0x246658,0x317061,0x153f43,0x193333])
+    const color = pick([0x234d48,0x245e52,0x376653,0x22493f,0x102d2b])
     const dx = (rand()-.37)*h
     face(color,1,[x-h*.32,y,z],[x+h*.32,y,z],[x+dx,y+h,z-.012])
   }
@@ -112,7 +113,7 @@ function masonry(family:Family,detail:number) {
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions,3))
   geometry.setAttribute('paint',new THREE.Uint8BufferAttribute(colors,3,true))
-  geometry.setAttribute('surface',new THREE.Float32BufferAttribute(surfaces,1))
+  geometry.setAttribute('surface',new THREE.Uint8BufferAttribute(surfaces,1))
   return geometry
 }
 
@@ -154,11 +155,12 @@ export function gate(brightness=1,tint=0xffffff,kit=gateKit(),level=1){
   const ramp=palettes[family].map(c=>new THREE.Color(c).convertLinearToSRGB())
   const accent=new THREE.Color(tint).convertLinearToSRGB()
   if(level>3){
-    const tintWeight=level===6?.6:.38
+    const tintWeight=level===6?.68:family==='bloom'?.62:.41
     for(let i=1;i<=3;i++)ramp[i].lerp(accent.clone().multiplyScalar(.28+i*.22),tintWeight)
   }
   const uniforms={...breeze,player:{value:player},brightness:{value:brightness},
-    tint:{value:ramp[3]},tones:{value:ramp},route:{value:level},energy:{value:0},
+    tint:{value:ramp[3]},tones:{value:ramp},route:{value:level},seal:{value:seals[level-1]},
+    activated:{value:-1},departure:{value:0},
     motif:{value:family==='solar'?0:family==='tide'?1:2},detail:{value:detail}}
   const material = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
@@ -201,13 +203,24 @@ export function gate(brightness=1,tint=0xffffff,kit=gateKit(),level=1){
         float v=length((p-vec2(0.,.22))*vec2(.84,.74));
         float beam=1.-smoothstep(.19,1.,v);
         float light=floor(beam*5.+pattern()*.51)*.2;
-        float strength=.18+decorations*(.11*approach+.014*sin(time*2.));
-        gl_FragColor=vec4(mix(vec3(1.,.83,.44),tint,.49),light*brightness*strength);
+        float strength=.18+decorations*(.105*approach+.012*sin(time*2.094395));
+        float foot=length((abs(p-vec2(0.,.04))-vec2(.84,0.))*vec2(3.,4.));
+        strength*=smoothstep(.18,.96,foot);
+        gl_FragColor=vec4(mix(vec3(1.,.83,.44),tint,.78),light*brightness*strength);
       }`
   })
   const light=new THREE.Mesh(pool,spill)
   light.visible=brightness>0
   root.add(light)
   root.rotation.y = -.48
-  return root
+  // Only committed transitions send a cue. Scene construction (including
+  // adaptive quality changes) never fabricates an arrival.
+  function flash(){
+    uniforms.activated.value=brightness && breeze.decorations.value?breeze.time.value:-1
+  }
+  function depart(fraction:number){
+    // The scene clock stops during the existing return fade.
+    uniforms.departure.value=brightness?THREE.MathUtils.clamp(fraction,0,1):0
+  }
+  return Object.assign(root,{flash,depart})
 }
