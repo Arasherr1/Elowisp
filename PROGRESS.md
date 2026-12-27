@@ -286,3 +286,7 @@ Split the skyline into authored divides, saddles and relief families. Anchor bed
 ### Environment art · 4 · Wood, stone and moving water
 
 Indexed faces carry a material tag. Directional grain and shelf bands soften with depth. Lean and taper project onto the existing water field, with specular streaks clustered between sheltered banks. Inspected both elevations on 4 and the autumn and marsh banks. Type check, 309 tests and build passed. Next replace the other near woods and connect them to their landmarks.
+
+### Environment art · 5 · Route composition
+
+Placed banks around the eleven sets of clearings and integrated the restored garden. Updated the cypress knees, alpine shelves, vaults, two crystal seams and heartwood. Reviewed the eleven portrait midpoints, home, silhouettes and four phone approaches. A second pass resolved partially buried canyon ruins and a disconnected autumn arc. Type check, 320 tests and build passed. Next integrate the playable banks, decks and range markers.

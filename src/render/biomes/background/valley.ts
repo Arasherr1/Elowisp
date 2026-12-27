@@ -88,47 +88,6 @@ export function river(g:Scenery) {
   }
 }
 
-function giant(g:Scenery,x:number,z:number,h:number,spread:number,far=false) {
-  const {p}=g
-  const rand=random(p.seed+Math.round(x*126))
-  const gold=p.feature==='heartwood'
-  const bark=gold?0x65374a:far?0x17314b:0x101a35
-  const rim=gold?0xcb7050:far?0x275371:0x215065
-  const wide=spread*(gold?.128:.14)
-  const bend=spread*.25
-  const base:XY=[x,0],elbow:XY=[x-bend,h*.64],tip:XY=[x+bend*.26,h]
-  g.bow(z,base,elbow,tip,wide*1.3,wide*.46,bark,'bark',16)
-  for(const side of [-1,1]){
-    g.bow(z+.04,[x+side*wide,0],[x-bend+side*wide*.69,h*.64],tip,wide*.17,.06,rim,'bark')
-    for(let j=1;j<=3;j++){
-      const toe:XY=[x+side*spread*(.56+.27*j),.42+rand()*.7]
-      const knee:XY=[x+side*wide*(.68+j),j*.96+rand()]
-      const foot:XY=[x-wide*.47,4.8-j*.81]
-      g.bow(z+.15,foot,knee,toe,wide*.71,.05,bark,'bark')
-      g.bow(z+.21,[foot[0],foot[1]+.31],[knee[0],knee[1]+.19],toe,.08,.04,rim,'root')
-    }
-    for(let j=0;j<(gold?4:3);j++){
-      const heel:XY=[x-wide*.49,h*((gold?.5:.55)+j*.109+side*.038)]
-      const end:XY=[x+side*spread*(1.03-.16*j),heel[1]+h*(.18+rand()*.21)]
-      const fork:XY=[heel[0]+side*spread*.42,heel[1]+h*(.018+rand()*.13)]
-      g.bow(z+.08,heel,fork,end,wide*.49,.062,bark,'bark')
-      g.bow(z+.09,heel,fork,[end[0]*.59+x*.41,end[1]+1.28],wide*.24,.046,bark,'bark')
-      for(let i=0;i<8;i++){
-        const u=end[0]+(rand()-.5)*spread*.6
-        const y=end[1]+(rand()-.36)*1.6
-        const color=blend(p.foliage[0],p.foliage[1],.12+rand()*.64)
-        const width=spread*(gold?.13+rand()*.116:.18+rand()*.19)
-        const length=.43+rand()*2
-        if(i>=4+g.detail*2)continue
-        g.crown(u,y,z+.24+i*.05,width,color)
-        if (g.detail && i%2) {
-          g.patch('moss',u,y-length,z+.11,.085,length,color)
-        }
-      }
-    }
-  }
-}
-
 export function greatwood(g:Scenery) {
   const {p}=g
   const rand=random(p.seed+501)
@@ -171,20 +130,24 @@ export function greatwood(g:Scenery) {
 
 export function worldTree(g:Scenery) {
   const [tree,...stones]=g.p.sites
-  giant(g,tree,-28.5,9.65,8.63)
+  const trunk=distantTree(g,{x:tree,y:.21,z:-23.5,height:10.1,kind:'elder',side:-1,
+    seed:g.p.seed},0x5f3146,0xb1573b)
   for(const side of [-1,1]){
-    for(let i=0;i<4;i++){
-      const z=-23+.21*i
-      const a:XY=[tree-.62*side,5.71-.47*i],b:XY=[tree+side*(3+i),2.82+i*.92]
-      const c:XY=[tree+side*(11+1.6*i),.31+i*.21]
-      g.bow(z,a,b,c,.78,.07,i%2?0x733545:0x662a38,'bark',18)
-      g.bow(z+.1,a,[b[0],b[1]+.48],c,.06,.028,0xd7874a,'root',18)
-    }
+    const [u,v]=along(trunk,side<0?.35:.27)
+    const a:XY=[u,v],b:XY=[tree+side*5.4,side<0?4.8:2.61]
+    const c:XY=[tree+side*(side<0?11:14),-.29]
+    g.bow(-23.4,a,b,c,.76,.08,0x662a38,'bark',18)
+    g.bow(-23.3,a,[b[0],b[1]+.42],c,.08,.031,0xd7874a,'root',18)
   }
   for(const x of stones){
     for(let i=-1;i<=1;i++)arch(g,x+i*2.7,.4,-19,1.35,4.1-Math.abs(i)*.81,0x99514a)
     cascade(g,x-4.1,3.7,-22.5,.73,.3)
-    g.bow(-22.2,[x-12,0],[x-6,4.76],[x+8,.7],.89,.24,0x5f2643,'bark',22)
-    g.bow(-22,[x-12,.32],[x-6,5.71],[x+8,.82],.082,.05,0xdf8053,'root',22)
+    // A pair of old roots pins the masonry to the bank.
+    for(const side of [-1,1]){
+      const foot:XY=[x+side*4.1,2.02]
+      const toe:XY=[x+side*9.3,-.32]
+      g.bow(-18.83,foot,[x+side*5.7,1.63],toe,.54,.096,0x5f2643,'bark',12)
+      g.bow(-18.79,foot,[x+side*5.7,1.96],toe,.054,.02,0xdf8053,'root',12)
+    }
   }
 }

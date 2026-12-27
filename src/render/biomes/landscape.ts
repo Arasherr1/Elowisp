@@ -1,9 +1,9 @@
-import { moon, plantings } from './composition'
+import { compositions, clearing, plantings, type CompositionProfile } from './composition'
 import { plantTree } from './arbor'
 import * as T from 'three'
 import { Grove, tau } from './mesh'
 import { blend } from './palette'
-import { forms, tree, crown } from './trees'
+import { crown } from './trees'
 import { stone, stones } from './rocks'
 import { plant } from './plants'
 import { barley, fauna, weather } from './motion'
@@ -12,19 +12,18 @@ import type { Light } from './background/materials'
 import { profiles } from './background/profiles'
 import { random } from '../art'
 
-function cliffs(g:Grove){
-  const {p,rand}=g
-  for(let x=-17;x<g.end+19;x+=1.64){
-    const h=(.54+(1+Math.sin(x*.5))**2*1.3+rand())*(g.id===6?.32:g.id===3?.38:.61)
-    const z=-11.7-rand()*2
-    const tint=p.stone.map(c=>blend(c,p.hills[1],.34))
-    stone(g,x,-.5,z,1.44,h,rand()>.55?'column':'basalt',tint)
-    if(rand()>.5)stone(g,x+.53,-.5,z+.71,.86,h*.72,'stack',tint)
-    if(g.id===3 && g.quality){
-      for(let i=1;i<=3;i++){
-        const w=i*.12,v=h*(.58-.072*i)
-        g.face(tint[1],[x-w,v,z+1.2],[x+.53,v+.23,z+1.29],[x+.64,v+.31,z+1.29],[x-w,v+.062,z+1.2])
-      }
+function cliffs(g:Grove,layout:CompositionProfile){
+  const {p,id}=g
+  const rand=random(g.id*761)
+  const tint=p.stone.map(c=>blend(c,p.hills[1],.37))
+  // Eroded outcrops lose height as they descend into the river.
+  for(let x=-12;x<g.end+15;x+=5.4+rand()*6){
+    if(clearing(layout,x))continue
+    const z=-12.5-rand()*1.6,h=(1.73+rand()*2.26)*(id===5?1.42:id===6?.63:.84)
+    const side=rand()<.5?-1:1
+    for(const [j,offset] of [-1.24,0,1.56,2.48].entries()){
+      const r=[1.15,1.58,1.13,.81][j],height=h*[.68,1,.51,.27][j]
+      stone(g,x+side*offset,-.55,z+j*.28,r,height,id===6?'drift':j===2?'stack':'basalt',tint)
     }
   }
 }
@@ -67,16 +66,19 @@ function windmills(g:Grove,scene:T.Group,light:Light) {
   }
 }
 
-function shoals(g:Grove){
+function shoals(g:Grove,layout:CompositionProfile){
   const {id,p,rand}=g
   const kinds=stones[id-1]
-  for(let x=-13;x<g.end+13;x+=.72){
-    const r=.38+rand()**2*.81,z=-8.93+rand()*.4
+  for(let x=-13;x<g.end+13;x+=.69){
+    const edge=clearing(layout,x)
+    const mass=.5+.5*Math.sin(x*1.31+.65*Math.cos(x*.7))
+    if(mass<(edge?.64:.17))continue
+    const r=(.29+rand()**2*.81)*(edge?.58:1),z=-8.93+rand()*.4
     if(id!==5)crown(g,x,-.34+r*.24,z,r,r,p.trees,false)
     const type=kinds[Math.floor(rand()*kinds.length)]
     stone(g,x+.1,-.56,z+.67,.28+rand()*.32,r*.42,type)
-    if(g.quality && (id!==1 || Math.sin(x*1.57)>.05))plant(g,x,-.51,z+1.1,.48+rand()*.58)
-    if(g.quality===2 && id<=2){
+    if(g.quality && mass>.6 && !edge)plant(g,x,-.51,z+1.1,.48+rand()*.58)
+    if(g.quality===2 && id<=2 && mass>.79 && !edge){
       for(let i=0;i<4;i++){
         const u=x+rand()*.45,v=-.34+rand()*r*.66,d=z+.68
         const tint=p.flowers[i%3]
@@ -85,6 +87,7 @@ function shoals(g:Grove){
     }
   }
   for(let x=-12;x<g.end+12;x+=[1.65,1.33,1.06][g.quality]){
+    if(Math.sin(x*1.12+.56*id)<-.63)continue
     const z=6.7+rand()*5.6
     if(id===1){
       for(let j=0;j<2+g.quality;j++)plant(g,x+rand()*1.31,-.55+j*.014,z+rand()*1.7,.24+rand()*.43,rand()<.16?'lotus':'lily')
@@ -110,7 +113,8 @@ function shoals(g:Grove){
 
 export function landscape(g:Grove,scene:T.Group,light:Light){
   const {id}=g
-  if(id===3 || id===5 || id===6)cliffs(g)
+  const stage=light.stage.value,layout=compositions[stage-1]
+  if(id===3 || id===5 || id===6)cliffs(g,layout)
   if(id===2){
     windmills(g,scene,light)
     barley(g,scene)
@@ -118,30 +122,17 @@ export function landscape(g:Grove,scene:T.Group,light:Light){
   const life=profiles[light.stage.value-1].life
   if(id!==5 && g.quality && life!=='snow')fauna(g,scene,light,life)
   if(g.quality && (id>=3 || id===2))weather(g,scene,light,life)
-  const pool=forms[id-1]
-  if(id===4){
-    for(const site of plantings(moon,profiles[3].seed)){
-      plantTree(g,site,1,[0x081c2a,0x0c323b,0x125047,0x297761,0x65c99e],[0x101629,0x232238,0x3d4253])
-    }
-  }else if(pool.length){
-    // Keep these landmarks in place when Auto changes decorative detail.
-    const rand=random(id*461)
-    const gap=id===2?8:id===6?3.1:4.1
-    for(let i=0,x=-12;x<g.end+13;x+=gap*(.7+rand()*.72),i++){
-      const type=id===1 && i%3===1?'willow':pool[i%pool.length]
-      const h=3.1+rand()*3.2+(id===4?4.4:id===6?1.7:0)
-      if(id===7&&x>g.end-14)break
-      if(id===2&&mills.some(m=>Math.abs(m-x)<3))continue
-      const depth=rand()
-      const z=-9.06-depth*1.11
-      tree(g,x,-.59,z,h*(1-.17*depth),type)
-      // A mound of low growth seats each tree in the far bank.
-      if(id<=2){
-        g.disk(x,-.33,z+.26,1.56,.79,g.p.trees[0])
-        for(let j=-1;j<2;j++)crown(g,x+j*.62,-.26,z+.59,.74,.37+depth*.23,g.p.trees,false)
-      }
-    }
+  const leaves=id===4?[0x081c2a,0x0c323b,0x125047,0x297761,0x65c99e]:g.p.trees
+  const bark=id===4?[0x101629,0x232238,0x3d4253]:g.p.bark
+  for(const site of plantings(layout,profiles[stage-1].seed)){
+    plantTree(g,site,g.sun,leaves,bark)
+    if(site.kind==='cypress')continue
+    const {x,z,height}=site
+    const r=height*.18
+    stone(g,x,-.59,z,r,.48,'boulder')
+    stone(g,x+r*.67,-.57,z+.52,r*.63,.32,'shingle')
+    crown(g,x+r*.48,-.19,z+.58,r*.63,.33,leaves,false)
   }
-  shoals(g)
+  shoals(g,layout)
   landmarks(g,scene,light.stage.value)
 }

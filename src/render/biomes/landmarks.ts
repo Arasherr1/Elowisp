@@ -1,7 +1,8 @@
 import { moon } from './composition'
 import * as T from 'three'
 import { Grove, type Point, polar, tau } from './mesh'
-import { bough, crown, wood } from './trees'
+import { along } from './botany'
+import { crown, wood } from './trees'
 import { stone } from './rocks'
 import { bayer, random } from '../art'
 import { breeze } from '../foliage'
@@ -82,6 +83,9 @@ function forest(g:Grove,lights:Lights){
       lights.dot([u,v,z+.73],size,p.flowers[i%3])
       if(i<9)crown(g,u,.06,z+.39,.61,.44,p.trees,false)
     }
+  }
+  for(const [x,r] of [[25.1,1.06],[25.93,.57],[26.6,.31]]){
+    mushrooms(g,lights,x,-.51,-8.2,r)
   }
   for(let x=-8;x<g.end+9;x+=1.8+rand()*2.8){
     const z=7.6+rand()*3.3
@@ -176,20 +180,23 @@ function cave(g:Grove,lights:Lights,scene:T.Group,echo:boolean){
     stone(g,x,14.7,-10,.64+rand()*.86,-2.1-rand()*3.8,'needle')
     if(rand()<.42)crystal(g,lights,x,y+1,-10.3,.34,-1.23-rand()*2.9,.14,colors[0])
   }
-  for(let x=-12;x<g.end+12;x+=3.9+rand()*2.7){
+  for(let x=-12;x<g.end+12;x+=5.24+rand()*3.9){
     const z=-10.6+rand()*.8
     const h=(3.61+rand()*4)*(echo?.71:1)
     for(let j=0;j<6;j++){
       const u=x+(j-3)*.74
       stone(g,u,-.56,z+.72,.7+rand()*.31,.6+rand()*.89,'basalt')
     }
-    for(let i=-2;i<=2;i++){
-      const scale=(1-Math.abs(i)*.31)*h
-      crystal(g,lights,x+i*.5,-.45,z+Math.abs(i)*.34,scale*.16,scale,i*.74,colors[Math.floor(rand()*3)])
+    const hue=Math.floor(rand()*3),side=rand()<.5?1:-1
+    const seam=echo?[.31,1,.67,.27]:[.23,.41,.97,.81,.28]
+    for(const [i,size] of seam.entries()){
+      const scale=size*h,offset=i-(echo?1:2)
+      crystal(g,lights,x+side*offset*.57,-.45,z+Math.abs(offset)*.34,scale*.16,scale,
+        side*(offset*.61+(echo?1.42:.21)),colors[i===0?(hue+1)%3:hue])
     }
   }
   const strips:number[]=[]
-  for(let x=3;x<g.end;x+=13){
+  for(const x of echo?[6,31]:[3,19,45,62]){
     const h=(4+rand()*4)*(echo?.52:1)
     const z=-8.95
     basin(g,x,-.17,z+.31,1.86,false)
@@ -256,10 +263,10 @@ function ancient(g:Grove,lights:Lights){
   const ring=(r:number,i:number)=>polar(...trunk[i],r,widths[i]*(1+.1*Math.sin(r*8)))
   for(let j=0;j<25;j++){
     const a=j*tau/25,b=(j+1)*tau/25
-    const tint=blend(bark[0],bark[2],(.4+.21*Math.cos(a)+.2*rand())*(j%2?.81:1))
+    const tint=blend(bark[0],bark[2],(.4+g.sun*.21*Math.cos(a)+.2*rand())*(j%2?.81:1))
     for(let i=0;i<trunk.length-1;i++){
       const low=ring(a,i),high=ring(a,i+1),next=ring(b,i+1)
-      g.face(tint,low,ring(b,i),next,high)
+      g.surface('bark',tint,low,ring(b,i),next,high)
       const bright=j%4===0
       const color=bright?0xffad35:0x3a2038
       const front=(pt:Point):Point=>[pt[0],pt[1],pt[2]+.15]
@@ -271,20 +278,22 @@ function ancient(g:Grove,lights:Lights){
   function bow(a:Point,b:Point,c:Point,width:number){
     const between=(t:number):Point=>[0,1,2].map(i=>
       (1-t)**2*a[i]+2*t*(1-t)*b[i]+t**2*c[i]) as Point
+    const path=Array.from({length:8},(_,i)=>between(i/7))
     for(let i=0;i<7;i++){
       const t=i/7, next=(i+1)/7
-      const p=between(t), q=between(next)
+      const p=path[i], q=path[i+1]
       const r=width*(1-t*.87)
       wood(g,p,q,r,width*(1-next*.84),bark)
       seam(g,[p[0],p[1],p[2]+r+.05],[q[0],q[1],q[2]+r*.88+.05],i%3?0x9d522b:0xda7a32,.062)
     }
+    return path
   }
   // Buttress roots reaching out to the shore.
   for(const side of [-1,1]){
-    for(let j=0;j<4;j++){
-      const base:Point=[x+side*.74,4.7-j*.62,z-.87+j*.83]
+    for(let j=0;j<3;j++){
+      const base=along(trunk,.25-j*.058+.023*side)
       const knee:Point=[x+side*(1.2+j*.94),.13+rand()*.66,z+j*.54]
-      const toe:Point=[x+side*(9-j*.57),-.48,z+j*.55]
+      const toe:Point=[x+side*(10-j*2.39+side),-.62,z+j*1.04]
       bow(base,knee,toe,1.13)
     }
   }
@@ -293,15 +302,15 @@ function ancient(g:Grove,lights:Lights){
   // of amber foliage and pendant seeds with a hanging line of light.
   for(const side of [-1,1]){
     for(let i=0;i<5;i++){
-      const root:Point=[x+.32,5.46+i*1.28,z-.51+i*.11]
+      const root=along(trunk,.32+i*.092+side*.024)
       const fork:Point=[x+side*(2.34+rand()*2.15),root[1]+1.17,z+rand()*1.8]
       const elbow:Point=[x+side*(5.7+rand()*2.53),fork[1]+.9+rand()*1.79,z+rand()-.42]
       const end:Point=[x+side*(9.61+rand()*2.25),elbow[1]+1.77,z]
-      bow(root,fork,elbow,.81)
+      const path=bow(root,fork,elbow,.81)
       bow(elbow,[end[0],elbow[1],z+.31],end,.28)
       for(let j=1;j<=5;j++){
         const t=j/5
-        const start:Point=[fork[0]*(1-t)+elbow[0]*t,fork[1]*(1-t)+elbow[1]*t,fork[2]*(1-t)+elbow[2]*t]
+        const start=along(path,.21+.79*t)
         const tip:Point=[start[0]+side*(rand()-.61)*3,start[1]+.77+rand()*1.32,start[2]+rand()]
         wood(g,start,tip,.22,.096,bark)
         const r=1.12+rand()*.86
@@ -316,7 +325,7 @@ function ancient(g:Grove,lights:Lights){
       crown(g,...end,2.66,1.63,p.trees,true)
     }
   }
-  for(let i=0;i<25;i++)crown(g,x+(rand()-.5)*9,12+rand()*4,z+rand()*1.54,1.43+rand()*1.23,1.37,p.trees,true)
+  crown(g,...trunk[18],3.14,2.1,p.trees,true)
   // A single radiant seed marks the center of the final tree.
   for(let j=0;j<4;j++){
     const r=1.21-j*.26
@@ -324,28 +333,7 @@ function ancient(g:Grove,lights:Lights){
     g.face([0x462440,0xfbb941,0x713534,0xffe597][j],[u-r,h,d],[u,h+1.51*r,d],[u+r,h,d],[u,h-1.51*r,d])
   }
   lights.dot([x+.25,5.94,z+2.98],3.62,0xffbd40)
-  for(let i=0;i<144;i++)lights.dot([x+rand()*19-9.5,.34+rand()*11,z+rand()*4],.19+rand()*.57,0xffcc4a)
-}
-
-function groveOfArches(g:Grove,lights:Lights){
-  const {rand,p}=g
-  for(let x=2;x<g.end-14;x+=13.6){
-    const z=-10.1
-    for(const side of [-1,1]){
-      const root:Point=[x+side*4.6,-.49,z]
-      const knee:Point=[x+side*5.1,4.1,z]
-      const shoulder:Point=[x+side*3.4,6.51+rand(),z+.13]
-      const end:Point=[x,8.32,z]
-      bough(g,root,knee,shoulder,.96,p.bark)
-      bough(g,shoulder,[x+side*2.1,8.6,z],end,.33,p.bark)
-      bough(g,[x+side*4.52,1.45,z],[x+side*5.8,.17,z+.59],[x+side*7,-.56,z+1.1],.47,p.bark)
-      g.canopy.add(x+side*3.6,5.83,z+.11,.7,1.51,p.trees,true)
-      for(let i=0;i<4;i++)crown(g,x+i*1.11*side,8.3-i*.39+rand(),z+.24,1.23,1.32,p.trees,true)
-      for(let i=0;i<20;i++)lights.dot([x+side*rand()*4,rand()*7,z+.71],.38+rand()*.41,p.flowers[0])
-    }
-    seam(g,[x,8.4,z+.3],[x,5.43,z+.3],0xdf7330,.06)
-    crystal(g,lights,x,5.41,z+.35,.41,-1.15,0,[0xc35532,0xe9891f,0xffd953,0xfff69c])
-  }
+  for(let i=0;i<83;i++)lights.dot([x+rand()*19-9.5,.34+rand()*11,z+rand()*4],.19+rand()*.57,0xffcc4a)
 }
 
 // The original High layouts at the end of the shoal pass. Decorations on
@@ -363,7 +351,6 @@ export function landmarks(g:Grove,scene:T.Group,stage:number){
   if(g.id===5)cave(g,lights,scene,stage===10)
   if(g.id===6)winter(g)
   if(g.id===7){
-    groveOfArches(g,lights)
     ancient(g,lights)
   }
   lights.add(scene)

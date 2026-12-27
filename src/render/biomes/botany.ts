@@ -23,9 +23,9 @@ export const habits:Record<TreeArchetype,Habit>={
     [.28,.43,.17,.21],[.49,-.23,.26,.16],[.5,.41,.23,.25],[.71,.26,.2,.17]]},
   maple:{girth:.052,spine:[.105,-.18,.05],forks:[
     [.25,-.34,.12,.14],[.31,.36,.22,.21],[.44,-.32,.25,.22],[.59,.25,.24,.16],[.71,-.13,.21,.16]]},
-  fir:{girth:.03,spine:[-.04,.06,.018],forks:Array.from({length:16},(_,i)=>{
-    const t=.21+.045*i
-    return [t,(i%2?-1:1)*(.33-.29*t),-.027,(1-t)*.18+.038]
+  fir:{girth:.03,spine:[-.04,.06,.018],forks:Array.from({length:13},(_,i)=>{
+    const t=.25+.055*i
+    return [t,(i%2?-1:1)*(.29-.236*t)*(.86+.13*Math.cos(i*2.7)),-.027,(1-t)*.18+.038]
   })},
   snag:{girth:.055,spine:[-.13,.22,.12],forks:[
     [.24,.15,.14,0],[.4,-.32,.23,.097],[.58,.29,.26,0],[.78,-.12,.13,0]]},
@@ -85,14 +85,19 @@ export function skeleton(site:Planting,floor:(x:number)=>number=()=>site.y):Tree
 
   // Buttresses run downhill in staggered lengths, widening into the foot.
   // Swamp knees enter the water independently, leaving an arch of air.
-  const toes=wet?[-.28,.135,-.095,.32,.22]:kind==='elder'?[-.34,.23,.13,-.19,.42]:[.21,-.16,-.09]
+  const toes=wet?[-.265,.091,-.068,.235]:kind==='elder'?[-.34,.23,.13,-.19,.42]:[.21,-.16,-.09]
   for(const [i,reach] of toes.entries()){
     const u=x+side*h*reach*(.73+.41*rand()),d=z+h*(.015+.072*i/toes.length)
-    const start=along(trunk,(wet?.13:.056)+rand()*(wet?.15:.13))
+    const start=along(trunk,wet?[.196,.26,.104,.137][i]:.056+rand()*.13)
     const join=x+(u-x)*(.26+.33*rand()),v=floor(join)
     const toe:Point=[u,floor(u)-.09,d]
-    const bend:Point=[join,v+h*(wet?.13+.15*rand():.019+.028*rand()),d-.12]
-    grow(start,bend,toe,r*(.91-.084*i),'root')
+    const bend:Point=[join,v+h*(wet?.036+.167*rand():.019+.028*rand()),d-.12]
+    const buttress=grow(start,bend,toe,r*(.91-.084*i),'root')
+    if(wet && (i===0 || i===3)){
+      // A second toe spreads from a low bend, clearing the water in one arch.
+      const heel=along(buttress,.56),u2=u+(u-x)*.36
+      grow(heel,[u,v+.089*h,d+.26],[u2,floor(u2)-.09,d+.53],r*.31,'root')
+    }
   }
 
   function leaf(pivot:Point,w:number,dir:number,tilt:number){

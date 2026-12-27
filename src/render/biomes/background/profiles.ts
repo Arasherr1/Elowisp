@@ -42,7 +42,7 @@ export const profiles: readonly Profile[] = [
   },{
     feature:'sanctuary',seed:164,distances:[36,24,16],skyline:[8.1,4,10,7.5,5.6,8.4,6.5],
     peaks:[-19,-4,7,16,26,34,54],geology:'mesa',
-    hills:[2,8.7],slope:[.6,2.8],erosion:.48,
+    hills:[1.7,6.4],slope:[.45,1.96],erosion:.48,
     stone:[0x452241,0x9b464a,0xffad62],foliage:[0x852d49,0xed8144],mist:0xffb496,
     sun:[-6.7,8.2],clouds:.27,trees:'broad',life:'moths',sites:[-2,18,32],stands:[14,29,54]
   },{
@@ -66,7 +66,7 @@ export const profiles: readonly Profile[] = [
   },{
     feature:'heartwood',seed:180,distances:[36,26,16],skyline:[7,3.4,4.1,6,10.5,5.9,9,4.3,6],
     peaks:[-18,-4,9,20,26,37,52,65,75],geology:'fold',
-    hills:[1.1,4.4],slope:[.5,1.7],erosion:.62,
+    hills:[.88,3.42],slope:[.32,1.38],erosion:.62,
     stone:[0x552341,0x96515a,0xf49654],foliage:[0x983d34,0xfba433],mist:0xffa15f,
     sun:[-6.6,9.3],clouds:.21,trees:'broad',life:'seeds',sites:[6.6,31,46],stands:[18,37,66]
   },{

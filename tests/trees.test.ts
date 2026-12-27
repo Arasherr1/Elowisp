@@ -1,7 +1,7 @@
 import { expect,it } from 'vitest'
 import { Vector3,Line3 } from 'three'
 import { habits,skeleton,type TreeArchetype } from '../src/render/biomes/botany'
-import { moon,plantings } from '../src/render/biomes/composition'
+import { clearing,compositions,moon,plantings } from '../src/render/biomes/composition'
 
 it.each(Object.keys(habits) as TreeArchetype[])('grows %s from connected tapered sections',kind=>{
   const floor=(x:number)=>.16*Math.sin(x*2)
@@ -36,4 +36,14 @@ it('keeps the moonlit clearing open and the elder west of the high flower',()=>{
   expect(trees.find(t=>t.x>17)?.kind).toBe('elder')
   for(const [x,r] of moon.openings)for(const tree of trees)
     expect(Math.abs(tree.x-x)).toBeGreaterThan(r)
+})
+
+it.each(compositions)('reserves openings and avoids overlapping trunk bases in route %#',profile=>{
+  let previous=-Infinity
+  for(const site of plantings(profile,55)){
+    expect(clearing(profile,site.x)).toBe(false)
+    expect(site.x-previous).toBeGreaterThan(2.6)
+    expect(site.height).toBeGreaterThan(3)
+    previous=site.x
+  }
 })

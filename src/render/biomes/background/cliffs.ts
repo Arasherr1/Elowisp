@@ -56,7 +56,7 @@ function pillar(g:Scenery,x:number,z:number,h:number,w:number,seed:number) {
 export function canyon(g:Scenery) {
   const {p}=g
   for(const [i,x] of p.sites.entries()){
-    const z=-19.5
+    const z=-17.92
     const h=i===0?4.55:5.36
     const ledge=pillar(g,x,z,h,2.42,p.seed+70*i)
     arch(g,ledge,h-.13,z+.27,1.54,2.77,0x592738,i===1)
@@ -69,13 +69,14 @@ export function canyon(g:Scenery) {
     }
     cascade(g,ledge+1.1,h+.03,z+.5,.48,.33)
     const foot=x+7.4
-    const crown=pillar(g,foot,-22.5,6.47,3.1,p.seed+i+2)
+    const height=4.68+i*.53
+    const crown=pillar(g,foot,z-.42,height,2.4,p.seed+i+2)
     for(let k=0;k<3;k++) {
       const u=crown-1.14+k*.93
-      const y=6.41
-      g.patch('stone',u,y+.82,-22.2,.24,.89,0x622d41)
-      g.patch('stone',u+.18,y+.88,-22.16,.063,.92,0xf69c59)
-      g.patch('stone',u,y+1.78,-22.14,.34,.14,0xc97651)
+      const y=height-.06
+      g.patch('stone',u,y+.82,z-.22,.24,.89,0x622d41)
+      g.patch('stone',u+.18,y+.88,z-.16,.063,.92,0xf69c59)
+      g.patch('stone',u,y+1.78,z-.14,.34,.14,0xc97651)
     }
   }
 }

@@ -2,7 +2,8 @@ import { atmosphere } from './biomes/atmosphere'
 import { current } from './biomes/water'
 import * as T from 'three'
 import { Grove,polar,tau,type Point } from './biomes/mesh'
-import { tree,woodland } from './biomes/trees'
+import { plantTree } from './biomes/arbor'
+import type { TreeArchetype } from './biomes/botany'
 import { plant } from './biomes/plants'
 import { stone } from './biomes/rocks'
 import { gates,trail } from '../game/home'
@@ -51,11 +52,17 @@ export function glades(unlocked:number,detail:Detail){
         g.face(moss[(k+j%3)%4],[u-.043,0,w],[u+.05,0,w],[u+.057,.063+rand()*.12,w+.04])
       }
     }
-    for(let j=0;j<7;j++){
-      const x=cx-5.6+j*1.95,z=-4.2-rand()*2,h=5+rand()*6
-      woodland(g,x,z,h+1,lit)
+    // The gateways sit in gaps. Restoration brings a warm crown to the
+    // lit side, leaving the lettering against cool wood on either side.
+    function bankTree(x:number,z:number,height:number,kind:TreeArchetype,warm=false){
+      const shade=lit?[0x0b1927,0x0e282f,0x12413f,0x23604e,0x42846a]:[0x0b1424,0x0e202b,0x133137,0x18423f,0x24584c]
+      plantTree(g,{kind,x,y:-.54,z,height,side,seed:Math.round(x*719)},-side,
+        warm?g.p.trees:shade,[0x100f1e,0x211529,0x3d2941])
     }
-    if(lit)tree(g,cx,-.22,-2.85,7.8,side<0?'elder':'cypress')
+    bankTree(cx-4.2*side,-5.28,8.6,'moonwood')
+    bankTree(cx+3.79*side,-5.62,10.2,'willow')
+    bankTree(cx-1.52*side,-6.23,9.3,'snag')
+    if(lit)bankTree(cx+.81*side,-3.47,7.8,side<0?'elder':'maple',true)
     if(bloom)for(let i=0;i<19;i++){
       const a=rand()*tau
       const v=rim(a,.81+rand()*.14,0)
@@ -74,11 +81,8 @@ export function glades(unlocked:number,detail:Detail){
         if(i%2===0)plant(g,x,0,2.89,.26+rand()*.37,'bells')
         if(i%3===0)stone(g,x,0,-1.38,.41,.54+rand(),'quartz')
       }
-      for(let j=0;j<4;j++){
-        const x=gate.x+side*(j*1.24-1.76)
-        const z=-3.71-.91*rand(),height=7+rand()*4
-        woodland(g,x,z,height,lit)
-      }
+      bankTree(gate.x+side*1.86,-4.56,8.41,side>0?'wind':'moonwood')
+      bankTree(gate.x-side*1.32,-6.29,7.12,'sapling')
       for(let j=0;j<18;j++){
         const x=gate.x+side*(rand()*4.9-3)
         stone(g,x,-.55,3.05+rand()*.36,.26+rand()*.42,.31+rand()*.31,'boulder',rock)
@@ -119,7 +123,10 @@ export function glades(unlocked:number,detail:Detail){
       if(v[2]>.23 && Math.abs(v[0])>1.1)plant(g,...v,g.rand()*.31+.23,'goldenrod')
     }
     if(unlocked>7){
-      for(const x of [-3.4,3.88])tree(g,x,-.62,-4.1,9.8,'elder')
+      for(const x of [-3.4,3.88]){
+        const side=Math.sign(x)
+        plantTree(g,{kind:'elder',x,y:-.62,z:-4.1,height:9.8,seed:x<0?431:253,side},-side)
+      }
     }
     g.finish(group)
   }
