@@ -334,3 +334,7 @@ Compared three in-game studies at the same camera. The hybrid kept legible chann
 ### Portal art · give each destination a seal and time the crossing light to real visits
 
 Added eleven 15-pixel glyphs packed into row uniforms, three interior landscapes and contact lighting. An actual visit or completion drives the arrival light. The existing return fade drives the inward sweep while the clock is frozen. The geometry and game rules are unchanged by animation. Measured 2,221 / 2,253 / 2,261 triangles for tide / solar / bloom, down from 2,291. Verified the first and last idle mask at six seconds. Typecheck, 358 tests including 17 new portal checks and the production build passed.
+
+### Portal art · compare matched views and exercise touch returns for every destination
+
+Recorded 104 paired camera poses with identical inclusive bounds, origins, yaw and draw counts. The eleven route selections, twenty-two walk-outs and eleven direct re-entries passed in local Chromium with a simulated completed profile. The live-capable runner intercepts all API requests, disallows other origins and uses no development overrides. Chromium and WebKit layout checks, the idle loop and reduced-effects comparison passed. Typecheck, all 358 tests and build passed.
