@@ -294,3 +294,7 @@ Placed banks around the eleven sets of clearings and integrated the restored gar
 ### Environment art · 6 · Gameplay surfaces and phone framing
 
 Replaced the basalt fence with linked shelf sections and local talus under the original lip. Both plank runs use the existing floor intervals. Growing crossings retain their warning markers. The light field reads pickup state without changing shield or world radius. Moved gusts into the top gap, refined touch trim and shifted the portrait jump control clear of the low socket. Reviewed 18 views across stages 4, 7 and 9 and repeated the three midpoints after breaking up overly continuous strata. Type check, 321 tests and build passed. Remaining work covers profiling, broad regression checks and the gallery.
+
+### Environment art · 7 · Performance and motion
+
+Indexed shoreline buffers and grouped placement bring the median stage geometry allocation from 4,681,635 to 3,377,825 bytes. The two 11-stage tours retained stable renderer counts. On the same SwiftShader host the movement replay matched all 48 positions and reduced median time with readback from 258.8 to 207.45 ms. Performance on a physical phone remains unknown. Added reproducible storage, movement and state comparisons and a face-index test. Type check, 322 tests, build and the isolated API suite passed. Next complete the visual comparisons and regression report.

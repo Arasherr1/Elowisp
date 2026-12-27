@@ -1,5 +1,7 @@
 import { expect,it } from 'vitest'
-import { Vector3,Line3 } from 'three'
+import { Grove,type Point } from '../src/render/biomes/mesh'
+import { dispose } from '../src/render/art'
+import { Group,Mesh,Vector3,Line3 } from 'three'
 import { habits,skeleton,type TreeArchetype } from '../src/render/biomes/botany'
 import { clearing,compositions,moon,plantings } from '../src/render/biomes/composition'
 
@@ -46,4 +48,20 @@ it.each(compositions)('reserves openings and avoids overlapping trunk bases in r
     expect(site.height).toBeGreaterThan(3)
     previous=site.x
   }
+})
+
+it('indexes adjacent faces independently and keeps their pigment tags flat',()=>{
+  const g=new Grove(1,2,9)
+  const quad:Point[]=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]]
+  g.surface('bark',0x195523,...quad)
+  g.surface('stone',0x556677,quad[1],[2,0,0],[2,1,0],quad[2])
+  const root=new Group()
+  g.finish(root)
+  const {geometry}=root.children[0] as Mesh
+  expect(geometry.attributes.position.count).toBe(8)
+  expect(Array.from(geometry.index!.array)).toEqual([0,1,2,0,2,3,4,5,6,4,6,7])
+  const rgba=geometry.attributes.pigment
+  expect(rgba.getW(1)).toBeCloseTo(127/255)
+  expect(rgba.getW(4)).toBe(1)
+  dispose(root)
 })
