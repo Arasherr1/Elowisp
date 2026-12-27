@@ -7,7 +7,7 @@ import { pos } from '../levels/types'
 import type { Detail } from './quality'
 import { batch,oval,random } from './art'
 import { starlight } from './magic'
-import { leaf } from './models/leaf'
+import { vessel } from './obstacles/vessel'
 import { shelter } from './cliffs'
 import { beam,box,ring } from './perch'
 import { iceWall,receiver } from './puzzles'
@@ -51,10 +51,10 @@ function youngTree(detail:Detail){
 
 export function dawnView(d:Dawn,scene:T.Scene,actor:T.Group,detail:Detail){
   const light=optics(d,scene,detail)
-  const skiff=leaf(1.05,23,false,true)
+  const skiff=vessel(11,detail)
   const bow=wake(1.18)
   scene.add(bow)
-  skiff.scale.set(1.17,.72,1.26)
+  skiff.scale.set(1.11,.76,1.11)
   const frost=iceWall(1.63,921,detail),wall=iceWall(3.43,453,detail)
   frost.position.set(4.44,-.05,0)
   wall.position.set(17.94,0,0)

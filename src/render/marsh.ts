@@ -8,19 +8,19 @@ import { palettes } from './biomes/palette'
 import { bayer } from './art'
 import { fireflies } from './particles'
 import { lily } from './magic'
-import { leaf } from './models/leaf'
+import { vessel } from './obstacles/vessel'
 import { ring } from './perch'
 
 export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
-  const boat=leaf(1.09,23,false,true)
+  const boat=vessel(8,detail)
   const bow=wake(1.15)
   scene.add(bow)
-  boat.scale.set(1.12,.61,1.25)
+  boat.scale.set(1.12,.75,1.12)
   const gold=ring(m.rows[2][1],.97)
   const pads=m.rows.flatMap((row,i)=>row.map(q=>{
-    const pad=lily()
+    const pad=lily(true)
     scene.add(pad.root)
-    pad.root.scale.set(1.16,1,1.16)
+    pad.root.scale.set(1.04/.9,1,1.04/.9)
     return {pad,q,i}
   }))
   const ripples=padRipples(scene,pads.map(item=>item.pad))
@@ -73,7 +73,7 @@ export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
     for(const {pad,q,i} of pads){
       const left=m.timers[i]
       pad.update({...q,openness:left>0?1:0,blinking:left>0 && left<1.35},time,reduced)
-      if(left>0 && left<1.35)pad.root.position.y-=(1.35-left)*.135
+      if(left>0 && left<1.35 && !reduced)pad.root.position.y-=Math.sin(time*3)*.022
     }
     ripples?.()
     boat.position.copy(m.boat)

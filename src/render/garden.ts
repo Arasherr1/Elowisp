@@ -42,6 +42,23 @@ export function garden(data:SaveData) {
       const tip=at(a,r+.118)
       face(awake?0xfff9b8:0xbcf3da,at(a-.084,r),tip,at(a+.084,r),at(a,r-.08))
       if(awake)glow(...tip,.41,0xfde386)
+      face(awake?0x78bb88:0x2c7262,at(a-.19,r-.047),at(a-.026,r-.184),at(a+.19,r-.047))
+    }
+  }
+
+  // Pierced lantern cages leave room for the planted bloom. Their light
+  // persists as a smaller blue seed after the flower is moved.
+  function lantern(x:number,z:number,planted:boolean){
+    const q=(a:number,r:number,h:number):Point=>[x+r*Math.cos(a),h,z+r*Math.sin(a)]
+    for(let i=0;i<8;i++){
+      const a=tau*i/8,b=tau*(i+1)/8
+      face(i%2?0x663e43:0x996048,q(a,.29,.042),q(b,.29,.042),q(b,.25,.21),q(a,.25,.21))
+      face(0xe4b96c,q(a,.25,.21),q(b,.25,.21),q(b,.17,.246),q(a,.17,.246))
+      if(i%2)continue
+      const tip=q(a,.34,.714)
+      face(0x32796b,q(a-.276,.25,.18),q(a,.49,.42),tip)
+      face(0x89c078,q(a,.49,.42),q(a+.276,.25,.18),tip)
+      face(planted?0xffd089:0x97fcf0,q(a,.41,.58),q(a-.137,.405,.55),tip,q(a+.137,.405,.55))
     }
   }
 
@@ -80,6 +97,8 @@ export function garden(data:SaveData) {
         face(0x388466,base,outer,right)
         face(0x8dc778,base,outer,at((a+b)/2+.075,.943,.091))
         face(0x78ba6d,left,outer,at(a,.83,.058))
+        face(0xa8c370,at(a,.27,.081),at(a+.098,.71,.104),at(a,.87,.089))
+        face(0x183536,left,outer,at(a,.88,-.098))
         if(i%3===0)glow(...outer,.36,0xbef88b)
       }
     }
@@ -95,6 +114,11 @@ export function garden(data:SaveData) {
       face(i%3?0x306550:0x497e53,at(a,1,0),at(b,1,0),at(b,1,-.18),at(a,1,-.18))
       const [u,v,w]=at(a,.99,-.1)
       face(0x173839,[u-.079,v,w+.025],[u+.079,v,w+.025],[u,v-.39-rand()*.52,w+.121])
+    }
+    for(let i=0;i<7;i++){
+      const a=(i+.5)*tau/7
+      face(0x865539,at(a-.05,.99,-.02),at(a+.084,1.01,-.026),at(a+.31,.86,-.46),at(a+.15,.84,-.52))
+      face(0x568865,at(a-.23,.66,.06),at(a+.034,.49,.055),at(a,.92,.069))
     }
     for(let i=0;i<196;i++){
       const [u,v,w]=at(rand()*tau,Math.sqrt(rand()),0)
@@ -121,6 +145,7 @@ export function garden(data:SaveData) {
     const mushroom=id.startsWith('mushroom')
     sigil(x,z,mushroom?.632:.535,awake)
     if(!mushroom)sprout(x,z)
+    if(awake && id.startsWith('lantern-'))lantern(x,z,planted)
     if(id.startsWith('leaf-')){
       island(Math.sign(x)*8,0,z,1.22,[0x56a0a4,0x92ffd6])
     }

@@ -1,32 +1,39 @@
-import * as T from 'three'
 import type { Position } from '../../game/player'
+import { Shape,polar,sun,tau } from '../obstacles/carving'
 
-// Four broken arcs close into a seal with two leaves when the light is saved.
-// Change the draw range, never the collision footprint or checkpoint number.
-export function stone(p:Position) {
-  const positions:number[]=[]
-  const point=(i:number,r:number)=>[r*Math.cos(i*Math.PI/8),r*Math.sin(i*Math.PI/8),0]
-  for(let j=0;j<2;j++)for(let i=0;i<16;i++){
-    if((i%4===3)!==(j===1))continue
-    const a=point(i,.47),b=point(i,.57),c=point(i+1,.57),d=point(i+1,.47)
-    positions.push(...a,...b,...c,...a,...c,...d)
+// A low, broken stone rosette. Preserve the grass and feet through its centre.
+// The two raised shoots and last four joints only appear after the save.
+export function stone(p:Position,stage=1) {
+  const s=new Shape()
+  const cold=[5,6,10,11].includes(stage)
+  const earth=[2,3,7,9].includes(stage)
+  const lip=cold?0x8c9ec0:earth?0xb88660:0x65958a
+  for(let i=0;i<4;i++){
+    const a=i*tau/4,b=a+.785
+    s.arc(0,-.022,0,.609,.194,a+.11,a+1.46,0x292741)
+    s.arc(0,-.009,0,.586,.128,a+.133,a+1.431,lip)
+    s.arc(0,.009,0,.548,.069,a+.165,a+1.404,0xddfefa)
+    s.blade(polar(0,.009,0,b,.391),polar(0,.042,0,b,.643),.093,.031,0xa1cda9,0xeafaff)
+  }
+  const broken=s.vertices.length/3
+  for(let i=0;i<4;i++){
+    const a=i*tau/4
+    s.arc(0,.022,0,.564,.098,a-.185,a+.185,0xffdb76,3)
   }
   for(const side of [-1,1]){
-    const a=[side*.24,.32,0], b=[side*.24,.59,0]
-    const c=[side*.52,.74,0], d=[side*.48,.49,0]
-    positions.push(...a,...b,...c,...a,...c,...d)
+    s.blade([side*.195,.043,-.429],[side*.541,.209,-.629],.131,.065,0x57976b,0xb0d76b)
+    s.blade([side*.113,.029,-.471],[side*.256,.315,-.725],.092,.048,0x9ec76b,sun)
   }
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
-  const ring=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide}))
-  ring.rotation.x=-Math.PI/2
-  ring.position.set(p.x,p.y+.055,p.z)
+  const ring=s.mesh()
+  const full=s.vertices.length/3
+  ring.position.set(p.x,p.y+.049,p.z)
+  ring.name='safe-stone'
   let active:boolean|undefined
   function update(saved:boolean){
     if(active===saved)return
     active=saved
-    g.setDrawRange(0,saved?positions.length/3:12*6)
-    ring.material.color.setHex(saved?0xfff5ad:0xb2d2b8)
+    ring.geometry.setDrawRange(0,saved?full:broken)
+    ring.material.color.setHex(saved?0xffecae:0x99b9c9)
   }
   return {ring,update}
 }

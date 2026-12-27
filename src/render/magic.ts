@@ -49,10 +49,13 @@ export function magic() {
     gl_FragColor=vec4(.12,.16,.18,.55);`)
   shade.name='landing-shadow'
   const field = disk(`
-    if(r>.974) gl_FragColor=vec4(1.,1.,.84,.84);
+    vec2 petal=abs(p);
+    float seam=min(petal.x,petal.y);
+    if(r>.905 && seam<.032 && seam<(r-.89)*.34)gl_FragColor=vec4(1.,.95,.6,.92);
+    else if(r>.974) gl_FragColor=vec4(1.,1.,.84,.84);
     else if (r>.936) gl_FragColor=vec4(1.,.68,.12,.44);
     else {
-      if(d>.16+pow(1.-r,2.)) discard;
+      if(d>.09+pow(1.-r,2.)) discard;
       gl_FragColor=vec4(1.,.89,.44,.38);
     }`)
   const core = starlight()
@@ -128,7 +131,7 @@ export function magic() {
 }
 
 type Vertex = [number,number,number]
-export function lily(){
+export function lily(marsh=false){
   const root=new T.Group()
   const positions:number[]=[], folded:number[]=[], colors:number[]=[]
   function face(color:number, open:Vertex[], closed:Vertex[]=open){
@@ -159,6 +162,19 @@ export function lily(){
     face(0x87bf54,[fork,polar(a+.23,.75,.052),polar(a+.04,.6,.052)])
     if(i%3===0)face(0xe6fcbb,[fork,polar(a+.089,.55,.064),polar(a+.12,.49,.058)])
   }
+  // Forked ribs and a dark, rolled edge. Include every rib in the pad pose,
+  // even when its highlight sits above a folding petal's base.
+  for(let i=0;i<15;i++){
+    const a=i*Math.PI/8-.27,b=a+Math.PI/8
+    const k=(a+b)/2
+    face(marsh?0x256252:0x4e8846,[polar(a,.26,.056),polar(k,.84,.062),polar(b,.68,.055)])
+    face(marsh?0x65c897:0x96c755,[polar(k,.34,.076),polar(k+.065,.68,.074),polar(b,.76,.075)])
+    face(marsh?0xe1f090:0xffec8c,[polar(a,.45,.078),polar(a,.84,.062),polar(a+.052,.63,.073)])
+    face(0x173f41,[polar(a,.85,.01),polar(k,.91,.04),polar(k,.9,-.09)])
+    face(0x285048,[polar(k,.9,-.09),polar(a,.86,-.076),polar(a,.85,.01)])
+    if(i%2===0)face(0xc8facb,[polar(k,.71,.082),polar(k+.069,.76,.084),polar(k-.035,.794,.084)])
+  }
+  const petalsStart=positions.length/3
   // One set of petal faces interpolates from a tight pink bud to a bloom.
   for(let i=0;i<13;i++){
     const outer=i<8
@@ -194,9 +210,13 @@ export function lily(){
         rgb=paint;
         // Fold only the flower in warning. The pad stays full width for as
         // long as it is safe to stand on, even with reduced effects enabled.
-        float fold=folded.y>.05?warning*.78:0.;
+        bool pad=gl_VertexID<${petalsStart};
+        float fold=pad?0.:warning*.78;
         vec3 p=mix(folded,position,openness*(1.-fold));
-        if(position.y<.046) p.xz*=.46+.54*openness;
+        if(pad){
+          p.xz*=.414+.586*openness;
+          if(warning>.5 && length(position.xz)>.81)rgb=vec3(1.,.64,.22);
+        }
         p.y+=drift*position.x;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,
@@ -205,7 +225,7 @@ export function lily(){
       varying vec3 rgb;
       void main(){
         vec3 c=rgb*brightness;
-        if(brightness>1. && pattern()<.45) c=vec3(1.,.98,.79);
+        if(brightness>1. && pattern()<.18) c=mix(c,vec3(1.,.95,.64),.64);
         gl_FragColor=vec4(c,1.);
       }`
   })

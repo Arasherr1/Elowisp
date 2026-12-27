@@ -18,6 +18,7 @@ import { meadow } from './meadow'
 import { stone } from './models/stone'
 import { gate,gateKit } from './models/gate'
 import { wisp } from './models/wisp'
+import { vessel } from './obstacles/vessel'
 import { leaf } from './models/leaf'
 import { batch,oval } from './art'
 import { animate,routeReactions } from './actor'
@@ -47,7 +48,7 @@ export function world(run:Run,detail:Detail=2){
   const puzzle=run.puzzle?puzzles(run,detail):undefined
   if(puzzle)scene.add(puzzle.root)
   if(puzzle?.barrier)sight(scene,actor,undefined,puzzle.barrier)
-  const peak=run.summit?summitView(run.summit):undefined
+  const peak=run.summit?summitView(run.summit,detail):undefined
   if(peak)scene.add(peak.root)
   const pads=run.buds.map(()=>lily())
   const ripples=padRipples(scene,pads)
@@ -56,10 +57,10 @@ export function world(run:Run,detail:Detail=2){
     new T.MeshBasicMaterial({color:0xfff5ba,transparent:true,depthWrite:false}))
   hint.rotation.x=-Math.PI/2
   scene.add(hint)
-  const ferry=leaf(1,17,false,true)
-  ferry.scale.setScalar(.85)
+  const ferry=run.ferry?vessel(1,detail):undefined
+  ferry?.scale.setScalar(.78)
   const bow=run.ferry?wake(.85):undefined
-  if(bow)scene.add(ferry,bow)
+  if(bow && ferry)scene.add(ferry,bow)
   const reflectedStar=new T.Vector3()
   const kit=gateKit(actor.position)
   const entry=gate(1,undefined,kit),exit=gate(1,undefined,kit)
@@ -81,7 +82,7 @@ export function world(run:Run,detail:Detail=2){
   const shadow=oval(0,.022,0,4,.014,2,0x393651)
   shadow.material.transparent=true
   shadow.material.opacity=.37
-  const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(stone)
+  const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(p=>stone(p,level.number))
   const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},crawler)
   scene.add(meadow(level.lands,level.number,detail,morning,reflectedStar,motion),actor,spell.root,flower.root,conceal,entry,exit,shade,shadow,
     ...pads.map(p=>p.root),...crawlers,...stones.map(s=>s.ring))
@@ -111,7 +112,7 @@ export function world(run:Run,detail:Detail=2){
     }
     pads.forEach((pad,i)=>pad.update(run.buds[i],time,reduced))
     ripples?.()
-    if(run.ferry && bow){
+    if(run.ferry && bow && ferry){
       bow.position.set(run.ferry.x,-.553,run.ferry.z)
       ferry.position.set(run.ferry.x,reduced?0:.029*Math.sin(time*3),run.ferry.z)
       ferry.rotation.z=reduced?0:.041*Math.sin(time*2.3)

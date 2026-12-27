@@ -1,17 +1,18 @@
 import * as T from 'three'
 import { tuning as t } from '../game/tuning'
+import type { Detail } from './quality'
 import type { Summit } from '../game/summit'
-import { leaf } from './models/leaf'
+import { vessel } from './obstacles/vessel'
 import { moth } from './models/moth'
 import { ramScene } from './ram'
 import { oval } from './art'
 
-export function summitView(level:Summit) {
+export function summitView(level:Summit,detail:Detail=2) {
   const root=new T.Group()
   const ram=ramScene()
   const baby=moth(1.3),boss=moth()
   baby.root.scale.setScalar(.28)
-  const blade=leaf(2.65)
+  const blade=vessel(3,detail)
   const shadow=oval(0,t.arena+.035,0,1.1,.025,1.1,0x432446)
   shadow.material.transparent=true
   shadow.material.opacity=.68
@@ -43,7 +44,7 @@ export function summitView(level:Summit) {
     const height=ramp.lift*t.arena
     blade.position.set(ramp.x+t.rampLength/2,height/2,0)
     blade.rotation.z=Math.atan2(height,t.rampLength)
-    blade.scale.set(Math.hypot(t.rampLength,height)*.55,.38,1.12)
+    blade.scale.set(Math.hypot(t.rampLength,height)*.5,.45,.85)
     tip.position.set(ramp.tip,height+.087,0)
     tip.rotation.y=-blade.rotation.z
     baby.root.position.set(ramp.tip-1.2*(1-ramp.lift),height+.4+(1-ramp.lift)*(1.3+.3*Math.sin(3*time)),-.42)
