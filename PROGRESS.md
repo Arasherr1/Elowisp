@@ -282,3 +282,7 @@ The high flower ledge and jump now look past a crooked elder to the moon. Nine h
 ### Environment art · 3 · Landforms
 
 Split the skyline into authored divides, saddles and relief families. Anchor beds, ledges and shadow cuts to the same canyon walls. Inspected portrait and wide stops across 3, 4, 6, 9 and 11. Type check, 308 tests and production build passed. Next refine material scale and the waterline.
+
+### Environment art · 4 · Wood, stone and moving water
+
+Indexed faces carry a material tag. Directional grain and shelf bands soften with depth. Lean and taper project onto the existing water field, with specular streaks clustered between sheltered banks. Inspected both elevations on 4 and the autumn and marsh banks. Type check, 309 tests and build passed. Next replace the other near woods and connect them to their landmarks.

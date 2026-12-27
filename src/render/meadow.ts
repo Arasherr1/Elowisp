@@ -153,6 +153,7 @@ export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2,dawn?:{value:n
     3306871726,3661179175,2749547888,3222838605,1131376971]
   const g=new Grove(form,quality,Math.max(...lands.map(l=>l.x+l.w/2)),palettes[levelNumber-1],shoreSeeds[levelNumber-1])
   const light=horizon(scene,levelNumber,quality,g.end,dawn,motion)
+  g.sun=Math.sign(light.sun.value.x)
   atmosphere(scene,levelNumber,quality,g.end,dawn)
   g.bed=new Riverbed(g.end,lands)
   landscape(g,scene,light)

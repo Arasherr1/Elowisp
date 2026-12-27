@@ -39,3 +39,13 @@ it('keeps a warning lily fully open at its original radius with motion disabled'
   expect(pad.root.position.y).toBeLessThan(0)
   dispose(pad.root)
 })
+
+it('projects leaning wood continuously without changing the water depth',()=>{
+  const bed=new Riverbed(12,[])
+  bed.reflectWood([[1,-.58,-4],[3,2.42,-4],[4,3.42,-4]],.28,.06)
+  for(let i=0;i<20;i++){
+    const x=1+2*i/20,z=-4+.87*3*i/20
+    const j=4*(Math.floor((z+16)*12)*bed.width+Math.floor((x+16)*12))
+    expect(Array.from(bed.field.slice(j,j+4))).toEqual([0,116,0,0])
+  }
+})

@@ -2,7 +2,7 @@ import * as T from 'three'
 import { random } from '../art'
 import { breeze } from '../foliage'
 import type { Land } from '../../levels/types'
-import type { Grove } from './mesh'
+import type { Grove, Point } from './mesh'
 import { palettes } from './palette'
 
 // One low-resolution world-space field, painted only during scene construction.
@@ -49,6 +49,21 @@ export class Riverbed {
     this.patch(x,z,w,d,(i,u,v)=>{
       if((u/w)**2+(v/d)**2<1)this.set(i+1,tone)
     })
+  }
+  // Project each segment into the existing field towards the camera.
+  // A disk splat every half texel keeps narrow, leaning trunks connected.
+  reflectWood(path:Point[],width:number,tip:number){
+    for(let j=1;j<path.length;j++){
+      const a=path[j-1],b=path[j]
+      const dz=(b[1]-a[1])*.87+b[2]-a[2]
+      const steps=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(dz))*density*2)
+      for(let i=0;i<=steps;i++){
+        const t=i/(steps||1)
+        const r=width+(tip-width)*(j-1+t)/(path.length-1)
+        const x=a[0]+(b[0]-a[0])*t,z=a[2]+(a[1]+.58)*.87+dz*t
+        this.reflect(x,z,r+.06,r+.06,116)
+      }
+    }
   }
   obstruction(x:number,z:number,r:number,plant=false){
     this.patch(x+r*.42,z,r*1.94,r*1.24,(i,u,v)=>{
@@ -109,7 +124,7 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
   const geometry=new T.PlaneGeometry(g.end+64,45).rotateX(-Math.PI/2).translate(g.end/2,-.58,-3)
   const material=new T.ShaderMaterial({
     defines:{ICE:Number(g.id===6),MARSH:Number(g.p===palettes[7]),CAVE:Number(g.id===5)},
-    uniforms:{...breeze,eddies:{value:waveTile()},bed:{value:bed.texture()},star:{value:star},dawn:dawn??{value:0},
+    uniforms:{...breeze,sunSide:{value:g.sun},eddies:{value:waveTile()},bed:{value:bed.texture()},star:{value:star},dawn:dawn??{value:0},
       scale:{value:new T.Vector2(density/bed.width,density/bed.height)},
       water:{value:colors},sky:{value:rgb(g.p.sky[2])},leaf:{value:rgb(g.p.trees[1])},
       mineral:{value:rgb(g.p.trees[3])}},
@@ -117,7 +132,7 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
       varying vec2 p;
       void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:current+`
-      uniform float time,dawn;
+      uniform float time,dawn,sunSide;
       uniform sampler2D bed,eddies;
       uniform vec2 scale;
       uniform vec3 water[5],sky,leaf,mineral,star;
@@ -141,27 +156,29 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
         vec4 bent=texture2D(bed,uvBed+offset*scale);
         float glitter=w.y*.44+w.z*.39+cap*.74;
         float channel=sin(.48*p.x-.87*p.y-.22*t+w.x*.54);
-        float depth=.41+.18*channel+.062*w.x+.58*shore.r+.37*curl-.32*smoothstep(4.,9.,p.y);
+        float depth=.41+.14*channel+.05*w.x+.51*shore.r+.29*curl-.32*smoothstep(4.,9.,p.y);
         depth+=.17*smoothstep(4.,8.,-p.y);
-        float grade=floor(clamp(depth+.061*glitter+.084*cap,.01,.99)*8.)*.125;
+        float grade=floor(clamp(depth+.046*glitter+.05*cap,.01,.99)*8.)*.125;
         vec3 c=grade<.33?mix(water[0],water[1],grade*3.):mix(water[1],water[2],min(1.,(grade-.33)*4.));
         c=mix(c,water[3],smoothstep(.47,1.,grade));
         if(bent.b>.05)c=mix(c,bent.b>.76?water[3]:water[0],bent.b<.43?.47:.29);
         float reflection=bent.g;
         vec3 reflected=reflection>.77?mix(leaf,mineral,.41):reflection>.5?mix(water[0],leaf,.46):water[0];
-        float shade=reflection>.03?(.49-.19*w.y+.1*w.z):0.;
+        float shade=reflection>.03?(.62-.14*w.y+.065*w.z):0.;
         c=mix(c,reflected,shade);
         float light=w.x*.43+glitter*.44+.16*channel;
-        if(light>.32)c=mix(c,sky,.16);
+        if(light>.39)c=mix(c,sky,.115);
         if(light<-.44)c=mix(c,water[0],.21);
         c=mix(c,water[0],shore.a*.57);
         // Reflected celestial light and overlapping facets, broken at eddies.
-        if(glitter>.41 && w.x>.06)c=mix(c,water[3],.41);
-        if(glitter>.77 && w.x>.32)c=mix(c,water[4],.49);
-        if(glitter>.92 && channel>.21)c=water[4];
+        float glade=smoothstep(-.5,.77,channel+.29*w.x-.014*p.y*sunSide);
+        float glint=glitter+.34*glade-.37*shore.a-.23*reflection;
+        if(glint>.82 && w.x>.06)c=mix(c,water[3],.38);
+        if(glint>1.04 && w.x>.32)c=mix(c,water[4],.46);
+        if(glint>1.25 && channel>.36)c=water[4];
         float foam=shore.r+.051*w.y+.025*w.z;
         if((foam>.87 && foam<.94 && glitter>.18) ||
-          (shore.a>.24 && shore.a<.56 && w.z>.64))c=mix(c,water[4],.61);
+          (shore.a>.24 && shore.a<.46 && w.z>.71))c=mix(c,water[4],.61);
         vec2 lamp=p-star.xy+offset;
         lamp.y-=1.;
         if(abs(lamp.x)<.26 && abs(lamp.y)<1.2 && glitter>.47)

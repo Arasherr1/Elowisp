@@ -24,17 +24,17 @@ export function limb(g:Grove,{path,width,tip,part}:Branch,bark:number[],sun:numb
       const k=(j+1)%angles.length
       const light=sun*(row[j][0]+row[k][0]-x*2)/(2*r)+.35*Math.sin(angles[j])
       const value=light>.87?2:light>.14?1:0
-      g.face(bark[value],last[j],last[k],row[k],row[j])
+      g.surface('bark',bark[value],last[j],last[k],row[k],row[j])
       if(g.quality && stem && j>0 && j<4 && (i*5+j)%4===1){
         const edge=last[j],end=row[k]
-        g.face(bark[value===0?1:0],edge,
+        g.surface('bark',bark[value===0?1:0],edge,
           [edge[0]*.65+last[k][0]*.35,edge[1],edge[2]*.65+last[k][2]*.35+.01],
           [row[j][0]*.86+end[0]*.14,row[j][1],row[j][2]*.86+end[2]*.14+.01])
       }
     }
     last=row
   }
-  if(stem)g.face(bark[1],...last)
+  if(stem)g.surface('bark',bark[1],...last)
 }
 
 export function plantTree(g:Grove,site:Planting,sun:number,leaves=g.p.trees,bark=g.p.bark){
@@ -72,7 +72,10 @@ export function plantTree(g:Grove,site:Planting,sun:number,leaves=g.p.trees,bark
     }
   }
   if(g.bed){
-    g.bed.reflect(x,z+h*.23,h*.063,h*.39,123)
+    for(const branch of branches){
+      if(branch.part==='twig')continue
+      g.bed.reflectWood(branch.path,branch.width,branch.tip)
+    }
     g.bed.obstruction(x,z,h*.13)
     g.disk(x,y+.036,z+.21,h*.19,h*.086,g.p.water[0])
   }

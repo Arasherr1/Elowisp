@@ -28,10 +28,10 @@ export function stone(g:Grove,x:number,y:number,z:number,r:number,h:number,kind:
   const base=row(1,-.14), lip=row(shoulder,flat===0?.66:.51),top=row(flat,1)
   for(let i=0;i<sides;i++){
     const next=(i+1)%sides
-    const sun=lip[i][0]>x+lean*r*.5
-    g.face(palette[sun?1:0],base[i],base[next],lip[next],lip[i])
-    g.face(palette[sun?2:1],lip[i],lip[next],top[next],top[i])
-    if(flat===0)g.face(palette[3],lip[i],[lip[i][0]+.06,lip[i][1],lip[i][2]+.03],top[i])
-    else g.face(palette[g.id===6||sun?3:2],top[i],top[next],[x+lean*r,y+h*1.12,z])
+    const sun=g.sun*(lip[i][0]+lip[next][0]-2*x-lean*r)>0
+    g.surface('stone',palette[sun?1:0],base[i],base[next],lip[next],lip[i])
+    g.surface('stone',palette[sun?2:1],lip[i],lip[next],top[next],top[i])
+    if(flat===0)g.surface('stone',palette[3],lip[i],[lip[i][0]+.06,lip[i][1],lip[i][2]+.03],top[i])
+    else g.surface('stone',palette[g.id===6||sun?3:2],top[i],top[next],[x+lean*r,y+h*1.12,z])
   }
 }
