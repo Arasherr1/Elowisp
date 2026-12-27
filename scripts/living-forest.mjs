@@ -14,6 +14,9 @@ const browser=await chromium.launch({
 })
 try {
   const page=await browser.newPage({viewport:{width:390,height:705},deviceScaleFactor:2,hasTouch:true,isMobile:true})
+  // Reading a shot or leaving the level drains a queue of software-rendered
+  // frames on CI. Allow for that wait without changing the fixed-step replay.
+  const renderTimeout=120_000
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
@@ -40,7 +43,7 @@ try {
     const [draws,tris]=stats.match(/\d+/g).map(Number)
     assert.ok(draws<=100 && tris<=150000,stats)
     assert.deepEqual(errors,[])
-    await page.screenshot({path:dest+'/'+name+'.png',scale:'css',animations:'disabled'})
+    await page.screenshot({path:dest+'/'+name+'.png',scale:'css',animations:'disabled',timeout:renderTimeout})
   }
   await page.goto(base+'/?forest&wing=12')
   await tick(9)
@@ -89,7 +92,7 @@ try {
 
     // The completed-garden fixture starts outside the east lantern's radius.
     // Approach, lift its flower, leave, and check that the awakened site answers again.
-    await page.goto(base+'/?forest&wing=11.26')
+    await page.goto(base+'/?forest&wing=11.26',{timeout:renderTimeout})
     assert.equal((await tick(3)).bloom,'')
     assert.equal((await hold('w',2)).bloom,'lantern-b')
     await tick(5)
