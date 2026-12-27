@@ -1,3 +1,5 @@
+import { moon, plantings } from './composition'
+import { plantTree } from './arbor'
 import * as T from 'three'
 import { Grove, tau } from './mesh'
 import { blend } from './palette'
@@ -117,7 +119,11 @@ export function landscape(g:Grove,scene:T.Group,light:Light){
   if(id!==5 && g.quality && life!=='snow')fauna(g,scene,light,life)
   if(g.quality && (id>=3 || id===2))weather(g,scene,light,life)
   const pool=forms[id-1]
-  if(pool.length){
+  if(id===4){
+    for(const site of plantings(moon,profiles[3].seed)){
+      plantTree(g,site,1,[0x081c2a,0x0c323b,0x125047,0x297761,0x65c99e],[0x101629,0x232238,0x3d4253])
+    }
+  }else if(pool.length){
     // Keep these landmarks in place when Auto changes decorative detail.
     const rand=random(id*461)
     const gap=id===2?8:id===6?3.1:4.1

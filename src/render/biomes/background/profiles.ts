@@ -44,7 +44,7 @@ export const profiles: readonly Profile[] = [
     feature:'greatwood',seed:791,distances:[36,25,15],skyline:[2,4,2,5,1,7,3,5,2],
     hills:[1.9,4.1],slope:[.3,1.5],erosion:.48,
     stone:[0x0a172c,0x16405a,0x35768a],foliage:[0x103248,0x27786f],mist:0x448f9f,
-    sun:[5.8,9.4],clouds:.13,trees:'broad',life:'spores',sites:[4,19,36,53],stands:[18,36,57]
+    sun:[5.8,9.4],clouds:.13,trees:'broad',life:'spores',sites:[-4,14.3,37,50],stands:[18,36,57]
   },{
     feature:'cathedral',seed:343,distances:[37,24,16],skyline:[2,4,2,3.2,1.7,4,2,4,1.8,3.8],
     hills:[.25,3.4],slope:[.1,1],erosion:.72,

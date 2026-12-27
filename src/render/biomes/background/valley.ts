@@ -1,3 +1,6 @@
+import { along } from '../botany'
+import { moon } from '../composition'
+import { distantTree } from './grove'
 import { random } from '../../art'
 import { blend } from '../palette'
 import { arch, cascade, Scenery, type XY } from './scenery'
@@ -125,31 +128,39 @@ function giant(g:Scenery,x:number,z:number,h:number,spread:number,far=false) {
 export function greatwood(g:Scenery) {
   const {p}=g
   const rand=random(p.seed+501)
-  for(let i=-5;i<g.end/4+6;i++){
-    const x=i*4.1+rand()*1.7
-    // Leave a moonlit clearing to the west of each rooted tree.
-    const width=.21+rand()*.34
-    if(p.sites.some(site=>Math.abs(site+6-x)<3.4))continue
-    g.bow(-32,[x,0],[x+rand()*5-3,9],[x+rand()*6-4,23],width,.4,0x172540,'bark')
-    if(i%5===0)giant(g,x,-31,16+rand()*3,3.59,true)
+  for(let i=-6;i<g.end/3+7;i++){
+    const x=i*3.37+rand()*1.38
+    const w=.23+rand()*.56
+    const u=x+rand()*5-2.5
+    if(moon.openings.some(([center])=>Math.abs(center+4.1-(x+u)*.5)<3.7))continue
+    g.bow(-32,[x,-1],[u,7],[u+rand()*6-3,22],w,.09,0x132840,'bark',12)
+  }
+  // A broken line of half-lit saplings gives the water a far bank.
+  for(let x=-29;x<g.end+30;x+=.55+rand()*1.1){
+    const h=1.35+2.72*rand()*(.5+.5*Math.cos(x*.78))
+    const u=x+rand()-.5
+    g.bow(-16.8,[x,0],[x,h*.47],[u,h],.1,.025,0x163344,'bark',4)
+    g.crown(u,h,-16.7,h*.37,0x154859)
+    g.crown(x-.26,h*.64,-16.6,h*.29,0x11394a)
   }
   for(const [i,x] of p.sites.entries()){
-    const y=7+rand()*2
-    giant(g,x,-20.5,15.4+i%3,5.36)
-    arch(g,x-3,1,-18,1.74,4,0x215064,true)
-    cascade(g,x+3.2,y,-20,.63,.8)
-    g.crown(x+3.3,y+.04,-19.82,1.65,0x193953)
-    for(let j=0;j<11;j++){
-      const h=4.3+j*.62
-      const side=j%3?1:-1
-      const u=x-1.02+side*(.65+rand()*.59)
-      const w=.28+rand()*.46
-      g.bow(-19.42,[u-side*w,h-.46],[u,h-.45],[u,h],.14,.061,0x405880,'bark',4)
-      g.plane(-19.36,0x372f71,[[u-w,h],[u-w*.47,h+w*.35],[u+w*.27,h+w*.43],
-        [u+w*.88,h+w*.23],[u+w,h-.04]],'gem')
-      g.plane(-19.29,j%3===0?0x62dbb4:0x638bda,
-        [[u-w,h],[u+w,h-.04],[u+w*.25,h-.13],[u-w*.34,h-.11]],'gem')
-      if(g.detail)g.patch('moss',u+.59*w,h-.46,-19.33,.053,.47,0x33747c)
+    const z=-21.4
+    const path=distantTree(g,{x,y:.29,z,height:14.6+i%3,kind:'moonwood',side:i%2?1:-1,
+      seed:791+i*134},0x0c1932,0x1a4054)
+    // Broken masonry and a fall behind the opening, supported at both ends.
+    const stream=x+5.1
+    arch(g,stream,0,z-1.2,2.1,4.36,0x17364c,i%2===0)
+    cascade(g,stream+.83,4.38,z-1,.66,.66)
+    for(let j=0;j<7;j++){
+      const [u,v]=along(path,.22+j*.048+(j>3?.11:0))
+      const side=j===1 || j===4?-1:1
+      const w=.29+rand()*.36
+      const a=u+side*(.81+w*.58)
+      g.bow(z+.74,[u,v-.21],[a,v-.31],[a,v],.138,.071,0x405880,'bark',4)
+      g.plane(z+.81,0x372f71,[[a-w,v],[a-w*.47,v+w*.35],[a+w*.27,v+w*.43],
+        [a+w*.88,v+w*.23],[a+w,v-.04]],'gem')
+      g.plane(z+.85,j%3===0?0x62dbb4:0x638bda,
+        [[a-w,v],[a+w,v-.04],[a+w*.25,v-.13],[a-w*.34,v-.11]],'gem')
     }
   }
 }

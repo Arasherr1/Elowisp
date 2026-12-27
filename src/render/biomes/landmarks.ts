@@ -1,3 +1,4 @@
+import { moon } from './composition'
 import * as T from 'three'
 import { Grove, type Point, polar, tau } from './mesh'
 import { bough, crown, wood } from './trees'
@@ -69,22 +70,17 @@ function mushrooms(g:Grove,lights:Lights,x:number,y:number,z:number,r:number){
 
 function forest(g:Grove,lights:Lights){
   const {rand,p}=g
-  for(let x=-13;x<g.end+15;x+=4+rand()*3.3){
-    const z=-9.1+rand()*.51
-    mushrooms(g,lights,x,-.36,z,1.22+rand()*.47)
-    mushrooms(g,lights,x+.95,-.39,z+.18,.44+rand()*.27)
-    mushrooms(g,lights,x-.66,-.39,z+.48,.3+rand()*.45)
-    for(let i=0;i<24;i++){
-      const u=x+rand()*4,v=rand()**2*3
+  for(const [index,[stem,,,side]] of moon.anchors.entries()){
+    const x=stem+side*1.35,z=-8.75+rand()*.4
+    const radius=[1.28,.69,1.06,1.47,.54,.84,1.12,.58][index]
+    mushrooms(g,lights,x,-.38,z,radius)
+    mushrooms(g,lights,x+.83*radius,-.39,z+.18,.29+rand()*.34)
+    if(index%3!==1)mushrooms(g,lights,x-.69,-.39,z+.48,.29+rand()*.29)
+    for(let i=0;i<14;i++){
+      const u=stem+rand()*4-2,v=rand()**2*3
       const size=.17+rand()*.57
       lights.dot([u,v,z+.73],size,p.flowers[i%3])
       if(i<9)crown(g,u,.06,z+.39,.61,.44,p.trees,false)
-    }
-    for(let i=0;i<5;i++){
-      const u=x+rand()*4-.3,v=4+rand()*3.7
-      const h=.52+rand()*2.8
-      g.face(p.trees[1],[u-.03,v,z],[u+.05,v,z],[u+.13,v-h,z],[u+.08,v-h,z])
-      lights.dot([u+.1,v-h,z+.03],.57,0x78ffcc)
     }
   }
   for(let x=-8;x<g.end+9;x+=1.8+rand()*2.8){

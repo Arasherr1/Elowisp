@@ -274,3 +274,7 @@ The harness covers 53 normal poses plus 12 optional transitions and secret paths
 ### Environment art · 1 · Reference and diagnosis
 
 Base 602f999 passed both TypeScript checks, 287 tests and the production build. The existing Three.js size advisory remains. Separate near and distant placements close the sightline below the moon. The marsh has paired fans of stilt roots, autumn arches repeat in front of the older tree, and the horizontal cliff bands stop at the bridge. Added four controlled phone routes to the gallery. Reference view is the high flower ledge, with a bent elder on the left and an open moon to the right. The next steps address tree construction and composition there first, then geology, materials, other routes, gameplay integration and performance.
+
+### Environment art · 2 · Moonlit reference
+
+The high flower ledge and jump now look past a crooked elder to the moon. Nine habits share continuous branch paths and short-range root flares. The first pass exposed disconnected vines and an occluded moon. Anchoring the fronds to sprays, moving the distant trunks and grouping caps by tree corrected these. Reviewed the monochrome sheet, upper and lower ledges and wide views. 297 tests, typecheck and build passed. Next are landforms and the far bank.
