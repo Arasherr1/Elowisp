@@ -23,7 +23,7 @@ try{
   await page.route(url=>url.pathname==='/src/main.ts',async r=>{
     const response=await r.fetch()
     await r.fulfill({response,body:await response.text()+
-      '\nwindow.inspectWorld=()=>({run,meadow,camera,renderer,settings,breeze,stage,player,updateForest,data,rebuild});'})
+      '\nwindow.inspectWorld=()=>({run,meadow,camera,renderer,settings,breeze,stage,player,updateForest,trackRun});'})
   })
   await page.addInitScript(([quality,reduced])=>{
     localStorage.setItem('elowisp.settings.v1',JSON.stringify({quality,muted:true,reducedMotion:reduced,reducedEffects:reduced}))
@@ -53,8 +53,56 @@ try{
     ['focus',11,1,14.12],['ice',11,1,17.49],['twins',11,2,32.97,.45],
     ['ascent',11,2,34.2],['bloom',11,2,40.54,0,1.12]
   ]
-  for(const args of scenes){
+  // Supplementary transition and secret views. The forest start owns every
+  // flower, so explicitly arrange the uncollected state in reveal fixtures.
+  const transitions=[
+    ['cloud',1,5,36.3],['stun',1,5,36.3],['scatter',1,3,18.3,-.45],
+    ['growing',4,1,11.2,0,2.4],['passage',6,0,4.31],['freeze',6,0,4.31],
+    ['unbound',7,2,38.82,0,2.4],['reeds',8,1,10.33,-1.49],
+    ['reflection',10,1,10.4,1.66],['aligned',10,2,28.68,-.62],
+    ['shelf',11,1,17.15],['late',11,1,17.49]
+  ]
+  const selected=process.env.ONLY?.split(',')
+  // Replay the normal pickup, walk, aim and release at 60 Hz. No pose edits
+  // or fake contacts. Store every sixth frame for the short art review.
+  if(process.env.MOTION){
+    const result=await page.evaluate(()=>{
+      window.tour(3)
+      const {run,meadow,settings,renderer,camera,breeze,trackRun}=window.inspectWorld()
+      const keys={x:0,z:0,jump:false,light:false,release:false,aimX:0,aimZ:0}
+      const frames=[]
+      let tick=0,hit=false
+      const move=(n,input={})=>{
+        const action={...keys,...input}
+        for(let i=0;i<n;i++,tick++){
+          run.update(1/60,action)
+          if(run.player.shieldTime>0)hit=true
+          trackRun(run,1/60,tick===0,action.x,action.light)
+          breeze.time.value=run.time
+          meadow.update(!!action.x||!!action.z,settings)
+          if(tick>=102 && tick%6===0){
+            renderer.render(meadow.scene,camera)
+            frames.push(renderer.domElement.toDataURL().split(',')[1])
+          }
+        }
+      }
+      move(1,{release:true})
+      move(72,{x:1})
+      move(6,{z:1})
+      move(24,{light:true,aimX:1})
+      move(1,{release:true,aimX:1})
+      move(184)
+      return {frames,hit,broken:run.summit.ram.broken}
+    })
+    assert.ok(result.hit && result.broken,'The lure should draw a charge through the player and break the wall')
+    assert.deepEqual(errors,[])
+    result.frames.forEach((f,i)=>writeFileSync(dest+'/'+String(i).padStart(2,'0')+'.png',Buffer.from(f,'base64')))
+    console.log(result.frames.length,'frames, contact and break confirmed')
+  }
+  const poses=process.env.EXTRA?[...scenes,...transitions]:scenes
+  for(const args of process.env.MOTION?[]:poses){
     const [name,id]=args
+    if(selected && !selected.includes(name))continue
     if(filter.length&&!filter.includes(id))continue
     const result=await page.evaluate(({args:[name,n,stone,x,z=0,y=0],close})=>{
       if(n)window.tour(n,stone)
@@ -81,12 +129,17 @@ try{
         }
         switch(name){
           case 'entry':put({x:.95,z:0});break
-          case 'flower':r.revealed=true;break
+          case 'flower':case 'scatter':r.flower=false;r.revealed=true;break
           case 'lilies':case 'fold':
             put({x:7.4,z:0});for(const bud of r.buds)bud.update(.31,light)
             if(name==='fold'){light.take(p);for(const bud of r.buds)bud.update(1.28,light)}
             break
           case 'ferry':put(r.ferry);break
+          case 'cloud':r.eclipse.update(1.5,p,light,false);break
+          case 'stun':
+            r.eclipse.update(2.1,p,light,false)
+            r.eclipse.crawlers[0].stun=2.4
+            break
           case 'eclipse':r.eclipse.update(2.1,p,light,false);break
           case 'wind':case 'dial':r.wind=2;break
           case 'thief':r.thief.state='flee';r.thief.x=47.4;put(r.thief);light.mode='stolen';light.pos.y=.6;break
@@ -98,14 +151,21 @@ try{
             if(name==='rest'){p.x=22.7;s.boss.update(.55,p,light);s.boss.update(.33,p,light)}
             break
           case 'spring':put(q.map.springs[0]);break
+          case 'growing':solve(0,.24);break
           case 'vine':case 'warning':solve(0);light.take(p)
             if(name==='warning')q.relays[0].update(2.82,r);break
           case 'spirit':solve(1);break
           case 'prism':case 'crossing':solve(0,1,[3]);break
           case 'vault':solve(1,1,[3]);break
           case 'melt':solve(0,.68);break
+          case 'passage':case 'freeze':
+            solve(0,1.14)
+            if(name==='freeze'){light.take(p);q.relays[0].update(1.84,r)}
+            break
+          case 'unbound':solve(2,1.3);break
           case 'heart':put(q.map.heart);q.heart=.74;break
           case 'marsh':stay(0);j.update(.016);break
+          case 'reeds':stay(1);r.flower=false;j.update(.016);break
           case 'relay':stay(2);j.update(.016);break
           case 'boat':stay(3);break
           case 'bridge':stay(0);j.clock=3.6;break
@@ -113,17 +173,26 @@ try{
           case 'cap':stay(3);j.clock=3.45;break
           case 'open':stay(1);j.mirrors[0].direction=1;break
           case 'split':case 'echo':stay(2);j.mirrors[1].direction=0;j.mirrors[2].direction=1;break
+          case 'reflection':stay(2);j.mirrors[1].direction=1;j.update(.016);break
+          case 'aligned':stay(3);j.heavy.x=30;break
           case 'heavy':case 'track':stay(3);j.ram.chargeAt(j.track);break
           case 'skiff':stay(0);j.heat=.37;break
           case 'focus':stay(1);j.mirrors[0].direction=1;j.mirrors[1].direction=0;j.melt=.43;break
           case 'ice':j.melt=1;j.ice=3.68;break
+          case 'shelf':j.melt=1;j.ice=4.47;break
+          case 'late':j.melt=1;j.ice=.62;break
           case 'twins':stay(3);j.roots=.6;break
           case 'ascent':case 'bloom':j.roots=1;j.sunrise=1;break
         }
-        if(name==='bloom'||name==='flower'){
+        if(['bloom','flower','scatter','reeds'].includes(name)){
           r.complete=name==='bloom'
           meadow.update(false,settings)
           r.time+=2.85
+          if(name==='scatter'){
+            r.flower=true
+            meadow.update(false,settings)
+            r.time+=.36
+          }
         }
         camera.track(x,y,z,.016,true)
         meadow.update(false,settings)

@@ -262,3 +262,7 @@ Skip unused walls, leaves, arches and shadow passes. Fit the eclipse warning to 
 ### Obstacle art · fix(art): keep the stolen star visible and refine leaf ribs and spring caps
 
 A matched close-up showed the star buried in the thief. Lifted only its render position above the ears and tested return to the normal carry. Curved lateral veins replace the regular visual stripes and the cap freckles follow its shoulder. Inventory counts now check against level data and runtime journeys. Replaced a sampling-count assumption in the new soak test with an exact transition check over 36,000 ticks and 100 openings and closures. Typecheck, 306 tests and production build passed.
+
+### Obstacle art · test(art): add paired state captures and an input-driven charge replay
+
+The harness covers 53 normal poses plus 12 optional transitions and secret paths. It fixes the debug forest inventory for the unclaimed flower. A 31-frame real-input replay checks both player contact and wall break. Added a local sheet builder for paired views, lens detail, quality tiers and the reduced presentation. Typecheck, 306 tests, build, script parsing and whitespace checks passed.
