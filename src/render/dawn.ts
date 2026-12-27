@@ -8,10 +8,12 @@ import type { Detail } from './quality'
 import { batch,oval,random } from './art'
 import { starlight } from './magic'
 import { vessel } from './obstacles/vessel'
-import { shelter } from './cliffs'
+import { windbreak } from './obstacles/timber'
 import { beam,box,ring } from './perch'
 import { iceWall,receiver } from './puzzles'
 import { optics } from './optics'
+import { Shape } from './obstacles/carving'
+import { iceSheet } from './obstacles/frost'
 
 function youngTree(detail:Detail){
   const grove=new Grove(11,detail,5)
@@ -60,22 +62,46 @@ export function dawnView(d:Dawn,scene:T.Scene,actor:T.Group,detail:Detail){
   wall.position.set(17.94,0,0)
   const star=receiver(11)
   star.position.copy(d.receiver)
-  const plates=Array.from({length:13},(_,i)=>{
-    const x=18.12+i*.5
-    const plate=batch([box(x,-.089,0,.51,.16,2.32,i%2?0x99c4e7:0x80bde4),
-      box(x,.008,-.74,.37,.02,.053,0xeaffff),box(x-.09,.01,.73,.24,.02,.067,0xeaffff)])
-    scene.add(plate)
-    return plate
-  })
+  const sheet=new Shape()
+  iceSheet(sheet,{x:(17.85+24.5)/2,y:0,z:0,w:24.5-17.85,d:2.38})
+  const surface=sheet.mesh(),front={value:d.iceEdge}
+  surface.name='dawn-ice'
+  function clipAtFront(mesh:typeof surface){
+    const prepare=mesh.material.onBeforeCompile.bind(mesh.material)
+    mesh.material.onBeforeCompile=(shader,renderer)=>{
+      prepare(shader,renderer)
+      shader.uniforms.front=front
+      shader.vertexShader='uniform float front;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\ntransformed.x=min(position.x,front);')
+    }
+  }
+  clipAtFront(surface)
+  // The illuminated ticks recede during the short crossing window. They
+  // never shorten the geometry or advertise support beyond the front.
+  const ticks=new Shape()
+  for(let i=0;i<12;i++){
+    const x=18.09+i*.536
+    for(const side of [-1,1])ticks.blade([x,.098,side*.89],[x+.229,.117,side*.89],.094,.021,0x384f79,0xfff0c3)
+  }
+  const marks=ticks.mesh()
+  clipAtFront(marks)
+  scene.add(surface,marks)
   const path:T.Mesh[]=[],lines:T.Mesh[]=[]
   for(let i=0;i<16;i++){
     const step=box(35.17+i*.15,i*.07-.062,0,.167,.17,3.57,i%2?0xbf858a:0xdfa382)
     path.push(step)
+    if(i%2===0){
+      const p=step.position
+      for(const side of [-1,1]){
+        path.push(beam(pos(p.x,side*1.62,p.y+.054),pos(p.x+.29,side*1.62,p.y+.199),.091,0x985132))
+        path.push(beam(pos(p.x,side*1.08,p.y+.084),pos(p.x+.27,side*1.52,p.y+.214),.052,0xf4bf6b))
+      }
+    }
     for(const z of [-1.68,1.68])path.push(oval(step.position.x,step.position.y+.1,z,.134,.105,.113,0xffe096))
   }
   const stairs=batch(path)
-  const sign=ring(d.root,.91)
-  const root1=ring(d.posts[3],.94)
+  const sign=ring(d.root,.91,'twin')
+  const root1=ring(d.posts[3],.94,'twin')
   for(const [i,start] of [d.posts[3],d.root].entries()){
     const dx=(35-start.x)/12
     for(const dir of [-1,1]){
@@ -98,9 +124,17 @@ export function dawnView(d:Dawn,scene:T.Scene,actor:T.Group,detail:Detail){
   const roots=batch(lines)
   const tree=youngTree(detail)
   tree.root.position.copy(d.sapling)
+  const cradle=new Shape()
+  for(let j=0;j<9;j++){
+    const a=j*2.4,x=Math.cos(a),z=Math.sin(a)
+    cradle.spar([0,.26,0],[x*.82,.04,z*.82],.134,.033,0x743441,0xcb7648)
+    cradle.blade([x*.51,.044,z*.51],[x*.94,.37,z*.94],.162,.085,0x973452,0xffb96d)
+  }
+  tree.root.add(cradle.mesh())
   const second=starlight()
   second.renderOrder=8
-  const raised=shelter(d.posts[1].x,d.posts[1].z)
+  wall.name=frost.name='ice-barrier'
+  const raised=windbreak(d.posts[1].x,d.posts[1].z,true)
   scene.add(skiff,frost,wall,star,sign,root1,raised,roots,stairs,tree.root,second)
   let endingTime:number|undefined
   return (reduced:boolean)=>{
@@ -115,17 +149,24 @@ export function dawnView(d:Dawn,scene:T.Scene,actor:T.Group,detail:Detail){
     bow.position.set(skiff.position.x,-.551,skiff.position.z)
     bow.visible=d.heat>0 || d.crossed
     skiff.rotation.z=reduced?0:.027*Math.sin(time*3)
-    wall.visible=!d.over && d.melt<1
-    wall.scale.y=1-d.melt
-    star.material.color.setScalar(d.focused?2.1:.84)
-    for(const [i,plate] of plates.entries()){
-      plate.visible=(d.over || d.ice>0) && 17.9+i*.5<=d.iceEdge
-      plate.material.color.setScalar(!d.over && d.ice<1.6?.75:1)
-    }
+    wall.visible=!d.over && !d.ice
+    // A melted wall still holds the bank until the player calls the star.
+    wall.scale.y=.195+.805*(1-d.melt)
+    wall.material.color.setScalar(d.melt===1?1.58:1)
+    star.material.color.setScalar(d.focused?1.62:.88)
+    star.scale.x=d.focused?1.15:.72
+    surface.visible=d.over || d.ice>0
+    front.value=d.iceEdge
+    marks.visible=surface.visible
+    const late=!d.over && d.ice<1.45
+    marks.geometry.setDrawRange(0,24*(late?Math.ceil(d.ice/1.45*12):12))
+    surface.material.color.setScalar(late?.74:1)
+    marks.material.color.setHex(late?0xff8139:0xffffff)
     sign.material.color.setHex(d.roots>0?0xfff8db:0xffb54a)
     sign.scale.setScalar(1-.43*d.roots)
     root1.material.color.setHex(d.friend.powers(d.posts[3]) || awake?0xffed9a:0x6a3943)
-    roots.material.color.setScalar(1+1.75*d.roots)
+    roots.material.color.setScalar(1+1.09*d.roots)
+    skiff.material.color.setHex(!d.crossed && d.ride>0 && d.ride<2.6?0xffad62:0xffffff)
     stairs.visible=second.visible=awake
     if(awake){
       const step=reduced?0:Math.abs(Math.sin(time*8.3))*.079

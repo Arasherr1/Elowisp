@@ -41,7 +41,14 @@ export function world(run:Run,detail:Detail=2){
   if(weather)scene.add(weather.root)
   const puzzle=run.puzzle?puzzles(run,detail):undefined
   if(puzzle)scene.add(puzzle.root)
-  if(puzzle?.barrier)sight(scene,actor,undefined,puzzle.barrier)
+  // Cut away only opaque fragments between the viewer and either actor.
+  const screens=scene.getObjectsByProperty('name','echo-shutter')
+  screens.push(...scene.getObjectsByProperty('name','ice-barrier'))
+  if(puzzle?.barrier)screens.push(puzzle.barrier)
+  if(screens.length){
+    const attach=sight(scene,actor,undefined,screens[0])
+    for(let i=1;i<screens.length;i++)attach(screens[i])
+  }
   const peak=run.summit?summitView(run.summit,detail):undefined
   if(peak)scene.add(peak.root)
   const pads=run.buds.map(()=>lily())

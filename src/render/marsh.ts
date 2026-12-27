@@ -16,7 +16,7 @@ export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
   const bow=wake(1.15)
   scene.add(bow)
   boat.scale.set(1.12,.75,1.12)
-  const gold=ring(m.rows[2][1],.97)
+  const gold=ring(m.rows[2][1],.97,'lily')
   const pads=m.rows.flatMap((row,i)=>row.map(q=>{
     const pad=lily(true)
     scene.add(pad.root)
@@ -31,8 +31,17 @@ export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
     const z=-5.4+.68*Math.sin(x*1.6)+g.rand()
     plant(g,x,-.48,z,.7+g.rand()*.84,i%4?'reed':'cattail')
   }
-  for(const q of m.posts){
+  for(const [index,q] of m.posts.entries()){
     if(q===m.posts[1])continue
+    // Splayed buttresses grow out of the water, below the cut surface.
+    for(let k=0;k<5+detail;k++){
+      const a=k*2.4+index*.72
+      const pt=(u:number,r:number,y:number):[number,number,number]=>[q.x+r*Math.sin(u),y,q.z+r*Math.cos(u)]
+      const toe=pt(a+.14,.95,-.52)
+      g.face(0x382834,pt(a-.22,.73,-.44),pt(a,.76,.021),toe)
+      g.face(0x906348,pt(a,.76,.021),pt(a+.19,.75,-.46),toe)
+      g.face(0x54836b,pt(a-.16,.78,.025),pt(a,.82,.031),pt(a+.036,.819,-.154))
+    }
     for(let i=0;i<12;i++){
       const a=i*Math.PI/6,b=a+Math.PI/6
       const rim=(a:number,y:number):[number,number,number]=>[q.x+.81*Math.cos(a),y,q.z+.81*Math.sin(a)]
@@ -69,6 +78,7 @@ export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
     lights.position.set(m.run.player.x+1,-3,0)
     lights.material.uniforms.time.value=time
     fringe.scale.y=m.run.revealed?.29:1
+    fringe.rotation.z=reduced?0:.003*Math.sin(time*.83)
     gold.visible=m.timers[2]>0
     for(const {pad,q,i} of pads){
       const left=m.timers[i]

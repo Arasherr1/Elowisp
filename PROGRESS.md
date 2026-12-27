@@ -250,3 +250,7 @@ Added tiered gate fittings, planted cages, raised checkpoint joints, shoreline b
 ### Obstacle art · feat(animation): stage the ram, moth, shadow and thief encounters
 
 The ram leaves its lane on the ground through the charge. Added warm fracture walls, a fixed dive radius, a low plated crawler, thief face and scarf, and feedback from state edges in the bounded trace pool. Reviewed 17 frames across the first three stages. Typecheck, 287 tests and build passed. Companion mechanisms and final verification remain.
+
+### Obstacle art · feat(art): build the companion crossings, shutter, carriage and summit ice
+
+Reworked the four companion routes. Winged perches, lockwork and structural details follow their actual states, including independently latched return paths. The summit ice clips to iceEdge. Inspected matched portraits for the chapter, including the split light, lifted shutter and twin pads. Typecheck, 287 tests and build passed.
