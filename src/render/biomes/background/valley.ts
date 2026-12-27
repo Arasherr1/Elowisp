@@ -11,30 +11,34 @@ import { heightAt } from './terrain'
 export function woodland(g:Scenery) {
   const {p}=g
   if(p.trees==='none')return
-  for(const tier of [1,2] as const) {
-    for(let start=-35;start<g.end+35;start+=10) {
+  for(const tier of [1,2] as const){
+    for(let start=-35;start<g.end+35;start+=10){
       const rng=random(p.seed*121+start*47+tier)
       const z=-p.distances[tier]+.97
-      const count=p.stands[g.detail]*(tier===1?.39:.65)
-      const clearing=start+rng()*9
+      const count=Math.ceil(p.stands[2]*(tier===1?.19:.29))
+      const centre=start+1.8+rng()*6.4
+      const span=1.4+2.22*rng()
+      const density=p.stands[g.detail]/p.stands[2]
       for(let i=0;i<count;i++){
-        const x=start+rng()*10
-        const density=Math.min(1,Math.abs(x-clearing)*.32)
+        const q=rng()*2-1,x=centre+q*span
         const y=heightAt(p,tier,x)
-        const w=(.18+.35*rng())*(tier===1?.78:1)*density
-        if (w<.1 || (tier===1 && p.trees==='fir' && y>4.6))continue
-        const c=blend(p.foliage[0],p.foliage[1],.12+.49*rng())
-        const d=z+rng()*.28
+        const w=(.29+.41*rng())*(1-.57*Math.abs(q))
+        const c=blend(p.foliage[0],p.foliage[1],.17+.37*rng())
+        const d=z+rng()*.29
+        if(p.sites.some(u=>Math.abs(x-u)<1.4) || (tier===1 && p.trees==='fir' && y>4.6))continue
         if(p.trees==='fir'){
-          for(let j=0;j<3;j++){
-            const a=w*(.63-j*.15)
-            const h=y+w*j*.54
-            g.plane(d,c,[[x-a,h-.2],[x+a,h-.19],[x+w*.1,h+w*1.7]])
-            if(j===2 && p.life==='snow')g.plane(d+.02,0xc0ccde,[[x-a,h],[x,h+.08],[x+w*.1,h+w*1.76]])
+          // The unbroken outer contour is present in every detail.
+          const h=w*(1.64+.86*rng())
+          const lean=p.feature==='pillars'?w*.34:w*.06
+          for(const side of [-1,1]){
+            const t=x+side*w*.57
+            const col=side===Math.sign(p.sun[0])?c:blend(c,p.stone[0],.28)
+            g.plane(d,col,[[x,y-.27],[t,y-.22],[x+lean,y+h]])
+            if(g.detail && i%3===0)g.plane(d+.01,col,
+              [[x,y+h*.31],[t,y+h*.26],[x+lean,y+h]])
           }
-        }else {
-          g.crown(x,y+w*.16,d,w*1.4,c)
-          if(g.detail && i%4===0)g.crown(x+.17,y+w*.5,d+.05,w*.83,blend(c,p.foliage[1],.28))
+        }else if(i<count*density){
+          g.crown(x,y+.12*w,d,w*1.31,c)
         }
       }
     }

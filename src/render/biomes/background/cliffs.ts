@@ -6,39 +6,51 @@ import { arch, cascade, Scenery, type XY } from './scenery'
 function pillar(g:Scenery,x:number,z:number,h:number,w:number,seed:number) {
   const rng=random(seed)
   const {stone,foliage}=g.p
-  const lean=(rng()-.61)*1.4
-  const lip=.73+rng()*.19
-  // Successive ledges cut back at different rates on either bank. Keep a
-  // jagged spine on the sunny side, with hanging ledges catching the light.
-  const wall=(t:number,side:number,k:number) => {
-    const r=.65+.32*Math.abs(2*t-1)+.16*Math.sin(t*11+seed)+.15*rng()
-    return x+lean*t+w*(k*t+side*r)
-  }
-  let a:XY=[x-w,0],b:XY=[x+w,0]
-  for(let n=1;n<=16;n++) {
-    const t=n/16
-    const left:XY=[wall(t,-1,.15),h*t]
-    const right:XY=[wall(t,1,-.14),h*t+.23]
-    const u=a[0]+(b[0]-a[0])*lip
-    const v=left[0]+(right[0]-left[0])*lip
-    const base=blend(stone[0],stone[1],.17+t*.63+rng()*.19)
-    g.plane(z,base,[a,b,right,left])
-    g.plane(z+.03,blend(stone[1],stone[2],.3+t*.45),[[u,a[1]+.19],b,right,[v,left[1]+.19]])
-    const mid=(a[0]+u)*.5
-    const cut=(left[0]+v)*.5
-    g.plane(z+.05,blend(base,stone[0],.36),[a,[mid,a[1]+.1],[cut,left[1]+.1],left])
-    if(n%3===1 || (g.detail && n%2===0)) {
-      const edge=blend(stone[1],stone[2],.18)
-      g.plane(z+.07,edge,[left,[v,left[1]+.19],[v-.15,left[1]+.29],[left[0]-.11,left[1]+.06]])
+  const lean=(rng()-.51)*w*.48
+  const mesa=g.p.feature==='sanctuary'
+  // Resistant shelves alternate with softer, recessed beds. Heights are
+  // shared around each stack, with a shorter talus slope on the lee side.
+  const layers=mesa?
+    [[0,1.29],[.21,1.05],[.34,.91],[.4,.98],[.43,.91],[.72,.88],[.77,.96],[.88,.89],[.92,1.05],[1,1]]:
+    [[0,1.26],[.19,.97],[.26,.89],[.36,.93],[.39,.82],[.61,.61],[.67,.73],[.81,.69],[.87,.88],[.92,.97],[1,.93]]
+  const lip=.56+rng()*.23
+  const sections=layers.map(([t,r])=>{
+    const u=x+lean*t+.082*w*Math.sin(t*6+seed)
+    const left=u-w*(r+.071*rng())
+    const right=u+w*(r+.12*rng())
+    const v=h*t
+    const band=(offset:number):XY=>[left+(right-left)*offset,v+w*(.072*offset-.038)]
+    return [band(0),band(.23-.072*t),band(lip+.09*(1-t)),band(1)]
+  })
+  for(let n=1;n<sections.length;n++){
+    const a=sections[n-1],b=sections[n]
+    const [t,width]=layers[n]
+    const overhang=width>layers[n-1][1]+.05
+    const hue=blend(stone[0],stone[1],.27+t*.59)
+    for(let side=0;side<3;side++){
+      const sun=side===(g.p.sun[0]<0?0:2)
+      const tint=overhang?blend(hue,stone[0],.5):sun?blend(hue,stone[2],.44+.16*t):
+        side===1?hue:blend(hue,stone[0],.37)
+      g.plane(z,tint,[a[side],a[side+1],b[side+1],b[side]])
     }
-    a=left
-    b=right
+    if(overhang || n===sections.length-1){
+      const top=b[2][1]
+      const tint=blend(stone[1],stone[2],.32+.2*t)
+      g.plane(z+.03,tint,[b[0],b[3],[b[3][0]-.11,top+.11],[b[0][0]+.07,top+.038]])
+      if(g.detail){
+        const [u,v]=b[1]
+        g.plane(z+.04,blend(stone[0],hue,.42),[[u-.15,v],[u,v],[u-.19,v-.31*w],[u-.44,v-.63*w]])
+      }
+    }
   }
-  for(let j=0;j<11;j++){
-    const u=a[0]+(b[0]-a[0])*j*.1
-    g.crown(u,h+.16,z+.2,.26+.25*rng(),blend(foliage[0],foliage[1],rng()*.87))
+  const [l,,,r]=sections.at(-1)!
+  for(let j=0;j<5;j++){
+    const u=l[0]+(r[0]-l[0])*(j<3?.1+.086*j:.85+.095*(j-3))
+    g.crown(u,h+.07,z+.18,.31+.29*rng(),blend(foliage[0],foliage[1],rng()*.57))
   }
-  return x+lean
+  const centre=(l[0]+r[0])*.5
+  g.patch('stone',centre,h+.064,z+.11,w*.46,.135,stone[1])
+  return centre
 }
 
 export function canyon(g:Scenery) {
@@ -73,6 +85,10 @@ function crossing(g:Scenery,x1:number,x2:number,y:number,z:number) {
   const cord=0x5a3949
   g.bow(z,[x1,y],[mid,y-1.66],[x2,y],.096,.08,cord,'stone',24)
   g.bow(z,[x1,y+1.21],[mid,y-1.57],[x2,y+1.21],.046,.046,cord,'stone',24)
+  for(const x of [x1,x2]){
+    g.patch('stone',x,y-.07,z+.05,.41,.15,cord)
+    g.patch('stone',x,y+.87,z+.07,.13,.075,0xcb7850)
+  }
   for(let n=0;n<=16;n++){
     const t=n/16
     const u=x1+(x2-x1)*t
@@ -93,7 +109,7 @@ export function stacks(g:Scenery) {
     const h=4.5+i*1.36
     const a=pillar(g,x-4.6,-19.17,h,1.88,p.seed+311*i)
     const b=pillar(g,x+4.9,-19.15,h,1.62,p.seed+11*i)
-    crossing(g,a,b,h+.23,-18.76)
+    crossing(g,a,b,h+.17,-18.76)
     cascade(g,b-.52,h+.17,-18.69,.43,1.23)
     if(i===1){
       g.bow(-21,[x-5.81,.47],[x-.14,7.37],[x+5,.63],1.48,.56,0x723e50,'stone',17)

@@ -278,3 +278,7 @@ Base 602f999 passed both TypeScript checks, 287 tests and the production build. 
 ### Environment art · 2 · Moonlit reference
 
 The high flower ledge and jump now look past a crooked elder to the moon. Nine habits share continuous branch paths and short-range root flares. The first pass exposed disconnected vines and an occluded moon. Anchoring the fronds to sprays, moving the distant trunks and grouping caps by tree corrected these. Reviewed the monochrome sheet, upper and lower ledges and wide views. 297 tests, typecheck and build passed. Next are landforms and the far bank.
+
+### Environment art · 3 · Landforms
+
+Split the skyline into authored divides, saddles and relief families. Anchor beds, ledges and shadow cuts to the same canyon walls. Inspected portrait and wide stops across 3, 4, 6, 9 and 11. Type check, 308 tests and production build passed. Next refine material scale and the waterline.
