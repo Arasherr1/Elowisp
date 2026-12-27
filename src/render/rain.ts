@@ -1,3 +1,4 @@
+import { showers } from './rain/showers'
 import * as T from 'three'
 import { beds, gardens, outletPoint, rainflower, rootSeal, terraceSeal, valves, type Rain } from '../game/rain'
 import type { Position } from '../game/player'
@@ -197,6 +198,7 @@ function sanctuary(s:Shape,scene:T.Scene,detail:Detail,stage:Rain,clock:{value:n
 
 export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
   const fixed=new Shape()
+  const rainVeil=showers(scene,detail)
   const clock={value:0}
   const {run}=stage
   for(const [i,land] of run.level.lands.entries())terrace(fixed,land,detail,i)
@@ -257,6 +259,7 @@ export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
 
   return (reduced:boolean)=>{
     clock.value=reduced?0:run.time
+    rainVeil(run.time,stage.bloom,reduced)
     for(let i=0;i<controls.length;i++){
       const {arms,lever}=controls[i]
       const t=stage.tilt[i]

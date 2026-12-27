@@ -11,6 +11,7 @@ import { lighting, rockMaterial } from './materials'
 import { valleyMist } from './atmosphere'
 import type { HorizonMotion } from './motion'
 import { profiles } from './profiles'
+import { beyond } from './beyond'
 import { terrain } from './terrain'
 
 export function horizon(scene:T.Group,stage:number,detail:Detail,end:number,dawn?:{value:number},motion?:HorizonMotion) {
@@ -32,6 +33,7 @@ export function horizon(scene:T.Group,stage:number,detail:Detail,end:number,dawn
     case 'cathedral':
     case 'vault': cavern(g); break
     case 'summit': summit(g); break
+    default: beyond(g)
   }
   g.finish(scene,light)
   valleyMist(scene,light,end)
