@@ -318,3 +318,7 @@ All 55 additional viewports and the matched baseline root sequence passed. Docum
 ### Environment art · Integrated gallery
 
 Captured and inspected 77 matched pairs against 086b3a4 after incorporating the obstacle models. All 66 route views submitted fewer triangles. The root, occupied deck, recall, arrival, lantern and reduced effects replay passed in 21 views. The combined branch passed 341 tests, strict type checking, the production build, the local API suite and the asset inventory. Main received the renderer via #19 during capture. The merged tree at add7a16 matches the measured code at 5fe9ab2 exactly. Continue the report and capture timeout on a separate branch. Movement, rotated touch layout and production timing are the last integration checks.
+
+### Environment art · Integrated validation
+
+The 48 movement samples followed identical paths. The median SwiftShader step with readback changed from 292.3 to 252.9 ms. The separate restored-home production test measured 2.51 to 2.80 submissions per second on this software renderer. The rotated touch tour and atlas replay passed, including the final checkpoint, old cache, both endings and eleven cleared gates on reload. Repeated typecheck, 341 tests and build passed. See docs/master-environment-art/integrated.md for the camera counts, limitations and raw timings. A physical phone pass for sustained performance, safe areas and fine foliage in motion remains open. No live saves or deployment were used for verification.
