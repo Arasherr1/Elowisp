@@ -298,3 +298,23 @@ Replaced the basalt fence with linked shelf sections and local talus under the o
 ### Environment art · 7 · Performance and motion
 
 Indexed shoreline buffers and grouped placement bring the median stage geometry allocation from 4,681,635 to 3,377,825 bytes. The two 11-stage tours retained stable renderer counts. On the same SwiftShader host the movement replay matched all 48 positions and reduced median time with readback from 258.8 to 207.45 ms. Performance on a physical phone remains unknown. Added reproducible storage, movement and state comparisons and a face-index test. Type check, 322 tests, build and the isolated API suite passed. Next complete the visual comparisons and regression report.
+
+### Environment art · 8 · Matched crossings
+
+Captured all eleven routes at their first, middle and final stones on both builds at 360 × 640 and 844 × 390. Inspected the full route contact sheets for landmark clearance and exits. Added paired WebP sheets outside the shipped build. The performance and correctness checks for this renderer passed in phase 7. Next check the directed phone views, contrast, touch controls and save fixtures.
+
+### Environment art · 8 · Phone views and values
+
+Verified 77 matched states and image dimensions. All 66 route stops submit fewer triangles. One extra draw occurs at the Frozen Forest start. The opening keeps its original draw and triangle counts. Reviewed the full-size phone views, silhouettes, garden, grayscale and six root states. Portrait touch, settings, mirrored input and landscape rotation passed. The first root run completed the crossing but timed out on the following navigation. Record the crossing separately on the repeat.
+
+### Environment art · 8 · Crossing and device checks
+
+Recorded the wisp on the live leaf deck and on the bank beyond the checkpoint. A repeat on SwiftShader exhausted the 30 s screenshot timeout with queued frames. Allow 120 s for a readback or garden navigation while retaining every simulation step and assertion. The full replay then passed, including the lantern visit and reduced effects checks. Low and Medium passed at eleven stops. All four companion chapters, fresh and restored games, both endings, Chromium layout, Linux WebKit layout and the local production asset check passed. No device timings were inferred.
+
+### Environment art · Original comparison
+
+All 55 additional viewports and the matched baseline root sequence passed. Documented the original review against 602f999. During review, main integrated obstacle art in #18. Keep the new obstacle models and interaction timings, reconcile the light and bank changes, then check the combined world against 086b3a4.
+
+### Environment art · Integrated gallery
+
+Captured and inspected 77 matched pairs against 086b3a4 after incorporating the obstacle models. All 66 route views submitted fewer triangles. The root, occupied deck, recall, arrival, lantern and reduced effects replay passed in 21 views. The combined branch passed 341 tests, strict type checking, the production build, the local API suite and the asset inventory. Main received the renderer via #19 during capture. The merged tree at add7a16 matches the measured code at 5fe9ab2 exactly. Continue the report and capture timeout on a separate branch. Movement, rotated touch layout and production timing are the last integration checks.
