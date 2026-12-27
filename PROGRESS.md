@@ -338,3 +338,7 @@ Added eleven 15-pixel glyphs packed into row uniforms, three interior landscapes
 ### Portal art · compare matched views and exercise touch returns for every destination
 
 Recorded 104 paired camera poses with identical inclusive bounds, origins, yaw and draw counts. The eleven route selections, twenty-two walk-outs and eleven direct re-entries passed in local Chromium with a simulated completed profile. The live-capable runner intercepts all API requests, disallows other origins and uses no development overrides. Chromium and WebKit layout checks, the idle loop and reduced-effects comparison passed. Typecheck, all 358 tests and build passed.
+
+### Portal art · publish portal studies, matching bounds and browser measurements
+
+[Portal art and motion](docs/portal-redesign/README.md) includes all 31 structures, the 104 paired camera measurements, the six-second animation, the final color ramps and [test results](docs/portal-redesign/validation.md). All local browser checks passed, including two scene tours and simulated touch and WebKit. The three-pair SwiftShader preview median changed from 321.5 to 299.9 ms per frame. First readback increased from 2,396 to 3,265 ms with high variance. No physical hardware claim. Final npm test (358), typecheck, build and diff checks passed. The existing Vite size advisory remains. No changes to gameplay or data.

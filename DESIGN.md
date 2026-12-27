@@ -171,3 +171,9 @@ Keep [the obstacle catalog](docs/art/obstacle-design-catalog.md) in sync with th
 Draw the simulation's surfaces. A growing crossing exposes its load-bearing strands before the walkable top. When it times out, count down with leaf pairs or rim marks while keeping the entire usable area. Preserve the separate receiver, door latch and retreat states in Echo. Follow the simulated edge of the ice on the summit. If a blocking object is nearer the camera than a character, reveal that character through a local cutaway.
 
 Only the renderer owns facet colours, physical trim, reaction poses and transient effects. A light attached to a moving carrier may have a display offset to keep its centre visible. Never feed that offset back to the solver. Level loads, checkpoint recovery and quality rebuilds sample the current state. The existing game clock drives every new reaction. See the [comparison plates and capture recipe](docs/art/README.md).
+
+### Portal architecture
+
+Use the [three portal families](docs/portal-redesign/README.md) at home and at both ends of each route. The crown and inner path distinguish sun, crystal and flower. The stationary seal identifies the destination even without colour. Keep the lock, completion mark and flower unobstructed. The stone, opening, ground plane and pivot stay fixed while the light moves through the carved channels.
+
+Keep entry and exit cues on the existing visit, completion and return events. Approach light uses player distance only for shading. The gate latch, proximity checks and progress rules own traversal. Suppress decorative motion when either visual reduction preference is enabled.
