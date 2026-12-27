@@ -1,13 +1,14 @@
 // Run from the game root with Node 22, Playwright Chromium and ffmpeg installed.
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
-import {readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync} from 'node:fs'
+import {readFileSync, writeFileSync, linkSync, mkdirSync, mkdtempSync, rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import shots, {intro,bar} from './takes.mjs'
-
+import {mix} from './soundtrack.mjs'
+import {score} from './score.mjs'
 
 const work = mkdtempSync(join(tmpdir(), 'elowisp-'))
 const proof = process.argv.includes('--proof')
@@ -208,6 +209,76 @@ function contactSheet() {
   for (const row of data.match(/.{1,3000}/g)) console.log('ReelPreview:',row)
 }
 
+// Re-use the very same frames and cue timestamps for both edits. Trim only
+// the beginning of the menu hold on the short cut, never speed up the film.
+async function edit(page, seconds) {
+  const brief = seconds===20
+  const trim = brief ? 24 : 0
+  const dir = join(work,String(seconds))
+  mkdirSync(dir)
+  const timeline = []
+  let frame = 0
+  for (const cut of cuts) {
+    if (brief && ![0,1,3,4,7,11].includes(cut.level)) continue
+    const first = cut.start || trim
+    const last = cut.start ? cut.start+bar : intro
+    const events = cut.events.map(e => ({name:e.name,frame:e.frame-first+frame}))
+    timeline.push({...cut,start:frame,events})
+    for (let i=first; i<last; i++) {
+      linkSync(filenames(i),join(dir,String(frame++).padStart(4,'0')+'.png'))
+    }
+  }
+  assert.equal(frame,seconds*fps)
+  const pcm = Buffer.from(await page.evaluate(mix,{cuts:timeline,seconds}),'base64')
+  assert.equal(pcm.length,48000*seconds*4)
+  writeFileSync(join(dir,'sound.pcm'),pcm)
+  return {dir,seconds,timeline,trim}
+}
+
+function encode({dir,seconds,timeline,trim}) {
+  console.log('Encoding',seconds,'seconds')
+  mkdirSync('reel',{recursive:true})
+  const output = 'reel/Elowisp-'+seconds+'s.mp4'
+  const press = 66-trim
+  const gate = intro-trim
+  const logo = seconds*fps-54
+  const graph = [
+    '[0:v]scale=1080:1920:flags=neighbor,setsar=1,format=rgb24[game]',
+    '[1:v]format=rgba[menu]',
+    '[2:v]format=rgba,fade=t=out:s='+(press+5)+':n=8:alpha=1[pressed]',
+    '[3:v]format=rgba,fade=t=in:s=0:n=14:alpha=1,setpts=PTS+'+logo+'/30/TB[logo]',
+    '[game][menu]overlay=format=rgb:enable=lt(n\\,'+press+')[ready]',
+    '[ready][pressed]overlay=format=rgb:enable=between(n\\,'+press+'\\,'+(press+14)+')[start]',
+    'color=c=0xe6fff5:s=1080x1920:r=30:d=0.6,format=rgba,fade=t=in:s=0:n=6:alpha=1,'+
+      'fade=t=out:s=6:n=11:alpha=1,setpts=PTS+'+(gate-6)+'/30/TB[flash]',
+    '[start][flash]overlay=format=rgb:eof_action=pass[play]',
+    '[play][logo]overlay=format=rgb,scale=iw:ih:out_color_matrix=bt709:out_range=tv:flags=accurate_rnd,format=yuv420p[video]',
+    '[4:a]loudnorm=I=-15:TP=-1.8:LRA=7,aresample=48000[audio]',
+  ].join(';')
+  const layer = (name,duration) => ['-loop','1','-framerate','30','-t',String(duration),'-i',join(work,name+'.png')]
+  ffmpeg('-framerate','30','-i',join(dir,'%04d.png'),
+    ...layer('menu',3),...layer('pressed',3),...layer('end',1.8),
+    '-f','s16le','-ar','48000','-ac','2','-i',join(dir,'sound.pcm'),
+    '-filter_complex',graph,'-map','[video]','-map','[audio]',
+    '-c:v','libx264','-preset','fast','-crf','16','-maxrate','13M','-bufsize','24M',
+    '-pix_fmt','yuv420p','-r','30','-profile:v','high','-level','4.1','-g','60',
+    '-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709',
+    '-force_key_frames',timeline.map(cut => cut.start/fps).join(','),
+    '-c:a','aac','-b:a','224k','-ar','48000','-ac','2','-movflags','+faststart',
+    '-metadata','title=Elowisp — Through the Arch','-t',String(seconds),output)
+  const report = JSON.parse(execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',output]))
+  const [video,audio] = report.streams
+  assert.equal(video.codec_name,'h264')
+  assert.equal(video.width,1080)
+  assert.equal(video.height,1920)
+  assert.equal(Number(video.nb_frames),seconds*fps)
+  assert.equal(Number(video.duration),seconds)
+  assert.equal(audio.codec_name,'aac')
+  assert(Math.abs(Number(audio.duration)-seconds)<.04)
+  console.log('Elowisp MP4 verified',video.nb_frames,'frames',report.format.duration,'s',report.format.size,'bytes')
+  ffmpeg('-xerror','-i',output,'-f','null','-')
+}
+
 const server = await createServer({server:{host:'127.0.0.1', port:5187, strictPort:true, hmr:false}})
 let browser
 try {
@@ -218,9 +289,15 @@ try {
   const base = server.resolvedUrls.local[0]
   await opening(page,base)
   for (const [i,shot] of shots.entries()) await shoot(page,base,shot,intro+bar*i)
-  await page.close()
-  await browser.close()
-  contactSheet()
+  if (proof) contactSheet()
+  else {
+    await page.addScriptTag({content:'window.reelScore = '+score.toString()})
+    const short = await edit(page,20)
+    const full = await edit(page,40)
+    await browser.close()
+    encode(short)
+    encode(full)
+  }
 } finally {
   await browser?.close()
   await server.close()

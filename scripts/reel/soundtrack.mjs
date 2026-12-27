@@ -1,45 +1,53 @@
-// Run in the game's own browser module graph. The level soundtrack and effects
-// use the same Soundscape, palette changes and cue envelopes as a playthrough.
-export async function mix(cuts) {
+// Mix the continuous reel score with just the game cues that occur on screen.
+// This function is serialized into the game's Playwright browser context.
+export async function mix({cuts,seconds}) {
   const {Soundscape, mixer} = await import('/src/game/audio.ts')
   const rate = 48000
-  const ctx = new OfflineAudioContext(2, rate * 20, rate)
+  const ctx = new OfflineAudioContext(2,rate*seconds,rate)
   const buses = mixer(ctx)
-  buses.music.gain.value = 1.08
-  buses.sfx.gain.value = .68
-  buses.master.gain.setValueAtTime(0, 0)
-  buses.master.gain.linearRampToValueAtTime(1, .035)
-  buses.master.gain.setValueAtTime(1, 19.48)
-  buses.master.gain.linearRampToValueAtTime(0, 20)
+  buses.music.gain.value = 1
+  buses.sfx.gain.value = .235
+  buses.master.gain.setValueAtTime(0,0)
+  buses.master.gain.linearRampToValueAtTime(1,.025)
+  buses.master.gain.setValueAtTime(1,seconds-1.1)
+  buses.master.gain.linearRampToValueAtTime(0,seconds-.015)
 
-  // The regular soundtrack scheduler reads this clock at every physics tick.
-  const clock = {state: 'running', currentTime: 0}
-  const sound = new Soundscape()
-  Object.defineProperty(sound, 'enabled', {value:true})
-  sound.context = clock
-  sound.buses = buses
-  const chimes = new Map([['moth','gate'], ['home','checkpoint']])
+  const music = ctx.createBufferSource()
+  const tracks = window.reelScore(rate,seconds)
+  music.buffer = ctx.createBuffer(2,rate*seconds,rate)
+  tracks.forEach((track,c) => music.buffer.copyToChannel(track,c))
+  music.connect(buses.music)
+  music.start()
 
-  // A short, low-level stereo reflection around the game's original bell cues.
-  for (const [position, delay] of [[-.48,.123],[.48,.196]]) {
-    const echo = ctx.createDelay()
-    echo.delayTime.value = delay
-    const depth = ctx.createGain()
-    depth.gain.value = .094
-    const pan = ctx.createStereoPanner()
-    pan.pan.value = position
-    buses.sfx.connect(echo).connect(depth).connect(pan).connect(buses.master)
+  // A diffuse, dark reverb behind the melody, leaving the attack clear.
+  const room = ctx.createConvolver()
+  const ir = ctx.createBuffer(2,rate*3,rate)
+  let state = 47
+  for (let c=0; c<2; c++) {
+    const impulse = ir.getChannelData(c)
+    let band = 0
+    for (let i=Math.round(rate*.035); i<impulse.length; i++) {
+      state = state*16807%2147483647
+      band += .36*(state/1073741824-1-band)
+      impulse[i] = band*Math.exp(-i/rate*2.48)
+    }
   }
-  for (let tick = 0; tick < 20 * 60; tick++) {
-    const frame = tick / 2
-    const scene = cuts.findLast(cut => cut.start <= frame)
-    clock.currentTime = tick / 60
-    sound.update('sun', scene.level)
-    if (scene.start === frame && chimes.has(scene.name)) sound.play(chimes.get(scene.name))
-    for (const event of scene.events) {
-      if (frame !== event.frame) continue
-      if (scene.name === 'forest' && event.name === 'place') continue
-      sound.play(event.name)
+  room.buffer = ir
+  const wet = ctx.createGain()
+  wet.gain.value = .38
+  music.connect(room).connect(wet).connect(buses.master)
+  buses.sfx.connect(room)
+  const sound = new Soundscape()
+  Object.defineProperty(sound,'enabled',{value:true})
+  sound.buses = buses
+  for (const cut of cuts) {
+    const start = cut.start/30
+    buses.brook.setTargetAtTime([1,8].includes(cut.level)?.042:.009,start,.24)
+    buses.wind.setTargetAtTime([2,9].includes(cut.level)?.076:.027,start,.32)
+    for (const {frame,name} of cut.events) {
+      if (['place','landing','checkpoint','close'].includes(name)) continue
+      sound.context = {currentTime:frame/30}
+      sound.play(name)
     }
   }
 

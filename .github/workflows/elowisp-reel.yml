@@ -16,10 +16,10 @@ jobs:
     env:
       WRANGLER_SEND_METRICS: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -31,5 +31,19 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           sudo apt-get install -y ffmpeg fonts-liberation
-      - name: Review framing and gameplay cues
-        run: node scripts/reel/capture.mjs --proof
+      - name: Render and verify the 20 and 40 second cuts
+        run: node scripts/reel/capture.mjs
+      - name: Highlights
+        uses: actions/upload-artifact@v7
+        with:
+          path: reel/Elowisp-20s.mp4
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+      - name: All eleven levels
+        uses: actions/upload-artifact@v7
+        with:
+          path: reel/Elowisp-40s.mp4
+          archive: false
+          if-no-files-found: error
+          retention-days: 14

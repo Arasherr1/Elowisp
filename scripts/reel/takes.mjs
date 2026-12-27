@@ -21,7 +21,7 @@ const shots = [
     name:'chase', level:2, stone:6, range:[12,149], cue:'pickup',
     keys:[[1,24,'d'], [96,50,'d']],
     camera(t,p) {
-      return [p.x+1.14-.93*t, 0, 0, 12.86-1.48*t, 1.54, 15+2*t, -3+4*t]
+      return [p.x+1.14-.93*t, 0, 0, 11.96-1.27*t, 1.54, 15+2*t, -3+4*t]
     },
   },
   {
@@ -58,14 +58,14 @@ const shots = [
     keys:[[11,82,'d'], [94,24,'e']],
     camera(t) {
       const k = ease(-.18,1.28,t)
-      return [56.31+.72*k, 2.4, 0, 18.7+8.4*k, 5.27+3.26*k, 15-2*k, -2+3*t]
+      return [56.31+.72*k, 2.4, 0, 18.7+8.4*k, 4.55+3.12*k, 15-2*k, -2+3*t]
     },
   },
   {
     name:'marsh', level:8, stone:1, range:[30,156], cue:'open',
     keys:[[18,24,'d'], [43,0,'c'], [125,0,'e']],
     camera(t) {
-      return [12.5+2.22*ease(-.1,.84,t), .16, 0, 12.7+2.8*t, 1.41, 16+4*t, -2+4*t]
+      return [12.66+2.62*ease(-.1,.84,t), .16, 0, 12.7+2.8*t, 1.41, 16+4*t, -2+4*t]
     },
   },
   {
@@ -79,14 +79,14 @@ const shots = [
     name:'split', level:10, stone:1, range:[12,125], cue:'crystal',
     keys:[[19,0,'c'], [30,44,'d'], [86,0,'e']],
     camera(t) {
-      return [11.93+.53*t, 0, 0, 14.9-.66*t, 1.6, 25+6*t, 3-6*t]
+      return [11.64+.62*t, 0, 0, 14.9-.66*t, 1.45, 30+6*t, 19-4*t]
     },
   },
   {
     name:'twin', level:11, stone:2, range:[226,380], cue:'awakening',
     keys:[[7,0,'c'], [8,118,'d'], [193,134,'d']],
     camera(t,p) {
-      return [p.x+.56+.82*t, p.y, 0, 13.35+2.5*t, 1.62+.44*t, 14+3*t, -3+5*t]
+      return [p.x+.56+.82*t, p.y, 0, 13.35+2.5*t, 1.48+.29*t, 14+3*t, -3+5*t]
     },
   },
 ]
