@@ -6,7 +6,8 @@ import { palettes } from './biomes/palette'
 import { grass } from './foliage'
 import { gladeLight, Grove, type Point, tau } from './biomes/mesh'
 import { plant } from './biomes/plants'
-import { sky } from './biomes/air'
+import type { HorizonMotion } from './biomes/background/motion'
+import { horizon } from './biomes/background'
 import { Riverbed,water } from './biomes/water'
 import { landscape } from './biomes/landscape'
 import { shore } from './biomes/shore'
@@ -124,14 +125,18 @@ function banks(g:Grove,lands:Land[],scene:T.Group){
   scene.add(patch)
 }
 
-export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2,dawn?:{value:number},star=new T.Vector3()):T.Group{
+export function meadow(lands:Land[],levelNumber=1,quality:0|1|2=2,dawn?:{value:number},star=new T.Vector3(),motion?:HorizonMotion):T.Group{
   const scene=new T.Group()
   const form=[1,3,5,6][levelNumber-8]??levelNumber
-  const g=new Grove(form,quality,Math.max(...lands.map(l=>l.x+l.w/2)),palettes[levelNumber-1])
-  sky(g,scene,dawn)
+  // Freeze each shoreline's random stream at the state immediately after
+  // the old ridge pass. The horizon now owns a separate seed.
+  const shoreSeeds=[410307032,4204965040,1206898155,1127530126,474180777,4289469853,
+    3306871726,3661179175,2749547888,3222838605,1131376971]
+  const g=new Grove(form,quality,Math.max(...lands.map(l=>l.x+l.w/2)),palettes[levelNumber-1],shoreSeeds[levelNumber-1])
+  const light=horizon(scene,levelNumber,quality,g.end,dawn,motion)
   atmosphere(scene,levelNumber,quality,g.end,dawn)
   g.bed=new Riverbed(g.end,lands)
-  landscape(g,scene)
+  landscape(g,scene,light)
   banks(g,lands,scene)
   shore(g,lands)
   water(g,g.bed,scene,star,dawn)

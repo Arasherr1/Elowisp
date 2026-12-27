@@ -1,65 +1,87 @@
 import * as T from 'three'
-import { breeze } from '../foliage'
-import { bayer } from '../art'
-import type { Grove } from './mesh'
+import { lightShader, type Light } from './background/materials'
+import { reach } from './background/terrain'
 
-const air=`
-  vec2 p=world.xy;
-  float y=p.y+(pattern()-.5)*.65+sin(p.x*.22)*.71;
-  float stepY=floor(clamp((y-6.)*.75,0.,10.))*.1;
-  vec3 c=stepY<.5?mix(colors[2],colors[1],stepY*2.):mix(colors[1],colors[0],stepY*2.-1.);
-  float x=p.x*.16+time*.02;
-  if(BIOME==3 || BIOME==7){
-    float r=length(vec2(world.x-cameraPosition.x-9.,p.y-8.));
-    if(r<7.)c=mix(c,colors[3],.075*floor(max(0.,7.-r+.55*pattern())));
-    if(r<2.65)c=colors[3];
-  }
-  if(BIOME==4 || BIOME==5 || BIOME==7){
-    if(hash(floor(p*4.))>.997)c=colors[3];
-  } else {
-    float h=sin(x*2.)*.9+sin(x*4.)*.33;
-    float cloud=p.y+1.55*sin(x*.8);
-    float billows=sqrt(abs(sin(x*5.1)))*.86+abs(sin(x*11.))*.32;
-    float top=7.8+1.7*sin(x*1.5)+h+billows;
-    if (cloud>6.9+h*.45 && cloud<top)
-      c=cloud<7.5+h*.55+billows*.31 ? mix(colors[3],colors[1],.35) : colors[3];
-    if(cloud>6.4 && cloud<6.6 && sin(x*5.-.8)>.51)c=colors[3];
-    float cirrus=p.y+1.6*sin(x*.53)+.33*sin(x*3.);
-    if(cirrus>12.5 && cirrus<12.5+sin(4.*x)*.66)c=mix(colors[3],colors[2],.4);
-  }
-  float ridge=3.+sin(p.x*.21)*2.+sin(p.x*.66)*.46;
-  float haze=hash(floor(vec2(p.x*4.,0.)));
-  if(p.y<ridge+.15*haze)c=mountains[0];
-  if(p.y<ridge-1.5+.67*sin(p.x*.51))c=mountains[1];
-`
-
-export function sky(g:Grove,scene:T.Group,dawn?:{value:number}){
-  const palette=(colors:number[])=>colors.map(c=>new T.Color(c).convertLinearToSRGB())
-  const geo=new T.PlaneGeometry(g.end+96,90).translate(g.end/2,15,-37)
-  scene.add(new T.Mesh(geo,new T.ShaderMaterial({
-    defines:{BIOME:g.id,DAWN:dawn?1:0},
-    uniforms:{...breeze,dawn:dawn??{value:0},colors:{value:palette(g.p.sky)},mountains:{value:palette(g.p.mountains)}},
-    vertexShader:`varying vec3 world;
+// Set the sky beyond every divide but inside the 80-unit far plane even
+// during the final canopy lift. Only the distant sun follows the viewer.
+export function sky(scene:T.Group,end:number,uniforms:Light) {
+  const geo=new T.PlaneGeometry(end+2*reach+20,65).translate(end/2,18,-42)
+  const material=new T.ShaderMaterial({
+    uniforms,
+    vertexShader:`
+      varying vec3 world;
       void main(){
         world=position;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
-    fragmentShader:bayer+`
-      uniform float time,dawn;
-      uniform vec3 colors[4],mountains[3];
-      varying vec3 world;
-      float hash(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*6315.3); }
+    fragmentShader:lightShader+`
       void main(){
-        ${air}
-        #if DAWN == 1
-          float grain=pattern()-.5;
-          vec3 light=mix(vec3(1.,.77,.5),vec3(.51,.82,.98),smoothstep(5.,19.,world.y+.68*grain));
-          c=mix(c,light,dawn*.88);
-          float sun=length(vec2(world.x-cameraPosition.x-5.,world.y-3.-8.*dawn));
-          if(sun+grain*1.15<6.)c=mix(c,vec3(1.,.79,.53),.58*dawn);
-          if(sun<2.2)c=mix(c,vec3(1.,1.,.88),dawn);
-        #endif
+        vec2 p=world.xy;
+        vec4 seed=texture2D(field,p*.035);
+        float y=p.y+(seed.r-.5)*.75;
+        if(stage==5 || stage==10){
+          // Cold reflected light at the back of an enclosed cave.
+          float arch=cos(.38*p.x+seed.r)*.5+.5;
+          float pool=1.-smoothstep(1.,11.,abs(y-4.)+3.*arch);
+          vec3 light=stage==5?vec3(.29,.64,.74):vec3(.25,.17,.54);
+          vec3 c=mix(sky[0],light,band(pool*(.63+.28*seed.r),10.));
+          gl_FragColor=vec4(c,1.);
+          return;
+        }
+        float height=band(smoothstep(3.2,15.6,y),19.);
+        vec3 c=height<.5?mix(sky[2],sky[1],height*2.):mix(sky[1],sky[0],height*2.-1.);
+        if(stage==11){
+          vec3 day=mix(vec3(1.,.72,.48),vec3(.34,.66,.95),height);
+          c=mix(c,day,dawn);
+        }
+        if(stage==4 || stage==11 || stage==7){
+          float star=texture2D(field,floor(p*6.)/256.).a;
+          if(star>.997 && y>6.)c=mix(c,sky[3],(1.-dawn)*.8);
+        }
+        vec2 offset=p-sun-vec2(cameraPosition.x,stage==11?(dawn-1.)*6.:0.);
+        float r=length(offset);
+        float disk=stage==4?1.36:stage==7?2.42:1.72;
+        float strength=stage==8?.29:stage==11?dawn:1.;
+        vec3 sunColor=stage==11?vec3(1.,.96,.78):sky[3];
+        float glow=band(1.-smoothstep(disk,9.3,r),12.);
+        c=mix(c,sunColor,strength*(r<disk?.97:glow*.39));
+        // Long anvils and smaller sunlit cumulus. The base is flatter than
+        // the billowing top. Empty gaps keep the gradients readable.
+        vec2 uv=vec2(p.x*(stage==2?.019:.029),p.y*.057);
+        uv.x-=time*wind*.013;
+        vec4 vapour=texture2D(field,uv);
+        if(stage==6 && y>8.){
+          float aurora=1.-smoothstep(.0,1.58,abs(y-11.7-2.6*vapour.r));
+          c=mix(c,vec3(.54,.95,.86),band(aurora*.28,22.)*(1.-progress));
+        }
+        float feather=texture2D(field,uv*2.16).r;
+        // A smaller, distant cloud shelf remains visible through gaps
+        // between the billowing tops of the nearer bank.
+        float veil=p.y-6.65-.77*seed.r;
+        if(veil>0. && veil<.21+.83*feather && seed.b>.23 && stage!=4)
+          c=mix(c,sky[3],stage==11?.09:.37);
+        float deck=p.y-7.43-1.58*vapour.r;
+        deck+=feather*.31;
+        if(stage==2)deck*=1.41;
+        float edge=abs(deck-.55)-.64-vapour.r*1.53+.31*vapour.g;
+        edge+=.39*abs(vapour.b-.51);
+        float cloud=vapour.r+.13*vapour.b-.49-max(0.,edge)-.14*feather;
+        if(cloud>0. && deck>-.4){
+          vec3 base=mix(sky[1],sky[3],.46);
+          vec3 lit=mix(base,sky[3],deck>.12+vapour.g?.86:.21);
+          if(deck<-.16)lit=mix(base,c,.45);
+          if(cloud<.038 && deck>.58)lit=sky[3];
+          if(stage==11)lit=mix(vec3(.53,.41,.69),vec3(1.,.83,.72),dawn);
+          c=mix(c,lit,stage==4?.18:stage==11?.14:.89);
+        }
+        if(stage!=4 && stage!=11 && vapour.b>.27 && feather>.26)
+          if(abs(y-11.79-vapour.r)<.14 || abs(y-11.43-vapour.r)<.056)
+            c=mix(c,sky[3],.29);
         gl_FragColor=vec4(c,1.);
       }`
-  })))
+  })
+  const dome=new T.Mesh(geo,material)
+  dome.name='Distant air'
+  dome.renderOrder=5
+  scene.add(dome)
 }

@@ -192,3 +192,45 @@ The eleven-stage tours retained matching geometry and texture counts between vis
 Added [31 matched pairs and nine layout and chapter captures](docs/enchanted-nature/README.md), the two full profiles, reproduction commands, scope and measurement limitations. Updated the design notes, route links and development instructions. Final npm test passed 238 tests in 33 files. Typecheck and build passed. The Three.js chunk still triggers the 500 kB Vite advisory. The measured initial encoded resource bodies totalled 240,483 bytes. The images are documentation only.
 
 Delivery is on feature/enchanted-nature-update. Merging is reserved for the owner. No gameplay, save, Worker or database change is required. No deployment was performed.
+
+### Living Horizons · A · Baseline
+
+Started from 2aa25ae. Captured all 11 entrances, middle stones and late checkpoints in portrait and landscape with the same controlled clock (66 local images). The old air shader drew a ridge behind four repeating strips. The later routes inherited their silhouettes from earlier ones. Trees hide much of the middle distance in landscape. Place details at several elevations and keep the original short-axis camera. Added a per-route native timing window to the existing two-tour diagnostic. The initial full profile passed. Baseline typecheck, 238 tests and build passed with the existing Three.js size advisory. Next is a single distant landscape system.
+
+### Living Horizons · B · Terrain and air
+
+Added typed profiles for all eleven routes, a shared nearest-filtered relief tile and three distance bands divided into cullable sections. The sky, terrain and shore use separate data. Shore seeds match the random state following the previous ridge pass so the existing vegetation keeps its positions. Dawn Summit uses its sunrise uniform. The new native diagnostic completed all eleven stages. Typecheck, 238 tests and build passed. The phone captures showed overly vertical rock shading and an open ceiling in the cave. Next are sculpted silhouettes, landmark placement and lighting in the four representative environments.
+
+### Living Horizons · C · Representative environments
+
+Added cullable strips of architecture and vegetation in perspective behind the original shore. Reviewed the river, giant trees, cave ceiling and layered cloud deck at three checkpoints in portrait. Replaced a suspended ice strip with anchored ridges, opened a clearing for moonlight, gave the aqueduct abutments, increased snow separation and broke up the vertical rock shading. A live reload interrupted one development capture. Repeated it after the edits. Typecheck, 261 tests in 34 files and build passed. New tests check independent styles, matching LOD samples, deterministic terrain, valid geometry and disposal. Next are the seven other environments.
+
+### Living Horizons · D · Remaining routes
+
+Completed the other seven sets of formations. The millet slopes retain the original animated mill sites. Separated the layered mesas from the narrow stacks, the drowned causeway from the flowing valley, and Echo’s stepped arches from the turquoise geodes. The high root system sits behind the playable tree. Checked the three portrait stops on every new route. Typecheck, 261 tests and build passed. Next are the shared clock, reactions, mist and wildlife. The art pass will address overlapping crown planes in the marsh and amber grove, cliff colour separation and the cloud edges.
+
+### Living Horizons · E · Motion and narrative cues
+
+Linked one uniform set per route to run time, checkpoint progress, gust, quality and motion preferences. Falling water, wetland ripples, drifting fog, snow and pollen use the shared clock. The mantle of light spreads across roots, wakes dim fungal shelves and warms the glacier. Dawn continues to read the original sunrise value. Reviewed seven middle checkpoints. Typecheck, 263 tests and build passed. Next is a full composition pass, including the silhouettes of marsh roots and the distant golden crown.
+
+### Living Horizons · F · Composition
+
+Inspected all eleven stages and iterated on the distant amber crown, submerged roots, backlit pillars, highland field boundaries and snow. Reduced competing light sources inside the second cavern. The first panorama sweep caught a fragment shader declaration out of order in the new cloud layer. Corrected it and repeated all eleven middle stones in Chromium with no shader errors. Typecheck, 263 tests and build passed. Next are profiling, quality and camera coverage checks.
+
+### Living Horizons · G · Profiling and quality
+
+The first two-tour profile of the new scenery measured 229.4 ms median scene replacement. The revised grid shares indices, reuses crest samples and draws opaque relief from front to back. Median replacement measured 180.4 ms (original 151.5 ms). Separate alternating CPU-only trials of 44 warm constructions per version measured 107.40 ms before and 103.75 ms after. The eleven-stage software-rendered submission rate decreased from 6.44 to 4.71 per second. Geometry and texture counts matched on repeated visits. These timings are sensitive to machine load.
+
+All eleven sites retain their structural points through quality changes. Camera tests cover all requested sizes and the final lift. Typecheck, 281 tests in 34 files and build passed. Reviewed the new entrance in portrait. Next is the complete Playwright matrix, final captures and documentation.
+
+### Living Horizons · H · Stable shore landmarks
+
+The quality contact sheet exposed a change in waterfall height and crystal placement when the near bank added plants. Preserved each affected stage's original High stream at the start of its landmark pass. Added six tests for identical landmark positions across quality settings. Recaptured all eleven middle stops in Low, Medium and High. Compared the High meadow vertex, index and instance buffers against 436471b across all stages. All matched, so the original High comparison captures still represent the final layout. The separate middle-only sweep uses a shorter global animation sequence than the three-stop sweep.
+
+All 287 tests in 34 files, typecheck and build passed. The existing Three.js chunk advisory remains. The 143 stage views stayed below the draw and triangle limits. Next is the completed browser report and comparison gallery.
+
+### Living Horizons · H · Final QA
+
+[Gallery, reproduction and test evidence](docs/living-horizons/README.md) include all 66 matched pairs, a detail comparison, per-stage metrics and Dawn Summit. Reviewed three checkpoints per stage in portrait and landscape plus five additional sizes. The additional landscape test covered movement, charge, cancellation, rotation and freeze. The menu, play, touch, settings, gates, atlas, gallery, living forest, performance and chapter 8–11 browser runs passed with local data. The final build contains 841,298 bytes across all assets. Peak counts in 143 stage samples were 68 draws and 75,569 triangles. The separate wide home view had 67 draws and 120,813 triangles.
+
+The repeat on the final code measured 8.36 submissions/s and 116.3 ms median scene replacement. The earlier comparison was 6.44/s before and 4.71/s after. Even the unchanged home varied significantly, so neither a fixed speedup nor 60 FPS on mobile is established. Counts matched across both tours. Long-term hardware behaviour remains untested. Gameplay, UI, progression, saves and deployment configuration are unchanged. Integration is reserved for the owner.

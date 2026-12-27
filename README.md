@@ -1,6 +1,6 @@
 # Elowisp
 
-[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Screenshot gallery](docs/gallery.md) · [Design](DESIGN.md) · [Living Forest review and captures](docs/living-forest/README.md) · [Enchanted Nature gallery](docs/enchanted-nature/README.md) · [Browser measurements](docs/enchanted-nature/after.md)
+[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Screenshot gallery](docs/gallery.md) · [Design](DESIGN.md) · [Living Forest review and captures](docs/living-forest/README.md) · [Enchanted Nature gallery](docs/enchanted-nature/README.md) · [Living Horizons comparisons](docs/living-horizons/README.md) · [Browser measurements](docs/living-horizons/README.md#measurements)
 
 Carry a little light through the gates and bring a sleeping forest back to life. Elowisp is an English-language 3D puzzle adventure in portrait and landscape with touch and keyboard controls.
 
@@ -51,6 +51,7 @@ Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npx wrangler de
 | Capture the original seven routes and the root sequence | `node scripts/living-forest.mjs` |
 | Check companion controls, checkpoints, mirrors and the dawn sequence | `for n in 8 9 10 11; do node scripts/chapter-test.mjs "$n" || break; done` |
 | Matched scenes, mobile layouts and bundled performance | [Run the local comparison scripts](docs/enchanted-nature/README.md#reproduce-locally) |
+| Compare all eleven landscapes at three stones, both orientations and three detail levels | [Reproduce the browser captures](docs/living-horizons/README.md#reproduction) |
 | Capture the gallery | `node scripts/gallery.mjs` |
 | Check built files against the local Worker | `node scripts/verify-release.mjs http://127.0.0.1:8787/` |
 
