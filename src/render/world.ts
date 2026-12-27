@@ -64,15 +64,20 @@ export function world(run:Run,detail:Detail=2){
   if(bow && ferry)scene.add(ferry,bow)
   const reflectedStar=new T.Vector3()
   const kit=gateKit(actor.position)
-  const entry=gate(1,undefined,kit),exit=gate(1,undefined,kit)
+  const entry=gate(1,undefined,kit)
   entry.position.copy(opening)
-  exit.position.copy(run.exit)
-  exit.position.z-=.28
-  exit.visible=!level.puzzle?.heart && !morning
-  const conceal=leaf(2.1)
-  conceal.scale.setScalar(1.29)
-  conceal.rotation.x=.67
-  conceal.position.set(level.flower.x,.72,level.flower.z+.35)
+  if(!level.puzzle?.heart && !morning){
+    const exit=gate(1,undefined,kit)
+    exit.position.copy(run.exit)
+    exit.position.z-=.28
+    scene.add(exit)
+  }
+  const conceal=peak||puzzle||chapter?undefined:leaf(2.1)
+  if(conceal){
+    conceal.scale.setScalar(1.29)
+    conceal.position.set(level.flower.x,.72,level.flower.z+.35)
+    scene.add(conceal)
+  }
   const shade=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms:{opacity:{value:0}},depthTest:false,depthWrite:false,transparent:true,
     vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
@@ -80,10 +85,11 @@ export function world(run:Run,detail:Detail=2){
   }))
   shade.renderOrder=2
   shade.frustumCulled=false
-  const shadow=eclipseFront()
+  const shadow=level.clouds.length?eclipseFront():undefined
+  if(shadow)scene.add(shadow)
   const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(p=>stone(p,level.number))
   const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},()=>crawler(detail))
-  scene.add(meadow(level.lands,level.number,detail,morning,reflectedStar,motion),actor,spell.root,flower.root,conceal,entry,exit,shade,shadow,
+  scene.add(meadow(level.lands,level.number,detail,morning,reflectedStar,motion),actor,spell.root,flower.root,entry,shade,
     ...pads.map(p=>p.root),...crawlers.map(c=>c.mesh),...stones.map(s=>s.ring))
 
   function update(walking:boolean,{reducedMotion,reducedEffects}:Pick<Preferences,'reducedMotion'|'reducedEffects'>){
@@ -116,10 +122,12 @@ export function world(run:Run,detail:Detail=2){
       ferry.position.set(run.ferry.x,reduced?0:.029*Math.sin(time*3),run.ferry.z)
       ferry.rotation.z=reduced?0:.041*Math.sin(time*2.3)
     }
-    conceal.visible=!peak&&!puzzle&&!chapter
-    conceal.rotation.x=run.revealed?.02:.67
-    conceal.position.y=run.revealed?-.12:.72
     const openingAmount=flower.update(reduced)
+    if(conceal){
+      const fold=run.revealed?(run.flower?1:T.MathUtils.smoothstep(openingAmount,0,.8)):0
+      conceal.rotation.x=.67-.65*fold
+      conceal.position.y=.72-.84*fold
+    }
     // A trailing scout can drift across the newly opened petals from the
     // fourth River stone. Make room as they unfold, then ease back. Chapter
     // perches always keep their own precise presentation and interaction.
@@ -132,8 +140,11 @@ export function world(run:Run,detail:Detail=2){
       scout.x-=Math.sign(dx)*.365*pull*T.MathUtils.smoothstep(openingAmount,0,.51)
     }
     shade.material.uniforms.opacity.value=eclipse.shade
-    shadow.visible=eclipse.warning
-    shadow.position.x=p.x+6*(1-eclipse.shade)
+    shade.visible=eclipse.shade>0
+    if(shadow){
+      shadow.visible=eclipse.warning
+      shadow.position.x=p.x+6*(1-eclipse.shade)
+    }
     crawlers.forEach((c,i)=>c.update(eclipse.crawlers[i],p.x,reduced?0:time))
     stones.forEach((s,i)=>s.update(i<=run.stone))
   }

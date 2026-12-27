@@ -16,12 +16,12 @@ export function vessel(stage:1|3|8|11,detail:Detail){
   const sections=ramp?13:10
   const pt=(i:number,a:number,lift=0):Point=>{
     const u=i/sections
-    const w=ramp?.94+.052*Math.sin(u*11):Math.sqrt(Math.max(0,1-(2*u-1)**2))
+    const w=ramp?.965+.038*Math.sin(u*11)-.219*(2*u-1)**6:Math.sqrt(Math.max(0,1-(2*u-1)**2))
     const curl=ramp?.038:.14
     return [u*2-1,lift+.032+curl*(Math.pow(Math.abs(a),4)+Math.pow(2*u-1,6)),a*w]
   }
   for(let i=0;i<sections;i++){
-    const m=i+.52
+    const m=i+.52+(ramp?.101*Math.sin(i*2):0)
     for(const side of [-1,1]){
       const p=(j:number,w:number,h=0)=>pt(j,w*side,h)
       const start=p(i,0),a=p(i,1),b=p(i+1,1),tip=p(i+1,0)

@@ -254,3 +254,7 @@ The ram leaves its lane on the ground through the charge. Added warm fracture wa
 ### Obstacle art · feat(art): build the companion crossings, shutter, carriage and summit ice
 
 Reworked the four companion routes. Winged perches, lockwork and structural details follow their actual states, including independently latched return paths. The summit ice clips to iceEdge. Inspected matched portraits for the chapter, including the split light, lifted shutter and twin pads. Typecheck, 287 tests and build passed.
+
+### Obstacle art · perf(rendering): trim hidden scenery and bound obstacle effects across resets
+
+Skip unused walls, leaves, arches and shadow passes. Fit the eclipse warning to one scalloped plane. Drive the reflected receiver from the traced ray and ease back the secret leaf with the opening flower. Added 15 model, footprint, shader, lifecycle and state tests. Fixed two typing errors in the new tests. Typecheck, 302 tests and build passed. A paired construction run measured 105.15 → 98.85 ms median after warm-up on this host.

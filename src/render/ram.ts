@@ -122,7 +122,7 @@ function chargePath(){
 
 export function ramScene(walls=true){
   const root=new T.Group(),ramModel=new T.Group()
-  const main=wall(7.5,0,4,2.1), side=wall(5.3,-1.5,1.2,1.65)
+  const main=walls?wall(7.5,0,4,2.1):undefined, side=walls?wall(5.3,-1.5,1.2,1.65):undefined
   const back=[
     stone(0x494e63,-.13,.57,0,.66,.42,.39,1),
     stone(0xa19fa8,-.63,.75,0,.23,.18,.16),
@@ -173,12 +173,12 @@ export function ramScene(walls=true){
   const dust=new T.InstancedMesh(new T.IcosahedronGeometry(),new T.MeshBasicMaterial({color:0xffdea0}),12)
   const puff=new T.Matrix4()
   ramModel.add(dust)
-  root.add(ramModel,main.root,side.root,path)
-  main.root.visible=side.root.visible=walls
+  root.add(ramModel,path)
+  if(main && side)root.add(main.root,side.root)
   function update(ram:Ram,time:number,reduced=false){
     if(reduced)time=0
-    main.update(ram.broken,time)
-    side.update(ram.secret,time)
+    main?.update(ram.broken,time)
+    side?.update(ram.secret,time)
     ramModel.position.set(ram.x,0,ram.z)
     const winding=ram.phase==='windup',running=ram.phase==='charge'||ram.phase==='return'
     if(winding || running){

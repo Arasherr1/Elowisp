@@ -21,7 +21,9 @@ export function optics(stage:Optics,scene:T.Scene,detail:Detail){
       f.material.color.setScalar(turning.includes(crystal)?1:.68)
     })
     beams.start(time)
-    for(const {a,b} of stage.rays)beams.add(a,b,.79)
+    const rays=stage.rays
+    for(const {a,b} of rays)beams.add(a,b,.79)
     beams.finish()
+    return rays
   }
 }

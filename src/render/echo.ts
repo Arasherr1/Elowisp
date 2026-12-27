@@ -52,7 +52,7 @@ export function echoView(e:Echo,scene:T.Scene,detail:Detail){
   scene.add(ram.root,prism,reflection,bridge,heavy,rail,base,track,finale)
   return (reduced:boolean)=>{
     const t=reduced?0:e.run.time
-    light(t)
+    const rays=light(t)
     const open=e.open
     gates.forEach(({door,feet},i)=>{
       door.visible=!open[i]
@@ -69,7 +69,7 @@ export function echoView(e:Echo,scene:T.Scene,detail:Detail){
     base.material.color.setScalar(e.aligned?1.6:1)
     track.material.color.setHex(e.ram.threatening?0xff6a62:0xffde7d)
     for(const [i,s] of stars.entries()){
-      const on=i===0?open[0]:i===1?e.passed[1] || e.split && e.mirrors[1].direction===0:open[i-1]
+      const on=i===0?open[0]:i===1?e.passed[1] || rays.some(ray=>ray.b===e.receivers[i]):open[i-1]
       s.material.color.setScalar(on?2.2:.71)
       s.scale.set(on?1.16+.06*Math.sin(t*4):.68,1,1)
     }

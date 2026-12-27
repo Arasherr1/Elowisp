@@ -1,6 +1,4 @@
 import { Shape,tau,type Point } from './carving'
-import { batch,oval } from '../art'
-import { Mesh } from 'three'
 import type { Crawler } from '../../game/enemies'
 import type { Detail } from '../quality'
 
@@ -53,14 +51,21 @@ export function crawler(detail:Detail){
 }
 
 export function eclipseFront(){
-  const p:Mesh[]=[]
-  for(let j=0;j<6;j++){
-    const a=tau*j/6
-    p.push(oval(Math.cos(a)*2.07,.022,Math.sin(a)*.91,1.91,.012,1.31,0x322d55))
+  // A single scalloped shadow avoids stacking transparent lobes over the player.
+  const shade=new Shape()
+  const edge=(i:number,r:number):Point=>{
+    const a=i*tau/42
+    const size=r*(.92+.077*Math.cos(6*a)+.032*Math.cos(9*a))
+    return [Math.cos(a)*3.98*size,.026,Math.sin(a)*2.22*size]
   }
-  const front=batch(p)
+  for(let i=0;i<42;i++){
+    shade.face(0x272441,[0,.026,0],edge(i,.91),edge(i+1,.91))
+    shade.face(0x66527b,edge(i,.91),edge(i,1),edge(i+1,1),edge(i+1,.91))
+  }
+  const front=shade.mesh()
   front.material.transparent=true
+  front.material.forceSinglePass=true
   front.material.depthWrite=false
-  front.material.opacity=.42
+  front.material.opacity=.54
   return front
 }
