@@ -1,79 +1,98 @@
-// Position and bank of the camera are in game units. Keys use 60 Hz physics ticks.
-// The first tick of "forest" follows the last tick of "home" for a continuous loop.
-function ease(a, b, x) {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
-  return t * t * (3 - 2 * t)
+// One four-beat bar at 75 bpm for each biome. Use the actual 60 Hz simulation,
+// sampling 1–2 ticks per frame. Keep the camera's movement independent of cuts.
+function ease(a,b,x) {
+  const t = Math.min(1, Math.max(0, (x-a)/(b-a)))
+  return t*t*(3-2*t)
 }
 
+export const intro = 144
+export const bar = 96
+
+// shot.range limits the excerpt. Inputs may precede the first visible frame.
 const shots = [
   {
-    name: 'forest', level: 4, stone: 2, count: 82, start: 211, cue: 'spring',
-    keys: [[219, 42, 'wd'], [261, 0, 'e'], [267, 54, 'w']],
-    camera(t, p) {
-      const k = ease(.015, .85, t)
-      return [p.x - .58 + 1.1 * k, p.y, p.z, 6.45 + 10.05 * k, 1.415 + .705 * k, 12 + 8 * k, 3 - 3 * k]
+    name:'river', level:1, stone:4, range:[135,254], cue:'jump',
+    keys:[[15,18,'d'], [33,24,'e'], [122,174,'d'], ...[122,164,212,254].map(i => [i,0,'jump'])],
+    camera(t,p) {
+      return [p.x+.82-.94*t, p.y*.12, p.z, 12.92-1.6*t, 1.48, 18+4*t, 3-5*t]
     },
   },
   {
-    name: 'marsh', level: 8, stone: 1, count: 60, start: 33, cue: 'open',
-    keys: [[18, 24, 'd'], [43, 0, 'c'], [125, 0, 'e']],
-    camera(t, p) {
-      const k = ease(.025, .53, t)
-      return [p.x - .44 + 2.5 * k, .16, 0, 9.94 + 6.25 * k - .55 * t, 1.47 + .09 * t, 14.5 + 5.5 * t, -3 + 5 * t]
+    name:'chase', level:2, stone:6, range:[12,149], cue:'pickup',
+    keys:[[1,24,'d'], [96,50,'d']],
+    camera(t,p) {
+      return [p.x+1.14-.93*t, 0, 0, 12.86-1.48*t, 1.54, 15+2*t, -3+4*t]
     },
   },
   {
-    name: 'river', level: 1, stone: 4, count: 82, cue: 'jump',
-    keys: [[15, 18, 'd'], [33, 24, 'e'], [122, 174, 'd'], ...[122, 164, 212, 254].map(i => [i, 0, 'jump'])],
-    time: t => 119 + 175 * t,
-    camera(t, p) {
-      return [p.x + .65 - .51 * t, p.y * .125, p.z, 12.8 - 1.5 * Math.sin(Math.PI * t), 1.54, 20 + 5 * t, 5 - 10 * t]
+    name:'moth', level:3, stone:5, range:[102,226], cue:'gate',
+    keys:[[6,25,'a'], [74,0,'jump'], [74,25,'d']],
+    camera(t,p,boss) {
+      return [boss.x-.12+.23*t, boss.y, 0, 11.96-2.43*t, .88-.19*t, 12+2*t, -4+7*t]
     },
   },
   {
-    name: 'moth', level: 3, stone: 5, count: 75, start: 107, cue: 'gate',
-    keys: [[6, 25, 'a'], [74, 0, 'jump'], [74, 25, 'd']],
-    camera(t, p, boss) {
-      return [boss.x - .12 + .23 * Math.sin(3 * t), boss.y, 0, 8.9 + 3.5 * Math.sin(Math.PI * t * .93), .85 - .14 * t, 11 + 3 * t, -5 + 9 * t]
+    name:'forest', level:4, stone:2, range:[214,333], cue:'spring',
+    keys:[[219,42,'wd'], [261,0,'e'], [267,54,'w']],
+    camera(t,p) {
+      const k = ease(.05,.95,t)
+      return [p.x-.23+.44*k, p.y, p.z, 9.6+4.75*k, 1.74+.26*k, 14+4*k, 3-4*k]
     },
   },
   {
-    name: 'prism', level: 5, stone: 1, count: 60, cue: 'crystal',
-    keys: [[20, 69, 'd'], [40, 0, 'e'], [100, 0, 'e'], [136, 0, 'e'], [147, 0, 'e'], [148, 34, 's'], [183, 0, 'e']],
-    time: t => 83 + 125 * t,
+    name:'prism', level:5, stone:1, range:[76,213], cue:'crystal',
+    keys:[[20,69,'d'], [40,0,'e'], [100,0,'e'], [136,0,'e'], [147,0,'e'], [148,34,'s'], [183,0,'e']],
     camera(t) {
-      return [18.92 + 1.15 * t, .18, -.03 + 1.45 * ease(.34, 1, t), 12.38 + .9 * t, 1.47, 26.5 + 7.2 * t, 6 - 9 * t]
+      return [18.78+1.37*t, .18, -.05+1.5*ease(.35,1,t), 12.98+.5*t, 1.47, 26+6*t, 5-7*t]
     },
   },
   {
-    name: 'roots', level: 7, stone: 2, count: 83, cue: 'roots',
-    keys: [[12, 72, 'd'], [92, 0, 'e'], [173, 185, 'd']],
-    time: (t, i) => 69 + i * 3 + 24 * ease(0, .44, t),
-    camera(t, p) {
-      return [p.x + .75 + .94 * ease(.12, .66, t), 2.4, 0, 11.97 + 2.28 * t, 1.79 + .21 * t, 16 + 4.7 * t, -5 + 8 * t]
+    name:'thaw', level:6, stone:4, range:[85,239], cue:'open',
+    keys:[[1,83,'d'], [93,0,'e'], [174,80,'d']],
+    camera(t,p) {
+      return [p.x+.92+1.1*ease(.22,.72,t), 2.2, 0, 12.7+2.85*t, 1.76, 16+3*t, -2+4*t]
     },
   },
   {
-    name: 'heart', level: 7, stone: 3, count: 90, cue: 'awakening',
-    keys: [[11, 82, 'd'], [94, 24, 'e']],
-    time: t => 107 + 206 * t + 464 * ease(.155, .95, t) + 48 * t * t,
+    name:'heart', level:7, stone:3, range:[538,653], cue:'awakening',
+    keys:[[11,82,'d'], [94,24,'e']],
     camera(t) {
-      const fly = ease(.02, .26, t)
-      const pull = ease(.205, .877, t)
-      return [54.93 + .83 * fly + 1.24 * pull, 2.4, 0, 13.95 - .34 * fly + 14.4 * pull, 2.02 + .64 * fly + 6.52 * pull, 18 - 4.4 * pull, -3 + 4 * t]
+      const k = ease(-.18,1.28,t)
+      return [56.31+.72*k, 2.4, 0, 18.7+8.4*k, 5.27+3.26*k, 15-2*k, -2+3*t]
     },
   },
   {
-    name: 'home', level: 4, stone: 2, count: 68, start: 75, keys: [],
-    camera(t, p) {
-      const k = ease(.05, 1, t)
-      return [p.x - .38 - .2 * k, p.y, p.z, 10.2 - 3.75 * ease(0, 1, t), 2.24 - .825 * k, 16 - 4 * ease(0, 1, t), -4 + 7 * k]
+    name:'marsh', level:8, stone:1, range:[30,156], cue:'open',
+    keys:[[18,24,'d'], [43,0,'c'], [125,0,'e']],
+    camera(t) {
+      return [12.5+2.22*ease(-.1,.84,t), .16, 0, 12.7+2.8*t, 1.41, 16+4*t, -2+4*t]
+    },
+  },
+  {
+    name:'vault', level:9, stone:2, range:[180,291], cue:'spring',
+    keys:[[5,0,'c'], [132,50,'d'], [207,0,'jump'], [207,76,'d']],
+    camera(t,p) {
+      return [p.x+1.07-.65*t, 1+.54*p.y, 0, 15.8+1.45*Math.sin(t*Math.PI), 1.52, 14+4*t, -3+5*t]
+    },
+  },
+  {
+    name:'split', level:10, stone:1, range:[12,125], cue:'crystal',
+    keys:[[19,0,'c'], [30,44,'d'], [86,0,'e']],
+    camera(t) {
+      return [11.93+.53*t, 0, 0, 14.9-.66*t, 1.6, 25+6*t, 3-6*t]
+    },
+  },
+  {
+    name:'twin', level:11, stone:2, range:[226,380], cue:'awakening',
+    keys:[[7,0,'c'], [8,118,'d'], [193,134,'d']],
+    camera(t,p) {
+      return [p.x+.56+.82*t, p.y, 0, 13.35+2.5*t, 1.62+.44*t, 14+3*t, -3+5*t]
     },
   },
 ]
 
 export default shots.map(shot => {
-  const ticks = Array.from({length: shot.count}, (_, i) =>
-    Math.round(shot.time ? shot.time(i / (shot.count - 1), i) : shot.start + i * 2))
+  const [a,b] = shot.range
+  const ticks = Array.from({length:bar}, (_,i) => Math.round(a+(b-a)*i/(bar-1)))
   return {...shot, ticks}
 })

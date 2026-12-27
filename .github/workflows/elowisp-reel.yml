@@ -31,12 +31,5 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           sudo apt-get install -y ffmpeg fonts-liberation
-      - name: Capture and verify 20 seconds of gameplay
-        run: node scripts/reel/capture.mjs
-      - name: Download the video
-        uses: actions/upload-artifact@v7
-        with:
-          path: reel/Elowisp-Reel.mp4
-          archive: false
-          if-no-files-found: error
-          retention-days: 7
+      - name: Review framing and gameplay cues
+        run: node scripts/reel/capture.mjs --proof
