@@ -1,3 +1,4 @@
+import { catalog } from '../levels/catalog'
 import { padRipples,wake } from './biomes/water'
 import { blossom } from './models/blossom'
 import { journeyView } from './journey'
@@ -63,11 +64,12 @@ export function world(run:Run,detail:Detail=2){
   const bow=run.ferry?wake(.85):undefined
   if(bow && ferry)scene.add(ferry,bow)
   const reflectedStar=new T.Vector3()
-  const kit=gateKit(actor.position)
-  const entry=gate(1,undefined,kit)
+  const kit=gateKit(actor.position,detail)
+  const entry=gate(1,catalog[level.number-1].color,kit,level.number)
   entry.position.copy(opening)
+  let exit:ReturnType<typeof gate>|undefined
   if(!level.puzzle?.heart && !morning){
-    const exit=gate(1,undefined,kit)
+    exit=gate(1,catalog[level.number-1].color,kit,level.number)
     exit.position.copy(run.exit)
     exit.position.z-=.28
     scene.add(exit)
@@ -148,5 +150,5 @@ export function world(run:Run,detail:Detail=2){
     crawlers.forEach((c,i)=>c.update(eclipse.crawlers[i],p.x,reduced?0:time))
     stones.forEach((s,i)=>s.update(i<=run.stone))
   }
-  return {scene,update}
+  return {scene,update,entry,exit}
 }

@@ -322,3 +322,23 @@ Captured and inspected 77 matched pairs against 086b3a4 after incorporating the 
 ### Environment art · Integrated validation
 
 The 48 movement samples followed identical paths. The median SwiftShader step with readback changed from 292.3 to 252.9 ms. The separate restored-home production test measured 2.51 to 2.80 submissions per second on this software renderer. The rotated touch tour and atlas replay passed, including the final checkpoint, old cache, both endings and eleven cleared gates on reload. Repeated typecheck, 341 tests and build passed. See docs/master-environment-art/integrated.md for the camera counts, limitations and raw timings. A physical phone pass for sustained performance, safe areas and fine foliage in motion remains open. No live saves or deployment were used for verification.
+
+### Portal art · record isolated extents alongside matched camera views
+
+Started at 086b3a4 and fast-forwarded to 90eb3ee after the environmental update. The portal model and triggers match both trees. Local captures on 90eb3ee cover 41 poses, including 11 forest destinations, 11 entries, nine exits and the six orbit samples. The mask excludes only the ground spill. Fixed the initial Playwright URL argument. Clean install, typecheck, all 341 tests and the production build passed. Next compare three artistic treatments before integration.
+
+### Portal art · carve sun, crystal and flower gates and recess their living vistas
+
+Compared three in-game studies at the same camera. The hybrid kept legible channels and a climbing side vine with 57 calls and 98,491 triangles in the central view. Chose this over the bare relief and the overgrown treatment. Reused the outer coordinates and the spring seed for the moss. The first nine paired masks match exactly. Typecheck, 341 tests and production build passed. Next add transition cues and refine each destination.
+
+### Portal art · give each destination a seal and time the crossing light to real visits
+
+Added eleven 15-pixel glyphs packed into row uniforms, three interior landscapes and contact lighting. An actual visit or completion drives the arrival light. The existing return fade drives the inward sweep while the clock is frozen. The geometry and game rules are unchanged by animation. Measured 2,221 / 2,253 / 2,261 triangles for tide / solar / bloom, down from 2,291. Verified the first and last idle mask at six seconds. Typecheck, 358 tests including 17 new portal checks and the production build passed.
+
+### Portal art · compare matched views and exercise touch returns for every destination
+
+Recorded 104 paired camera poses with identical inclusive bounds, origins, yaw and draw counts. The eleven route selections, twenty-two walk-outs and eleven direct re-entries passed in local Chromium with a simulated completed profile. The live-capable runner intercepts all API requests, disallows other origins and uses no development overrides. Chromium and WebKit layout checks, the idle loop and reduced-effects comparison passed. Typecheck, all 358 tests and build passed.
+
+### Portal art · publish portal studies, matching bounds and browser measurements
+
+[Portal art and motion](docs/portal-redesign/README.md) includes all 31 structures, the 104 paired camera measurements, the six-second animation, the final color ramps and [test results](docs/portal-redesign/validation.md). All local browser checks passed, including two scene tours and simulated touch and WebKit. The three-pair SwiftShader preview median changed from 321.5 to 299.9 ms per frame. First readback increased from 2,396 to 3,265 ms with high variance. No physical hardware claim. Final npm test (358), typecheck, build and diff checks passed. The existing Vite size advisory remains. No changes to gameplay or data.
