@@ -1,8 +1,8 @@
 import { atmosphere } from './biomes/atmosphere'
 import * as T from 'three'
 import type { Land } from '../levels/types'
-import { bayer,random } from './art'
-import { palettes } from './biomes/palette'
+import { bayer, random } from './art'
+import { blend, palettes } from './biomes/palette'
 import { grass } from './foliage'
 import { gladeLight, Grove, type Point, tau } from './biomes/mesh'
 import { plant } from './biomes/plants'
@@ -13,13 +13,70 @@ import { landscape } from './biomes/landscape'
 import { shore } from './biomes/shore'
 import { stone as rock } from './biomes/rocks'
 
+// Cross sections share bedding planes from bank to bank. The top seam
+// tucks under the collision lip. Talus collects at the waterline.
+function shelf(g:Grove,land:Land){
+  const {x,y,z,w,d}=land
+  const {p,sun}=g
+  const rand=random(Math.round(513*x+127*z+1443))
+  const front=z+d*.5
+  const height=y+.56
+  const beds=[0,.19,.33,.37,.69,.74,.92,1]
+  const reaches=[.26,.25,.18,.104,.17,.084,.051,-.12]
+  const first=x-w*.48,end=x+w*.48
+  const strata=[p.stone[0],blend(p.stone[0],p.stone[1],.83),blend(p.stone[1],p.stone[2],.76),
+    blend(p.stone[2],p.stone[3],.24)]
+  const cut=(u:number)=>{
+    const offset=rand()*.125,tilt=rand()*.25-.125
+    return beds.map((h,i):Point=>{
+      const fold=.063*Math.sin((u-x)*1.57+h)+.025*Math.sin(u*3)
+      const t=h+fold*Math.sin(h*Math.PI)
+      return [u+tilt*Math.sin(t*3.14),-.56+t*(height-.091),
+        front+(reaches[i]+offset)*Math.min(1,(u-first)*3,(end-u)*3)]
+    })
+  }
+  let u=first,a=cut(first)
+  for(let j=0;u<end;j++){
+    const v=Math.min(end,u+.46+rand()*.99)
+    const b=cut(v)
+    const sunward=(a[3][2]-b[3][2])*sun>.03
+    for(let i=1;i<beds.length;i++){
+      // Thin strata weather out before they can form continuous stripes.
+      const seam=(i===3 || i===5) && (i+j)%3!==1
+      const c=i===1 || i===7?0:Number(sunward)+(seam?2:1)
+      g.surface('stone',strata[c],a[i-1],b[i-1],b[i],a[i])
+      if(i===4 && j%3!==1){
+        const [sx,sy,sz]=b[i]
+        g.surface('stone',p.stone[0],b[i-1],[sx-.089,sy,sz+.008],[sx,sy,sz+.008])
+      }
+    }
+    if(j%4===2 && g.id!==5 && g.id!==6){
+      const crown=(u+v)*.5
+      for(const side of [-1,1]){
+        const tip:Point=[crown+side*.19,y-.44-(side+1)*.12,front+.24]
+        g.face(p.grass[0],[crown-.27,y-.13,front+.06],[crown+.24,y-.12,front+.08],tip)
+        g.face(p.grass[1],[crown-.17,y-.11,front+.08],[crown+.05,y-.13,front+.15],tip)
+      }
+    }
+    if(j%3===1 || j===0){
+      const r=Math.min(.57,(v-u)*.49)
+      rock(g,(u+v)*.5,-.57,front+.21,r,Math.min(height*.46,r*.93),'boulder')
+      rock(g,v-.13,-.57,front+.38,.24,.21,'shingle')
+      g.disk((u+v)*.5,-.552,front+.39,r*1.44,.42,p.water[1])
+    }
+    u=v
+    a=b
+  }
+}
+
 function banks(g:Grove,lands:Land[],scene:T.Group,stage:number){
   const {p,rand}=g
   const face=g.face.bind(g),disk=g.disk.bind(g)
   const wildflowers=['daisy','poppy','bells','orchid','star','berry','goldenrod'] as const
   const foliage=['iris','barley','bracken','fern','coral','sage','clover'] as const
   // Rings, from the white waterline through shale to a scalloped moss lip.
-  for (const {x,y,z,w,d,stone,foothold} of lands) {
+  for (const land of lands) {
+    const {x,y,z,w,d,stone,foothold}=land
     const count = Math.max(24,Math.ceil((w+d)*4))
     const rim = Array.from({length:count},(_,i)=>{
       const a=tau*i/count
@@ -32,7 +89,7 @@ function banks(g:Grove,lands:Land[],scene:T.Group,stage:number){
     let previous: Point[]=[]
     for (const [row,[height,pad]] of layers.entries()){
       const ring = rim.map(({u,v,j}):Point=>{
-        const offset=pad+(j-.5)*.095
+        const offset=pad+(j-.5)*(row===5?.054:.095)
         const top=height+(row===3||row===4?(j-.5)*.14:0)
         return [x+u*(w*.5+offset),top,z+v*(d*.5+offset)]
       })
@@ -80,24 +137,7 @@ function banks(g:Grove,lands:Land[],scene:T.Group,stage:number){
       face(0xffd560,[x-r*.55,y+.034,z],[x,y+.034,z-r*.67],[x+r*.55,y+.034,z],[x,y+.034,z+r*.67])
       continue
     }
-    // Build out the exposed cliff in overlapping, irregular slabs. Their
-    // highest vertices stay below the walkable shelf, including small islands.
-    if(y>.3){
-      const rim=z+d*.5-.095
-      for(let u=x-w*.42;u<x+w*.44;u+=.51){
-        const radius=.31+rand()*.23
-        const h=(y+.31)*(.55+.32*rand())
-        rock(g,u,-.53,rim,radius,h,rand()>.5?'basalt':'column')
-        rock(g,u+.16,-.53,rim+.3,radius*.72,h*.42,'boulder')
-        g.disk(u,-.553,rim+.42,radius*1.27,.42,p.water[3])
-        for(let j=0;j<4;j++){
-          const start=u+rand()*.47
-          const edge=rim+.185
-          face(j%2?p.grass[0]:p.grass[1],[start-.1,y-.08,edge],[start+.09,y-.08,edge],
-            [start+.12,y-.24-rand()**2*.96,edge+.25])
-        }
-      }
-    }
+    if(y>.3)shelf(g,land)
     if(g.id===5||g.id===6){
       for(let i=0;i<w*d*2;i++){
         const u=x+(rand()-.5)*w*.91,v=z+(rand()-.5)*d*.9
@@ -137,7 +177,7 @@ function banks(g:Grove,lands:Land[],scene:T.Group,stage:number){
     varying float hue;
     varying vec3 world;
     void main(){
-      float light=hue+.12*sin(world.x*3.+world.z*3.);
+      float light=.75*hue+.12+.175*sin(world.x*2.+world.z*1.75);
       vec3 color=light<.13?tones[0]:light<.41?tones[1]:light<.79?tones[2]:tones[3];
       gl_FragColor=vec4(dapple(color,world,time),1.);
     }`

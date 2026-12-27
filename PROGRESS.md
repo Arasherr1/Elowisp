@@ -290,3 +290,7 @@ Indexed faces carry a material tag. Directional grain and shelf bands soften wit
 ### Environment art · 5 · Route composition
 
 Placed banks around the eleven sets of clearings and integrated the restored garden. Updated the cypress knees, alpine shelves, vaults, two crystal seams and heartwood. Reviewed the eleven portrait midpoints, home, silhouettes and four phone approaches. A second pass resolved partially buried canyon ruins and a disconnected autumn arc. Type check, 320 tests and build passed. Next integrate the playable banks, decks and range markers.
+
+### Environment art · 6 · Gameplay surfaces and phone framing
+
+Replaced the basalt fence with linked shelf sections and local talus under the original lip. Both plank runs use the existing floor intervals. Growing crossings retain their warning markers. The light field reads pickup state without changing shield or world radius. Moved gusts into the top gap, refined touch trim and shifted the portrait jump control clear of the low socket. Reviewed 18 views across stages 4, 7 and 9 and repeated the three midpoints after breaking up overly continuous strata. Type check, 321 tests and build passed. Remaining work covers profiling, broad regression checks and the gallery.

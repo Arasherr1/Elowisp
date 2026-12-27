@@ -4,7 +4,7 @@
 .move-zone { inset-inline-end:50%; pointer-events:auto; background:transparent; touch-action:none; }
 .controls .action, .move-zone i {
   box-sizing:border-box; width:var(--control-size); height:var(--control-size); border-radius:50%;
-  opacity:var(--control-opacity); background:var(--glass); border:2px solid var(--rim);
+  opacity:var(--control-opacity); background:var(--glass); border:1px solid var(--rim);
   box-shadow:var(--bezel);
 }
 .controls .action {
@@ -12,9 +12,9 @@
   color:#fff4d9; cursor:pointer; pointer-events:auto; touch-action:none;
 }
 .controls .Light { inset-inline-end:calc(6px + var(--control-inset)); bottom:calc(34px + var(--control-inset) + var(--control-size)); color:#ffdc83; }
-.controls .Jump { inset-inline-end:min(50% - var(--control-size),70px + var(--control-inset)); bottom:calc(23px + var(--control-inset)); }
+.controls .Jump { inset-inline-end:min(50% - var(--control-size),84px + var(--control-inset)); bottom:calc(23px + var(--control-inset)); }
 .controls svg { pointer-events:none; }
-.controls .glyph { display:block;width:52%;height:auto;fill:currentColor;shape-rendering:crispEdges; filter:drop-shadow(0 2px 0 #241d34); }
+.controls .glyph { display:block;width:50%;height:auto;fill:currentColor;shape-rendering:crispEdges; filter:drop-shadow(0 2px 0 #241d34); }
 .controls .Light {border-color:#f6d28bbf}
 .controls .Light.hand { color:#fff4cf; border-color:#fff1bb; }
 .controls .action:is(.held,.key-held,:focus-visible) { opacity:1; background-color:var(--pressed); border-color:#fff8db; }
@@ -58,7 +58,7 @@
 .controls .Companion {
   inset-inline-end:calc(14px + var(--control-inset) + var(--control-size));
   bottom:calc(34px + var(--control-inset) + var(--control-size));
-  border-color:#9edec6; color:#cefff0; background:#0b282fef;line-height:1;
+  border-color:#9edec6c9; color:#cefff0; background:#0b282fef;line-height:1;
   font:600 clamp(14px, var(--control-size) * .24, 19px) Georgia,serif;
 }
 .controls .Companion[hidden] {display:none}
