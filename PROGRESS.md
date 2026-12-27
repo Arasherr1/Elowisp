@@ -326,3 +326,7 @@ The 48 movement samples followed identical paths. The median SwiftShader step wi
 ### Portal art · record isolated extents alongside matched camera views
 
 Started at 086b3a4 and fast-forwarded to 90eb3ee after the environmental update. The portal model and triggers match both trees. Local captures on 90eb3ee cover 41 poses, including 11 forest destinations, 11 entries, nine exits and the six orbit samples. The mask excludes only the ground spill. Fixed the initial Playwright URL argument. Clean install, typecheck, all 341 tests and the production build passed. Next compare three artistic treatments before integration.
+
+### Portal art · carve sun, crystal and flower gates and recess their living vistas
+
+Compared three in-game studies at the same camera. The hybrid kept legible channels and a climbing side vine with 57 calls and 98,491 triangles in the central view. Chose this over the bare relief and the overgrown treatment. Reused the outer coordinates and the spring seed for the moss. The first nine paired masks match exactly. Typecheck, 341 tests and production build passed. Next add transition cues and refine each destination.

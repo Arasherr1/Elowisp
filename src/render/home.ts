@@ -54,10 +54,10 @@ function inscription(i:number,unlocked:number,flower:boolean){
 
 export function home(data:SaveData,detail:Detail=2,explore=false) {
   const scene=new T.Scene()
-  const actors=wisp(),kit=gateKit(actors.position)
+  const actors=wisp(),kit=gateKit(actors.position,detail)
   catalog.forEach(({level,color,gate:p},i)=>{
     if(!explore && i>=data.unlockedLevel)return
-    const portal=gate(i>=data.unlockedLevel?0:i+1<data.unlockedLevel?.85:1,i?color:undefined,kit)
+    const portal=gate(i>=data.unlockedLevel?0:i+1<data.unlockedLevel?.85:1,color,kit,i+1)
     portal.position.set(p.x,0,p.z)
     if(explore || data.unlockedLevel>1){
       if(i>0)portal.rotation.y=i%2?.27:-.33
