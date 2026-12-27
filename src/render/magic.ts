@@ -59,6 +59,7 @@ export function magic() {
       gl_FragColor=vec4(1.,.89,.44,.38);
     }`)
   const core = starlight()
+  core.name='carried-light'
   const target = disk(`
     vec2 q=abs(p);
     float star=sqrt(q.x)+sqrt(q.y);
@@ -100,7 +101,9 @@ export function magic() {
     const {mode,pos,path}=light
     const held = mode==='held'
     core.visible=mode!=='lost'
-    core.position.set(pos.x,pos.y+(carrying?1.35:mode==='ground'?.36:0),pos.z)
+    // The simulation keeps a stolen light inside the chase hitbox. Show it
+    // just over the thief's ears, clear of its face even when turning back.
+    core.position.set(pos.x,pos.y+(carrying?1.35:mode==='stolen'?1.12:mode==='ground'?.36:0),pos.z)
     field.visible=held || mode==='ground'
     field.position.set(pos.x,(held?player.y:pos.y)+.035,pos.z)
     field.scale.setScalar(held ? tuning.shield : tuning.radius)

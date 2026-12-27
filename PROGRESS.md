@@ -258,3 +258,7 @@ Reworked the four companion routes. Winged perches, lockwork and structural deta
 ### Obstacle art · perf(rendering): trim hidden scenery and bound obstacle effects across resets
 
 Skip unused walls, leaves, arches and shadow passes. Fit the eclipse warning to one scalloped plane. Drive the reflected receiver from the traced ray and ease back the secret leaf with the opening flower. Added 15 model, footprint, shader, lifecycle and state tests. Fixed two typing errors in the new tests. Typecheck, 302 tests and build passed. A paired construction run measured 105.15 → 98.85 ms median after warm-up on this host.
+
+### Obstacle art · fix(art): keep the stolen star visible and refine leaf ribs and spring caps
+
+A matched close-up showed the star buried in the thief. Lifted only its render position above the ears and tested return to the normal carry. Curved lateral veins replace the regular visual stripes and the cap freckles follow its shoulder. Inventory counts now check against level data and runtime journeys. Replaced a sampling-count assumption in the new soak test with an exact transition check over 36,000 ticks and 100 openings and closures. Typecheck, 306 tests and production build passed.

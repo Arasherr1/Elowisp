@@ -119,14 +119,17 @@ export function spring(stage=4,detail:Detail=2){
     s.face(i%2?light:middle,neck,rim,pt(a+.071,.76,.29))
     s.face(i%3?edge:light,rim,next,pt(b,.995,.466),pt(a,.995,.466))
     s.face(middle,pt(a,.995,.466),pt(b,.995,.466),high)
-    s.face(i%2?light:middle,pt(a,.995,.466),high,top)
+    const c=Math.sin(a-.45)>.29||Math.sin(a*3)>.81?light:middle
+    s.face(c,pt(a,.995,.466),high,top)
     s.face(light,high,peer,top)
-    s.face(middle,high,pt(b,.995,.466),peer)
+    s.face(c,high,pt(b,.995,.466),peer)
     s.face(dusk,top,peer,[0,.747,0])
     if(i%2===0){
-      const r=.04+.066*rand(),p=pt(m,.745,.644)
-      s.face(edge,[p[0]-r,p[1],p[2]],[p[0],p[1]+.022,p[2]-r],
-        [p[0]+r,p[1],p[2]],[p[0],p[1],p[2]+r])
+      // Speckles curve with the surface, gathering along the outer shoulder.
+      const u=.69+rand()*.095, w=.047+.105*rand()
+      const spot=(da:number,dr:number)=>pt(m+da,u+dr,.707-(u+dr-.61)*.341)
+      s.face(edge,spot(-w,0),spot(-w*.73,-w*.58),spot(w*.52,-w*.65),
+        spot(w,-.025),spot(w*.54,w*.53),spot(-w*.71,w*.41))
     }
   }
   s.ring(0,.755,0,.53,.065,edge)

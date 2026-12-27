@@ -8,6 +8,8 @@ import type { Dawn } from '../src/game/dawn'
 import { tuning } from '../src/game/tuning'
 import { Crawler } from '../src/game/enemies'
 import { dispose } from '../src/render/art'
+import { magic } from '../src/render/magic'
+import { stone } from '../src/render/models/stone'
 import { wisp } from '../src/render/models/wisp'
 import { traces } from '../src/render/traces'
 import { dawnView } from '../src/render/dawn'
@@ -208,4 +210,47 @@ it.each(tiers)('reuses the effect pool and suppresses replay across resets, rebu
   expect(fx.root.children).toHaveLength(4)
   dispose(fx.root)
   dispose(rebuilt.root)
+})
+
+it('shows pilfered light above the thief without moving its pickup position or retaining the offset',()=>{
+  const run=new Run(levels[1]),spell=magic()
+  const {player,light}=run,thief=run.thief!
+  const core=spell.root.getObjectByName('carried-light')!
+  player.reset(pos(thief.x-.1),0)
+  light.take(player)
+  for(let i=0;i<6;i++)thief.update(1/60,player,light)
+  expect(light.mode).toBe('stolen')
+  const contact={...light.pos}
+  for(const quiet of [true,false]){
+    spell.update(light,player,0,quiet)
+    expect(core.visible).toBe(true)
+    expect(core.position.y).toBeGreaterThan(1.42)
+    expect(core.position.x).toBe(thief.x)
+    expect(core.position.z).toBe(thief.z)
+    expect(light.pos).toEqual(contact)
+  }
+  light.take(player)
+  spell.update(light,player,0,false)
+  expect(core.position.toArray()).toEqual([light.pos.x,light.pos.y,light.pos.z])
+  dispose(spell.root)
+})
+
+it('closes the broken arcs on save and reopens them on replay, on one mesh per distinct landing',()=>{
+  for(const level of levels){
+    const {checkpoints}=new Run(level)
+    for(const pt of checkpoints){
+      const {ring,update}=stone(pt,level.number)
+      const geo=ring.geometry
+      update(false)
+      const unlit=geo.drawRange.count
+      update(true)
+      expect(geo.drawRange.count).toBeGreaterThan(unlit)
+      expect(geo.drawRange.count).toBe(geo.attributes.position.count)
+      update(false)
+      expect(ring.geometry).toBe(geo)
+      expect(geo.drawRange.count).toBe(unlit)
+      expect(ring.position.toArray()).toEqual([pt.x,pt.y+.049,pt.z])
+      dispose(ring)
+    }
+  }
 })
