@@ -37,9 +37,16 @@ export function summitView(level:Summit,detail:Detail=2) {
     indicator.add(m)
   }
   const rise=new T.Mesh(new T.ConeGeometry(.23,.33,4),pigment)
-  root.add(indicator,rise)
+  // A fixed inner band always traces the actual hit radius. The outer
+  // clock may close in on it without changing the advertised danger area.
+  const boundary=new T.Mesh(new T.RingGeometry(1.04,1.1,40),
+    new T.MeshBasicMaterial({color:0x662743,side:T.DoubleSide}))
+  boundary.rotation.x=-Math.PI/2
+  const hinge=oval(level.ramp.x,.022,0,.35,.09,.96,0x77483a)
+  root.add(indicator,rise,boundary,hinge)
   function update(time:number,reduced=false){
     const {ramp,boss:b}=level
+    if(reduced)time=0
     ram.update(level.ram,time,reduced)
     const height=ramp.lift*t.arena
     blade.position.set(ramp.x+t.rampLength/2,height/2,0)
@@ -61,8 +68,10 @@ export function summitView(level:Summit,detail:Detail=2) {
     rise.position.set(b.x,b.y+1.56+wingBeat*.11,b.z)
     boss.update(time,b.phase==='stuck')
     warning.visible=shadow.visible=b.phase==='warning'||b.phase==='dive'
+    boundary.visible=warning.visible
     if(warning.visible) {
       shadow.position.set(b.target.x,t.arena+.052,b.target.z)
+      boundary.position.set(b.target.x,t.arena+.082,b.target.z)
       warning.position.copy(shadow.position)
       warning.position.y+=.04
       warning.scale.setScalar(1+b.remaining*.72)

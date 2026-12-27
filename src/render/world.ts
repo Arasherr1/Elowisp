@@ -20,16 +20,10 @@ import { gate,gateKit } from './models/gate'
 import { wisp } from './models/wisp'
 import { vessel } from './obstacles/vessel'
 import { leaf } from './models/leaf'
-import { batch,oval } from './art'
+import { crawler,eclipseFront } from './obstacles/fauna'
 import { animate,routeReactions } from './actor'
 import type { Preferences } from '../game/settings'
 import type { Run } from '../game/run'
-
-function crawler(){
-  return batch([oval(0,.25,0,.47,.3,.39,0x28223e),oval(-.3,.34,.29,.064,.099,.045,0xb3eddb),
-    oval(-.1,.34,.35,.061,.096,.04,0xb3eddb),oval(.26,.47,0,.14,.24,.12,0x443155),
-    ...[-.39,0,.39].map(x=>oval(x,.11,.17,.16,.12,.2,0x181628))])
-}
 
 export function world(run:Run,detail:Detail=2){
   const scene=new T.Scene()
@@ -40,7 +34,7 @@ export function world(run:Run,detail:Detail=2){
   const chapter=run.journey?journeyView(run.journey,scene,actor,detail):undefined
   const motion=new HorizonMotion(detail)
   const morning=level.journey==='dawn'?{value:0}:undefined
-  const effects=traces(run)
+  const effects=traces(run,detail)
   scene.add(effects.root)
   actor.scale.setScalar(tuning.meadowScale)
   const weather=level.weather?windFX(level.weather.thief):undefined
@@ -79,13 +73,11 @@ export function world(run:Run,detail:Detail=2){
   }))
   shade.renderOrder=2
   shade.frustumCulled=false
-  const shadow=oval(0,.022,0,4,.014,2,0x393651)
-  shadow.material.transparent=true
-  shadow.material.opacity=.37
+  const shadow=eclipseFront()
   const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(p=>stone(p,level.number))
-  const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},crawler)
+  const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},()=>crawler(detail))
   scene.add(meadow(level.lands,level.number,detail,morning,reflectedStar,motion),actor,spell.root,flower.root,conceal,entry,exit,shade,shadow,
-    ...pads.map(p=>p.root),...crawlers,...stones.map(s=>s.ring))
+    ...pads.map(p=>p.root),...crawlers.map(c=>c.mesh),...stones.map(s=>s.ring))
 
   function update(walking:boolean,{reducedMotion,reducedEffects}:Pick<Preferences,'reducedMotion'|'reducedEffects'>){
     const reduced=reducedMotion || reducedEffects
@@ -96,7 +88,7 @@ export function world(run:Run,detail:Detail=2){
     puzzle?.update(reduced)
     peak?.update(time,reduced)
     breeze.gust.value=run.wind
-    if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief)
+    if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief,reduced)
     animate(actor,p,time,walking,light,reduced,reaction())
     if(morning)morning.value=run.complete?1:run.journey!.sunrise
     chapter?.(reduced)
@@ -135,14 +127,7 @@ export function world(run:Run,detail:Detail=2){
     shade.material.uniforms.opacity.value=eclipse.shade
     shadow.visible=eclipse.warning
     shadow.position.x=p.x+6*(1-eclipse.shade)
-    crawlers.forEach((mesh,i)=>{
-      const enemy=eclipse.crawlers[i]
-      mesh.visible=!!enemy
-      if(!enemy)return
-      mesh.position.set(enemy.x,0,enemy.z)
-      mesh.scale.set(enemy.x>p.x?1:-1,enemy.stun>0?.44:1+Math.sin(time*8)*.13,1)
-      mesh.material.color.setScalar(enemy.stun>0?5:1)
-    })
+    crawlers.forEach((c,i)=>c.update(eclipse.crawlers[i],p.x,reduced?0:time))
     stones.forEach((s,i)=>s.update(i<=run.stone))
   }
   return {scene,update}

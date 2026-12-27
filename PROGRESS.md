@@ -246,3 +246,7 @@ Extracted a shared facet builder. Added inset sockets, turning lenses, receivers
 ### Obstacle art · feat(art): fit carved seals, garden lanterns and ribbed vessels to their landings
 
 Added tiered gate fittings, planted cages, raised checkpoint joints, shoreline blocks, leaf blades and ribbed pads. Kept stalks with the hidden flower and the full radius under folding lilies. Compared River, Marsh and three forest views at actual scale. Verified 287 tests, typecheck and production build. Next, improve encounter silhouettes, anticipation and feedback.
+
+### Obstacle art · feat(animation): stage the ram, moth, shadow and thief encounters
+
+The ram leaves its lane on the ground through the charge. Added warm fracture walls, a fixed dive radius, a low plated crawler, thief face and scarf, and feedback from state edges in the bounded trace pool. Reviewed 17 frames across the first three stages. Typecheck, 287 tests and build passed. Companion mechanisms and final verification remain.
