@@ -30,17 +30,23 @@ export function glacier(g:Scenery) {
     const z=-20.17
     // A cirque cut open on one side, with a tongue of blue, fractured ice.
     g.patch('river',x,1.18,z-2.47,10,.88,0x8fbdd7)
-    for(let j=-10;j<10;j++){
-      const u=x+j*.66
-      const rise=Math.abs(j)*.22
-      const y=h*.68+rise+.46*rng()
-      const c=blend(0x4576a1,0x96cada,rng())
-      const d=z+.083*j
-      g.plane(d,c,[[u-.26,.84],[u+.56,.71],[u+.81,y],[u-.07,y-.46]],'ice')
-      g.plane(d+.012,0x6584ae,[[u-.21,.83],[u+.02,1.22],[u-.06,y-.43]])
-      g.plane(d+.07,0xe1ecff,[[u-.32,y-.58],[u+.39,y-.51],[u+.93,y+.08],[u+.15,y+.13]])
+    const notch=x+Math.sin(x*.4)*1.21
+    const lip=(u:number)=>h*.65+.19*Math.abs(u-notch)+.41*Math.cos(.84*u)+.22*rng()
+    let u=x-7,y=lip(u)
+    // A common lip keeps the snowfall continuous across tilted seracs.
+    for(let j=0;u<x+6.36;j++){
+      const v=u+.44+1.17*rng(),top=lip(v)
+      const shear=.23+.41*Math.sin(x+j*.42)
+      const c=blend(0x456397,0x96cada,.38+.38*rng())
+      const d=z+j*.011
+      g.plane(d,c,[[u-shear,.71],[v-shear,.71],[v,top],[u,y]],'ice')
+      g.plane(d+.03,0x59749b,[[u-shear,.71],[u+.23-shear,1.21],[u+.06,y],[u,y]])
+      g.plane(d+.06,0xc4daed,[[u,y-.19],[v,top-.19],[v,top+.07],[u,y+.07]])
+      if(j%4!==1)g.plane(d+.07,0xf5f4ff,[[u,y],[v,top-.04],[v+.09,top+.11],[u+.21,y+.19]])
+      u=v
+      y=top
     }
-    cascade(g,x,h*.68,-18.81,2.76,.93,true)
+    cascade(g,notch,h*.65,-18.81,1.93,.93,true)
     g.patch('ice',x,.86,-18.56,6.51,.18,0x88bcd4)
   }
 }

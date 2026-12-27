@@ -1,13 +1,23 @@
 .guide {
-  position:absolute; top:clamp(68px,10%,94px); left:0; right:0; display:grid; justify-items:center;
+  --guide-top:clamp(62px,8%,82px);
+  position:absolute; top:var(--guide-top); left:0; right:0; display:grid; justify-items:center;
   gap:5px; pointer-events:none; color:var(--ivory); text-align:center; font:500 15px/1.32 system-ui,sans-serif
 }
 .guide span:not(:empty), .guide button {
-  background:#0b1928e8; border:1px solid var(--rim);border-radius:12px;box-shadow:var(--bezel);
-  padding:8px 14px; max-width:min(74%,330px); text-wrap:balance
+  background:#0b1928e8; border:1px solid var(--rim);border-radius:13px;box-shadow:var(--bezel);
+  padding:6px 11px; max-width:min(78%,330px); text-wrap:balance
 }
 .guide span:empty{display:none}
-.guide .gust {color:var(--gold);letter-spacing:2px}
+.guide .gust {color:var(--gold);letter-spacing:1px}
+@media (orientation:portrait) {
+  /* The flower counter and pause button leave a gap above longer advice. */
+  .guide .gust:not(:empty) {
+    position:absolute;left:50%;transform:translateX(-50%);top:calc(21px - var(--guide-top));white-space:nowrap;
+    box-sizing:border-box;max-width:calc(100% - 164px);padding:6px 10px;
+    font:600 15px/1.27 Georgia,serif;border-radius:18px;
+  }
+  .guide span[role=status]:not(:empty){font-size:clamp(14px,3.72vw,16px)}
+}
 .guide button {pointer-events:auto;display:grid;place-items:center;padding:0;min-height:48px;width:48px;border-radius:50%;font:23px Georgia,serif}
 .guide button:active {background:var(--pressed);border-color:var(--gold)}
 #ui:has(.menu:not([hidden])) .guide { display:none }

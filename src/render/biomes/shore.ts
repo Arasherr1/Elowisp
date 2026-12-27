@@ -42,6 +42,7 @@ function shallows(g:Grove){
   // Leave an open lane between the pads and the routes. Even on the widest
   // island (z=3) the nearest reeds are below the line of sight to its edge.
   for(let x=-9;x<g.end+9;x+=1.9+rand()*1.57){
+    if(Math.cos(x*.85+id)<-.63)continue
     const z=5.45+rand()*1.2+.56*Math.sin(x*.72)
     const r=.48+rand()*.47
     wetEdge(g,x,z,r)
@@ -129,10 +130,11 @@ export function shore(g:Grove,lands:Land[]){
       }
       if(id>=4 && rand()<.29)overhang(g,u,y,front)
       if(id===5||id===6)continue
+      if(Math.sin(u*1.92+z*2.3)<-.47)continue
       const tint=rand()>.46?p.grass[1]:p.grass[2]
       for(let i=0;i<2+quality;i++){
         const a=u+rand()*.39
-        const leaf:Point=[a-.04,y-.24-rand()*.29,front+.19]
+        const leaf:Point=[a-.04,y-.18-rand()**2*.27,front+.14]
         g.face(p.grass[0],[a-.07,y-.06,front+.06],[a+.1,y-.05,front+.08],leaf)
         g.face(tint,[a-.08,y+.016,front-.14],[a+.13,y+.018,front-.11],
           [a+.1,y-.05,front+.11],[a-.05,y-.08-rand()*.15,front+.13])

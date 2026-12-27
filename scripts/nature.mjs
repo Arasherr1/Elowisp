@@ -51,6 +51,52 @@ try{
     assert.deepEqual(errors,[])
     await page.screenshot({path:dir+'/'+name+'.png',scale:'css',animations:'disabled'})
   }
+  // Owner's four phone views. Only controls after entering each stone.
+  if(want('moon')){
+    await load('level=4&stone=2')
+    await shot('moon-bank')
+    await page.keyboard.down('w')
+    await hold('d',7)
+    await page.keyboard.up('w')
+    await page.keyboard.press('e')
+    await tick()
+    await hold('w',9)
+    const state=await tick(8)
+    assert.equal(JSON.parse(state.player)[1],4.7)
+    assert.ok(await page.locator('.flowers').isVisible())
+    await shot('moon')
+  }
+  if(want('amber')){
+    await load('level=7')
+    await page.keyboard.press('e')
+    await hold('d',13)
+    await page.keyboard.press('e')
+    await hold('d',12)
+    await tick(6)
+    await page.touchscreen.tap(192,425)
+    const state=await tick(8)
+    assert.equal(state.light,'ground')
+    assert.deepEqual(JSON.parse(state.orb),[10.8,0])
+    await shot('amber')
+  }
+  if(want('cypress')){
+    await load('level=8&stone=1')
+    await hold('d',4)
+    await page.keyboard.press('c')
+    assert.equal((await tick(15)).companion,'stay')
+    await page.keyboard.press('e')
+    assert.equal((await tick(33)).light,'held')
+    await shot('cypress')
+  }
+  if(want('gust')){
+    await load('level=9&stone=1')
+    await hold('d',3)
+    await tick(29)
+    await page.keyboard.press('c')
+    assert.equal((await tick(2)).companion,'going')
+    assert.match(await page.locator('.guide .gust').textContent(),/Gust/)
+    await shot('gust')
+  }
   if(want('flower')){
     await load('level=1&stone=4',1)
     await shot('hidden')

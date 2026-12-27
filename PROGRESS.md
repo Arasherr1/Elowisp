@@ -270,3 +270,31 @@ The harness covers 53 normal poses plus 12 optional transitions and secret paths
 ### Obstacle art · docs(qa): publish obstacle plates, browser evidence and release measurements
 
 [Catalog, capture instructions, before and after plates, input replay and browser results](docs/art/README.md) cover the 11 routes and home. Passed 306 tests, typecheck, production build, local Chromium regressions and WebKit layouts. After a navigation timeout the forest test now also samples the occupied crossing, recall and far bank. Paired High landscape peaks were 72 draws and 129,829 triangles. Tours matched live geometry and texture counts. Median construction changed from 96.75 to 99.65 ms. SwiftShader results varied by sample and do not establish mobile speed. No changes to simulation, persistence or deployment. Merge remains with the owner.
+
+### Environment art · 1 · Reference and diagnosis
+
+Base 602f999 passed both TypeScript checks, 287 tests and the production build. The existing Three.js size advisory remains. Separate near and distant placements close the sightline below the moon. The marsh has paired fans of stilt roots, autumn arches repeat in front of the older tree, and the horizontal cliff bands stop at the bridge. Added four controlled phone routes to the gallery. Reference view is the high flower ledge, with a bent elder on the left and an open moon to the right. The next steps address tree construction and composition there first, then geology, materials, other routes, gameplay integration and performance.
+
+### Environment art · 2 · Moonlit reference
+
+The high flower ledge and jump now look past a crooked elder to the moon. Nine habits share continuous branch paths and short-range root flares. The first pass exposed disconnected vines and an occluded moon. Anchoring the fronds to sprays, moving the distant trunks and grouping caps by tree corrected these. Reviewed the monochrome sheet, upper and lower ledges and wide views. 297 tests, typecheck and build passed. Next are landforms and the far bank.
+
+### Environment art · 3 · Landforms
+
+Split the skyline into authored divides, saddles and relief families. Anchor beds, ledges and shadow cuts to the same canyon walls. Inspected portrait and wide stops across 3, 4, 6, 9 and 11. Type check, 308 tests and production build passed. Next refine material scale and the waterline.
+
+### Environment art · 4 · Wood, stone and moving water
+
+Indexed faces carry a material tag. Directional grain and shelf bands soften with depth. Lean and taper project onto the existing water field, with specular streaks clustered between sheltered banks. Inspected both elevations on 4 and the autumn and marsh banks. Type check, 309 tests and build passed. Next replace the other near woods and connect them to their landmarks.
+
+### Environment art · 5 · Route composition
+
+Placed banks around the eleven sets of clearings and integrated the restored garden. Updated the cypress knees, alpine shelves, vaults, two crystal seams and heartwood. Reviewed the eleven portrait midpoints, home, silhouettes and four phone approaches. A second pass resolved partially buried canyon ruins and a disconnected autumn arc. Type check, 320 tests and build passed. Next integrate the playable banks, decks and range markers.
+
+### Environment art · 6 · Gameplay surfaces and phone framing
+
+Replaced the basalt fence with linked shelf sections and local talus under the original lip. Both plank runs use the existing floor intervals. Growing crossings retain their warning markers. The light field reads pickup state without changing shield or world radius. Moved gusts into the top gap, refined touch trim and shifted the portrait jump control clear of the low socket. Reviewed 18 views across stages 4, 7 and 9 and repeated the three midpoints after breaking up overly continuous strata. Type check, 321 tests and build passed. Remaining work covers profiling, broad regression checks and the gallery.
+
+### Environment art · 7 · Performance and motion
+
+Indexed shoreline buffers and grouped placement bring the median stage geometry allocation from 4,681,635 to 3,377,825 bytes. The two 11-stage tours retained stable renderer counts. On the same SwiftShader host the movement replay matched all 48 positions and reduced median time with readback from 258.8 to 207.45 ms. Performance on a physical phone remains unknown. Added reproducible storage, movement and state comparisons and a face-index test. Type check, 322 tests, build and the isolated API suite passed. Next complete the visual comparisons and regression report.

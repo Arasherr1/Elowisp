@@ -156,8 +156,14 @@ function sceneryMaterial(uniforms:Light) {
         if(kind==CROWN || kind==CLOUD || kind==MOSS){
           vec2 v=q*2.-1.;
           float outline=length(v);
+          if(kind==CROWN){
+            float wing=abs(v.x);
+            float rake=.18*v.x*sign(sun.x);
+            outline=max(.94*wing,abs(v.y-rake+.22*wing*wing)+.31*wing);
+          }
           if(kind==MOSS)outline=max(abs(v.x)*.86,abs(v.y));
-          if(outline>.65+.31*n.b+.15*n.a+.15*n.r)discard;
+          float edge=kind==CROWN?.64+.2*n.r+.25*n.b+.05*n.a:.65+.31*n.b+.15*n.a+.15*n.r;
+          if(outline>edge)discard;
           lit=step(.37,q.y+.25*n.b)*.52+step(.81,q.y+.11*n.a+.22*n.b)*.48;
           if(kind==CLOUD){
             c=mix(c*.81,c*1.06,lit);

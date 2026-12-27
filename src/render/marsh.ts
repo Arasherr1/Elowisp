@@ -25,11 +25,13 @@ export function marshView(m:Marsh,scene:T.Scene,detail:Detail){
   }))
   const ripples=padRipples(scene,pads.map(item=>item.pad))
   const g=new Grove(1,detail,42,palettes[7])
-  for(let i=0;i<110+detail*34;i++){
-    const x=g.rand()*48-3
-    if(x>9 && x<14)continue
-    const z=-5.4+.68*Math.sin(x*1.6)+g.rand()
-    plant(g,x,-.48,z,.7+g.rand()*.84,i%4?'reed':'cattail')
+  for(const centre of [-2,2.1,7.6,16.5,20.2,26.5,31.1,39.5,43]){
+    for(let i=0;i<7+detail*3;i++){
+      const offset=(g.rand()-.5)*2.51,x=centre+offset
+      const z=-5.41+.52*Math.sin(x*1.6)+g.rand()
+      const height=(.79+g.rand()*.83)*(1-.37*Math.abs(offset))
+      plant(g,x,-.49,z,height,i%4?'reed':'cattail')
+    }
   }
   for(const [index,q] of m.posts.entries()){
     if(q===m.posts[1])continue

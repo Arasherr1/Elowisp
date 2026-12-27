@@ -34,7 +34,9 @@ export function cavern(g:Scenery) {
     for(let x=-46;x<g.end+46;x+=.75) {
       const a=ledge(x),b=ledge(x+.75)
       g.plane(z,shade,[[x,a],[x+.75,b],[x+.75,33],[x,33]])
-      const h=.39+rng()**2*3.53
+      const fissure=.5+.5*Math.sin(x*.96+1.83*k)
+      const h=.21+rng()**2*3.36*fissure
+      if(fissure<.24)continue
       g.plane(z+.03,blend(shade,p.stone[0],.6),[[x,a+.07],[x+.75,b+.07],[x+.45,a-h*.79],[x+.28,a-h]])
       g.plane(z+.05,p.stone[1],[[x+.56,b],[x+.75,b],[x+.28,a-h]])
       if(rng()>.77)geode(g,x,a+.37,z+.1,.32,-h-.89,-.51,!echo&&rng()>.4)

@@ -188,3 +188,15 @@ it.each([[360,640],[390,844],[412,915],[430,932],[768,1024],[844,390],[1920,1080
     check()
     dispose(root)
   })
+
+it.each(samples)('surveys distinct, ordered ridges through both ends of route $stage',({profile:p,end})=>{
+  expect(p.peaks).toHaveLength(p.skyline.length)
+  expect(p.peaks[0]).toBeLessThan(0)
+  expect(p.peaks.at(-1)).toBeGreaterThan(end)
+  for(let i=1;i<p.peaks.length;i++)expect(p.peaks[i]).toBeGreaterThan(p.peaks[i-1])
+  for(let x=-60;x<=end+60;x+=.5){
+    const y=heightAt(p,0,x)
+    expect(Number.isFinite(y)).toBe(true)
+    expect(Math.abs(heightAt(p,0,x+.01)-y)).toBeLessThan(.15)
+  }
+})

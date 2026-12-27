@@ -37,25 +37,45 @@ export function foliageAtlas(){
       }
       continue
     }
-    // A deep core, a scalloped rim, then smaller clumps facing the light.
-    for(let j=0;j<49;j++){
-      const a=j*2.4+tile
-      const r=j===0?0:j<20?.74+rng()*.21:Math.sqrt(rng())*.83
-      const x=48+Math.cos(a)*r*34,y=35+Math.sin(a)*r*24
-      const w=j===0?38:6+rng()*9,h=j===0?26:4+rng()*8
-      const hue=1.69+(y-19)*.048+(x-44)*.009+rng()*.71-(j<20?.51:0)
-      for(let u=-w;u<w;u++){
-        const span=h*Math.sqrt(1-(u/w)**2)
-        for(let v=-span;v<span;v++){
-          const tone=hue+v/h*.81+u/w*.18
-          if(Math.abs(v)>span-1 && rng()<.37)continue
-          paint(x+u,y+v,tone)
+    // Paint a scaffold of overlapping, split fans. The underside rises
+    // toward the tips. Shorter fans break the upper contour into leaf groups.
+    // Entries are centres and half extents in atlas pixels, bottom up.
+    const fans=[
+      [[43,28,34,21],[67,38,26,17],[28,43,21,17],[52,51,16,13],[14,25,13,10]],
+      [[51,35,30,21],[26,32,24,15],[69,48,20,15],[82,31,12,9],[35,48,16,11]],
+      [[49,28,29,21],[22,28,21,12],[72,33,22,14],[36,45,20,17],[56,51,16,12]],
+      [[42,30,32,20],[16,39,13,12],[68,37,23,19],[30,23,15,15],[45,50,16,17]],
+      [[43,36,36,17],[24,27,18,15],[52,51,27,13],[72,32,20,15],[82,22,11,11]],
+      [[50,31,36,21],[21,25,17,14],[35,43,17,15],[53,50,21,16],[77,33,17,13]]
+    ][tile]
+    const conifer=tile===4
+    function spray(x:number,y:number,w:number,h:number,value:number,lean:number){
+      const ridge=rng()*1.14-.57
+      let fringe=0
+      for(let u=-w;u<=w;u++){
+        if(Math.round(u+w)%3===0)fringe=(rng()-.55)*.31
+        const f=u/w
+        const v=lean*f+h*.24*ridge*f*f
+        const high=Math.max(0,1-Math.abs(f-ridge*.23)*.91+fringe)
+        const low=Math.max(0,1-Math.abs(f)*.88-fringe)
+        for(let k=-h*low;k<h*high;k++){
+          const light=k/h+.13*f
+          paint(x+u,y+v+k,value+(light>.46?.87:light<-.35?-.72:0))
         }
+        if(rng()<.37)leaflet(x+u,y+v+h*high,u>0?1:-1,value+1)
       }
-      for(let k=0;k<32;k++){
-        const angle=rng()*6.283,ratio=.68+rng()*.56
-        const u=w*Math.cos(angle)*ratio,v=h*Math.sin(angle)*ratio
-        leaflet(x+u,y+v,u>0?1:-1,hue+v/h*.97+rng()*.97-.34)
+    }
+    for(const [x,y,w,h] of fans){
+      const value=1.45+y*.034
+      spray(x,y,w,h,value,2)
+      for(let j=0;j<15;j++){
+        const f=rng()*1.76-.88
+        const lift=(rng()*1.52-.76)*(1-.57*Math.abs(f))
+        const u=x+w*f,v=y+lift*h
+        const shade=value+lift*1.35+rng()*.83-.44
+        spray(u,v,4+rng()*8,3+rng()*6,shade,conifer?-5:2+f*3)
+        if(lift>.05)for(let i=0;i<5;i++)
+          leaflet(u+rng()*11-5,v+3+rng()*4,f>0?1:-1,shade+(i===0?1.48:.78))
       }
     }
   }
@@ -79,13 +99,13 @@ function atlas(scene:T.Group){
 type Spray={x:number,y:number,z:number,w:number,h:number,tilt:number,slot:number,palette:number[],phase:number}
 export class Canopy {
   private sectors=new Map<number,Spray[]>()
-  add(x:number,y:number,z:number,w:number,h:number,palette:number[],pendant=false){
+  add(x:number,y:number,z:number,w:number,h:number,palette:number[],pendant=false,form?:'fan'|'plume'|'fir'|'trail',incline?:number){
     const key=Math.floor(x/16)
     let list=this.sectors.get(key)
     if(!list)this.sectors.set(key,list=[])
     const phase=x*5.8+z*3.71+y*2.33
-    const slot=pendant?6+Number(Math.sin(phase)>0):Math.floor(2.99+Math.cos(phase)*2.99)
-    const tilt=(pendant?.055:.155)*Math.sin(phase)
+    const slot=pendant?6+Number(Math.sin(phase)>0):form==='fir'?4:form==='plume'?5:Math.floor(1.99+Math.cos(phase)*1.99)
+    const tilt=incline??(pendant?.055:.155)*Math.sin(phase)
     list.push({x,y,z,w,h,tilt,slot,palette,phase})
   }
   finish(scene:T.Group,quality:Detail,sky:number){

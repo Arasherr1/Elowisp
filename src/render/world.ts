@@ -100,12 +100,12 @@ export function world(run:Run,detail:Detail=2){
     reflectedStar.set(light.pos.x,light.pos.z,light.mode==='lost' || reduced?0:1)
     puzzle?.update(reduced)
     peak?.update(time,reduced)
-    breeze.gust.value=run.wind
+    breeze.gust.value=reduced?0:run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief,reduced)
     animate(actor,p,time,walking,light,reduced,reaction())
     if(morning)morning.value=run.complete?1:run.journey!.sunrise
     chapter?.(reduced)
-    spell.update(light,p,p.grounded?p.y:run.floor(p),reduced,run.journey?.friend.carries)
+    spell.update(light,p,p.grounded?p.y:run.floor(p),reduced,run.journey?.friend.carries,run.canPick)
     const next=light.mode==='held' && !light.charge && !peak && !chapter
       ? aimTarget(run,{aimX:0,aimZ:0},0) : undefined
     hint.visible=!!next

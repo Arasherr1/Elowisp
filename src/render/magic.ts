@@ -37,8 +37,8 @@ export function starlight(){
     else if(r<.235) gl_FragColor=vec4(1.,.91,.35,1.);
     else if(r<.289 || star<.88) gl_FragColor=vec4(.96,.55,.09,1.);
     else {
-      if(d>1.66*pow(1.-r,2.)) discard;
-      gl_FragColor=vec4(1.,.97,.6,.81);
+      if(d>1.19*pow(1.-r,2.)) discard;
+      gl_FragColor=vec4(1.,.94,.6,.71);
     }`,true)
 }
 
@@ -49,15 +49,17 @@ export function magic() {
     gl_FragColor=vec4(.12,.16,.18,.55);`)
   shade.name='landing-shadow'
   const field = disk(`
-    vec2 petal=abs(p);
-    float seam=min(petal.x,petal.y);
-    if(r>.905 && seam<.032 && seam<(r-.89)*.34)gl_FragColor=vec4(1.,.95,.6,.92);
-    else if(r>.974) gl_FragColor=vec4(1.,1.,.84,.84);
-    else if (r>.936) gl_FragColor=vec4(1.,.68,.12,.44);
+    float spoke=min(abs(p.x),abs(p.y));
+    if(ready && spoke<.046 && r>.88+spoke*1.4)
+      gl_FragColor=vec4(1.,1.,.84,1.);
+    else if(r>.977)gl_FragColor=vec4(1.,.97,.79,ready?.9:.65);
+    else if(r>.954)gl_FragColor=vec4(1.,.68,.12,.42);
     else {
-      if(d>.09+pow(1.-r,2.)) discard;
-      gl_FragColor=vec4(1.,.89,.44,.38);
+      if(d>.06+.59*pow(1.-r,2.))discard;
+      gl_FragColor=vec4(1.,.89,.44,.28);
     }`)
+  field.material.uniforms={ready:{value:false}}
+  field.material.fragmentShader='uniform bool ready;\n'+field.material.fragmentShader
   const core = starlight()
   core.name='carried-light'
   const target = disk(`
@@ -97,13 +99,14 @@ export function magic() {
     root.add(mesh)
   })
 
-  function update(light:Light, player:Player, floor:number, reduced=false, carrying=false) {
+  function update(light:Light, player:Player, floor:number, reduced=false, carrying=false, canPick=false) {
     const {mode,pos,path}=light
     const held = mode==='held'
     core.visible=mode!=='lost'
     // The simulation keeps a stolen light inside the chase hitbox. Show it
     // just over the thief's ears, clear of its face even when turning back.
     core.position.set(pos.x,pos.y+(carrying?1.35:mode==='stolen'?1.12:mode==='ground'?.36:0),pos.z)
+    field.material.uniforms.ready.value=held || canPick
     field.visible=held || mode==='ground'
     field.position.set(pos.x,(held?player.y:pos.y)+.035,pos.z)
     field.scale.setScalar(held ? tuning.shield : tuning.radius)

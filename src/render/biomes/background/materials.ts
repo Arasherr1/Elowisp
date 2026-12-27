@@ -27,7 +27,7 @@ export const lightShader = bayer+`
   uniform float time, dawn, gust, decorations, progress, wind;
   varying vec3 world;
   float band(float v, float count) {
-    return floor(v*count+.38+.24*pattern())/count;
+    return floor(v*count+.44+.12*pattern())/count;
   }
   vec3 morning(vec3 pigment, vec3 p, float exposure) {
     if(stage!=11) return pigment;
@@ -61,8 +61,9 @@ export function rockMaterial(uniforms:Light) {
         float tilt=sign(sun.x);
         vec2 rock=vec2(p.x+.59*depth*tilt+.41*grain.r+.17*grain.g, y-.15*world.z);
         vec4 seam=texture2D(field,rock*vec2(.094,.04));
-        float wear=seam.g+.3*grain.b+.15*grain.a;
-        float inc=-tilt*slope.y/(1.+depth*.68)+1.81*seam.r-.88+.51*(grain.g-.38);
+        float nearRock=smoothstep(.1,1.8,layer);
+        float wear=seam.g+.24*grain.b+.09*grain.a*nearRock;
+        float inc=-tilt*slope.y/(1.+depth*.68)+1.38*seam.r-.67+.36*(grain.g-.38);
         float light=step(-.36,inc)*.47+step(.33,inc)*.53;
         float face=light*.78+step(.57,wear)*.22;
         if(wear<.23) face*=.48;
@@ -81,8 +82,8 @@ export function rockMaterial(uniforms:Light) {
           if(layer>.5 && layer<1.5 && wear>.71)
             c=mix(c,vec3(.54,.81,.94),stage==6?.46:.21);
         }else if(stage==3 || stage==9 || cave){
-          float strata=fract(line*.9+.31*seam.r+.29*grain.g);
-          if(strata<.13)c*=.81;
+          float strata=fract(line*.69+.24*seam.r+.13*grain.g);
+          if(strata<.09)c*=.92-.14*nearRock;
           else if(strata>.89)c=mix(c,stone[2],.23);
         }
         if(!cave && (!snow || layer>1.5)){
@@ -98,7 +99,7 @@ export function rockMaterial(uniforms:Light) {
           }
           c=mix(c,grove,green*min(1.,layer*.75));
         }
-        if(detail==2 && grain.a>.85 && grain.b>.62)c*=1.07;
+        if(detail==2 && layer>1.5 && grain.a>.88 && grain.b>.72)c*=1.05;
         float haze=layer<.5?.51:layer<1.5?.28:.105;
         float valley=1.-smoothstep(.2,4.,y);
         haze+=.20*valley+.08*step(.72,grain.r)*valley;
