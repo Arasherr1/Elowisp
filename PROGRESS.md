@@ -270,3 +270,7 @@ The harness covers 53 normal poses plus 12 optional transitions and secret paths
 ### Obstacle art · docs(qa): publish obstacle plates, browser evidence and release measurements
 
 [Catalog, capture instructions, before and after plates, input replay and browser results](docs/art/README.md) cover the 11 routes and home. Passed 306 tests, typecheck, production build, local Chromium regressions and WebKit layouts. After a navigation timeout the forest test now also samples the occupied crossing, recall and far bank. Paired High landscape peaks were 72 draws and 129,829 triangles. Tours matched live geometry and texture counts. Median construction changed from 96.75 to 99.65 ms. SwiftShader results varied by sample and do not establish mobile speed. No changes to simulation, persistence or deployment. Merge remains with the owner.
+
+### Environment art · 1 · Reference and diagnosis
+
+Base 602f999 passed both TypeScript checks, 287 tests and the production build. The existing Three.js size advisory remains. Separate near and distant placements close the sightline below the moon. The marsh has paired fans of stilt roots, autumn arches repeat in front of the older tree, and the horizontal cliff bands stop at the bridge. Added four controlled phone routes to the gallery. Reference view is the high flower ledge, with a bent elder on the left and an open moon to the right. The next steps address tree construction and composition there first, then geology, materials, other routes, gameplay integration and performance.
