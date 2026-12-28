@@ -411,3 +411,7 @@ Clean install, both strict checks, 499 tests, build, isolated API and the cold d
 ### ELOWISP-STUDIO-INFRA-001 · Baseline and synchronization
 
 Started at b06bda45057d432f1083c94684d9067e4ed19540. Keep the four shared gates and existing production configuration. The client now limits automatic retries per outage, observes a quota cooldown across further checkpoints in the session and leaves the latest queued save on the device. Added synthetic outage coverage and a local Worker/SQLite probe. The host cannot fetch uncached npm dependencies in its isolated network namespace. The three required npm checks were attempted locally and could not start. Keep hosted verification independent. No live operation.
+
+### ELOWISP-STUDIO-INFRA-001 · Spring pilot
+
+The [initial verification](https://github.com/Arasherr1/Elowisp/actions/runs/52332292966) passed type checking, Vitest, production build and in-memory API tests. Added a precomputed fan of fluted crystals behind the spring in Luminous Caverns. The generator and material sheet are offline. The regular build reads a packed TypeScript constant. The same renderer, ridge batch and game clock remain in use. The puzzle, camera, stage IDs and Worker are unchanged. Compare the candidate and approved baseline under identical display settings before accepting the art.

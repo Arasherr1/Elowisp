@@ -8,9 +8,12 @@ import { banks } from '../meadow'
 import { palettes,blend } from '../biomes/palette'
 import { Shape,type Point } from '../obstacles/carving'
 import { realms } from '../../levels/depths'
+import { minerals } from './minerals'
+import { spring } from './spring.generated'
 import type { Depths } from '../../game/depths'
 
 export function grotto(v:Live,g:Grove){
+  minerals(spring,v.detail,(tint,...points)=>g.face(tint,...points))
   const out=new Shape(),r=random(464)
   for(const [x,h,w,z] of [[-1,4.6,1.8,-6],[5,2.1,1.1,-5],[11,4.9,2,-11],[17,5,2.4,-7],
     [22,6,1.85,-10],[27,4.2,1.88,-6],[34,6.7,2.7,-8],[37,4.65,1.54,-6],[46,5.46,2.51,-7],[54,6,2.5,-8]]){

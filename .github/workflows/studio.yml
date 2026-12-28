@@ -32,3 +32,56 @@ jobs:
           echo "STUDIO_BUILD_MS=$(($(date +%s%3N)-start))" >> "$GITHUB_ENV"
       - run: node scripts/local-api.mjs
       - run: node studio/compliance/benchmark.mjs
+      - run: node --test studio/qa/*.spec-node.mjs
+      - run: node studio/compliance/check.mjs "$RUNNER_TEMP/free"
+      - if: ${{ !cancelled() }}
+        run: cat "$RUNNER_TEMP/free/compliance.md"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: Free-plan-report
+          path: ${{ runner.temp }}/free
+          retention-days: 7
+
+  pilot:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Build matched revisions
+        run: |
+          before="$RUNNER_TEMP/before"
+          git worktree add --detach "$before" b06bda45057d432f1083c94684d9067e4ed19540
+          for directory in "$before" "$PWD"; do
+            (cd "$directory" && npm ci --no-audit --ignore-scripts && npm run build)
+          done
+          node scripts/art-buffers.mjs "$before" .
+          node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Check initial downloads in isolation
+        run: node scripts/hd-download.mjs "$RUNNER_TEMP/before" .
+      - name: Capture the spring
+        run: node studio/qa/compare.mjs "$RUNNER_TEMP/before/dist" "$PWD/dist" "$RUNNER_TEMP/views"
+      - name: Review measurements
+        if: ${{ !cancelled() }}
+        run: |
+          cat "$RUNNER_TEMP/views/report.md"
+          if test -f "$RUNNER_TEMP/views/preview.jpg"; then
+            echo 'Studio contact sheet'
+            base64 "$RUNNER_TEMP/views/preview.jpg" -w 2048
+            echo 'End of sheet'
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: Caverns-comparison
+          path: ${{ runner.temp }}/views
+          retention-days: 7
