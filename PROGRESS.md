@@ -398,6 +398,12 @@ Negotiated an optional four-slot progress track inside v1. The old projection ke
 
 ### ELOWISP-HD-WORLD-EXPANSION-001 · Integration and review
 
-The [initiative record](docs/hd-world-expansion/README.md) starts at ae7bddd and includes the forest and recording improvements through 268acce. The original feature branch reached e36e23b. PR 27 was independently merged into main at 8f1f79f while verification was underway. Continue from feature/hd-world-expansion-review, based on that integration. Never roll the Worker back past support for the optional Depths stamps.
+The [initiative record](docs/hd-world-expansion/README.md) starts at ae7bddd and includes the forest and recording improvements through 268acce. The original feature branch reached e36e23b. PR 27 was independently merged into main at 8f1f79f while verification was underway. The review branch was based on that integration. Never roll the Worker back past support for the optional Depths stamps.
 
 The follow-up adjusts the guardian camera, portal crowns, riding bell, final reservoirs, sustained-load response and browser verification. The [gallery](docs/hd-world-expansion/gallery.md) includes real play, matched poses and motion sequences. Clean build, strict checks, 498 unit tests, isolated API checks, four full new routes and 280 profile/orientation visits passed. See [validation](docs/hd-world-expansion/validation.md) and [measurements](docs/hd-world-expansion/performance.md) for scope and limitations. Physical-device timing and listening remain open. Release decisions stay with the owner.
+
+### ELOWISP-HD-WORLD-EXPANSION-001 · Frame and input timing
+
+PR 28 was independently merged at 1830aaa. Its [four jobs](https://github.com/Arasherr1/Elowisp/actions/runs/52261926889) subsequently passed. Follow-up work on feature/hd-frame-safety starts from that merge. Under concurrent software rendering a local PUT approached the 8 s deadline during a first ending draw, and the landscape test sometimes ticked before delivery of pointer cancellation. Keep the synchronous disk snapshot, start the unchanged PUT deadline after the frame and wait for the browser cancellation event before driving the next manual tick.
+
+Clean install, both strict checks, 499 tests, build, isolated API and the cold download test passed. Run the two browser regressions with the local [reproduction guide](docs/hd-world-expansion/reproduction.md) and inspect the PR checks. There was no manual release or production data operation. Hardware timing and audio review remain outstanding.

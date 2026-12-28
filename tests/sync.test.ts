@@ -79,3 +79,28 @@ it('acknowledges a lost final save reply without a second revision increment',as
   expect(retry.queued).toBe(false)
   expect(new Saves(disk).data).toEqual(game.data)
 })
+
+it('banks the snapshot in the frame but starts the PUT timeout after the render stack unwinds',async()=>{
+  const disk=storage()
+  const request=vi.fn().mockResolvedValueOnce(created())
+  vi.stubGlobal('fetch',request)
+  const saves=new Saves(disk)
+  await saves.sync()
+  const deadline=vi.spyOn(AbortSignal,'timeout')
+  try{
+    request.mockResolvedValueOnce(Response.json({revision:1,data:fresh()}))
+      .mockResolvedValueOnce(Response.json({revision:2,data:{...fresh(),unlockedLevel:2}}))
+    const first=saves.save()
+    expect(new Saves(disk).queued).toBe(true)
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(deadline).not.toHaveBeenCalled()
+    saves.data.unlockedLevel=2
+    const second=saves.save()
+    expect(new Saves(disk).data.unlockedLevel).toBe(2)
+    await Promise.all([first,second])
+    expect(deadline.mock.calls).toEqual([[8000],[8000]])
+    const writes=request.mock.calls.slice(1).map(call=>JSON.parse(call[1].body))
+    expect(writes.map(write=>[write.baseRevision,write.data.unlockedLevel])).toEqual([[0,1],[1,2]])
+    expect(new Saves(disk).queued).toBe(false)
+  }finally{deadline.mockRestore()}
+})

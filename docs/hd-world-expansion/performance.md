@@ -11,11 +11,11 @@ The [baseline](before.md) and [updated diagnostic](after.md) use Chromium 158.0.
 | First render submission from navigation | 1328.2 ms | 1818.9 ms |
 | First synchronous pixel readback | 1913.2 ms | 2853.3 ms |
 | JS heap after tour 1 / 2 | 10.72 / 11.46 MiB | 11.57 / 12.19 MiB |
-| Production dist | 975,384 B | 1,023,354 B |
+| Production dist | 975,384 B | 1,023,399 B |
 | Largest file, Three.js | 508,649 B | 508,649 B |
-| Cold title response bodies, encoded | 305,880 B | 324,018 B |
-| Cold title transfer including browser-reported overhead | 307,080 B | 325,218 B |
-| Cold title decoded | 959,538 B | 1,007,508 B |
+| Cold title response bodies, encoded | 305,880 B | 324,031 B |
+| Cold title transfer including browser-reported overhead | 307,080 B | 325,231 B |
+| Cold title decoded | 959,538 B | 1,007,553 B |
 
 The 31 native home intervals exclude warm-up and manual stepping. Each route has 13 idle native intervals. Short P95 samples are sensitive to compilation and host load. Synchronous readback is a first-pixel proxy. CPU-side scene creation and first submission include different work and are reported separately. No hardware GPU timer or scan-out measurement was available. The previous eleven stages and the four earlier outer routes retain their original sample positions. The updated diagnostic includes four more scenes on each lap.
 
@@ -28,7 +28,7 @@ The 31 native home intervals exclude warm-up and manual stepping. Each route has
 
 The [scene storage table](buffers.md) counts typed arrays and CPU texture payloads even when culled. Repeated visits produced no additional live geometries or textures at matched camera positions. The small heap change warrants a longer device soak. The timing snapshot preceded the last pressure-controller refinement and the travelling bell. The full asset and screenshot checks include those refinements. No additional assets are streamed during traversal.
 
-The cold title test runs both production directories through local Vite preview. It reads navigation and resource timing at first canvas submission. HTML, CSS and both application chunks account for this sample. The dist figure additionally includes the existing icons and manifest. The original large-chunk warning remains. There are no new runtime dependencies.
+The file and transfer rows include the final change to the PUT deadline. The cold title test runs both production directories through local Vite preview. It reads navigation and resource timing at first canvas submission. HTML, CSS and both application chunks account for this sample. The dist figure additionally includes the existing icons and manifest. The original large-chunk warning remains. There are no new runtime dependencies.
 
 ## Interpretation
 

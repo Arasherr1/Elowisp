@@ -88,7 +88,12 @@ async function api(path:string,token='',body?:object) {
   const headers=new Headers({[depthsHeader]:'1',[catalogHeader]:catalogVersion,[gatesHeader]:String(levels.length)})
   if(token)headers.set('Authorization','Bearer '+token)
   if(body)headers.set('Content-Type','application/json')
-  const response=await fetch('/api/'+path,{method,body:JSON.stringify(body),headers,signal:AbortSignal.timeout(8000)})
+  // Snapshot this revision synchronously, even if a second stone is reached
+  // in the same tick. Start the PUT deadline after the current frame releases
+  // the JS stack, so a first draw of the ending cannot consume its network time.
+  const payload=JSON.stringify(body)
+  if(method==='PUT')await Promise.resolve()
+  const response=await fetch('/api/'+path,{method,body:payload,headers,signal:AbortSignal.timeout(8000)})
   if(!response.ok && response.status!==409)throw new SaveError(response.status)
   const result=await response.json()
   if(path==='save' && (!isSave(result.data) || !Number.isSafeInteger(result.revision)))throw new Error('Invalid save')
