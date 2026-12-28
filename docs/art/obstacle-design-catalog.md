@@ -69,3 +69,20 @@ Baseline 602f999. Numbers are stage ordinals, H is the playable home. Count one 
 | recorder | 15 · 3 | game/memory → render/memory | Shell and outlined pearls. Confirm at the final node, clear at the shell. |
 | fragment | 15 · 3 | levels/meadow-15 → game/memory | Turn leaf, branch and moon to restore three islands. |
 | remembrance | 15 · 8 | game/memory → render/memory | Seven inlaid spans and a side bridge. The last shadow also requires a wing. |
+
+## The Depths
+
+Four additional routes share the already counted outer gate and flower IDs. The following counts describe the other side of each arch. The 25 samples in a crossing never count as separate platforms.
+
+| ID | Route · sites | State owner → renderer | Reading and recovery |
+| --- | --- | --- | --- |
+| depth-bank | 12–15 · 24 | levels/depths → render/depths/scenery | Five permanent terraces and a flower shelf per route. |
+| depth-stone | 12–15 · 12 | game/run → render/world | Three checkpoints per route. Only dry arrivals with the light can persist. |
+| depth-wing | 12–15 · 20 | game/journey → render/journey | Four main perches and a rear bloom spur. Gold wings identify the selected post. |
+| depth-seal | 12–15 · 16 | game/depths → render/depths/crossings | One stripe before two. Use the hand or E while the companion powers the wing. |
+| depth-flow | 12 · 4 | game/depths → render/depths/crossings | Stream steers, accelerates and drains. Read continuous edges and seconds. |
+| depth-silk | 13 · 4 | game/depths → render/depths/crossings | Held tension supports the deck. Its hanging cross-member follows the sway. |
+| depth-bell | 14 · 4 | game/depths → render/depths/ocean | First disc launches on approach. Jump on later caps. A committed ride reaches land. |
+| depth-crust | 15 · 3 | game/depths → render/depths/crossings | Dark plates and white rails are safe. Heat returns as the segmented border drains. |
+| depth-updraft | 15 · 1 | game/depths → render/depths/fire | The final thermal catches the walker and leads to the guardian. |
+| depth-spur | 12–15 · 4 | game/depths → render/models/blossom | A latched side path gives the player a safe return. |

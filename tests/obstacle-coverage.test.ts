@@ -1,3 +1,5 @@
+import { depths } from '../src/levels/depths'
+import { Depths } from '../src/game/depths'
 import { beds,valves } from '../src/game/rain'
 import { Amber } from '../src/game/amber'
 import { Moon } from '../src/game/moon'
@@ -35,8 +37,22 @@ it('checks the catalog against authored routes, runtime spawns, and the restored
   const posts=journeys.flatMap(j=>j.posts)
   const weather=levels.filter(l=>l.weather)
   const nonArch=levels.filter(l=>l.journey==='dawn'||l.puzzle?.heart)
-  expect(rows).toHaveLength(53)
+  const routes=depths.map(l=>new Run(l).journey).filter(j=>j instanceof Depths)
+  expect(routes).toHaveLength(4)
+  const crossings=routes.flatMap(r=>r.spans)
+  const core=crossings.filter(s=>!s.side)
+  expect(rows).toHaveLength(63)
   expect(counts).toEqual({
+    'depth-bank':depths.flatMap(l=>l.lands).length,
+    'depth-stone':routes.flatMap(r=>r.run.checkpoints).length,
+    'depth-wing':routes.flatMap(r=>r.posts).length,
+    'depth-seal':crossings.flatMap(s=>s.switches).length,
+    'depth-flow':core.filter(s=>s.kind===0).length,
+    'depth-silk':core.filter(s=>s.kind===1).length,
+    'depth-bell':core.filter(s=>s.kind===2 && s.lift).length,
+    'depth-crust':core.filter(s=>s.cooling).length,
+    'depth-updraft':core.filter(s=>s.kind===3 && s.lift).length,
+    'depth-spur':crossings.filter(s=>s.side).length,
     valve:valves.length,basin:beds.length,
     seed:journeys.flatMap(j=>j instanceof Amber?j.seeds:[]).length,
     dial:journeys.flatMap(j=>j instanceof Moon?j.dials:[]).length,
