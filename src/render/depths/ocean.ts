@@ -9,12 +9,17 @@ import type { Depths } from '../../game/depths'
 const stroke=`
   uniform float clock;
   vec3 swim(vec3 p) {
+    // Protect both flukes from the upper safe area as the short axis
+    // becomes vertical. Only the ornamental singer adapts to the view.
+    float wide=smoothstep(.59,1.,projectionMatrix[1][1]/projectionMatrix[0][0]);
     float t=clock*1.54;
     float tail=1.-smoothstep(-3.2,1.,p.x);
     float fin=smoothstep(.82,1.62,abs(p.z))*smoothstep(-2.,-1.,p.x);
-    p.y+=sin(t+.88*p.x)*(.06+.43*tail)+.82*tail*p.z;
+    p.y+=sin(t+.88*p.x)*(.06+.43*tail)+mix(.82,.46,wide)*tail*p.z;
     p.y+=fin*.29*sin(t*.77+.7+.6*p.x);
     p.z+=cos(t+.73*p.x)*tail*.21;
+    p*=1.-.18*wide;
+    p.y-=2.58*wide;
     return p;
   }`
 
