@@ -163,7 +163,8 @@ try {
         await tap('Light')
         await move(lip-1.74)
       }
-      await move(lip-.41)
+      if(n===14 && k===0 || n===15 && k===3)await go('d',27) // The trigger takes over before the lip.
+      else await move(lip-.41)
       await step(66)
       await shot(n+'-crossing-'+k)
       if(n===14||n===15&&k===3){
