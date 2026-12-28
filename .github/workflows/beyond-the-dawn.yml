@@ -14,10 +14,10 @@ jobs:
     env:
       WRANGLER_SEND_METRICS: 'false'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: npm ci
@@ -28,15 +28,13 @@ jobs:
         run: npm run build
       - if: ${{ !cancelled() }}
         run: npx playwright install chromium
-      - name: Exercise a complete journey in Chromium
+      - name: Exercise Dawn Summit and four complete routes in Chromium
         if: ${{ !cancelled() }}
         run: |
           npm run dev -- --host 127.0.0.1 > "$RUNNER_TEMP/vite.log" &
           for i in {1..30}; do curl -fsS http://127.0.0.1:5173/ > /dev/null && break || sleep 1; done
           node scripts/chapter-test.mjs 11
-      - name: Play the new routes
-        if: ${{ !cancelled() }}
-        run: CAPTURES="$RUNNER_TEMP/scenes" SHEETS=1 node scripts/beyond-test.mjs
+          CAPTURES="$RUNNER_TEMP/scenes" node scripts/beyond-test.mjs
       - name: Archive in-game frames
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
