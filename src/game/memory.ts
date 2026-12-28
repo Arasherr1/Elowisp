@@ -196,7 +196,13 @@ export class Memory extends Journey {
     if(this.finished)this.next=6
   }
   get warning(){return this.retreat?'The shadow is fading · Reach a shore':''}
+  // A premature Stay leaves the shell or confirmation pearl without the
+  // star. Ask for it back before showing an unavailable record action.
+  private get needsStar(){
+    return this.friend.carries && !this.desks[2].received && !!(this.desk || this.confirming)
+  }
   get cue(){
+    if(this.needsStar)return 'Come · Return the light'
     if(this.finale)return 'First dawn · Tap to skip'
     if(this.desk)return this.active===this.desk?this.active.mode==='writing'?'Cancel':'Erase echo':'Record'
     if(this.confirming)return 'Play echo'
@@ -205,6 +211,7 @@ export class Memory extends Journey {
     return ''
   }
   get hint(){
+    if(this.needsStar)return 'Use Come to bring the light back for recording.'
     if(this.friend.stationed && !this.friend.carries)return 'Use Come to bring your friend back.'
     if(this.desk && this.active!==this.desk)return 'Tap the hand to start a new recording.'
     if(this.finale)return 'We remember.'
@@ -222,5 +229,5 @@ export class Memory extends Journey {
     if(this.next===5)return this.friend.away?'Come back with the light to record.':'Record the last path, then use Stay.'
     return 'Tap the hand on the shell to record.'
   }
-  get help(){return this.active?.mode==='writing'?'Finish at the last pearl or cancel at the shell.':this.hint}
+  get help(){return !this.needsStar && this.active?.mode==='writing'?'Finish at the last pearl or cancel at the shell.':this.hint}
 }
