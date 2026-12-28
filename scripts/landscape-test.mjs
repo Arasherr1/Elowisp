@@ -32,6 +32,16 @@ try {
     if(dir)await page.screenshot({path:dir+'/'+name+'.png',scale:'css'})
   }
   const touch=(type,...touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
+  // CDP can acknowledge touchCancel before the compositor delivers
+  // pointercancel after a resize. The manual clock must follow that event.
+  const cancel=async()=>{
+    await page.evaluate(()=>{
+      window.cancelled=false
+      window.addEventListener('pointercancel',()=>{window.cancelled=true},{once:true})
+    })
+    await touch('touchCancel')
+    await page.waitForFunction(()=>window.cancelled && !document.querySelector('.controls .held'),null,{polling:20})
+  }
   const point=async (sel,id=1)=>{
     const box=await page.locator(sel).boundingBox()
     assert.ok(box && box.height>=44 && box.width>=44,sel)
@@ -77,7 +87,7 @@ try {
   const [x,y]=JSON.parse(moving.player)
   assert.ok(x>JSON.parse(base.player)[0]+.3 && y>.3,moving.player)
   await capture('wide-touch')
-  await touch('touchCancel')
+  await cancel()
   const idle=await tick()
   assert.equal(JSON.parse(idle.player)[0],x)
   await visit(1,1)
@@ -88,7 +98,7 @@ try {
   assert.ok(await ring()>40 && await ring()<90)
   await page.setViewportSize({width:844,height:366})
   assert.equal((await tick(2)).aim,'locked')
-  await touch('touchCancel')
+  await cancel()
   assert.equal((await tick()).light,'held')
   assert.equal(await ring(),100)
   await tap('[aria-label="Pause"]')

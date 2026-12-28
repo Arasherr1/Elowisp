@@ -1,7 +1,7 @@
 name: HD world verification
 on:
   push:
-    branches: [feature/hd-world-expansion, feature/hd-world-expansion-review]
+    branches: [feature/hd-world-expansion, feature/hd-world-expansion-review, feature/hd-frame-safety]
   pull_request:
     branches: [main]
 permissions:
@@ -55,6 +55,7 @@ jobs:
           case "${{ matrix.suite }}" in
             controls)
               node scripts/touch-test.mjs
+              node scripts/landscape-test.mjs
               node scripts/settings-test.mjs
               node scripts/atlas-test.mjs
               node scripts/chapter-test.mjs 11
