@@ -1,7 +1,7 @@
 name: HD world verification
 on:
   push:
-    branches: [feature/hd-world-expansion]
+    branches: [feature/hd-world-expansion, feature/hd-world-expansion-review]
   pull_request:
     branches: [main]
 permissions:
