@@ -1,3 +1,4 @@
+import { expeditionStone,markDepth } from './game/expedition'
 import { GateLatch,inFrontOf } from './game/gates'
 import { Atlas } from './ui/map'
 import { Guide } from './ui/guide'
@@ -44,7 +45,7 @@ let stage:ReturnType<typeof home>|undefined
 let waveAge=Infinity
 function rebuild(){
   if(stage)dispose(stage.scene)
-  stage=home(data,quality.detail,menu.playing)
+  stage=home(data,quality.detail,menu.playing,atlas.depths)
   stage.lights.material.uniforms.zoom.value=Math.min(canvas.width,canvas.height)/360
 }
 const player=homePlayer()
@@ -78,12 +79,17 @@ const menu=new Menu(root,input,audio,saves,begin,restart,frame!==null?'frame':de
 const atlas=new Atlas(root,data,visit,open=>{
   input.enabled=!open && menu.playing
   audio.pause(open||menu.paused||document.hidden)
+},()=>{
+  rebuild()
+  updateForest(0,false)
+  repaint=true
 })
 menu.returnHome=()=>{if(run)leave()}
 function visit(index:number){
   if(!menu.playing || run || index>=data.unlockedLevel)return
-  const level=levels[index]
-  enter(level,data.checkpoint?.level===level.id?data.checkpoint.stone:0)
+  const deep=atlas.depths && index>=11
+  const level=deep?depths[index-11]:levels[index]
+  enter(level,deep?expeditionStone(data,level.number):data.checkpoint?.level===level.id?data.checkpoint.stone:0)
   meadow?.entry.flash()
 }
 window.addEventListener('online',()=>{if(!debug && menu.playing)void saves.sync()})
@@ -93,6 +99,21 @@ const syncAudio=()=>audio.pause(atlas.open || menu.paused || document.hidden)
 document.addEventListener('visibilitychange',syncAudio)
 document.addEventListener('freeze',()=>audio.pause(true))
 document.addEventListener('resume',syncAudio)
+
+function bankFlower(current:Run){
+  return current.level.journey==='depths'?
+    current.flower && markDepth(data,current.level.number,current.stone,true):
+    rememberFlower(data,current.level.id,current.flower)
+}
+function milestone(current:Run,finish=false){
+  const {level,stone,flower}=current
+  if(level.journey==='depths')markDepth(data,level.number,finish?3:stone,flower)
+  else{
+    recordProgress(data,level.id,finish?null:stone)
+    rememberFlower(data,level.id,flower)
+  }
+  save()
+}
 
 function enter(level:Level,stone=0) {
   menu.inLevel=true
@@ -120,11 +141,9 @@ function enter(level:Level,stone=0) {
       audio.play('checkpoint')
       guide.announce('Checkpoint',.92)
     }
-    recordProgress(data,level.id,current.stone)
-    rememberFlower(data,current.level.id,current.flower)
-    save()
+    milestone(current)
   }
-  current.flower=data.flowers.includes(level.id)
+  current.flower=level.journey==='depths'?!!data.depths?.[level.number-12]?.flower:data.flowers.includes(level.id)
   meadow=world(run,quality.detail)
   snap=true
   input.reset()
@@ -138,7 +157,7 @@ const fadeDuration=.18
 let fadeTime=0
 
 function returnThroughGate(current:Run){
-  if(rememberFlower(data,current.level.id,current.flower))save()
+  if(bankFlower(current))save()
   menu.show('frame')
   audio.play('gate')
   guide.hide()
@@ -165,9 +184,7 @@ window.addEventListener('keydown',event=>{
 },true)
 
 function celebrate(current:Run,field:ReturnType<typeof world>){
-  recordProgress(data,current.level.id,null)
-  rememberFlower(data,current.level.id,current.flower)
-  save()
+  milestone(current,true)
   menu.show('frame')
   guide.hide()
   seconds=0
@@ -176,13 +193,13 @@ function celebrate(current:Run,field:ReturnType<typeof world>){
   closing=ending(current,field.scene,camera,settings.reducedMotion||settings.reducedEffects)
   audio.play(current.level.puzzle?.heart || current.journey?.twin?'awakening':'complete')
   finale.hidden=false
-  finale.querySelector('p')!.textContent=catalog[current.level.number-1].ending
+  finale.querySelector('p')!.textContent=current.level.journey==='depths'?realms[current.level.number-12].ending:catalog[current.level.number-1].ending
 }
 
 function leave(){
   input.companion()
   const arrival=run?inFrontOf(catalog[run.level.number-1].gate):tuning.homeSpawn
-  if(run && !closing && !run.returning && rememberFlower(data,run.level.id,run.flower))save()
+  if(run && !closing && !run.returning && bankFlower(run))save()
   forestGate.reset()
   menu.inLevel=false
   camera.resetFollow(arrival.x-tuning.homeSpawn.x,arrival.z-tuning.homeSpawn.z)
@@ -335,9 +352,9 @@ loop(dt=>{
       return Math.hypot((focus.x+1)*innerWidth/2-tap.x, (1-focus.y)*innerHeight/2-tap.y)
     }))
     if(!hadFlower && run.flower){
-      const bloom=blooms[run.level.number-12]
+      const bloom=blooms[run.level.number-12+(run.level.journey==='depths'?4:0)]
       if(bloom)guide.announce(bloom.name)
-      if(rememberFlower(data,run.level.id,true))save()
+      if(bankFlower(run))save()
     }
     if(run.returning){
       meadow.update(false,settings)

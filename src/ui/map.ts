@@ -1,3 +1,4 @@
+import { realms,emblems } from '../levels/depths'
 import { catalog } from '../levels/catalog'
 import type { SaveData } from '../game/save'
 import './map.css'
@@ -29,14 +30,27 @@ const lock=icon('M5 2h6v1h1v4h2v7H2V7h2V3h1zM6 4v3h4V4zM7 9v3h2V9z')
 export const flower=icon('M6 1h4v3h3v1h2v4h-3v2h1v2h-2v2H9v-2H7v2H5v-2H3v-2h1V9H1V5h2V4h3z','M7 6h2v1h1v2H9v1H7V9H6V7h1z')
 const close=icon('M2 2h2v1h1v1h1v1h1v1h2V5h1V4h1V3h1V2h2v2h-1v1h-1v1h-1v1h-1v2h1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1H9v-1H7v1H6v1H5v1H4v1H2v-2h1v-1h1v-1h1V9h1V7H5V6H4V5H3V4H2z')
 
+const marks=emblems.map(rows=>icon(rows.map((row,y)=>[...row].map((c,x)=>
+  c==='#'?'M'+(1+2*x)+' '+(1+2*y)+'h2v2h-2z':'').join('')).join('')))
+
 export class Atlas {
+  private deep=false
+  get depths(){return this.deep && this.data.unlockedLevel>=12}
+  private get latest(){
+    if(this.depths){
+      const first=realms.findIndex((_,i)=>this.data.depths?.[i]?.stone!==3)
+      if(first>=0)return Math.min(11+first,this.data.unlockedLevel-1)
+    }
+    return Math.min(catalog.length,this.data.unlockedLevel)-1
+  }
   private trigger=document.createElement('button')
   private dialog=document.createElement('dialog')
   private direction=-1
   private range=-1
   private index=-1
 
-  constructor(root:HTMLElement,private data:SaveData,private visit:(index:number)=>void,private modal:(open:boolean)=>void){
+  constructor(root:HTMLElement,private data:SaveData,private visit:(index:number)=>void,private modal:(open:boolean)=>void,private switchPaths:()=>void){
+    try{this.deep=localStorage.getItem('elowisp.paths')==='depths'}catch{/* Session only. */}
     const {trigger,dialog}=this
     trigger.type='button'
     trigger.hidden=true
@@ -48,8 +62,22 @@ export class Atlas {
     dialog.setAttribute('aria-labelledby','map-title')
     dialog.innerHTML=`<header><h2 id="map-title">Forest Gates</h2>
       <button type="button" aria-label="Close map">${close}</button></header>
+      <div class="paths" role="group" aria-label="Outer gates">
+        <button type="button">Beyond the Dawn</button><button type="button">The Depths</button>
+      </div>
       <div class="atlas-route"></div><footer></footer>`
     root.append(trigger,dialog)
+    dialog.querySelectorAll<HTMLButtonElement>('.paths button').forEach((b,i)=>{
+      b.onclick=()=>{
+        if(this.deep===!!i)return
+        this.deep=!!i
+        try{localStorage.setItem('elowisp.paths',i?'depths':'dawn')}catch{/* Session only. */}
+        this.index=-1
+        this.populate()
+        this.focusGate()
+        this.switchPaths()
+      }
+    })
     trigger.onclick=()=>this.show()
     dialog.querySelector('header button')!.addEventListener('click',()=>this.hide())
     dialog.oncancel=e=>{e.preventDefault();this.hide()}
@@ -81,8 +109,9 @@ export class Atlas {
       if(this.open)this.hide()
       return
     }
-    const index=Math.min(catalog.length,data.unlockedLevel)-1
-    const {gate,name}=catalog[index]
+    const index=this.latest
+    const {gate}=catalog[index]
+    const name=this.depths?realms[index-11].name:catalog[index].name
     const dx=gate.x-x,dz=gate.z-z
     const range=Math.round(Math.hypot(dx,dz))
     const direction=(Math.round(Math.atan2(dx,-dz)*4/Math.PI)+8)%8
@@ -99,13 +128,29 @@ export class Atlas {
 
   private show(){
     if(this.open||this.trigger.hidden)return
+    this.populate()
+    this.modal(true)
+    this.dialog.showModal()
+    this.focusGate()
+  }
+  private focusGate(){
+    this.dialog.querySelector<HTMLButtonElement>(`[data-gate="${this.latest+1}"]`)!.focus()
+  }
+  private populate(){
     const {dialog,data}=this
+    const paths=dialog.querySelector<HTMLElement>('.paths')!
+    paths.hidden=data.unlockedLevel<12
+    paths.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===this.depths)))
     const route=dialog.querySelector('.atlas-route')!
     route.replaceChildren()
-    dialog.querySelector('h2')!.textContent=data.unlockedLevel>=12?'Beyond the Dawn':'Forest Gates'
+    dialog.querySelector('h2')!.textContent=this.depths?'The Depths':'Forest Gates'
     catalog.forEach(({name,level,color},index)=>{
-      const status=level.number<data.unlockedLevel?'Completed':level.number===data.unlockedLevel?'Open':'Locked'
-      const found=data.flowers.includes(level.id)
+      const alt=this.depths && index>=11
+      const stamp=data.depths?.[index-11]
+      if(alt)({name,color}=realms[index-11])
+      const done=alt?stamp?.stone===3:level.number<data.unlockedLevel
+      const status=level.number>data.unlockedLevel?'Locked':done?'Completed':'Open'
+      const found=alt?stamp?.flower:data.flowers.includes(level.id)
       const gate=document.createElement('button')
       gate.type='button'
       gate.dataset.gate=String(index+1)
@@ -113,7 +158,7 @@ export class Atlas {
       gate.disabled=status==='Locked'
       gate.classList.toggle('current',status==='Open')
       gate.setAttribute('aria-label',`${name}, ${status}${found?', secret flower found':''}`)
-      gate.innerHTML=`<span class="crest">${crests[index]}</span>
+      gate.innerHTML=`<span class="crest">${alt?marks[index-11]:crests[index]}</span>
         <span class="place">${name}<small>${status}${found?' · Flower found':''}</small></span>
         <span class="token">${gate.disabled?lock:found?flower:''}</span>
         ${gate.disabled?'':'<i>'+arrow+'</i>'}`
@@ -125,9 +170,7 @@ export class Atlas {
       route.append(gate)
     })
     dialog.querySelector('footer')!.innerHTML=`${flower} ${data.flowers.length} of ${catalog.length} secret flowers`
-    this.modal(true)
-    dialog.showModal()
-    dialog.querySelector<HTMLButtonElement>(`[data-gate="${this.index+1}"]`)!.focus()
+    if(this.depths)dialog.querySelector('footer')!.innerHTML=`${flower} ${data.depths?.filter(d=>d.flower).length??0} of 4 depth blooms`
   }
 
   private hide(){

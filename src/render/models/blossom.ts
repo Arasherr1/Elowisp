@@ -27,7 +27,11 @@ export const blooms=[
   {name:'Dewdrop Bloom',colors:[0x215675,0x388cbb,0x60c4df,0x9deafa,0xe0ffff],count:6,core:0x82fff3},
   {name:'Amberheart Bloom',colors:[0x8e3929,0xcb5e24,0xe98432,0xffb542,0xffdc93],count:10,core:0xc6ed82},
   {name:'Crescent Bloom',colors:[0x52437f,0x777cbe,0x96b9ed,0xc8dbff,0xf9fcff],count:5,core:0xe2fcff},
-  {name:'Memory Bloom',colors:[0x705ba8,0xa39eda,0xcad7f4,0xe5e8ef,0xfff8e9],count:7,core:0xffce65}
+  {name:'Memory Bloom',colors:[0x705ba8,0xa39eda,0xcad7f4,0xe5e8ef,0xfff8e9],count:7,core:0xffce65},
+  {name:'Grotto Pearl',colors:[0x463782,0x5251be,0x5e8de6,0x85e2ff,0xebffff],count:9,core:0xffcff4},
+  {name:'Weaver’s Rose',colors:[0x5d1745,0x951955,0xdf2263,0xff718c,0xffeede],count:11,core:0xffda89},
+  {name:'Tidal Star',colors:[0x13596f,0x25afb0,0x78cafe,0xc79eff,0xe3fffa],count:6,core:0x72fff8},
+  {name:'Cinder Lily',colors:[0x782749,0xc74326,0xee6919,0xffb33f,0xfffbd7],count:8,core:0xadffd0}
 ]
 
 function corolla(stage:number){
@@ -118,10 +122,11 @@ function corolla(stage:number){
 export function blossom(run:Pick<Run,'time'|'flower'|'revealed'|'level'>){
   const root=new T.Group()
   root.position.copy(run.level.flower)
-  root.name=blooms[run.level.number-12]?.name??'Rose'
+  const variant=run.level.number+(run.level.journey==='depths'?4:0)
+  root.name=blooms[variant-12]?.name??'Rose'
   root.visible=false
   const uniforms={opening:{value:1},scatter:{value:0},age:{value:0}}
-  const mesh=new T.Mesh(corolla(run.level.number),new T.ShaderMaterial({
+  const mesh=new T.Mesh(corolla(variant),new T.ShaderMaterial({
     side:T.DoubleSide,uniforms,
     vertexShader:`
       attribute vec3 bud,pigment;

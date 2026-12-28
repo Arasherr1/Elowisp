@@ -21,3 +21,16 @@ export const depths=realms.map(({height:h},i)=>route({
     bank(35,lips[3],4.6,h[3]),bank(46,53,5.2,h[4]),bank(11.5,14.5,2.6,h[1]+.53,-7.8)],
   secret:pos(13,-6.6,h[1]+.53),flower:pos(13,-8,h[1]+.53),exitPoint:pos(50.5,0,h[4])
 }))
+
+// One silhouette source for the map and the portal's 15 by 15 bit mask.
+export const emblems=[
+  ['...#...','..###..','.#####.','#######','..#.#..','.#.#.#.','..###..'],
+  ['#..#..#','.#####.','.#.#.#.','#######','.#.#.#.','.#####.','#..#..#'],
+  ['...#...','..###..','.#####.','#######','.#.#.#.','#..#..#','.##.##.'],
+  ['#.....#','##.#.##','#######','.#####.','..###..','.#.#.#.','#..#..#']
+]
+export const masks=emblems.map(rows=>Int32Array.from({length:15},(_,y)=>{
+  let bits=0
+  for(let x=0;x<7;x++)if(rows[y>>1]?.[x]==='#')bits|=3<<(2*x)
+  return bits
+}))

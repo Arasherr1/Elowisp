@@ -71,11 +71,11 @@ export function world(run:Run,detail:Detail=2){
   const kit=gateKit(actor.position,detail)
   const depth=level.journey==='depths'
   const tint=depth?realms[level.number-12].color:catalog[level.number-1].color
-  const entry=gate(1,tint,kit,level.number)
+  const entry=gate(1,tint,kit,level.number,depth)
   entry.position.copy(opening)
   let exit:ReturnType<typeof gate>|undefined
   if(!level.puzzle?.heart && level.journey!=='dawn'){
-    exit=gate(1,tint,kit,level.number)
+    exit=gate(1,tint,kit,level.number,depth)
     exit.position.copy(run.exit)
     exit.position.z-=.28
     scene.add(exit)
