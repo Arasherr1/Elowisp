@@ -1,0 +1,34 @@
+name: Elowisp studio verification
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/elowisp-studio-infra-001]
+permissions:
+  contents: read
+concurrency:
+  group: studio-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  budgets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm run typecheck
+      - run: npm test
+      - name: Time production build
+        run: |
+          start=$(date +%s%3N)
+          npm run build
+          echo "STUDIO_BUILD_MS=$(($(date +%s%3N)-start))" >> "$GITHUB_ENV"
+      - run: node scripts/local-api.mjs
+      - run: node studio/compliance/benchmark.mjs
