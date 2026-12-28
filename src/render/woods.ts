@@ -183,11 +183,11 @@ export function woods(data:SaveData,detail=2,explore=false) {
   sky.frustumCulled=false
   sky.renderOrder=-1
   const front=batch(foreground)
-  const center = { value:new T.Vector2(-1,-1) }
+  const center = { value:new T.Vector3(-1,-1,42) }
   if(!explore)front.material.onBeforeCompile = shader => {
     shader.uniforms.center = center
-    shader.fragmentShader = 'uniform vec2 center;\n'+bayer+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
-      if(distance(gl_FragCoord.xy,center)<42. && pattern()>.25) discard;
+    shader.fragmentShader = 'uniform vec3 center;\n'+bayer+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+      if(distance(gl_FragCoord.xy,center.xy)<center.z && pattern()>.25) discard;
     `)
   }
   // A few broken speckles at the edges of each facet soften the large stones.

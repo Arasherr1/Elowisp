@@ -1,6 +1,6 @@
 // Device preferences deliberately live outside the player's D1 progress.
 const key = 'elowisp.settings.v1'
-export const qualities = ['auto','low','medium','high'] as const
+export const qualities = ['auto','low','medium','high','ultra'] as const
 export const ranges = {
   master: [0,100,5], music: [0,100,5], sfx: [0,100,5],
   size: [56,88,2], inset: [0,32,2], opacity: [40,100,5], sensitivity: [50,150,5],

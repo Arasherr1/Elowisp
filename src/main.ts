@@ -13,7 +13,7 @@ import './ui/base.css'
 import { Vector3, WebGLRenderer } from 'three'
 import { View } from './game/camera'
 import { loop } from './game/loop'
-import { resolution } from './render/pixel'
+import { capabilities,resolution } from './render/pixel'
 import { home } from './render/home'
 import { breeze } from './render/foliage'
 import { GardenVisit, spots, homePlayer, homeSurface, interaction, plant, spring } from './game/home'
@@ -219,9 +219,14 @@ if(import.meta.env.DEV && debug){
   }})
 }
 
+const limits=capabilities(renderer.getContext(),(navigator as Navigator & {deviceMemory?:number}).deviceMemory)
+for(const event of ['freeze','resume','visibilitychange'])document.addEventListener(event,()=>quality.reset())
+canvas.addEventListener('webglcontextlost',()=>quality.reset())
+canvas.addEventListener('webglcontextrestored',()=>{resize();repaint=true})
 let viewportWidth=innerWidth, repaint=false
 function resize() {
-  const size = resolution(innerWidth, innerHeight, devicePixelRatio)
+  const size = resolution(innerWidth,innerHeight,devicePixelRatio,quality.target,limits)
+  canvas.dataset.resolution=size.width+'×'+size.height+' @ '+size.scale.toFixed(3)+"×"
   if(canvas.width!==size.width || canvas.height!==size.height){
     renderer.setSize(size.width,size.height,false)
     repaint=true
@@ -385,7 +390,21 @@ loop(dt=>{
   }
 },()=>{
   // Resizing clears the drawing buffer, even behind a paused map.
-  if(!repaint && (menu.paused || atlas.open))return
+  if(!repaint && (menu.paused || atlas.open)){quality.reset();return}
+  const previous=quality.detail
+  if(!menu.paused && !atlas.open && !closing && frame===null && quality.sample(performance.now(),settings.quality)){
+    resize()
+    if(previous!==quality.detail){
+      if(meadow && run){
+        dispose(meadow.scene)
+        meadow=world(run,quality.detail)
+        meadow.update(false,settings)
+      }else{
+        rebuild()
+        updateForest(0,false)
+      }
+    }
+  }
   repaint=false
   camera.updateMatrixWorld()
   if(meadow)renderer.render(meadow.scene,camera)
@@ -393,14 +412,8 @@ loop(dt=>{
     const p=focus.copy(stage.actors.position)
     p.y+=.5
     p.project(camera)
-    stage.trees.center.value.set((p.x+1)*canvas.width/2,(p.y+1)*canvas.height/2)
+    stage.trees.center.value.set((p.x+1)*canvas.width/2,(p.y+1)*canvas.height/2,42*Math.min(canvas.width,canvas.height)/360)
     renderer.render(stage.scene,camera)
-  }
-  if(!menu.paused && !atlas.open && !closing && frame===null && quality.sample(performance.now(),settings.quality)){
-    if(meadow && run){
-      dispose(meadow.scene)
-      meadow=world(run,quality.detail)
-    } else rebuild()
   }
   menu.present()
   const {calls,triangles}=renderer.info.render

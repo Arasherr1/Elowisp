@@ -368,3 +368,6 @@ See [chapter notes, screenshots and browser diagnostics](docs/beyond-the-dawn/RE
 
 ## HD world expansion · audit
 Verified ae7bddde, the existing fifteen gates and the separate #26 follow-up. Preserve both routes per outer gate. See docs/hd-world-expansion/baseline.md. Clean install, typecheck, 475 tests and production build passed. Captured reference views locally with a detached baseline checkout. No live requests.
+
+### HD pixel pipeline
+Added 360/480/720/1080 targets with viewport, memory and hardware caps. Auto first removes decorations. Geometry stays resident across density-only changes. The opening veil now scales with the buffer. Extended the browser matrix and preserved the original Low pixel tests. Typecheck, 478 tests, build and Chromium settings, keyboard, audio and mirrored touch passed.

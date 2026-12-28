@@ -125,7 +125,7 @@ try{
   }
 
   const tiers=[]
-  for(const [name,detail] of [['low',0],['medium',1],['auto',2],['high',2]]){
+  for(const [name,detail] of [['low',0],['medium',1],['auto',2],['ultra',2],['high',2]]){
     const state=await display('[data-quality='+name+']')
     tiers.push([name,state.detail,...counts(state)])
     check(+state.detail===detail,'Graphics preference '+name)
@@ -171,6 +171,9 @@ try{
     sizes.push([mobile?'Touch':'Desktop',width+'×'+height,dpr,state.width+'×'+state.height,layout.overlay?'Rotate':'Play',pass?'Pass':'Check'])
     if(!pass)errors.push('Layout '+width+' '+JSON.stringify(layout))
   }
+  // The original 360 layout assertions still hold in Low. Verify HD profiles
+  // independently using physical dimensions and exact integer examples.
+  await display('[data-quality=low]')
   for(const dimensions of [[320,480,2],[390,705,2],[360,640,2],[390,844,3],[412,915,3],[430,932,3],[768,1024,2],[900,1200,1,false],[844,390,2]]){
     await resize(...dimensions)
   }
@@ -181,6 +184,10 @@ try{
   check((await tick()).player!==still.player,'Landscape allows movement')
   await page.keyboard.up('d')
   await resize(360,640,2)
+  for(const [name,w,h] of [['medium',480,854],['high',720,1280],['ultra',720,1280],['auto',720,1280],['high',720,1280]]){
+    const state=await display('[data-quality='+name+']')
+    assert.deepEqual([state.width,state.height],[w,h],name+' HD target')
+  }
   const before=await visit(1,2)
   await pause()
   await page.keyboard.down('w')
@@ -318,7 +325,7 @@ try{
     table(['Stage','Stone','Mean interval (ms)','Submissions/s'],intervals),
     '## Viewports and controls',
     table(['Input','CSS pixels','DPR','Render pixels','Overlay','Result'],sizes),
-    'Both orientations check canvas coverage and separate on-screen jump and light buttons. The landscape check also verifies movement.',
+    'Low retains the original 360 targets. Both orientations check canvas coverage and separate on-screen jump and light buttons. The landscape check also verifies movement.',
     '## Quality and lifecycle',
     table(['Setting','Detail','Draws','Triangles'],tiers),
     'The automatic quality controller received deterministic samples of 500 ms, 40 ms and 16 ms in sequence. Detail changed from '+adaptation.join(' → ')+'. Functional checks after the native sample use controlled frame steps. The river test drives the character off checkpoint 2 repeatedly using the W key.',
