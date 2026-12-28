@@ -20,6 +20,7 @@ export class Quality {
   private sum=0
   private count=0
   private steady=0
+  private overloaded=0
   private preference:Preference
   private floor=false
   detail:Detail
@@ -34,7 +35,7 @@ export class Quality {
   get target(){return targets[this.tier]}
   reset(){
     this.previous=undefined
-    this.sum=this.count=this.steady=0
+    this.sum=this.count=this.steady=this.overloaded=0
   }
   sample(now:number, preference:Preference):boolean {
     if(this.preference!==preference){
@@ -49,10 +50,14 @@ export class Quality {
     this.previous=now
     if(previous===undefined)return false
     const dt=now-previous
-    if(dt<=0 || dt>250){this.reset();return false}
+    // A frozen tab is already reset by lifecycle events. On a busy renderer
+    // 250–499 ms frames can be genuine sustained work. Demand four seconds
+    // of severe pressure without letting a lone compile dominate the mean.
+    if(dt<=0 || dt>=500){this.reset();return false}
+    this.overloaded=dt>=100?this.overloaded+dt:Math.max(0,this.overloaded-dt*4)
     this.sum+=Math.min(70,dt)
     this.count++
-    if(this.sum<4000)return false
+    if(this.sum<4000 && this.overloaded<4000)return false
     const mean=this.sum/this.count
     this.sum=this.count=0
     this.steady=mean<18?this.steady+1:0
