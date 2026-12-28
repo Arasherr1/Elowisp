@@ -1,118 +1,152 @@
 import * as T from 'three'
-import { bayer,random } from '../art'
 import type { Live } from '../live'
-import { Shape,type Point } from '../obstacles/carving'
+import { Shape,tau,type Point } from '../obstacles/carving'
 import type { Depths } from '../../game/depths'
 
-// Paired feathers have a rachis and two differently lit vanes. All primary
-// and secondary feathers of a wing share one articulated shoulder.
-function wing(side:number,detail:number){
+// Fold a paired vane along a swept shaft. The narrow gold lip stays
+// on the forward plane and the red underside separates overlapping tips.
+function feather(s:Shape,a:Point,b:Point,w:number,bow:number,hot:number,shade:number){
+  const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy)
+  const point=(t:number,k:number):Point=>{
+    const lift=Math.sin(t*Math.PI)
+    const d=(bow+k*w)*lift
+    return [a[0]+dx*t-d*dy/length,a[1]+dy*t+d*dx/length,
+      a[2]+(b[2]-a[2])*t+lift*(.09-.08*Math.abs(k))]
+  }
+  for(const side of [-1,1]){
+    const color=side<0?hot:shade
+    const mid=point(.43,0),rib=point(.77,0)
+    const lobe=point(.43,side),edge=point(.77,side)
+    s.face(color,a,lobe,mid)
+    s.face(color,lobe,edge,rib,mid)
+    s.face(color,rib,edge,b)
+  }
+}
+
+function wing(v:Live,group:T.Group,side:number){
   const s=new Shape()
-  const root:Point=[0,0,0],joint:Point=[1.2*side,.75,0]
-  s.spar(root,joint,.24,.16,0xff8329,0xffe298)
-  for(const layer of [0,1]){
-    const n=8+detail*2
+  // A bowed leading edge supports the flight feathers and two shorter
+  // overlapping ranks of coverts. Mirror the whole wing about its pivot.
+  const wrist=(t:number,layer:number):Point=>[
+    .09+t*2.64,.11+1.2*Math.sin(t*1.73)-.32*t*t,.09*layer-.16*t]
+  const count=v.detail?13:10
+  for(let i=0;i<count;i++){
+    const t=i/(count-1),a=wrist(t,0)
+    const b:Point=[a[0]+.17+1.14*t,a[1]-1.48+.42*t+.76*t**5,-.48+.19*t]
+    feather(s,a,b,(.32-.084*t)*13/count,.07+.11*t,i%3?0xf36629:0xfe8933,0xb2302b)
+  }
+  for(let j=1;j<=2;j++){
+    const n=count+2*j
     for(let i=0;i<n;i++){
-      const a=i/(n-1),span=layer?.73:1
-      const x=(.22+a*1.31)*side,y=.35*Math.sin(a*2.34)+.46*a
-      const end:Point=[x+side*span*(.32+2.1*a),y+span*(-1.33+2.46*a),-.28+layer*.29]
-      const w=(.15+.14*(1-a))*span
-      const left:Point=[.44*x+.56*end[0]-side*w,.44*y+.56*end[1]+w*.69,end[2]]
-      const right:Point=[left[0]+side*w*2,left[1]-w*1.38,end[2]-.022]
-      const spine:Point=[.4*x+.6*end[0],.4*y+.6*end[1],end[2]+.086]
-      const base:Point=[x,y,layer*.17]
-      s.face(layer?0xffd569:0xd7431d,base,left,end,spine)
-      s.face(layer?0xff9435:0xff8323,base,spine,end,right)
-      s.spar(base,spine,.039,.018,0xffcb38,0xffec99,3)
-      s.spar(spine,end,.018,.006,0xffbb3e,0xffefae,3)
+      const t=i/(n-1),a=wrist(t,j)
+      const span=(j===1?.68:.34)*(1-.48*t**5)
+      const b:Point=[a[0]+(.29+1.1*t)*span,a[1]-1.16*span,a[2]+.05]
+      feather(s,a,b,.24*16/n,.065,j===1?0xff9935:0xffdd68,j===1?0xeb5022:0xff882e)
+      if(j===2&&i>0)s.spar(wrist((i-1)/(n-1),2),a,.066,.06,0xffb53a,0xffed99,4)
     }
   }
+  const mesh=s.mesh()
+  mesh.scale.x=side
+  mesh.position.set(side*.14,.13,0)
+  const beat={value:0}
+  mesh.material.onBeforeCompile=shader=>{
+    shader.uniforms.stroke=beat
+    // Distal feathers respond after the shoulder, tips flexing last.
+    shader.vertexShader='uniform float stroke;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      float wrist=smoothstep(.64,4.,position.x);
+      transformed.y+=wrist*.64*sin(stroke-1.5*position.x*.29+.37*position.y);
+      transformed.z-=wrist*.31*cos(stroke-.36*position.x);
+    `)
+  }
+  group.add(mesh)
+  return (phase:number,angle:number)=>{
+    beat.value=phase
+    mesh.rotation.set(.04,side*(-.16-.23*angle),side*angle)
+  }
+}
+
+function guardian(){
+  const s=new Shape()
+  // A curved neck leans into the flight and returns under a raised brow.
+  const rings=[
+    [-.88,-.29,.028,0],[-.53,-.14,.26,0xc53626],[-.11,-.04,.36,0xff7520],
+    [.24,.015,.35,0xff9632],[.47,.07,.229,0xffb73e],[.77,.22,.168,0xffc94c],
+    [.95,.41,.196,0xffe27b],[1.12,.49,.255,0xffae30],[1.29,.44,.201,0xffd963],[1.35,.45,.03,0xffee99]
+  ]
+  function section(i:number,j:number):Point{
+    const [y,x,w]=rings[i]
+    return [x+w*Math.cos(j*tau/10),y,w*Math.sin(j*tau/10)]
+  }
+  for(let j=0;j<10;j++){
+    for(let i=1;i<rings.length;i++){
+      const color=j===2?0xffed93:j===4?0xf4711f:rings[i][3]
+      s.face(color,section(i-1,j),section(i,j),section(i,j+1),section(i-1,j+1))
+    }
+  }
+  for(let i=-2;i<=2;i++){
+    const t=i*.39
+    feather(s,[.29,.92,.09],[t*.35-.27,.16+.2*t,.25],.132,.095,0xf99326,0xdb4924)
+    feather(s,[.45,1.23,.03],[-.52+.19*i,1.35+.11*i,.04],.081,.116,0xffd547,0xff7a33)
+  }
+  s.face(0xff9136,[.54,1.22,.16],[1.03,1.04,.15],[.74,1.045,.15],[.51,1.03,.16])
+  s.face(0xffefab,[.54,1.24,.16],[.91,1.16,.162],[1.03,1.04,.15],[.57,1.15,.17])
+  s.spar([.49,1.155,.225],[.63,1.18,.23],.067,.041,0x481426,0x481426,6)
+  s.spar([.53,1.173,.281],[.559,1.184,.28],.023,.017,0xffeb98,0xffffff,4)
   return s.mesh()
 }
 
-export function firebird(v:Live,d:Depths){
-  const body=new Shape()
-  body.shell(0,0,12,[[-.89,.009,0],[-.17,.36,0xfb6424],[.18,.32,0xffae19],
-    [.68,.17,0xffc643],[.84,.22,0xffde7e],[1,.034,0xff8934]],.17)
-  body.spar([.26,.8,.04],[.65,.75,.04],.098,.006,0xc95728,0xffde72)
-  body.spar([.19,.91,.199],[.286,.88,.166],.047,.018,0x351533,0x371630)
-  for(let i=0;i<4;i++)body.spar([.08,.86,.01],[-.62+.19*i,1.1+i*.087,.01],.08,.014,0xff7831,0xffd54a)
-  const group=new T.Group()
-  const left=wing(-1,v.detail),right=wing(1,v.detail)
-  group.add(body.mesh(),left,right)
-  const tail=new Shape()
+function tail(v:Live){
+  const s=new Shape()
   for(let j=-2;j<=2;j++){
-    let last:Point=[0,-.39,0]
-    for(let i=1;i<=23;i++){
-      const t=i/23
-      const end:Point=[j*t*.49+.31*Math.sin(5*t+j*.56)*t,-.39-t*(4-.51*Math.abs(j)),-.42*t]
-      tail.spar(last,end,.121-.087*t,.11-.084*t,j%2?0xf8671a:0xf9a33b,0xffcf55,4)
-      last=end
+    const length=3.74-.56*Math.abs(j)+.08*j
+    function strand(t:number,k:number):Point{
+      const spread=.86*t+.13*Math.sin(t*5.1+j)
+      const w=.094-.068*t
+      return [j*.63*spread-.19-.48*t+.35*t*Math.sin(t*5+j*.47)+k*w,
+        -.48-t*length,-.13-.29*t-.065*Math.abs(k)]
     }
-    tail.spar(last,[last[0],last[1]-.29,last[2]],.11,.014,0xff8144,0xfff8a1)
+    const n=v.detail?16:10
+    for(let i=0;i<n;i++){
+      for(const k of [-1,1]){
+        s.face(k===1?0xef5424:0xffce55,strand(i/n,0),strand(i/n,k),strand((i+1)/n,k),strand((i+1)/n,0))
+      }
+    }
+    const [x,y,z]=strand(1,0)
+    s.shell(x,z,7,[[y-.26,.001,0],[y-.08,.149,0xff852e],[y+.07,.126,0xffdf81],[y+.23,.001,0xff892c]])
+    s.shell(x,z+.075,6,[[y-.18,0,0],[y-.051,.101,0xcaa5ee],[y+.14,0,0xffecff]])
   }
-  const train=tail.mesh()
+  const train=s.mesh()
   train.material.onBeforeCompile=shader=>{
     shader.uniforms.t=v.clock
-    shader.vertexShader='uniform float t;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n transformed.x-=.17*position.y*sin(t*2.4+position.y*1.4);')
+    shader.vertexShader='uniform float t;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      float lag=t*1.64+position.y*1.21+.41*position.x;
+      transformed.x-=.14*position.y*sin(lag);
+      transformed.z+=.07*position.y*cos(lag);
+    `)
   }
-  group.add(train)
+  return train
+}
+
+export function firebird(v:Live,d:Depths){
+  const group=new T.Group()
+  group.add(guardian(),tail(v))
+  const left=wing(v,group,-1),right=wing(v,group,1)
   group.name='caldera-guardian'
   v.root.add(group)
-  const sparks=v.dust(687,[0,-3,0],[3,5,2],0xffbe43,'ember',.51)
+  const sparks=v.dust(5652,[-.47,-4,0],[2.9,3.7,1.1],0xffbb59,'ember',.16)
   group.add(sparks)
   return (closing:number)=>{
     const t=v.clock.value,flight=d.finished?1:d.progress===3?d.ride:0
     const takeoff=T.MathUtils.smootherstep(closing,.16,.88)
-    const beat=.23+Math.sin(t*1.64+closing*7.9)*(.28+.26*flight)
-    left.rotation.z=-beat;right.rotation.z=beat
-    left.rotation.y=.22+.24*beat;right.rotation.y=-left.rotation.y
+    const phase=t*1.64+closing*7.9
+    const beat=.04+Math.sin(phase)*(.28+.26*flight)
+    left(phase,beat);right(phase,beat)
     const p=d.run.player
     group.position.set(p.x+1.68+.72*Math.sin(.68*t)-flight*1.23+takeoff*takeoff*2.3,
       3.73+.76*p.y+.27*Math.sin(1.81*t)-.7*flight+takeoff*2.89,-7.1+takeoff*2.7)
-    group.rotation.set(-.22,.31+.17*Math.cos(.53*t),-.07+.17*takeoff)
+    group.rotation.set(-.22,.31+.17*Math.cos(.53*t),-.07-.18*flight+.17*takeoff)
     group.scale.setScalar(.63+.071*Math.min(3,d.progress)+.09*takeoff)
   }
-}
-
-export function caldera(v:Live){
-  const r=random(365),rocks=new Shape()
-  for(const x of [-1.1,6.6,10.5,17.8,25.3,34,39,47,54]){
-    const h=5+r()*5
-    v.stream([[x,h,-10],[x-.2,h*.76,-9.3],[x+.56,h*.55,-8.6],[x-.55,h*.22,-8],
-      [x,-.51,-6.75],[x+1.22,-.5,-6.63]],.77+r()*.68,'lava',0xff972f,true)
-    rocks.shell(x,-10,8,[[-1,2.35,0],[h*.61,1.32,0x351525],[h-.12,1.24,0x52202c],[h,1.34,0xaa3c28],[h,.05,0xff8b39]])
-    for(const sign of [-1,1]){
-      const a=x+sign*1.65
-      rocks.spar([a,-1,-7],[a-sign*.45,h*.66,-7.9],.71,.36,0x180f1c,0x491b22,6)
-      for(let i=0;i<5;i++){
-        const y=i*.93-.2
-        rocks.spar([a,y,-6.69],[a+.46*sign,y+.56,-6.9],.04,.012,0x9f322c,0xff7b20)
-      }
-    }
-  }
-  v.root.add(rocks.mesh())
-  const lava=new T.Mesh(new T.PlaneGeometry(110,39).rotateX(-Math.PI/2),new T.ShaderMaterial({
-    uniforms:{clock:v.clock,enabled:v.enabled,rise:v.rise},
-    vertexShader:`varying vec2 p;
-      void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:bayer+`
-      uniform float clock,enabled,rise;
-      varying vec2 p;
-      void main(){
-        vec2 uv=p+vec2(.23*clock,0.);
-        float seam=sin(uv.x*1.76+sin(uv.y*3.1)+sin(uv.x*.78+clock*.3));
-        float band=sin(uv.y*3.9+.61*seam+.44*sin(uv.x*2.36));
-        float scale=sin(uv.y*17.+sin(uv.x*6.1)+band*2.);
-        float f=abs(seam+band*.78+scale*.116)+.045*pattern();
-        vec3 c=f<.056?vec3(1.,.81,.23):f<.17?vec3(.96,.35,.055):
-          f<.34?vec3(.78,.18,.057):f<.48?vec3(.38,.1,.131):
-          f<.68?vec3(.226,.084,.095):vec3(.132,.065,.09);
-        if(p.y>6.)c*=.64;
-        gl_FragColor=vec4(c,1.);
-      }`
-  }))
-  lava.position.set(25,-.545,0)
-  v.root.add(lava)
 }

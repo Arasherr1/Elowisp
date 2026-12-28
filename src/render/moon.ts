@@ -65,12 +65,26 @@ function cloister(x:number,detail:Detail){
     if(detail)column(g,u+side*.86,z-.8,side<0?4.2:3.56,.27)
     crescent(g,u,4.25,z,.58,.27*side)
     pin(g,u,4.24,z,.16,pearl)
+    for(let j=0;j<4;j++){
+      const y=.58+j*.64,v=u+side*(.68-.095*j)
+      g.spar([u,y,z],[v,y+.44,z-.26],.23,.089,ink,slate,4)
+      g.blade([v,y+.39,z-.26],[v+.16*side,y+.81,z-.46],.132,.06,slate,silver)
+    }
   }
   for(let i=0;i<24;i++){
     const a=i*Math.PI/24,b=(i+1)*Math.PI/24
     const arch=(u:number,r:number,z=-7.46):Point=>[x+Math.cos(u)*r,3.62+Math.sin(u)*r,z]
     g.face(i%5?indigo:slate,arch(a,3.3),arch(b-.008,3.3),arch(b-.008,2.64),arch(a,2.64))
     g.face(i%3?bronze:brass,arch(a,2.73,-7.42),arch(b,2.73,-7.42),arch(b,2.65,-7.42),arch(a,2.65,-7.42))
+    // Bevels have an actual underside. A broken silver outside rim groups
+    // the blocks in threes, independent of the player-operated dials.
+    g.face(ink,arch(a,2.64),arch(b-.008,2.64),arch(b-.008,2.64,-7.79),arch(a,2.64,-7.79))
+    g.face(i%3===1?slate:silver,arch(a,3.31,-7.39),arch(b-.008,3.31,-7.39),
+      arch(b-.008,3.233,-7.39),arch(a,3.233,-7.39))
+    if(i%3===1){
+      const keystone=arch(a+.061,2.968,-7.41)
+      pin(g,...keystone,i===10?.36:.19,slate)
+    }
     if(i%4===1 && detail){
       const p=arch(a,2.71,-7.36),v=.54+Math.sin(i)*.28
       g.spar(p,[p[0],p[1]-v,p[2]],.019,.019,bronze,brass,3)

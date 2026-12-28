@@ -6,49 +6,74 @@ import type { Position } from '../../game/player'
 
 const stem=0x18504b,jade=0x408464,reed=0xa8c774
 
-// Scalloped ears fold towards the centre. Distant crowns have a deep lip
-// and branch shadows. The stepping variety flattens all the way to its rim.
-function umbrella(s:Shape,x:number,y:number,z:number,r:number,seed:number,flat=false){
-  const rng=random(seed)
-  const n=flat?14:11
-  const heart:Point=[x,y,z]
-  const angle=rng()*tau
-  const edge=(i:number):Point=>{
-    const a=angle+i*tau/n
-    const h=flat?.018*Math.sin(i*7):r*(-.19+.06*Math.cos(2*a)-.062*Math.sin(a))
-    return polar(x,y+h,z,a,r*(flat?1:.85+.09*Math.sin(a*3)))
+// A collector grows around an off-centre petiole. The longer front lobes
+// roll over the rib, revealing the shaded wall of the cup. A climbing pad
+// shares the venation but has an exact level disc and a downturned lip.
+function collector(s:Shape,x:number,y:number,z:number,r:number,seed:number,flat=false){
+  const rng=random(seed*7919), phase=rng()*tau
+  const form=seed%3
+  const lobes=flat?8:form+5
+  const n=lobes*4, tilt=.12+rng()*.21
+  const yaw=(rng()-.5)*2.2
+  const heart:Point=flat?[x,y,z]:[x,y-.08*r,z]
+  const point=(j:number,t:number):Point=>{
+    const a=phase+j*tau/n
+    if(flat)return polar(x,y,z,a,r*t)
+    const crest=Math.cos(j*tau/4)
+    const notch=Math.pow(.5+.5*Math.cos(a-phase),9)
+    const span=1-.24*notch+.145*Math.sin(a*3+phase)+.076*crest
+    const roll=.107+.086*Math.sin(a*2+phase)-.064*crest
+    const height=-.08+(.21+.03*form)*Math.sin(t*2.53)+(.042*crest-tilt*Math.sin(a+yaw))*t-roll*t**5
+    return [x+r*t*Math.cos(a)*span,y+r*height,z+r*t*Math.sin(a)*span*(.69+.15*form)]
   }
   for(let i=0;i<n;i++){
-    const a=angle+(i+.5)*tau/n, u=edge(i),v=edge(i+1)
-    const scale=flat?1:.923+rng()*.19
-    const tip=polar(x,y+(flat?.014:r*(-.335+.13*Math.sin(a*4))),z,a,r*scale)
-    const fold=polar(x,y+(flat?.034:r*.038),z,a,r*.65)
-    const light=Math.cos(a+1.95)+rng()*.46
-    const body=flat?0x569959:light>.45?0x368568:0x20594f
-    const hi=flat?0x91bd63:light>.45?0x70b090:0x3b846a
-    s.face(hi,heart,u,fold)
-    s.face(body,heart,fold,v)
-    s.face(body,u,tip,fold)
-    s.face(flat?0x437d53:0x194f48,v,tip,fold)
-    const spine=polar(x,fold[1]+.01,z,a+.03,r*.65)
-    s.face(flat?0xcbe579:0x6ca36d,heart,fold,spine)
-    s.face(flat?0xd5df8a:0x4a9666,spine,fold,tip)
-    if(!flat && light>.45){
-      const side=polar(x,fold[1]-.039,z,a-.056,r*.71)
-      s.face(0x99c383,spine,side,polar(x,y-.034,z,a+.022,r*.4))
-    }
-    if(flat){
-      const stripe=(q:Point,depth:number):Point=>[q[0],q[1]-depth,q[2]]
-      for(const [l,b] of [[u,tip],[tip,v]]){
-        s.face(0x16584a,l,b,stripe(b,.14),stripe(l,.14))
-        s.face(0xceeb98,l,b,stripe(b,.052),stripe(l,.052))
+    const l=Math.cos(phase+(i+.5)*tau/n+2.1)
+    const bright=l>.24, folded=i%4===1||i%4===2
+    const shade=flat?0x437c51:bright?0x317762:0x1b564c
+    const main=flat?0x67a362:bright?0x509a69:0x327859
+    const high=flat?0x89b95f:bright?0x81b773:0x518e5e
+    const rib=flat?0xbcdb7d:bright?0xb4d58a:0x729e6a
+    const a=point(i,.52),b=point(i+1,.52),c=point(i,.82),d=point(i+1,.82)
+    const e=point(i,1),f=point(i+1,1)
+    s.face(folded?shade:main,heart,a,b)
+    s.face(folded?main:high,a,c,d,b)
+    s.face(folded?shade:main,c,e,f,d)
+    const lip=(q:Point,t:number):Point=>[q[0],q[1]-t,q[2]]
+    s.face(flat?0xc0df82:bright?0x70a96c:0x40795b,e,f,lip(f,.055),lip(e,.055))
+    s.face(0x123f41,lip(e,.055),lip(f,.055),lip(f,.15),lip(e,.15))
+    if(!flat)s.face(0x123f41,lip(e,.15),lip(f,.15),[x,y-r*.25,z])
+    if(i%4===0){
+      const raised=(q:Point):Point=>[q[0],q[1]+.014,q[2]]
+      const vein=(m:Point,p:Point,w:number):Point=>[m[0]+w*(p[0]-m[0]),m[1]+w*(p[1]-m[1])+.014,m[2]+w*(p[2]-m[2])]
+      s.face(rib,raised(heart),raised(a),vein(a,b,.24))
+      s.face(rib,raised(a),raised(c),vein(c,d,.1),vein(a,b,.24))
+      s.face(rib,raised(c),raised(e),vein(c,d,.1))
+      if(!flat && (rng()<.31||e[2]-z>.61*r)){
+        const [u,h,v]=e
+        s.shell(u,v,5,[[h-.39,.002,0],[h-.32,.073,0xd0eadd],[h-.28,.078,0x84c4ce],[h-.14,.019,0x478491]])
       }
-    }else if(i%3===1){
-      const [tx,ty,tz]=tip
-      s.blade(tip,[tx+.05,ty-.27,tz-.04],.067,.019,0x75aec0,0xbee6d2)
     }
   }
-  s.ring(x,y+.009,z,r*.185,r*.124,flat?0xa4c068:0x4f9268,12)
+  if(!flat)s.shell(x,z,7,[[y-r*.38,.08,0],[y-r*.225,.34,stem],[y-.05*r,.14,jade]])
+}
+
+function petiole(s:Shape,a:Point,b:Point,lean:number,r:number){
+  // Shared sections avoid bright, disconnected caps at the bends.
+  const section=(j:number)=>{
+    const t=j/5
+    const p:Point=[a[0]+(b[0]-a[0])*t+Math.sin(t*Math.PI)*lean,a[1]+(b[1]-a[1])*t,
+      a[2]+(b[2]-a[2])*t+.13*Math.sin(t*tau)]
+    return Array.from({length:6},(_,i)=>polar(...p,i*tau/6,r*(1-.4*t)))
+  }
+  let prev=section(0)
+  for(let j=1;j<=5;j++){
+    const ring=section(j)
+    for(let i=0;i<6;i++){
+      const k=(i+1)%6
+      s.face(i===2?jade:i===1?0x286254:stem,prev[i],prev[k],ring[k],ring[i])
+    }
+    prev=ring
+  }
 }
 
 function drape(s:Shape,x:number,y:number,z:number,h:number,seed:number){
@@ -71,12 +96,25 @@ export function terrace(s:Shape,land:Land,detail:Detail,index:number){
   // Weathered timber bands bolted against the stone, and roots underneath.
   const light=0xb07649,wood=0x67403a
   s.spar([x-w/2,y-.16,front],[x+w/2,y-.16,front],.144,.144,wood,light)
+  // Split grain running between dark joinery. Leave clear, unbroken
+  // stretches of the rail so the play surface reads in profile.
+  for(let i=0;i*1.2<w-1;i++){
+    const x0=x-w/2+i*1.2+.13
+    const line=y-.1-rng()*.12, end=x0+.37+rng()*.49
+    s.face(i%2?0x513232:0xd69d5f,[x0,line,front+.15],[end,line-.02,front+.15],[x0+.32,line+.03,front+.15])
+  }
   const braces=Math.ceil(w/1.49)
   for(let i=0;i<=braces;i++){
     const u=x+(i/braces-.5)*(w-.33)
     const foot=Math.max(-.54,y-1.58)
     s.spar([u,foot,front+.16],[u,y+.018,front+.11],.11,.15,wood,0x89604c)
     s.shell(u,front+.11,6,[[y-.27,.16,0],[y-.19,.16,0xd9ae6e],[y-.155,.135,wood],[y-.128,.17,0xba9662]])
+    if(i<braces && !((index+i)%3)){
+      const knot:Point=[u+.17,y-.02,front+.105]
+      s.spar(knot,[u+.48,y-.25,front+.22],.12,.064,0x274435,0x6c8947)
+      s.spar([u+.48,y-.25,front+.22],[u+.37,y-.96,front+.12],.066,.009,0x432f2d,0x966345)
+      for(let j=0;j<6;j++)s.blade(knot,[u+.73-.09*j,y-.18+.065*j,front+.29],.102,.043,0x39624b,0x88a446)
+    }
     if(y>0 && i<braces){
       s.spar([u,foot,front+.16],[u+.74,y-.22,front+.08],.08,.125,wood,light)
       drape(s,u+.26,y-.12,front+.21,.44+y*.27+rng()*.47,seed+i)
@@ -90,19 +128,23 @@ export function terrace(s:Shape,land:Land,detail:Detail,index:number){
   // A second tier of rain collectors curves above the far side of each bed.
   // Keep the northern nursery and the space around the Rainflower clear.
   const count=index===4?1:3
+  // Detail controls the understorey alone. Keep the crown positions
+  // independent of all weathering and ground-cover draws above.
+  const crown=random(5636+index*77)
   for(let i=0;i<count;i++){
-    const tx=x-w*.46+i*w*.42, tz=index===1?-9.7:z-d/2-2.85-rng()*1.5
-    const h=y+2.82+rng()*2.51
-    const knee:Point=[tx+.18,h*.59,tz+.24]
-    const top:Point=[tx-.68+rng()*1.38,h,tz]
-    s.spar([tx-.41,-.65,tz],knee,.18,.13,stem,jade)
-    s.spar(knee,top,.136,.082,stem,jade)
-    umbrella(s,...top,1.51+rng()*1.24,seed+i)
-    if(detail){
-      const low:Point=[tx-1.09,h*.58+.35,tz-.22]
-      s.spar(knee,low,.082,.049,stem,jade)
-      umbrella(s,...low,1.25,seed+87+i)
-      drape(s,tx+.14,h*.59,tz+.23,1.87,seed+32+i)
+    const tx=x-w*.46+i*w*.42, tz=index===1?-9.7:z-d/2-2.85-crown()*1.5
+    const h=y+(index===0?[5.27,3.06,4.02][i]:2.82+crown()*2.51)
+    const dir=i===1?-1:1
+    const knee:Point=[tx+dir*.32,h*.59,tz+.24]
+    const top:Point=[tx-.61+crown()*1.07,h,tz]
+    petiole(s,[tx-.41,-.65,tz],knee,-.22*dir,.2)
+    petiole(s,knee,top,.38*dir,.136)
+    collector(s,...top,index===0?[2.24,1.36,1.82][i]:1.49+crown()*.89,seed+i)
+    if(detail && i!==1){
+      const low:Point=[tx-1.24*dir,h*.58+.66,tz-.22]
+      petiole(s,knee,low,-.22*dir,.096)
+      collector(s,...low,1.25,seed+87+i)
+      drape(s,...knee,1.87,seed+32+i)
     }
   }
 }
@@ -111,13 +153,16 @@ export function platform(row:(Position & {r:number})[],index:number){
   const s=new Shape()
   for(const [i,q] of row.entries()){
     const {x,y,z}=q
-    umbrella(s,x,y,z,q.r,42+13*i+index,true)
+    collector(s,x,y,z,q.r,42+13*i+index,true)
     const center:Point=[x,y-.057,z],root:Point=[x-.32,y-.88,z+.18]
     s.spar([x+.48,-.62,z-.18],root,.155,.1,stem,jade)
     s.spar(root,center,.1,.21,stem,reed)
+    // Keep braces within the shadow of the rising staircase. The rim
+    // itself still spans the entire support disk.
+    const rising=i>0&&q.y>row[i-1].y
     for(let j=0;j<5;j++){
       const a=j*tau/5
-      s.blade(root,polar(x,y-.09,z,a,.85),.26,.085,stem,jade)
+      s.blade(root,polar(x,y-.09,z,a,rising?.58:.85),rising?.16:.26,.085,stem,jade)
     }
   }
   return s.mesh()

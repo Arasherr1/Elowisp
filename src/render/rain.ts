@@ -27,40 +27,82 @@ function pedestal(s:Shape,q:Position,r:number,foot:number){
 class Streams {
   private strip=new Shape()
   private coords:number[]=[]
+  private distance=0
+
+  // The curtain is continuous and opaque throughout. Body, edge flutes and
+  // foam are part of the same mesh as the stream that feeds them.
   add(a:Point,b:Point,w:number,fall=false){
-    const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],length=Math.hypot(dx,dz)||1
+    const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2]
     const angle=Math.atan2(dz,dx)
-    const pt=(u:number,k:number):Point=>[
-      a[0]+dx*u+(fall?1:-Math.sin(angle))*k*w,a[1]+dy*u,
-      a[2]+dz*u+(fall?0:Math.cos(angle))*k*w+(fall?.22*Math.sin(u*Math.PI):0)]
-    const n=fall?9:1
+    const curtain=w>.5
+    const pt=(u:number,k:number):Point=>{
+      const bow=4*u*(1-u)
+      const spread=fall?1+bow*(curtain?.056:-.14)+.19*u**8:1
+      return [
+        a[0]+dx*u+(fall?spread:-Math.sin(angle))*k*w,a[1]+dy*u,
+        a[2]+dz*u+(fall?.2*bow+Math.cos(k*6.8)*.038:Math.cos(angle)*k*w)]
+    }
+    const n=fall?10:1,columns=curtain?8:fall?2:1
     const len=Math.hypot(dy,dx,dz)
-    for(let i=0;i<n;i++){
-      const u=i/n,v=(i+1)/n
-      this.strip.face(0xffffff,pt(u,-1),pt(u,1),pt(v,1),pt(v,-1))
-      this.coords.push(u*len,-1,u*len,1,v*len,1,u*len,-1,v*len,1,v*len,-1)
+    const uv=(u:number,k:number)=>this.coords.push(this.distance+u*len,k,u,fall?(curtain?2:1):0)
+    for(let i=0;i<n;i++)for(let j=0;j<columns;j++){
+      const u=i/n,v=(i+1)/n,l=2*j/columns-1,r=2*(j+1)/columns-1
+      this.strip.face(0xffffff,pt(u,l),pt(u,r),pt(v,r),pt(v,l))
+      uv(u,l);uv(u,r);uv(v,r)
+      uv(u,l);uv(v,r);uv(v,l)
+    }
+    this.distance+=len
+    if(fall){
+      const radius=curtain?1.43:.29
+      const foam=(k:number):Point=>[b[0]+radius*Math.cos(k),b[1]+.016,b[2]+radius*.61*Math.sin(k)]
+      const surface=(k:number)=>this.coords.push(Math.cos(k),Math.sin(k),0,3)
+      for(let j=0;j<16;j++){
+        const k=j*tau/16,t=(j+1)*tau/16
+        this.strip.face(0xffffff,[b[0],b[1]+.02,b[2]],foam(k),foam(t))
+        this.coords.push(0,0,0,3);surface(k);surface(t)
+      }
     }
   }
   mesh(clock:{value:number}){
     const g=this.strip.geometry()
-    g.setAttribute('uv',new T.Float32BufferAttribute(this.coords,2))
+    g.deleteAttribute('color')
+    g.setAttribute('channel',new T.Float32BufferAttribute(this.coords,4))
     return new T.Mesh(g,new T.ShaderMaterial({
       uniforms:{clock},side:T.DoubleSide,
       vertexShader:`
-        varying vec2 channel;
+        attribute vec4 channel;
+        varying vec4 line;
         void main(){
-          channel=uv;
+          line=channel;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         }`,
       fragmentShader:`
-        varying vec2 channel;
+        varying vec4 line;
         uniform float clock;
         void main(){
-          float side=floor(channel.y*4.);
-          float offset=fract(side*.377);
-          float wave=fract(floor(channel.x*19.)/19.-clock*(.94+offset*.48)+offset*.65);
-          vec3 c=mix(vec3(.20,.54,.68),vec3(.42,.84,.86),step(.42,offset));
-          if(wave>.81 || abs(channel.y)>.82)c=vec3(.77,.98,.89);
+          vec3 c;
+          if(line.w>2.5){
+            float d=length(line.xy);
+            float wave=fract(d*2.3-.94*clock+.083*sin(9.*line.x-clock));
+            if(wave<.74&&d>.49)discard;
+            c=wave>.82?vec3(.74,.96,.89):vec3(.27,.64,.71);
+          }else{
+            float s=line.x-clock*(line.w>.5?1.92:1.15);
+            float u=line.y*(line.w>1.5?3.7:1.)+.064*sin(s*3.5);
+            float flute=sin(4.1*u+.41*sin(s*2.17+u));
+            float crest=sin(9.*u+flute+.64*s);
+            float seal=abs(line.y);
+            float pressure=.49+.18*flute+.086*crest-.14*seal;
+            if(line.w>.5){
+              pressure+=.24*smoothstep(.82,1.,line.z)+.14*(1.-smoothstep(.0,.16,line.z));
+              pressure+=line.w>1.5?-.112:.133;
+            }else{
+              pressure+=.12+.16*sin(s*6.-seal);
+            }
+            c=pressure<.24?vec3(.095,.33,.39):pressure<.41?vec3(.16,.51,.58):
+              pressure<.57?vec3(.26,.66,.73):pressure<.71?vec3(.49,.8,.81):vec3(.77,.94,.88);
+            if((crest>.88&&sin(s*4.+u)>.03)||seal>.95)c=mix(c,vec3(.79,.95,.89),.63);
+          }
           gl_FragColor=vec4(c,1.);
         }`
     }))
@@ -214,17 +256,33 @@ export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
     if(i===1)lip[0]+=.54
     fixed.spar(start,lip,.145,.11,slate,0x7b9d72)
     fixed.spar(start,[lip[0],lip[1]+.05,lip[2]],.09,.074,0xb88653,edge)
+    // Copper sleeves finish at the mouth of each nozzle. Dormant spouts
+    // keep their hardware but lose the water and the splash together.
+    const [x,y,z]=lip
+    fixed.shell(x,z,8,[[y-.046,.109,0],[y+.02,.205,bronze],[y+.061,.182,edge],
+      [y+.097,.201,jade],[y+.137,.141,bronze],[y+.147,.003,edge]])
+    for(const side of [-1,1])fixed.blade([x,y+.06,z],[x+.31*side,y+.24,z-.09],.082,.056,jade,edge)
     const incoming=i===2?suspended:rain
     incoming.add(lip,xyz(q,.42),.093,true)
   }
-  for(let i=0;i<5;i++){
-    const x=11.16+i*.32,z=-4.82-Math.sin(i*1.9)*.07
-    veil.add([x,3.84,z],[x,-.55,z],.17,true)
+  veil.add([11.81,3.84,-4.82],[11.81,-.55,-4.82],.82,true)
+  // A planted stone header carries the five fluted spillways.
+  for(const [y,w,base,light] of [[3.82,.135,slate,bronze],[3.97,.169,jade,0x84b570]]){
+    fixed.spar([10.58,y,-4.82],[13.05,y,-4.82],w,w,base,light,6)
   }
-  fixed.spar([10.67,3.84,-4.82],[12.96,3.84,-4.82],.18,.17,jade,0x7baa75)
+  for(let j=0;j<5;j++){
+    const x=11.16+j*.32
+    fixed.spar([x,3.91,-4.91],[x,3.763,-4.68],.139,.125,slate,0x487664,6)
+    fixed.spar([x,3.79,-4.713],[x,3.741,-4.672],.144,.14,bronze,edge,6)
+  }
   for(const x of [10.67,12.96]){
     fixed.spar([x,1.05,-5.24],[x,3.84,-4.82],.17,.13,slate,0x628f74)
-    bud(fixed,x,3.92,-4.82,.36)
+    fixed.shell(x,-4.82,8,[[3.49,.127,0],[3.6,.215,jade],[3.68,.24,bronze],[3.74,.23,edge],[3.91,.21,jade]])
+    for(let j=0;j<4;j++){
+      const a=.38+j*.93
+      fixed.blade([x,4.03,-4.82],polar(x,4.19+.11*Math.cos(a*3.),-4.82,a,.42),.117,.052,0x21534d,0x7dba71)
+    }
+    bud(fixed,x,4.1,-4.82,.36)
   }
   const high=suspended.mesh(clock),curtain=veil.mesh(clock)
   scene.add(rain.mesh(clock),high,curtain)

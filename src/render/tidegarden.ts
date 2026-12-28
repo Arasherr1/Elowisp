@@ -11,6 +11,22 @@ export function tideGarden(g:Shape,lands:Land[],detail:Detail,lunar:boolean){
   const edge=lunar?0xaaa9d6:0x8bc3cf, light=lunar?0xdee2f1:0xf8ebd4
   for(const {x,y,z,w,d,stone} of lands){
     if(stone)continue
+    const front=z+d*.5
+    const blocks=Math.ceil(w/.86)
+    for(let i=1;i<blocks;i++){
+      const u=x+w*(i/blocks-.5),drop=.19+.076*Math.sin(i*7.56+x)
+      const top:Point=[u,y-.04,front+.12],foot:Point=[u+.12,y-drop-.11,front+.145]
+      for(const dir of [-1,1]){
+        const corner:Point=[u+.32*dir,y-.094,front+.04]
+        g.face(dir>0?shadow:mid,top,foot,corner)
+        g.face(i%3?mid:edge,top,corner,[u,y-.024,front-.04])
+      }
+      if(i%3===1){
+        const end:Point=[u-.12,y-.44,front+.32]
+        g.spar(foot,end,.065,.028,shadow,mid,4)
+        if(!lunar)g.blade(foot,[u+.28,y-.51,front+.32],.11,.042,mid,edge)
+      }
+    }
     for(const sign of [-1,1]){
       const x0=x+sign*(w*.5-.56)
       const z0=z+d*(sign<0?.42:-.42)

@@ -62,17 +62,24 @@ function deck(v:Live,d:Depths,s:Crossing,tint:number){
             if(thread>.075 && abs(thread-.22)>.035 && abs(thread-.45)>.025)discard;
             c=tone*(.65+.33*step(.42,fract(6.*v-clock*.62)));
           #elif STYLE==0
-            float current=sin(27.*u+2.*sin(v*14.-clock*3.+u*4.))+sin(55.*v-clock*7.);
+            float bend=sin(v*14.-clock*2.+u*4.);
+            float current=sin(24.*u+1.44*bend)+sin(54.*v-clock*6.+u*3.);
+            float wake=abs(abs(u+.059*bend)-.49);
             c=mix(vec3(.07,.23,.48),tone,current<-.45?.26:current<1.3?.61:.85);
+            if(wake<.047 && fract(v*3.-clock*.56)<.67)c=mix(c,vec3(.8,.96,1.),.56);
           #elif STYLE==1
             float knot=abs(fract(4.*u+v*12.)-.5);
             float knot2=abs(fract(-4.*u+v*12.)-.5);
             c=mix(vec3(.28,.044,.16),vec3(.99,.71,.74),min(knot,knot2)<.087?.79:.16);
             if(a>.63 && a<.7)c=tone;
+            if(max(knot,knot2)<.115)c=vec3(1.,.89,.78);
+            if(abs(a-.59)<.021)c=vec3(.78,.52,.61);
           #else
             float cell=abs(fract(2.*u+.15*sin(21.*v))-.5);
             c=seam<.074||cell<.062?vec3(.09,.053,.107):vec3(.23,.195,.27);
             if(cell>.38)c+=.09;
+            if(cell>.063 && cell<.109 && seam>.1)c+=vec3(.17,.14,.15);
+            if(seam>.074 && seam<.146)c*=.69;
           #endif
           #if RIDE==0
             if(a>.91 || (a<.3 && stripe<.061))c=vec3(.85,.99,1.);

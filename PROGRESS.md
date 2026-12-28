@@ -415,3 +415,11 @@ Started at b06bda45057d432f1083c94684d9067e4ed19540. Keep the four shared gates 
 ### ELOWISP-STUDIO-INFRA-001 · Spring pilot
 
 The [initial verification](https://github.com/Arasherr1/Elowisp/actions/runs/52332292966) passed type checking, Vitest, production build and in-memory API tests. Added a precomputed fan of fluted crystals behind the spring in Luminous Caverns. The generator and material sheet are offline. The regular build reads a packed TypeScript constant. The same renderer, ridge batch and game clock remain in use. The puzzle, camera, stage IDs and Worker are unchanged. Compare the candidate and approved baseline under identical display settings before accepting the art.
+
+## Paired journeys · luminous environments
+
+Started on clean origin/main b06bda4. Integrated world-space geology, folded rain leaves, outlet and pool geometry, a woven loom, sculpted ocean life, a feathered guardian and architectural variants across both sets of gates 12–15. Independent inspection led to changes in decorative whale framing, pool registration, stair braces and Low thread stability. The gameplay and save layers are unchanged.
+
+The build, type check, 508 tests and local isolated API passed. A Group fixture corrected an initial test compilation error. The 96 matched High gameplay pairs cover camera movement and interaction in both orientations. Peak calls in those frames stayed at 64 and peak triangles changed from 64,077 to 72,201. Repeated visits matched geometry and texture counts. Software frame intervals varied widely. In particular, Rain needs hardware profiling. See [the measurements and commands](docs/luminous-environments/performance.md) and [per-stage evidence](docs/luminous-environments/README.md). Keep large raw captures and the reference pack outside the bundle. Owner review and physical-device timing remain open.
+
+Merged origin/main 6bdf642 into this branch. The cavern keeps the new grotto and springs together with the fluted geodes from the spring pilot, whose data import is now named `geodes`. The measurements above predate the merge. npm dependencies were unavailable during the merge, so the three npm checks did not run locally. The geodes and the new grotto still need a visual comparison.
