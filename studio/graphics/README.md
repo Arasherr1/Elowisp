@@ -48,7 +48,7 @@ Use two approved source trees. The following example extracts only tracked appli
 
 ```sh
 base="$(mktemp -d)"
-git archive b06bda45057d432f1083c94684d9067e4ed19540 src package.json | tar -xf - -C "$base"
+git archive fd216680ffcac1cec7b05dcfab2dcc3bb14ac87f src package.json | tar -xf - -C "$base"
 node --experimental-transform-types studio/graphics/scene.mjs "$base" > "$out/scene.json"
 ```
 
@@ -63,7 +63,7 @@ At seed 141206 the authoring JSON occupies 158,315 bytes for 1,192 triangles per
 | Whole-scene triangles added | 2,597 | 3,150 |
 | Typed geometry bytes added | 104,622 | 131,572 |
 | Extra geometry objects, materials, texture bytes | 0 | 0 |
-| Disposal events per scene, unchanged | 143 | 154 |
+| Disposal events per scene, unchanged | 133 | 133 |
 
 ## Integration review and provenance
 
