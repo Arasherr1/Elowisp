@@ -395,3 +395,9 @@ Introduced the moving lava field, volcanic chimneys, articulated feather fans, s
 
 ### Mixed save support
 Negotiated an optional four-slot progress track inside v1. The old projection keeps every garden ID, checkpoint and flower. Legacy clients cannot clear hidden seals. Added a disposable in-memory Miniflare harness. API checks passed for old and new clients, projection, recovery, concurrent writes, stale revisions and 8192-byte validation. A full synthetic save uses 792 bytes and its PUT envelope 833 bytes. Corrected a projected no-op that reordered occupied sites. Typecheck and 495 tests passed.
+
+### ELOWISP-HD-WORLD-EXPANSION-001 · Integration and review
+
+The [initiative record](docs/hd-world-expansion/README.md) starts at ae7bddd and includes the forest and recording improvements through 268acce. The original feature branch reached e36e23b. PR 27 was independently merged into main at 8f1f79f while verification was underway. Continue from feature/hd-world-expansion-review, based on that integration. Never roll the Worker back past support for the optional Depths stamps.
+
+The follow-up adjusts the guardian camera, portal crowns, riding bell, final reservoirs, sustained-load response and browser verification. The [gallery](docs/hd-world-expansion/gallery.md) includes real play, matched poses and motion sequences. Clean build, strict checks, 498 unit tests, isolated API checks, four full new routes and 280 profile/orientation visits passed. See [validation](docs/hd-world-expansion/validation.md) and [measurements](docs/hd-world-expansion/performance.md) for scope and limitations. Physical-device timing and listening remain open. Release decisions stay with the owner.

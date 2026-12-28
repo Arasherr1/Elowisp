@@ -27,7 +27,7 @@ export class Crossing {
     this.lift=!side && (kind===2 || kind===3 && i===3)
     this.width=side?1.03:kind===1?1.12:1.24
     this.chargeTime=[.55,.85,.4,1][kind]
-    this.duration=kind===3?i===0?7:5:kind===1?3.6:2.2
+    this.duration=this.reservoir?10-i:kind===3?i===0?7:5:kind===1?3.6:2.2
     this.wing=side?pos(13,-1.94,h[1]):pos(lips[i]-1.05,1.1,h[i])
     this.launch=side?this.wing:pos(lips[i]-.41,0,h[i])
     if(!side && i>0){
@@ -50,6 +50,7 @@ export class Crossing {
   get side(){return this.index===4}
   get next(){return this.switches[this.keys]}
   get supporting(){return !this.lift && (this.secured || this.active)}
+  get reservoir(){return this.kind===0 && (this.index===2 || this.index===3)}
   get cooling(){return this.kind===3 && !this.secured && !this.lift && !this.side}
   get warning(){return this.active && !this.secured && this.remaining<=1.6}
   reset(secured=false){
@@ -76,7 +77,8 @@ export class Crossing {
   advance(dt:number,powered:boolean){
     if(this.secured)return
     if(this.active){
-      if(!powered || this.cooling)this.remaining=Math.max(0,this.remaining-dt)
+      if(!powered || this.cooling || this.reservoir)this.remaining=Math.max(0,this.remaining-dt)
+      if(!powered && this.reservoir)this.remaining=Math.min(this.remaining,2.2)
       if(!powered && this.cooling)this.remaining=Math.min(this.remaining,1.58)
       if(this.remaining<=0)this.reset()
     }else{
@@ -208,6 +210,7 @@ export class Depths extends Journey {
     if(this.flight)return this.kind===3?'Rising':'Riding the current'
     if(!s)return 'Restored'
     if(this.friend.powers(this.posts[4]))return 'Secret current'
+    if(s.active && s.reservoir)return 'Flow · '+Math.ceil(s.remaining)+' s'
     if(s.active && s.cooling)return 'Cool · '+Math.ceil(s.remaining)+' s'
     if(!s.ready && this.friend.powers(s.wing))return ['Valve','Knot','Bell','Vent'][this.kind]+' '+(s.keys+1)+' / '+s.switches.length
     return ['Spring','Loom','Song','Hearth'][this.kind]+' · '+(s.index+1)+' / 4'

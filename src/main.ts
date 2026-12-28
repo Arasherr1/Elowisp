@@ -282,7 +282,11 @@ function trackRun(current:Run,dt:number,snap:boolean,direction:number,aiming:boo
     if(gap>5.6 && gap<=tuning.rangeMax+tuning.drift)to=stone
   }
   to=current.journey?.cameraTarget??to
-  camera.track(p.x,height,p.z,dt,snap,settings.reducedMotion?0:direction,aiming,from,to)
+  // Open the upper frame for the guardian, keeping the foot of the launch
+  // pad on screen. Do not oscillate with the character's normal jump arc.
+  const reveal=current.level.journey==='depths' && current.level.number>=14?
+    Math.min(1,Math.max(0,(camera.aspect-.71)*2.1)):0
+  camera.track(p.x,height,p.z,dt,snap,settings.reducedMotion?0:direction,aiming,from,to,reveal)
 }
 
 function updateForest(dt:number,walking:boolean,cue?:Reaction){

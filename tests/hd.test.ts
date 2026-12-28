@@ -65,3 +65,22 @@ it('bounds and deterministically reuses seeded spray, freezes decorative time an
     expect(released).toBe(6)
   }
 })
+
+it('distinguishes slow visible frames from a frozen tab and eases decorations first',()=>{
+  let clock=0
+  const q=new Quality()
+  const frames=(count:number,ms:number)=>{while(count-->0)q.sample(clock+=ms,'auto')}
+  frames(90,500)
+  frames(2,350)
+  frames(240,16)
+  expect(q.detail).toBe(2)
+  frames(8,340)
+  expect(q.detail).toBe(2)
+  frames(5,340)
+  expect([q.detail,q.target]).toEqual([1,720])
+  q.reset()
+  frames(9,360)
+  expect(q.detail).toBe(1)
+  frames(200,16)
+  expect(q.detail).toBe(1)
+})

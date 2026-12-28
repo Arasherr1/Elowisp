@@ -26,3 +26,7 @@ Colours above guide the ramps. Use three stepped faces facing the light, the vie
 * Until a surface is solid, show only its supports or incomplete growth. Keep both edges aligned to floor queries. A warning may spend leaf pairs, light seams or fold petals while leaving the full safety boundary. Doors clear on the simulation tick that permits crossing.
 * Use game time and existing sound events. Keep impacts brief and local. Freeze ornamental idle motion and suppress extra sparks with either reduction preference. Never remove orientation or safety information.
 * Low keeps the silhouette, shadow and gameplay marks. Medium and High add surface and edge work. Reuse buffers between lit and dark poses. Target at most 100 submissions, 150,000 triangles, <5 MB initial load and <25 MB per static file.
+
+## Expanded world
+
+Apply the [HD rules](../hd-world-expansion/art-direction.md) to the additional families. Anchor fine cuts to the surface, retain the gold wing and order bars, keep the functional edge in reduced mode and preserve the shared gate centres. Treat 360 as the composition grid and Low profile. The device resolves the final raster independently.

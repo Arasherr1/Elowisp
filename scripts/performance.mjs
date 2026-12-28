@@ -88,17 +88,17 @@ try{
   const mean=samples.reduce((a,b)=>a+b)/samples.length
   const percentile=p=>samples[Math.ceil(p*samples.length)-1].toFixed(1)
   const tick=()=>page.evaluate(()=>window.__qa.step())
-  const visit=(level,stone=0)=>page.evaluate(([level,stone])=>{
+  const visit=(level,stone=0,deep=false)=>page.evaluate(([level,stone,deep])=>{
     // Drain the preceding scene's commands outside the measured interval.
     // Otherwise the orbit warm-up gets billed to the next River submission.
     const gl=document.querySelector('canvas').getContext('webgl2')
     gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
     const start=performance.now()
-    window.tour(level,stone)
+    window.tour(level,stone,deep)
     const created=performance.now()
     const result=window.__qa.step()
     return {...result,construct:created-start,first:performance.now()-start}
-  },[level,stone])
+  },[level,stone,deep])
   const counts=state=>state.stats.match(/\d+/g).map(Number)
   const heap=async()=>{
     await client.send('HeapProfiler.collectGarbage')
@@ -235,7 +235,9 @@ try{
     assert.ok(checkpoints[i+1]<stones,'Missing benchmark checkpoint in '+id)
     return i+1
   })
-  order.push(0)
+  names.push('Luminous Caverns','Crimson Silk','Astral Ocean','Ember Depths')
+  checkpoints.push(2,2,2,2)
+  order.push(16,17,18,19,0)
   // The home camera orbits while visiting other scenes. Bringing an extra
   // mesh into view also uploads a geometry, so match the camera phase across
   // laps. Each visit takes one 100 ms step. Fill the rest of the orbit at
@@ -248,13 +250,14 @@ try{
     },orbitSteps-names.length)
     const snapshots=[]
     for(const n of order){
-      const state=await visit(n,checkpoints[n])
+      const level=n>15?n-4:n
+      const state=await visit(level,checkpoints[n],n>15)
       const memory=JSON.parse(state.memory)
       const [calls,triangles]=counts(state)
       const scene={name:names[n],stone:checkpoints[n],calls,triangles,geometries:memory.geometries,textures:memory.textures,
         construct:state.construct,first:state.first}
       snapshots.push(scene)
-      if(state.level!==(n===0?'home':'meadow-'+n))errors.push('Wrong level at '+scene.name)
+      if(state.level!==(n===0?'home':'meadow-'+level))errors.push('Wrong level at '+scene.name)
       if(calls>100 || triangles>150000)errors.push('Draw budget exceeded at '+scene.name)
       console.log('Tour',lap+1,scene)
     }
@@ -281,8 +284,9 @@ try{
   })
   await routes.goto(new URL('?level=1',base).href)
   const intervals=[]
-  for(let level=1;level<names.length;level++){
-    const result=await routes.evaluate(([level,stone])=>new Promise((resolve,reject)=>{
+  for(let index=1;index<names.length;index++){
+    const level=index>15?index-4:index
+    const result=await routes.evaluate(([level,stone,deep])=>new Promise((resolve,reject)=>{
       const canvas=document.querySelector('canvas')
       const frames=[]
       const timeout=setTimeout(()=>reject(Error('No frames in stage '+level)),60000)
@@ -293,14 +297,15 @@ try{
           observer.disconnect()
           clearTimeout(timeout)
           const ms=(frames.at(-1)-frames[2])/13
-          resolve({ms,detail:canvas.dataset.detail})
+          const deltas=frames.slice(3).map((end,i)=>end-frames[i+2]).sort((a,b)=>a-b)
+          resolve({ms,detail:canvas.dataset.detail,median:deltas[6],p95:deltas[12]})
         }
       })
       observer.observe(canvas,{attributes:true,attributeFilter:['data-stats']})
-      window.tour(level,stone)
-    }),[level,checkpoints[level]])
+      window.tour(level,stone,deep)
+    }),[level,checkpoints[index],index>15])
     assert.equal(result.detail,'2')
-    intervals.push([names[level],checkpoints[level],result.ms.toFixed(1),(1000/result.ms).toFixed(2)])
+    intervals.push([names[index],checkpoints[index],result.ms.toFixed(1),result.median.toFixed(1),result.p95.toFixed(1),(1000/result.ms).toFixed(2)])
     console.log('Native stage',intervals.at(-1))
   }
   await routes.close()
@@ -322,7 +327,7 @@ try{
     'Times start at navigation. One WebGL pixel readback confirms the first render. Frame intervals use native canvas updates after three warm-up submissions. No synthetic time steps are included in the FPS sample.',
     '## Stage samples',
     'For each route a separate native measurement on the same software renderer uses high detail at 360 × 640, DPR 2. Each rate covers 13 consecutive frame intervals after three warm-up submissions. These short idle samples measure browser submissions and can vary with host load.',
-    table(['Stage','Stone','Mean interval (ms)','Submissions/s'],intervals),
+    table(['Stage','Stone','Mean interval (ms)','Median ms','P95 ms','Submissions/s'],intervals),
     '## Viewports and controls',
     table(['Input','CSS pixels','DPR','Render pixels','Overlay','Result'],sizes),
     'Low retains the original 360 targets. Both orientations check canvas coverage and separate on-screen jump and light buttons. The landscape check also verifies movement.',
@@ -331,7 +336,7 @@ try{
     'The automatic quality controller received deterministic samples of 500 ms, 40 ms and 16 ms in sequence. Detail changed from '+adaptation.join(' → ')+'. Functional checks after the native sample use controlled frame steps. The river test drives the character off checkpoint 2 repeatedly using the W key.',
     table(['Check','Result'],checks),
     '## Two scene tours',
-    'The development tour loads the fifteen stages and returns home twice at high detail, one complete camera orbit apart. Counts show single views on the second pass. Geometry and texture columns show live Three.js counts for the first and second passes. A one-pixel read before timing drains the previous frame. Build time measures synchronous scene replacement. First submit includes that work and the next frame. GPU presentation is asynchronous.',
+    'The development tour loads the fifteen main stages and four Depths routes and returns home twice at high detail, one complete camera orbit apart. Counts show single views on the second pass. Geometry and texture columns show live Three.js counts for the first and second passes. A one-pixel read before timing drains the previous frame. Build time measures synchronous scene replacement. First submit includes that work and the next frame. GPU presentation is asynchronous.',
     table(['Scene','Stone','Draws','Triangles','Geometries','Textures','Build ms','First submit ms'],memoryRows),
     'Chromium reported '+mb(usage[0])+' MiB and '+mb(usage[1])+' MiB of JS heap after forced collection at the end of each tour. Two snapshots can indicate retention but cannot establish long-term memory stability or physical GPU memory use.',
     errors.length?'Open findings\n\n'+errors.map(e=>'- '+e).join('\n'):'All scripted checks passed.'

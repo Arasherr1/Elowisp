@@ -35,7 +35,7 @@ function bytes(scene){
   return [total(data),total(pixels),points]
 }
 
-async function audit(root){
+async function audit(root,extra=false){
   const server=await createServer({
     root:resolve(root),configFile:false,server:{middlewareMode:true,hmr:false,watch:null},
     optimizeDeps:{noDiscovery:true},logLevel:'error'
@@ -45,12 +45,28 @@ async function audit(root){
     const {Run}=await server.ssrLoadModule('/src/game/run.ts')
     const {catalog}=await server.ssrLoadModule('/src/levels/catalog.ts')
     const {dispose}=await server.ssrLoadModule('/src/render/art.ts')
-    return catalog.map(({name,level})=>{
+    const {home}=await server.ssrLoadModule('/src/render/home.ts')
+    const {fresh}=await server.ssrLoadModule('/src/game/save.ts')
+    const data=fresh()
+    data.unlockedLevel=16
+    const forest=home(data,2,true)
+    const results=[{name:'Home',counts:bytes(forest.scene)}]
+    dispose(forest.scene)
+    if(extra){
+      const {depths,realms}=await server.ssrLoadModule('/src/levels/depths.ts')
+      for(const [i,level] of depths.entries()){
+        const {scene}=world(new Run(level),2)
+        results.push({name:realms[i].name,counts:bytes(scene)})
+        dispose(scene)
+      }
+      return results.slice(1)
+    }
+    return results.concat(catalog.map(({name,level})=>{
       const {scene}=world(new Run(level),2)
       const counts=bytes(scene)
       dispose(scene)
       return {name,counts}
-    })
+    }))
   }finally{await server.close()}
 }
 
@@ -65,4 +81,8 @@ console.log('| --- | ---: | ---: | ---: |')
 for(const [i,{name,counts}] of before.entries()){
   const pair=counts.map((v,j)=>v+' / '+after[i].counts[j])
   console.log('| '+[name,...pair].join(' | ')+' |')
+}
+
+for(const {name,counts} of await audit(dirs[1],true)){
+  console.log('| '+[name,...counts.map(n=>'– / '+n)].join(' | ')+' |')
 }

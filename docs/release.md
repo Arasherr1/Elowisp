@@ -2,6 +2,12 @@
 
 [Gallery](gallery.md) · [Diagnostic results](performance.md) · [Build history](../PROGRESS.md)
 
+## Current HD world compatibility
+
+The fifteen-gate Worker must also recognise the optional four-slot Depths extension. See [negotiation and rollback](hd-world-expansion/save-compatibility.md) and [the review checklist](hd-world-expansion/validation.md). Existing fifteen-gate clients see the classic response. No D1 schema, database binding, credential format or deployment action changes are required.
+
+The older sections below record earlier releases. Keep a compatible Worker when rolling back browser assets. An old validator may reject valid Depths records even though the catalog length is unchanged. The local API harness uses only a disposable Miniflare database. Merging to main and publishing remain owner decisions.
+
 ## Portrait fixes
 
 A lit entrance now returns the player to the matching gate, preserving the checkpoint and any flower. Completion and return take separate paths through the simulation. Re-entering a gate takes a fresh approach. The ram signals its charge with arrows, dust, a lowered head and a warning that stays visible with hints off. The first bump grants a second of protection and leaves the light and wall puzzle intact.

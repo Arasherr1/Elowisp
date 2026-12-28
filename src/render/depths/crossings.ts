@@ -102,16 +102,50 @@ function deck(v:Live,d:Depths,s:Crossing,tint:number){
     v.root.add(marker)
     return {marker,arrow}
   })
+  // A suspended cross-member follows the exact lateral sway of the silk.
+  // The visible rail is on the far side of the walkway, behind the player.
+  let sling:T.Mesh|undefined
+  if(d.kind===1 && s.index===1){
+    const rail=new Shape(),q=s.points[12]
+    for(const side of [-1,1]){
+      const x=side*.63
+      rail.spar([x,0,0],[0,2.06,0],.026,.014,0xff6084,0xffdbec,4)
+      rail.spar([0,2.3,0],[x*2.6,8,-2],.02,.043,0xba2d5e,0xff9fbc,4)
+    }
+    for(let j=0;j<16;j++){
+      const q=(a:number):[number,number,number]=>[.18*Math.cos(a),2.18+.18*Math.sin(a),0]
+      rail.spar(q(tau*j/16),q(tau*(j+1)/16),.032,.032,0xfd829e,sun,4)
+    }
+    sling=rail.mesh()
+    sling.position.set(q.x,q.y,q.z-s.width)
+    v.root.add(sling)
+  }
+  let pad:T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>|undefined
   if(s.lift){
     const q=s.launch
     const launch=new Shape()
     launch.shell(0,0,14,[[0,.86,0],[.11,.87,0x493059],[.14,.72,tint],[.23,.42,0xe8c9ff],[.23,.04,0x734599]])
     launch.star(0,.243,0,.42,0x301c43)
-    const disc=launch.mesh()
+    for(let j=0;j<12;j++){
+      const x=Math.sin(j*tau/12),z=Math.cos(j*tau/12)
+      if(d.kind===2){
+        launch.spar([x*.83,.1,z*.83],[x*.88,-.52,z*.88],.037,.025,0xbe7ef4,0xb9fefa,4)
+        launch.spar([x*.88,-.52,z*.88],[x*.73,-.91,z*.73],.025,.008,0x628dc1,0xe6faff,4)
+      }else launch.blade([.7*x,.14,.7*z],[x,.42,z],.089,.09,0xfd742a,0xffed97)
+    }
+    const disc=pad=launch.mesh()
     disc.position.copy(q)
     v.root.add(disc)
   }
   return ()=>{
+    if(sling){
+      sling.position.y=s.points[12].y-2*(1-s.pressure)
+      sling.position.z=s.points[12].z-s.width+d.swing(19.5)
+    }
+    if(pad){
+      pad.material.color.setHex(s.active?0xfff9f4:0x91768d)
+      pad.scale.y=.62+s.pressure*.38+(s.active?.11*Math.sin(v.clock.value*3):0)
+    }
     uniforms.power.value=s.pressure
     uniforms.solid.value=Number(s.active)
     uniforms.timeLeft.value=s.secured?1:s.remaining/s.duration
