@@ -386,3 +386,6 @@ Wired the second-path fixture and the shared banks, switch inlays, HUD and sampl
 
 ### Crimson Silk
 Added multi-ring catenaries, lit coral fans, pendants, loose filaments and energy travelling across the web. TypeScript passed. The sling uses the same time and displacement function for carried motion and drawn geometry.
+
+### Astral Ocean and upstream integration
+Rebased the local feature series onto 268acce136c1d3d99cbc79c7b3a5d5329e77211c after the owner integrated #26. Retained the initial comparison run. Built the tide-singer from body, fluke, fin, eye and wake samples in one draw. Instanced bells share a pulsing dome and trailing filament shader. TypeScript passed. No input video pixels or sound were used.
