@@ -84,7 +84,17 @@ export function moonGarden(detail:Detail){
   for(const [x,z,h] of [[-3.7,-3,5.2],[-2.8,-4,6.8],[3.93,-3,5.75],[4.64,-4,6.5]]){
     for(let j=0;j<8;j++){
       const a:Point=[x+.13*Math.sin(j),h+j*.47,z]
-      s.spar(a,[x+.13*Math.sin(j+1),h+(j+1)*.47,z],.018,.025,0x132531,0x29514c,3)
+      s.spar(a,[x+.13*Math.sin(j+1),h+(j+1)*.47,z],.031,.043,0x132531,0x29514c,3)
+      const dir=j%2?1:-1
+      for(let k=0;k<3;k++){
+        const tip:Point=[a[0]+dir*(.14+.123*k),a[1]-.58+k*.19,z+.12*k]
+        s.blade(a,tip,.073+.012*k,.065,0x123138,0x2f7366)
+      }
+      if(j%3===0){
+        const px=a[0]-dir*.145,py=a[1]-.19
+        s.spar(a,[px,py,z],.021,.012,0x152d36,0x417465,3)
+        s.shell(px,z,5,[[py-.19,.01,0],[py-.13,.058,0xa7f9de],[py-.06,.061,0x589aa5],[py,.02,0x234958]])
+      }
       s.blade(a,[x+.4*(j%2?-1:1),a[1]-.46,z+.08],.103,.034,0x1b554c,0x247860)
     }
     s.spar([x,h,z],[x,h-.3,z],.11,.014,0x479482,0x85dcb7)

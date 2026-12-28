@@ -57,8 +57,8 @@ export class View extends PerspectiveCamera {
     }
     const pitch=MathUtils.degToRad(22)
     const span=Math.abs(to-from)
-    const depth=d*.96+reveal*3.9+Math.max(0,span-6*Math.max(1,this.aspect))*1.98
-    const shift=reveal*1.42+Math.min(2.6,.058*depth/Math.min(1,this.aspect))
+    const depth=d*.96+reveal*4.7+Math.max(0,span-6*Math.max(1,this.aspect))*1.98
+    const shift=reveal*2.08+Math.min(2.6,.058*depth/Math.min(1,this.aspect))
     const lead=span && (span>2 || aiming)?MathUtils.clamp((from+to)/2-x,-3.7,3.7):this.ahead
     const target=this.target.set(x+lead,y+depth*Math.sin(pitch)+shift*Math.cos(pitch),
       z+depth*Math.cos(pitch)-shift*Math.sin(pitch))
