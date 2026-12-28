@@ -133,9 +133,12 @@ export function ocean(v:Live,d:Depths){
   return (closing:number)=>{
     const t=v.clock.value
     const p=d.run.player
+    // On the last pair of calls, sound beside the bell, then lead the
+    // moving rider. The whale is slaved to the flight, never its driver.
+    const sing=d.airborne && d.progress>=2?Math.sin(d.ride*Math.PI):0
     const x=p.x+(d.finished?.44:d.airborne?2.76:2.2)
-    whale.position.set(x+.65*Math.sin(t*.46)+closing*closing*4.15,
-      4.49+p.y*.72+.41*Math.cos(t*.51)+closing*1.06,-5.75+.86*Math.sin(t*.37))
-    whale.rotation.set(.21,.2+.12*Math.sin(t*.62),.09+.12*Math.sin(t*.71)+closing*.19)
+    whale.position.set(x+.48*sing+.65*Math.sin(t*.46)+closing*closing*4.15,
+      4.49+p.y*.72-1.56*sing+.41*Math.cos(t*.51)+closing*1.06,-5.75+.86*Math.sin(t*.37))
+    whale.rotation.set(.21,.2+.12*Math.sin(t*.62),.09+.12*Math.sin(t*.71)+closing*.19-.31*sing)
   }
 }

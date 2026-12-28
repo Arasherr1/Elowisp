@@ -46,7 +46,7 @@ export class View extends PerspectiveCamera {
 
   private target=new Vector3()
   private ahead=2
-  track(x:number,y:number,z:number,dt:number,snap:boolean,direction=0,aiming=false,from=x,to=x){
+  track(x:number,y:number,z:number,dt:number,snap:boolean,direction=0,aiming=false,from=x,to=x,reveal=0){
     // Keep the return arch on screen at the start. Ease the view ahead as the
     // player leaves it and widen only for throws beyond the normal framing.
     const bias=1.12+1.02*MathUtils.smoothstep(x,0,3.4)
@@ -57,8 +57,8 @@ export class View extends PerspectiveCamera {
     }
     const pitch=MathUtils.degToRad(22)
     const span=Math.abs(to-from)
-    const depth=d*.96+Math.max(0,span-6*Math.max(1,this.aspect))*1.98
-    const shift=Math.min(2.6,.058*depth/Math.min(1,this.aspect))
+    const depth=d*.96+reveal*3.9+Math.max(0,span-6*Math.max(1,this.aspect))*1.98
+    const shift=reveal*1.42+Math.min(2.6,.058*depth/Math.min(1,this.aspect))
     const lead=span && (span>2 || aiming)?MathUtils.clamp((from+to)/2-x,-3.7,3.7):this.ahead
     const target=this.target.set(x+lead,y+depth*Math.sin(pitch)+shift*Math.cos(pitch),
       z+depth*Math.cos(pitch)-shift*Math.sin(pitch))
