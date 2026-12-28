@@ -137,3 +137,7 @@ The [production harness](../../scripts/nature-release.mjs) alternated three visi
 | after | 263,692 | 2317 | 231.5 | 4.32 |
 
 The full uncompressed dist directory grew from 841,298 to 864,049 bytes. This includes the icons and manifest. The release budget is 5 MB. Vite still advises splitting the Three.js chunk (508.65 kB minified). The documentation plates, replay and test scripts are outside the distribution.
+
+## HD verification
+
+The [expansion suite](../hd-world-expansion/validation.md) extends the physical site inventory to include four alternate paths. The new test checks the number of wings, ordered seals, spurs, dry banks, ride trajectories and temporary spans against the simulation. See the [matched views](../hd-world-expansion/gallery.md) and the [reproduction commands](../hd-world-expansion/reproduction.md).

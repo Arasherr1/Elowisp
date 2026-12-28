@@ -116,11 +116,11 @@
 
 ## ۹. تصویر و صدا
 
-سه‌بعدی بودن جهان با میدان دید ثابت روی ضلع کوتاه، نزدیک ۳۶۰ پیکسل داخلی در این ضلع، بزرگ‌نمایی صحیح و سایه‌های پله‌ای حفظ می‌شود. بافت‌های ریز، هاله‌ها و محو شدن برگ‌های جلوی شخصیت از الگوی ۴×۴ استفاده می‌کنند. برای حالت تاریک و روشن هر مدل، روشنایی همان هندسه تغییر می‌کند. شکل‌گیری درخت‌ها، سنگ‌ها و پوشش گیاهی در [کتابخانهٔ محیط‌ها](src/render/biomes) با بذر ثابت تکرارپذیر است.
+سه‌بعدی بودن جهان با میدان دید ثابت روی ضلع کوتاه، هدف ۳۶۰ تا ۱۰۸۰ پیکسل داخلی در این ضلع، اولویت بزرگ‌نمایی صحیح و سایه‌های پله‌ای حفظ می‌شود. بافت‌های ریز، هاله‌ها و محو شدن برگ‌های جلوی شخصیت از الگوی ۴×۴ استفاده می‌کنند. برای حالت تاریک و روشن هر مدل، روشنایی همان هندسه تغییر می‌کند. شکل‌گیری درخت‌ها، سنگ‌ها و پوشش گیاهی در [کتابخانهٔ محیط‌ها](src/render/biomes) با بذر ثابت تکرارپذیر است.
 
 در جنگل قابل بازی، دو کرانهٔ خزه‌پوش، ریشه‌ها، برکه و برگ‌های نزدیک، پایین تصویر را پر می‌کنند. برای شخصیت و همراهش جداگانه عمق هر قطعه از محیط با عمق آن‌ها مقایسه می‌شود. تنها بخش جلویی که روی آن‌ها می‌افتد با الگوی پیکسلی محو می‌شود. قاب آغازین بازی همان گردش قبلی را حفظ می‌کند.
 
-کیفیت `Auto` از فاصلهٔ فریم‌ها برای تنظیم جزئیات تزئینی استفاده می‌کند. بازیکن می‌تواند `Low`، `Medium` یا `High` را دستی انتخاب کند. شبیه‌سازی با گام ثابت ۱/۶۰ ثانیه انجام می‌شود. مرز سکوها، زمان معماها و وضعیت ذخیره از کیفیت نمایش مستقل‌اند.
+کیفیت `Auto` از فاصلهٔ فریم‌ها برای تنظیم جزئیات تزئینی استفاده می‌کند. بازیکن می‌تواند `Low`، `Medium`، `High` یا `Ultra` را دستی انتخاب کند. شبیه‌سازی با گام ثابت ۱/۶۰ ثانیه انجام می‌شود. مرز سکوها، زمان معماها و وضعیت ذخیره از کیفیت نمایش مستقل‌اند.
 
 صدا با Web Audio پس از اولین تعامل کاربر آغاز می‌شود. صدای آب و پرندگان، شدت باد، آواز دور در غروب، حشرات شبانه، پژواک قطره‌ها در غار، لرزش یخ و طنین درخت هویت صوتی هفت مسیر را می‌سازند. پرش، فرود، پرتاب، روشن شدن سازوکارها، رسیدن به سنگ امن و پایان مرحله نشانهٔ صوتی دارند. صدای اصلی، موسیقی، جلوه‌ها و قطع صدا جداگانه قابل تنظیم‌اند.
 
@@ -192,3 +192,10 @@ Light returns from Dawn Summit as a resource that can be shared. The two lights 
 Dark patterns have no collision unless they belong to a marked receiver. Protect the last supporting shadow during recall. Protect occupied leaves from transformation. Checkpoints reconstruct solved banks from the stone number. Transient flow, angles, commands, recordings and cinematic time never enter a save. Each flower is optional and remains reachable by backtracking. The last stone of the Sea restores daylight and the route home.
 
 The [chapter notes](docs/beyond-the-dawn/README.md) cover art, audio, saved states, release constraints and browser testing.
+
+
+## HD world and The Depths
+
+Keep the opening's 360-unit short-axis composition. Resolve density per device. Auto starts at High, lowers decorative load first and never selects Ultra. [Quality rules](docs/hd-world-expansion/quality-presets.md) describe display limits and the fallback ladder.
+
+Dawn Summit remains the end of the companion chapter. A rank of 12 reveals two choices on the map. Beyond the Dawn and The Depths use the same four outer arches. The latter introduces currents, a suspended web, a bell ride and thermal cooling. It retains the existing star, companion, fall recovery and garden. The four restoration sequences are short, skippable and committed locally before the reveal. See the [playable journey guide](docs/hd-world-expansion/README.md).
