@@ -130,16 +130,21 @@ function outputDirectory(input) {
   return path
 }
 
+export function saveReport(directory, report) {
+  const out = outputDirectory(directory)
+  const write = (extension,data) => writeFileSync(resolve(out,'compliance.' + extension),data,
+    {flag:'wx',mode:0o600})
+  write('json',JSON.stringify(report,null,2)+'\n')
+  write('md',markdown(report))
+}
+
 if (import.meta.main) {
   try {
     const out = outputDirectory(process.argv[2])
     const input = process.argv[3] ? JSON.parse(readFileSync(process.argv[3],'utf8')) : {}
     const buildMs = process.env.STUDIO_BUILD_MS === undefined ? null : Number(process.env.STUDIO_BUILD_MS)
     const report = await inspect({buildMs,input})
-    const write = (extension,data) => writeFileSync(resolve(out,'compliance.' + extension),data,
-      {flag:'wx',mode:0o600})
-    write('json',JSON.stringify(report,null,2)+'\n')
-    write('md',markdown(report))
+    saveReport(out,report)
     console.log(report.status)
     for (const line of [...report.failures,...report.warnings]) console.log(line)
     if (report.failures.length) process.exitCode = 1
