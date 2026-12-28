@@ -10,9 +10,13 @@ import { banks } from '../meadow'
 import { palettes,blend } from '../biomes/palette'
 import { Shape,type Point } from '../obstacles/carving'
 import { realms } from '../../levels/depths'
+import { minerals } from './minerals'
+import { spring as geodes } from './spring.generated'
 import type { Depths } from '../../game/depths'
 
 export function grotto(v:Live,g:Grove){
+  // The packed geodes stand behind the grotto and share its ridge batch.
+  minerals(geodes,v.detail,(tint,...points)=>g.face(tint,...points))
   const out=new Shape()
   shelves(v,out)
   v.root.add(out.mesh())

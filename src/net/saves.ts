@@ -80,7 +80,7 @@ function reconcile(entry:Cache,server:SaveData) {
 }
 
 class SaveError extends Error {
-  constructor(readonly status:number){super('Save service returned '+status)}
+  constructor(readonly status:number,readonly retrySeconds=0){super('Save service returned '+status)}
 }
 
 async function api(path:string,token='',body?:object) {
@@ -94,7 +94,10 @@ async function api(path:string,token='',body?:object) {
   const payload=JSON.stringify(body)
   if(method==='PUT')await Promise.resolve()
   const response=await fetch('/api/'+path,{method,body:payload,headers,signal:AbortSignal.timeout(8000)})
-  if(!response.ok && response.status!==409)throw new SaveError(response.status)
+  if(!response.ok && response.status!==409){
+    const retry=Number(response.headers.get('Retry-After'))
+    throw new SaveError(response.status,Number.isFinite(retry)?retry:0)
+  }
   const result=await response.json()
   if(path==='save' && (!isSave(result.data) || !Number.isSafeInteger(result.revision)))throw new Error('Invalid save')
   return {...result,conflict:response.status===409}
@@ -104,7 +107,9 @@ export class Saves {
   private cache:Cache
   private pending?:Promise<void>
   private timer?:ReturnType<typeof setTimeout>
-  private delay=2000
+  private failures=0
+  private retryAt=0
+  get delayed(){return this.failures>0}
   private change=0
   private started=false
   persisted=true
@@ -142,12 +147,23 @@ export class Saves {
   sync(){
     if(this.incompatible)return Promise.resolve()
     if(this.pending)return this.pending
+    // Checkpoints still write the latest snapshot to disk during a quota window.
+    if(Date.now()<this.retryAt)return Promise.resolve()
     clearTimeout(this.timer)
     this.pending=this.flush().then(()=>{
-      this.delay=2000
-    }).catch(()=>{
-      this.timer=setTimeout(()=>this.sync(),this.delay)
-      this.delay=Math.min(60000,this.delay*2)
+      this.failures=0
+      this.retryAt=0
+    }).catch((error:unknown)=>{
+      // Only five automatic retries per outage. A later online event, checkpoint
+      // or reload can resume a paused queue without changing the saved revision.
+      this.failures++
+      const status=error instanceof SaveError?error.status:0
+      const requested=error instanceof SaveError?Math.min(86400,error.retrySeconds)*1000:0
+      const delay=Math.max(requested,status===429?60000:0,2000*2**Math.min(this.failures-1,5))
+      this.retryAt=Date.now()+delay
+      if(this.failures<=5 && (status===0 || status===408 || status===429 || status>=500)){
+        this.timer=setTimeout(()=>{this.retryAt=0;void this.sync()},delay)
+      }
     }).finally(()=>{this.pending=undefined})
     return this.pending
   }
@@ -213,6 +229,8 @@ export class Saves {
       const {token}=await api('recover','',{code:normalized})
       const {revision,data}=await api('save',token) as Snapshot
       clearTimeout(this.timer)
+      this.failures=0
+      this.retryAt=0
       if(this.cache.code!==normalized)delete this.cache.imported
       delete this.cache.pendingLegacy
       Object.assign(this.cache,{token,code:normalized,revision,queued:false})
