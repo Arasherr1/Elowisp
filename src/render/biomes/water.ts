@@ -118,12 +118,12 @@ function waveTile(){
   return tile
 }
 
-export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{value:number}){
+export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{value:number},depths=false){
   const rgb=(hex:number)=>new T.Color(hex).convertLinearToSRGB()
   const colors=g.p.water.map(rgb)
   const geometry=new T.PlaneGeometry(g.end+64,45).rotateX(-Math.PI/2).translate(g.end/2,-.58,-3)
   const material=new T.ShaderMaterial({
-    defines:{SEA:Number(g.p===palettes[14]),ICE:Number(g.id===6),MARSH:Number(g.p===palettes[7]),CAVE:Number(g.id===5)},
+    defines:{DEPTHS:Number(depths),SEA:Number(g.p===palettes[14]),ICE:Number(g.id===6),MARSH:Number(g.p===palettes[7]),CAVE:Number(g.id===5)},
     uniforms:{...breeze,sunSide:{value:g.sun},eddies:{value:waveTile()},bed:{value:bed.texture()},star:{value:star},dawn:dawn??{value:0},
       scale:{value:new T.Vector2(density/bed.width,density/bed.height)},
       water:{value:colors},sky:{value:rgb(g.p.sky[2])},leaf:{value:rgb(g.p.trees[1])},
@@ -178,6 +178,14 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
         if(light>.39)c=mix(c,sky,.115);
         if(light<-.44)c=mix(c,water[0],.21);
         c=mix(c,water[0],shore.a*.57);
+        #if DEPTHS == 1
+          // Still pools between crossings. Let the impact patch and a few
+          // bent reflections break the surface, not a second field of cues.
+          float eddy=cap+.24*w.y;
+          c=mix(c,water[0],.21+.23*step(.36,eddy));
+          if(reflection>.77)c=mix(c,water[4],eddy>.32?.32:.09);
+          glitter*=.78;
+        #endif
         // Reflected celestial light and overlapping facets, broken at eddies.
         float glade=smoothstep(-.5,.77,channel+.29*w.x-.014*p.y*sunSide);
         float glint=glitter+.34*glade-.37*shore.a-.23*reflection;
@@ -200,6 +208,12 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
           c=mix(c,water[3],abs(frost)<.027?.83:.24);
         #endif
         #if SEA == 1
+          // Fragmented echoes of drowned spires. The dawn washes away the
+          // low-contrast columns as the last reflection reaches the player.
+          float arc=sin((p.x+offset.x)*.71+curl*.16);
+          float shadow=step(.48,arc)*smoothstep(.2,6.,-p.y)*(1.-dawn);
+          c=mix(c,water[0],shadow*.49);
+          if(abs(arc-.48)<.05 && w.y>.17)c=mix(c,sky,.37*shadow);
           float sunRibbon=abs(p.x-cameraPosition.x-.6+.97*w.x+.4*cap);
           float shimmer=clamp(.2+glitter*.4,.07,.52);
           c=mix(c,mix(sky,vec3(1.,.83,.6),dawn),shimmer*(sunRibbon<2.2?.62:.15));

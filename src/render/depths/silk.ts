@@ -3,86 +3,212 @@ import { random } from '../art'
 import type { Live } from '../live'
 import { Shape,tau,type Point } from '../obstacles/carving'
 
-// The spoke and its slack segments share every endpoint. A single shader
-// carries the solve wave from each hub to the rim without a rope solver.
+function between(a:Point,b:Point,t:number):Point{
+  return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
+}
+
+// Branch to branch. Each fan of spokes runs out to the same four
+// anchored sides as its connecting threads. No hanging target rings.
 export function loom(v:Live){
-  const xyz:number[]=[],radius:number[]=[],r=random(680)
-  function cord(a:Point,b:Point,w:number,u:number){
+  const xyz:number[]=[],thread:number[]=[]
+  const bark=new Shape()
+  function cord(a:Point,b:Point,w:number,light:number,u:number,end=u){
     const angle=Math.atan2(b[1]-a[1],b[0]-a[0])
     const x=-Math.sin(angle)*w,y=Math.cos(angle)*w
     for(const [p,t] of [[a,-1],[b,-1],[b,1],[b,1],[a,1],[a,-1]] as const){
       xyz.push(p[0]+x*t,p[1]+y*t,p[2])
-      radius.push(u)
+      thread.push(light,p===a?u:end)
     }
   }
-  const hubs=new Shape()
-  for(const [x,y,z,w] of [[2,4,-8,5.7],[13,5.5,-13,5],[27,5,-8,7],[38,5,-8,4.4],[49,6,-9,8]]){
-    const rays=20
-    const point=(i:number,t:number):Point=>{
-      const a=tau*i/rays+.11
-      return [x+Math.cos(a)*w*t,y+Math.sin(a)*w*t*.86,z-.81*t+.24*Math.cos(3*a)]
+
+  // Asymmetric placement leaves pockets of open sky between galleries.
+  const galleries=[
+    [2.54,5.64,-8,5.88,5.2,-.92],[13.7,6.33,-12.3,4.34,4.9,.91],
+    [26.43,6.31,-8.54,7,5.45,-.86],[38.4,5.43,-9,3.53,3.72,.53],[49,6.78,-8.5,6.39,5.4,-.83]
+  ]
+  for(const [index,[x,y,z,w,h,offset]] of galleries.entries()){
+    const r=random(5630+index)
+    const center:Point=[x,y,z]
+    const anchors:Point[]=[]
+    const hero=w>5
+    const count=hero?28:20
+    for(const side of [1,-1]){
+      const foot:Point=[x+side*(w+.81),-.9,z-1.45]
+      const knee:Point=[foot[0]+side*.44,y-.35,z-.78]
+      const high:Point=[x+side*w*.88,y+h+.51,z-1.69]
+      bark.spar(foot,knee,.72,.49,0x130915,0x2a1021)
+      bark.spar(knee,high,.52,.34,0x200d17,0x361528)
+      bark.spar(high,[high[0]-side*.77,17,z-2.6],.39,.88,0x170b17,0x2b0f1d)
+      anchors.push(knee,high)
     }
-    for(let i=0;i<rays;i++){
-      cord(point(i,0),point(i,1.58),.016,i/rays)
-      for(const t of [.12,.17,.28,.43,.57,.72,.77,.96,1.16]){
-        const a=point(i,t),b=point(i+1,t)
-        const m:Point=[(a[0]+b[0])*.5,(a[1]+b[1])*.5-.12*t,(a[2]+b[2])*.5]
-        cord(a,m,t===.77?.031:.013,t)
-        cord(m,b,t===.77?.031:.013,t)
+    // Insert tie points on the bent perimeter cables, then draw the web
+    // toward these fixed positions. The first hub is high and off centre.
+    const tips:Point[]=[]
+    for(let i=0;i<count;i++){
+      const a=tau*i/count+.052
+      const span=1+.073*Math.cos(3*a+offset)+.038*Math.sin(5*a)
+      const p:Point=[x+w*span*Math.cos(a)+offset,y+h*span*Math.sin(a)-.51,z-.74-.38*Math.sin(2*a)]
+      tips.push(p)
+      // Only the load-bearing threads reach the hollow centre.
+      const start=i%4?.115:.041
+      const inner=between(center,p,start)
+      cord(inner,p,i%4?.022:.041,i%4?.38:.67,start,1)
+      if(i%4===0)cord(inner,between(center,p,.28),.027,.94,start,.28)
+      if(i%4===0){
+        const corner=anchors[(Math.cos(a)<0?2:0)+Number(Math.sin(a)>.27)]
+        cord(p,corner,.036,.55,1,1.13)
       }
     }
-    for(let i=0;i<8;i++){
-      const a=tau*i/8
-      hubs.blade([x,y,z+.34],[x+.74*Math.sin(a),y+.74*Math.cos(a),z+.42],.104,.029,0xfc6687,0xffdbb0)
+    const rings=[.115,.168,.26,.39,.53,.67,.763,.89,1]
+    for(let i=0;i<count;i++){
+      const a=tips[i],b=tips[(i+1)%count]
+      for(const t of rings){
+        const braid=t===.168||t===.67
+        if(!braid && t<1 && (r()<.105 || (v.detail===0&&t===.763)))continue
+        const p=between(center,a,t),q=between(center,b,t)
+        const k=between(p,q,.44+r()*.18)
+        k[1]-=t*(.09+.13*r())
+        const strength=braid?.71:t===1?.46:.29+r()*.16
+        const width=braid?.064:t===1?.031:.019
+        cord(p,k,width,strength,t)
+        cord(k,q,width,strength,t)
+        if(braid){
+          // A crossing half-turn and a fleck on the most exposed knot.
+          const over=between(k,center,.055)
+          over[2]+=.029
+          cord(p,over,.028,.97,t)
+          cord(over,q,.027,.86,t)
+          if(i%3===0)cord(p,[p[0]+.048,p[1]-.097,p[2]+.04],.057,.99,t)
+        }
+        if(t===.39 && i%5===0)cord(k,between(k,center,.072),.041,.81,t)
+      }
     }
-  }
-  for(let j=0;j<21;j++){
-    const x=j*2.98-3,y=r()*3+1.67,z=-5.6-r()*2
-    cord([x,y+.5,z],[x,14,z],.018,.64)
-    for(let k=0;k<22;k++){
-      const q=(a:number):Point=>[x+.5*Math.sin(a),y+.5*Math.cos(a),z]
-      cord(q(k*tau/22),q((k+1)*tau/22),.034,.25)
+    for(let i=0;i<count;i+=4){
+      const p=between(center,tips[i],.041)
+      const q=between(center,tips[(i+4)%count],.041)
+      cord(p,q,.036,.79,.041)
     }
-    hubs.spar([x,y-.51,z],[x,y-.79,z],.12,.01,0xeb5378,0xffc8c9)
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
-  geo.setAttribute('thread',new T.Float32BufferAttribute(radius,1))
+  geo.setAttribute('thread',new T.Float32BufferAttribute(thread,2))
   const lace=new T.Mesh(geo,new T.ShaderMaterial({
     side:T.DoubleSide,uniforms:{clock:v.clock,rise:v.rise},
     vertexShader:`
-      attribute float thread;
+      attribute vec2 thread;
       uniform float clock,rise;
-      varying float power;
+      varying float light;
       void main(){
-        vec3 p=position;
-        p.x+=.088*sin(1.1*clock+p.y*.7);
-        power=.35+.2*thread+rise*.28+.25*step(.86,sin(thread*14.-clock*2.));
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+        float glint=smoothstep(.72,1.,sin(thread.y*9.-clock*1.31+position.x*.32));
+        light=thread.x*(.8+.11*rise+.13*glint);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
-    fragmentShader:`varying float power;
-      void main(){gl_FragColor=vec4(mix(vec3(.36,.08,.18),vec3(1.,.86,.95),power),1.);}`
+    fragmentShader:`varying float light;
+      void main(){
+        gl_FragColor=vec4(mix(vec3(.21,.074,.115),vec3(1.,.825,.818),min(1.,light)),1.);
+      }`
   }))
-  v.root.add(lace,hubs.mesh())
-  for(const x of [0,15,31,47])v.stream([[x-6,9,-6],[x,3.2,-5],[x+7,7,-7]],.052,'silk',0xff92a9)
+  v.root.add(lace,bark.mesh())
+}
+
+// Folded, tapered filaments. The silhouette comes from the direction
+// of each segment rather than a strip of identical upright stalks.
+function shoot(s:Shape,points:Point[],radii:number[],colors:number[]){
+  const rails=points.map(([x,y,z],i)=>{
+    const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)]
+    const angle=Math.atan2(b[1]-a[1],b[0]-a[0])
+    const dx=-Math.sin(angle)*radii[i],dy=Math.cos(angle)*radii[i]
+    return [[x-dx,y-dy,z],[x+dx,y+dy,z]] as [Point,Point]
+  })
+  for(let i=1;i<rails.length;i++)s.face(colors[i-1],rails[i-1][0],rails[i][0],rails[i][1],rails[i-1][1])
+}
+
+function fan(s:Shape,p:Point,size:number,seed:number,detail:number){
+  const r=random(seed),[x,y,z]=p
+  const lean=(r()-.5)*.57
+  const opened=r()>.39
+  const n=10+detail*2+Math.floor(r()*4)
+  const deep=r()>.58?0x721130:0x52112d
+  const hot=r()>.64?0xff455d:0xe53053
+  // Recurved outer stamens, pollen on exposed tips and dark pockets
+  // below the centre of each tier. The rear tier sits in shadow.
+  for(let i=0;i<n;i++){
+    const u=2*i/(n-1)-1,d=Math.abs(u)
+    const height=size*(.89+.26*r()-(opened?.57:.29)*d*d)
+    const dx=size*u*(opened?1.14:.79)
+    const depth=(r()-.5)*size*.61
+    const knee:Point=[x+dx*.61+lean*.24,y+(.19-.143*d)*size,z+depth*.67]
+    const fork:Point=[x+dx*.96+lean*.56,y+height*.49,z+depth]
+    const tip:Point=[x+dx+lean+(r()-.5)*.13,y+height,z+depth+.09]
+    const w=size*(.036+.018*r())
+    const shade=depth<-.09?deep:0xa9163e
+    const color=depth<-.19?0xa8133b:hot
+    shoot(s,[p,knee,fork,tip],[w*2.3,w*1.39,w,w*.54],[deep,shade,color])
+    if(depth>-.112){
+      const floret:Point=[tip[0]+u*.044,tip[1]+w*1.37,tip[2]+.02]
+      shoot(s,[tip,floret],[w,w*1.03],[i%4?0xff92a0:0xffb68c])
+    }
+    if(i%4===0){
+      const end:Point=[tip[0]+.14*u,tip[1]-height*.19,tip[2]-.17]
+      shoot(s,[fork,end],[w*.83,w*.34],[color])
+    }
+  }
+  for(let i=-3;i<=3;i++)s.blade([x,y-.16,z],[x+i*size*.26,y+(.38-.097*Math.abs(i))*size,z+size*.39],
+    size*.095,.127,deep,i%2?0xbc2045:0x8e112f)
+}
+
+// Submerged colonies fork into staghorn branches. Inner tissue is
+// cool violet, with only a few pale buds on the outward-growing tips.
+function antlers(s:Shape,p:Point,size:number,seed:number,detail:number){
+  const r=random(seed),[x,y,z]=p
+  const n=4+detail
+  for(let i=0;i<n;i++){
+    const u=i/(n-1)*2-1
+    const dx=u*size*(.77+r()*.28)
+    const height=size*(1.37+r()*.39-.66*Math.abs(u))
+    const w=size*.057
+    const elbow:Point=[x+dx*.75,y+height*.26,z+.27*Math.sin(i)]
+    const joint:Point=[x+dx*.72,y+height*.64,z+.29*Math.sin(i)]
+    const tip:Point=[x+dx,y+height,z+.18]
+    shoot(s,[p,elbow,joint,tip],[w*2.16,w*1.58,w,w*.5],[0x241944,0x553786,0x956cce])
+    for(const side of [-1,1]){
+      const a=side<0?joint:elbow
+      const b:Point=[a[0]+side*size*.21,a[1]+size*.03,a[2]+size*.07]
+      const c:Point=[b[0]+side*size*.08,b[1]+size*(.2+.25*r()),b[2]+.08]
+      shoot(s,[a,b,c],[w*1.03,w,w*.55],[0x664494,0x9164c1])
+      if(i%3===0)s.blade(c,[c[0]+.063,c[1]+.153,c[2]+.08],.068,.041,0x4ba9be,0x86dfde)
+    }
+  }
 }
 
 export function coral(v:Live,sea:boolean){
-  const s=new Shape(),r=random(sea?618:72)
-  const a=sea?0x452b74:0x671433,b=sea?0x9656c9:0xea2454,c=sea?0x85d5ef:0xff8a91
-  for(let x=-3;x<59;x+=.9+r()*1.45){
-    const z=-4.3-r()*2.5,h=.96+r()*2.21
-    for(let j=-2;j<3;j++){
-      const k=x+j*.19
-      const m:Point=[k,h*.41,z-.1],t:Point=[k+j*.36,h*(1-Math.abs(j)*.145),z]
-      s.spar([x,-.72,z],m,.149,.11,a,b,4)
-      s.spar(m,t,.117,.063,a,b,4)
-      for(let i=-1;i<=1;i++){
-        const end:Point=[t[0]+i*.34,t[1]+.26+r()*.51,z+r()*.25]
-        s.spar(t,end,.054,.027,b,c,3)
-        s.spar(end,[end[0]+i*.057,end[1]+.12,end[2]],.069,.023,b,c,4)
-      }
+  const s=new Shape()
+  const deep=sea?0x201944:0x55112d, shade=sea?0x473374:0x921435
+  // Tiers rise from common stems. Sheltered seedlings break up the
+  // foot of the thickets; leave open water on the northern route.
+  const beds=[[-2,3.6,-6],[4.75,2.4,-5.6],[7.23,4.3,-7],[9.21,1.52,-6],
+    [16.6,3.9,-6.7],[18.74,2.11,-5.6],[22.5,2.83,-6.7],[29.8,3.84,-6],
+    [33.27,2.12,-7],[35.4,3.48,-5.7],[40.35,2.72,-6],[44.27,4.12,-7],[46.23,2.12,-5.8],[53.12,3.75,-6]]
+  const rand=random(sea?5639:5638)
+  const cluster=sea?antlers:fan
+  for(const [x,height,z] of beds){
+    const h=height*(sea?.53:1)
+    const lean=(rand()-.5)*.91
+    const tiers=sea?2:h>3?4:3
+    const seed=()=>Math.floor(rand()*65536)
+    let p:Point=[x,-.81,z]
+    for(let i=0;i<tiers;i++){
+      const t=(i+1)/tiers
+      const q:Point=[x+lean*t,h*t-.66,z-.18*t]
+      const side=i%2?1:-1
+      const tip:Point=[q[0]+side*(.45+rand()*.37),q[1]+.11,z+.11]
+      s.spar(p,q,.31-.15*t,.21-.12*t,deep,shade)
+      s.spar(p,tip,.193,.076,deep,shade,4)
+      cluster(s,tip,.69+rand()*.28,seed(),v.detail)
+      if(i===tiers-1)cluster(s,q,1.24,seed(),v.detail)
+      p=q
     }
+    for(let k=0;k<2;k++)cluster(s,[x+(k?-.48:.92),-.63,z+.68],.77,seed(),v.detail)
   }
   v.root.add(s.mesh())
 }

@@ -1,4 +1,5 @@
-import { caldera,firebird } from './fire'
+import { caldera } from './flows'
+import { firebird } from './fire'
 import { ocean } from './ocean'
 import { loom,coral } from './silk'
 import type { Scene } from 'three'
