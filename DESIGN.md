@@ -199,3 +199,11 @@ The [chapter notes](docs/beyond-the-dawn/README.md) cover art, audio, saved stat
 Keep the opening's 360-unit short-axis composition. Resolve density per device. Auto starts at High, lowers decorative load first and never selects Ultra. [Quality rules](docs/hd-world-expansion/quality-presets.md) describe display limits and the fallback ladder.
 
 Dawn Summit remains the end of the companion chapter. A rank of 12 reveals two choices on the map. Beyond the Dawn and The Depths use the same four outer arches. The latter introduces currents, a suspended web, a bell ride and thermal cooling. It retains the existing star, companion, fall recovery and garden. The four restoration sequences are short, skippable and committed locally before the reveal. See the [playable journey guide](docs/hd-world-expansion/README.md).
+
+## Luminous environments · shared gates 12–15
+
+The journey selects the environment at an existing gate. In Depths, place one illuminated subject above the useful light, then leave a quiet strip across the player line. Each silhouette has a different support system. Cut a wet shelf into a grotto, hold a loom between four bent cables, articulate a singer in open water and frame the firebird between basalt runs. The bell crown and the active strips follow the journey, while the ornamental whale alone fits its pose to the viewport.
+
+In Beyond the Dawn, apply the same value grouping in daylight, amber glass, moonlight and dawn. Give a collector a cupped body and a walking leaf a flat top. Keep the valve, growth sign, shadow dial and recording station clear of decorative detail. Concentrate material changes at cut edges, supports, spouts and contact points. Put the distant groves and ruins in world space. Preserve the projection, discrete lighting, cap, preference handling and source of every safe edge.
+
+See [the paired views, art notes and constraints](docs/luminous-environments/README.md).
