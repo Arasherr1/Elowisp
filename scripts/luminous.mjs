@@ -59,6 +59,7 @@ try{
     await captures()
   }
   async function captures(){
+    const scenes=process.env.SCENES?.split(',')
     const quick=process.env.PILOT==='1'
     const endings=process.env.ENDINGS==='1'
     const advance=n=>page.evaluate(n=>window.advance(n),n)
@@ -72,6 +73,7 @@ try{
       for(const deep of [true,false])for(let gate=12;gate<=15;gate++){
         if(quick && !deep && gate>12)continue
         const id=(deep?'depths-':'dawn-')+gate
+        if(scenes && !scenes.includes(id))continue
         const last=deep?2:gate-9
         const capture=async(label,ticks)=>{
           const state=await advance(ticks)
@@ -116,6 +118,6 @@ try{
         }
       }
     }
-    assert.ok(data.every(f=>f.calls<=100 && f.triangles<=150000))
+    assert.ok(data.length && data.every(f=>f.calls<=100 && f.triangles<=150000))
   }
 }finally{await browser.close()}
