@@ -1,3 +1,4 @@
+import { souvenirs } from './souvenirs'
 import { sight } from './sight'
 import { understory } from './understory'
 import * as T from 'three'
@@ -27,7 +28,11 @@ const marks=[
   ['0100010','0110110','0101010','0111110','1000001'],
   ['1111000','1001111','1111000','1000000','1000000'],
   ['1000001','0100010','0011100','0001000','0001000'],
-  ['0001000','1011101','0111110','1111111','0000000']
+  ['0001000','1011101','0111110','1111111','0000000'],
+  ['0001000','0011100','0100010','0111110','1000001'],
+  ['0001101','0010111','0111110','0011000','0100000'],
+  ['0011100','0110001','1100010','0110000','0011110'],
+  ['0001000','0111110','0101010','0111110','0001000']
 ]
 function inscription(i:number,unlocked:number,flower:boolean){
   const g=new T.BufferGeometry()
@@ -87,6 +92,7 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
   if(explore)scene.add(understory(data.unlockedLevel,detail))
   const greeting=explore && data.unlockedLevel>7?welcome():undefined
   if(greeting)scene.add(greeting.root)
+  const keepsakes=souvenirs(scene,data.unlockedLevel,detail)
   const reveal=explore?sight(scene,actors,trees.chunks[0]):undefined
   let flowers:T.Group|undefined
   function tend(){
@@ -99,5 +105,5 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
     }
   }
   tend()
-  return {scene,actors,lights,trees,life,tend,contact,greeting,portals}
+  return {keepsakes,scene,actors,lights,trees,life,tend,contact,greeting,portals}
 }

@@ -123,7 +123,7 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
   const colors=g.p.water.map(rgb)
   const geometry=new T.PlaneGeometry(g.end+64,45).rotateX(-Math.PI/2).translate(g.end/2,-.58,-3)
   const material=new T.ShaderMaterial({
-    defines:{ICE:Number(g.id===6),MARSH:Number(g.p===palettes[7]),CAVE:Number(g.id===5)},
+    defines:{SEA:Number(g.p===palettes[14]),ICE:Number(g.id===6),MARSH:Number(g.p===palettes[7]),CAVE:Number(g.id===5)},
     uniforms:{...breeze,sunSide:{value:g.sun},eddies:{value:waveTile()},bed:{value:bed.texture()},star:{value:star},dawn:dawn??{value:0},
       scale:{value:new T.Vector2(density/bed.width,density/bed.height)},
       water:{value:colors},sky:{value:rgb(g.p.sky[2])},leaf:{value:rgb(g.p.trees[1])},
@@ -143,6 +143,8 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
         float t=time;
         #if MARSH == 1
           t*=.31;
+        #elif SEA == 1
+          t*=.26;
         #elif CAVE == 1
           t*=.54;
         #elif ICE == 1
@@ -186,6 +188,12 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
         #if ICE == 1
           float frost=sin(p.x*1.7+sin(p.y*1.4))+.67*sin(p.y*2.3);
           c=mix(c,water[3],abs(frost)<.027?.83:.24);
+        #endif
+        #if SEA == 1
+          float sunRibbon=abs(p.x-cameraPosition.x-.6+.97*w.x+.4*cap);
+          float shimmer=clamp(.2+glitter*.4,.07,.52);
+          c=mix(c,mix(sky,vec3(1.,.83,.6),dawn),shimmer*(sunRibbon<2.2?.62:.15));
+          c=mix(c,vec3(1.,.84,.64),dawn*(sunRibbon<.62?.72:.14));
         #endif
         c=mix(c,c*vec3(1.5,1.42,1.08)+vec3(.13,.18,.21),dawn);
         gl_FragColor=vec4(c,1.);

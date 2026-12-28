@@ -22,6 +22,13 @@ const cues: Record<Cue, Note[]> = {
   crystal: [[988,1.28,.085],[1481,1.4,.063,1481,.042],[2473,.85,.04,2473,.13]],
   melt: [[1600,.48,.049,392],[510,.32,.077,960,.19],[428,.34,.063,658,.28]],
   roots: [[142,.42,.094,88],[267,.18,.042,132,.08],[183,.36,.07,106,.23],[625,.31,.029,714,.32]],
+  route: [[388,.19,.055,752],[820,.28,.054,565,.11]],
+  grow: [[152,.27,.046,212],[308,.31,.058,465,.09],[925,.33,.03,987,.28]],
+  align: [[355,.64,.061,355],[1064,.84,.044,1065,.08]],
+  dissolve: [[710,.61,.045,472],[473,.81,.038,298,.23]],
+  record: [[490,.28,.082],[732,.43,.054,732,.16]],
+  recallNote: [[873,.42,.054,872],[1308,.52,.025,1306,.075]],
+  resolve: [[294,1.74,.064],[440,1.9,.055,440,.22],[659,2,.035,659,.47]],
   complete: [[330,1.5,.1],[494,1.35,.08,494,.16],[587,1.5,.11,587,.28],[880,2.2,.09,880,.51]],
   awakening: [[196,3,.09],[294,2.7,.085,294,.21],[440,2.3,.085,440,.45],[523,2.2,.08,523,.59],[784,2.4,.063,784,.84]],
 }
@@ -41,6 +48,10 @@ const palettes = [
   {air:610,noise:.048,step:.89,roots:[131,147,165,196],notes:[392,0,494,659,0,784,0,587]},
   {air:340,noise:.016,step:1.53,roots:[98,131,110,123],notes:[392,0,0,523,0,659,0,0]},
   {air:900,noise:.029,step:1.12,roots:[131,147,175,196],notes:[523,0,659,0,784,988,0,0]},
+  {air:960,noise:.039,step:1.15,roots:[147,131,110,131],notes:[440,659,587,0,0,392,494,0]},
+  {air:520,noise:.021,step:1.05,roots:[110,165,131,147],notes:[440,659,587,0,330,0,523,392]},
+  {air:387,noise:.015,step:1.64,roots:[147,110,98,110],notes:[880,0,1319,1175,0,0,0,0]},
+  {air:310,noise:.02,step:1.39,roots:[147,165,110,147],notes:[440,659,587,0,392,0,294,0]},
 ]
 
 function note(bus:GainNode, when:number, [hz,length,volume,end=hz,delay=0]:Note,
@@ -129,6 +140,19 @@ function wildlife(sfx:GainNode, level:number, beat:number, at:number){
         note(sfx,at,[2412,.58,.011,2170,.044])
       }
       break
+    case 12:
+      if(beat%2===0)for(let j=0;j<4;j++)note(sfx,at,[1570-58*j,.11,.012,860,.16*j*j])
+      break
+    case 13:
+      if(beat===3)note(sfx,at,[182,.49,.028,109],.13,'triangle')
+      if(beat===6)note(sfx,at,[1386,.83,.012,1387])
+      break
+    case 14:
+      if(beat===5)for(let j=0;j<3;j++)note(sfx,at,[409,.14,.008,330,.11*j],.053)
+      break
+    case 15:
+      if(beat===3)note(sfx,at,[879,2.1,.018,878,.48],.7)
+      break
     case 7:
       if(beat%2===0)note(sfx,at,[785,1.9,.021,789,.33],.25)
   }
@@ -188,6 +212,10 @@ export class Soundscape {
     if(!this.context || !this.buses || !this.enabled || this.paused)return
     const now=this.context.currentTime
     for(const cue of cues[event])note(this.buses.sfx,now,cue)
+    if(event==='resolve' && this.level>=12){
+      for(const [i,hz] of [440,659,587,880].entries())
+        note(this.buses.music,now,[hz,1.7,.049,hz,i*.34],.11)
+    }
     // Answer the cave with short echoes of the original river and wind phrases.
     if(event==='complete' && this.level===10){
       for(const [i,pitch] of [palettes[1].notes[0],palettes[1].notes[1],palettes[2].notes[2],palettes[2].notes[4]].entries()){
@@ -215,7 +243,7 @@ export class Soundscape {
       this.level=level
       this.beat=0
       this.next=now
-      const water=scene==='cloud'?0:level===8?.024:level===1?.042:level===0?.017:level===10||level===5?.011:0
+      const water=scene==='cloud'?0:level===12?.056:level===15?.024:level===8?.024:level===1?.042:level===0?.017:level===10||level===5?.011:0
       buses.brook.setTargetAtTime(water,now,.46)
     }
     // The wind meadow rises and falls with the grass, even between musical beats.

@@ -3,6 +3,9 @@ import { chromium } from 'playwright'
 import {existsSync,mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const gate=Number(process.argv[2]??8)
+const stones=[3,3,3,3,4,5,6,7]
+assert.ok(Number.isInteger(gate) && gate>=8 && gate<8+stones.length,'Select chapter 8–15')
+const gateCount=7+stones.length
 const base=new URL(process.argv[3]??'http://127.0.0.1:5173/')
 assert.ok(['localhost','127.0.0.1','[::1]'].includes(base.hostname))
 const dir=process.env.CAPTURES
@@ -38,7 +41,7 @@ try{
     assert.ok(rect && rect.width>=44 && rect.height>=44,name)
     await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2)
   }
-  for(let stone=0;stone<3;stone++){
+  for(let stone=0;stone<stones[gate-8];stone++){
     await page.goto(new URL('?level='+gate+'&stone='+stone,base).href)
     const state=await tick(3)
     assert.equal(state.level,'meadow-'+gate)
@@ -73,7 +76,9 @@ try{
       assert.equal((await tick(25)).level,'home')
       await shot('arrival')
     }
-    if(stone)continue
+    // In the original chapters a perch is in range at spawn. In later
+    // chapters the first command is taught after reaching the relevant post.
+    if(stone || gate>11)continue
     await tap('Stay')
     const away=await tick(14)
     assert.equal(away.companion,'stay')
@@ -90,11 +95,12 @@ try{
   await page.goto(new URL('?forest',base).href)
   await tick(2)
   await tap('Gate map')
-  assert.equal(await page.locator('[data-gate]').count(),11)
+  assert.equal(await page.locator('[data-gate]').count(),gateCount)
   const selected=page.locator('[data-gate="'+gate+'"]')
   assert.equal(await selected.isEnabled(),true)
+  await selected.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
   const box=await selected.boundingBox()
-  assert.ok(box && box.y+box.height<=844 && box.height>=44)
+  assert.ok(box && box.y>=0 && box.y+box.height<=844 && box.height>=44 && box.width>=44)
   await shot('map')
   await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
   assert.equal((await tick(3)).level,'meadow-'+gate)
@@ -103,11 +109,20 @@ try{
     await page.setViewportSize({width:360,height:640})
     await tick(3)
     await tap('Gate map')
+    // The map intentionally scrolls on compact screens. Each of the fifteen
+    // full-sized buttons must be able to enter the viewport unobstructed.
     const rows=await page.locator('[data-gate]').evaluateAll(nodes=>nodes.map(n=>{
+      n.scrollIntoView({block:'center',behavior:'instant'})
       const r=n.getBoundingClientRect(),area=n.parentElement.getBoundingClientRect()
-      return r.top>=area.top-.5 && r.bottom<=area.bottom+.5 && r.height>=44
+      const center=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+      return r.top>=area.top-.5 && r.bottom<=area.bottom+.5 && r.height>=44 &&
+        r.width>=44 && r.left>=0 && r.right<=innerWidth && n.contains(center)
     }))
-    assert.deepEqual(rows,Array(11).fill(true))
+    assert.deepEqual(rows,Array(gateCount).fill(true))
+    await page.keyboard.press('Home')
+    assert.equal(await page.locator('[data-gate="1"]').evaluate(el=>el===document.activeElement),true)
+    await page.keyboard.press('End')
+    assert.equal(await page.locator('[data-gate="'+gateCount+'"]').evaluate(el=>el===document.activeElement),true)
     await shot('compact')
     await tap('Close map')
   }

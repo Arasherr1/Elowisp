@@ -1,3 +1,8 @@
+import { beds,valves } from '../src/game/rain'
+import { Amber } from '../src/game/amber'
+import { Moon } from '../src/game/moon'
+import { scripts,fragments,spans } from '../src/levels/meadow-15'
+import { projections } from '../src/levels/meadow-14'
 import { expect,it } from 'vitest'
 import inventory from '../docs/art/obstacle-design-catalog.md?raw'
 import { levels } from '../src/levels/catalog'
@@ -30,8 +35,13 @@ it('checks the catalog against authored routes, runtime spawns, and the restored
   const posts=journeys.flatMap(j=>j.posts)
   const weather=levels.filter(l=>l.weather)
   const nonArch=levels.filter(l=>l.journey==='dawn'||l.puzzle?.heart)
-  expect(rows).toHaveLength(45)
+  expect(rows).toHaveLength(53)
   expect(counts).toEqual({
+    valve:valves.length,basin:beds.length,
+    seed:journeys.flatMap(j=>j instanceof Amber?j.seeds:[]).length,
+    dial:journeys.flatMap(j=>j instanceof Moon?j.dials:[]).length,
+    projection:projections.length,recorder:scripts.length,
+    fragment:fragments.length,remembrance:spans.length+1,
     bank:lands.filter(l=>!l.stone).length,
     target:lands.filter(l=>l.stone && !l.foothold).length,
     hop:lands.filter(l=>l.foothold).length,

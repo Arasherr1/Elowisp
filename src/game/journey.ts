@@ -14,6 +14,8 @@ export abstract class Journey {
   get warning(){return ''}
   get cue(){return ''}
   get tether(){return 10}
+  // New routes require both a completed puzzle and a safe bank.
+  canCheckpoint(_index:number){return true}
   get finished(){return true}
   sunrise=0
   get twin(){return false}

@@ -19,14 +19,14 @@ const browser=await chromium.launch({
 })
 const errors=[]
 const routes=['River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest',
-  'Tree of Life','Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit']
+  'Tree of Life','Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit','Rain Gardens','Amber Conservatory','Moonshadow Observatory','Sea of Memories']
 try{
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,
     isMobile:true,hasTouch:true,serviceWorkers:'block'})
   page.setDefaultTimeout(90000)
   page.on('pageerror',e=>errors.push(e.message))
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
-  const profile={revision:1,data:{v:1,unlockedLevel:12,checkpoint:null,
+  const profile={revision:1,data:{v:1,unlockedLevel:routes.length+1,checkpoint:null,
     flowers:routes.map((_,i)=>'meadow-'+(i+1)),planted:[],awakened:[],plantedAt:0}}
   await page.route('**/*',r=>{
     const req=r.request(),url=new URL(req.url())
@@ -79,6 +79,7 @@ try{
   const touch=(type,touchPoints=[])=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
   for(let i=1;i<=routes.length;i++){
     await tap('.wayfinder')
+    assert.equal(await page.locator('[data-gate]').count(),routes.length)
     const selector='[data-gate="'+i+'"]'
     const label=await page.locator(selector).getAttribute('aria-label')
     assert.ok(label.startsWith(routes[i-1]+', Completed'),label)
@@ -86,7 +87,7 @@ try{
     const scene=await tick(2)
     if(scene.level)assert.equal(scene.level,'meadow-'+i)
     assert.ok(await page.locator('.wayfinder').isHidden(),label)
-    if(i<=3)await shot('arrival-'+i)
+    if(i<=3 || i>=12)await shot('arrival-'+i)
     const walk=async(dx,dz)=>{
       await touch('touchStart',[{x:90,y:660,id:1}])
       await touch('touchMove',[{x:90+dx,y:660+dz,id:1}])
@@ -102,7 +103,7 @@ try{
       assert.ok(await page.locator('.gate-fade').isHidden(),label)
       assert.ok(await page.locator('.wayfinder').isVisible(),label)
       if(returned.level)assert.equal(returned.level,'home')
-      if(capture && i<=3)await shot('return-'+i)
+      if(capture && (i<=3 || i>=12))await shot('return-'+i)
       return returned
     }
     const returned=await leave(true)
@@ -116,5 +117,5 @@ try{
   }
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('elowisp.v2')).data),profile.data)
   assert.deepEqual(errors,[])
-  console.log('All eleven selections, direct entries and touch returns passed, simulated profile unchanged')
+  console.log('All fifteen selections, direct entries and touch returns passed, simulated profile unchanged')
 }finally{await browser.close()}
