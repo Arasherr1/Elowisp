@@ -5,7 +5,7 @@ export type Cloud={x:number,duration:number,spawns:number[]}
 export type Level={
   id:string
   number:number
-  journey?:'marsh'|'dawn'|'echo'|'cliffs'|'rain'|'amber'|'moon'|'memory'
+  journey?:'marsh'|'dawn'|'echo'|'cliffs'|'rain'|'amber'|'moon'|'memory'|'depths'
   lands:Land[]
   buds:number[]
   stones:number[]

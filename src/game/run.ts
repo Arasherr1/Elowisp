@@ -1,3 +1,4 @@
+import { Depths } from './depths'
 import { Rain } from './rain'
 import { Amber } from './amber'
 import { Moon } from './moon'
@@ -20,7 +21,7 @@ import { clamp,distance,Player,type Position } from './player'
 import { tuning as t } from './tuning'
 import { Eclipse } from './enemies'
 
-const chapters={rain:Rain,amber:Amber,moon:Moon,memory:Memory,dawn:Dawn,echo:Echo,cliffs:Cliffs,marsh:Marsh}
+const chapters={depths:Depths,rain:Rain,amber:Amber,moon:Moon,memory:Memory,dawn:Dawn,echo:Echo,cliffs:Cliffs,marsh:Marsh}
 
 export type Controls=ReturnType<Input['read']>
 export type Sound='jump'|'pickup'|'throw'|'place'|'land'|'open'|'close'|'hurt'|'gate'|'spring'|'melt'|'roots'|'crystal'

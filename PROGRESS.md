@@ -377,3 +377,6 @@ Introduced scene-owned arc-length ribbons, deterministic bounded spray and airbo
 
 ### Home and gates 1–11
 Added moon vines and responsive garden cover, changes to porcelain shading and gaze, strata, contact shading, broken water highlights and authored shoreline accents by biome. The fixed orbit and original gameplay data are unchanged. Typecheck, 479 tests and build passed. Reviewed the matched opening at 360 and 720 internal pixels. The full comparison sweep is in progress.
+
+### Four journey specifications and fixed-step traversal
+Wrote the four puzzle specifications before implementing shared crossings, wing commands, valves, the side spur, cooling, sling and guided motion. All ten new simulation tests pass, including all four input-only solutions with their flowers, both handoffs on the final island, restarts and falls. The map and renderer are not wired in this commit.
