@@ -49,7 +49,18 @@ export function wisp(brightness = 1) {
   eyelids(companion,false)
   body.name='player'
   body.position.x=-.36
-  for(const mesh of [companion,body])mesh.material.color.setScalar(brightness)
+  for(const mesh of [companion,body]){
+    mesh.material.color.setScalar(brightness)
+    const {position,color}=mesh.geometry.attributes
+    // Shade the underside of the porcelain without tinting the ink eyes.
+    for(let i=0;i<position.count;i++){
+      if(color.getX(i)<.3)continue
+      const h=position.getY(i)-(mesh===body?.32:0)
+      const dot=h-.34*position.getX(i)+.24*position.getZ(i)
+      const band=dot<-.095? [.57,.65,.83]:dot<.022?[.83,.79,.83]:[1,1,1]
+      color.setXYZ(i,color.getX(i)*band[0],color.getY(i)*band[1],color.getZ(i)*band[2])
+    }
+  }
   const actor = new Group()
   actor.add(companion,body)
   return actor

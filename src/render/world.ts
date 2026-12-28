@@ -1,3 +1,4 @@
+import { borders } from './remaster'
 import { catalog } from '../levels/catalog'
 import { padRipples,wake } from './biomes/water'
 import { blossom } from './models/blossom'
@@ -32,6 +33,8 @@ export function world(run:Run,detail:Detail=2){
   const actor=wisp(), spell=magic(), flower=blossom(run)
   const reaction=routeReactions(run)
   const {level}=run
+  const border=level.number<=11?borders(level,detail):undefined
+  if(border)scene.add(border.root)
   const chapter=run.journey?journeyView(run.journey,scene,actor,detail):undefined
   const motion=new HorizonMotion(detail)
   const morning=level.journey==='dawn'||level.journey==='memory'?{value:0}:undefined
@@ -99,6 +102,7 @@ export function world(run:Run,detail:Detail=2){
     motion.update(run,reduced)
     effects.update(reduced)
     const {player:p,light,eclipse,time}=run
+    border?.tick(time,reduced,light.pos,run.wind,run.journey?.sunrise)
     reflectedStar.set(light.pos.x,light.pos.z,light.mode==='lost' || reduced?0:1)
     puzzle?.update(reduced)
     peak?.update(time,reduced)

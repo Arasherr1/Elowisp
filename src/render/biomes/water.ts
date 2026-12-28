@@ -187,6 +187,10 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
         float foam=shore.r+.051*w.y+.025*w.z;
         if((foam>.87 && foam<.94 && glitter>.18) ||
           (shore.a>.24 && shore.a<.46 && w.z>.71))c=mix(c,water[4],.61);
+        float wash=sin(shore.r*47.+w.x*1.2-t*1.46);
+        if(shore.r>.48 && shore.r<.85 && wash>.8 && cap>.02)c=mix(c,water[4],.36);
+        float ribbon=sin(p.x*1.73+offset.y*5.+cap);
+        if(glint>.54 && ribbon>.82 && w.y>.1)c=mix(c,water[4],.23);
         vec2 lamp=p-star.xy+offset;
         lamp.y-=1.;
         if(abs(lamp.x)<.26 && abs(lamp.y)<1.2 && glitter>.47)

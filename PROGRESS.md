@@ -374,3 +374,6 @@ Added 360/480/720/1080 targets with viewport, memory and hardware caps. Auto fir
 
 ### Shared living environment
 Introduced scene-owned arc-length ribbons, deterministic bounded spray and airborne fields, folded foliage, canopy caps and a single set of render uniforms. Typecheck, 479 tests and production build passed. The disposal test covers all three new GPU buffer owners. Integrate and inspect the fields in the remaster pass.
+
+### Home and gates 1–11
+Added moon vines and responsive garden cover, changes to porcelain shading and gaze, strata, contact shading, broken water highlights and authored shoreline accents by biome. The fixed orbit and original gameplay data are unchanged. Typecheck, 479 tests and build passed. Reviewed the matched opening at 360 and 720 internal pixels. The full comparison sweep is in progress.

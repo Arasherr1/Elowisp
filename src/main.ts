@@ -271,6 +271,7 @@ function updateForest(dt:number,walking:boolean,cue?:Reaction){
   if(!stage)return
   waveAge+=dt
   const still=settings.reducedMotion || settings.reducedEffects
+  stage.fringe.tick(t,still,player)
   stage.keepsakes(t,still)
   stage.life.update(still?4.2:t,still?Infinity:waveAge)
   if(menu.playing && stage.greeting){

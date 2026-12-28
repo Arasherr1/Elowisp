@@ -1,3 +1,4 @@
+import { moonGarden } from './remaster'
 import { souvenirs } from './souvenirs'
 import { sight } from './sight'
 import { understory } from './understory'
@@ -86,6 +87,8 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
     shade.visible=explore && grounded
     shade.position.set(body.position.x,.063,.055)
   }
+  const fringe=moonGarden(detail)
+  scene.add(fringe.root)
   const lights=fireflies()
   const life=awakening(data.unlockedLevel)
   scene.add(...floor(detail),...trees.chunks,actors,lights,life.root)
@@ -105,5 +108,5 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
     }
   }
   tend()
-  return {keepsakes,scene,actors,lights,trees,life,tend,contact,greeting,portals}
+  return {fringe,keepsakes,scene,actors,lights,trees,life,tend,contact,greeting,portals}
 }
