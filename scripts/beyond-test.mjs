@@ -49,14 +49,31 @@ try {
       return {...document.querySelector('canvas').dataset}
     }
   },{seed:{...remote,token:'b'.repeat(64),code:'ABCD2345WXYZ',queued:false},quality:process.env.QUALITY??'high'})
-  // Long synchronous batches starve pending fetch responses on software
-  // WebGL. Yield between whole frames, preserving the exact input/tick count.
+  // A manual frame burst must not hold the event loop while a real fetch
+  // is waiting on the Playwright route. Yield on the very frame a milestone
+  // is banked. Observe the acknowledgement before driving another input.
   const step=async(ticks=1)=>{
-    while(ticks>30){
-      await page.evaluate(()=>window.step(30))
-      ticks-=30
-    }
-    return page.evaluate(n=>window.step(n),ticks)
+    let state
+    do{
+      const result=await page.evaluate(n=>{
+        let view,queued=false
+        const count=Math.min(n,30)
+        let left=count
+        do{
+          const batch=Math.min(6,left)
+          view=window.step(batch)
+          left-=batch
+          queued=JSON.parse(localStorage.getItem('elowisp.v2')).queued
+        }while(left>0 && !queued)
+        return {view,queued,spent:count-left}
+      },ticks)
+      if(result.queued){
+        await page.waitForFunction(()=>!JSON.parse(localStorage.getItem('elowisp.v2')).queued,null,{polling:25})
+      }
+      state=result.view
+      ticks-=result.spent
+    }while(ticks>0)
+    return state
   }
   const tour=async(level,stone)=>{
     const state=await page.evaluate(([l,i])=>{window.tour(l,i); return window.step(18)},[level,stone])
