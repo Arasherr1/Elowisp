@@ -213,12 +213,14 @@ export class Live {
 
 export function cap(s:Shape,x:number,y:number,z:number,h:number,w:number,c:number,spots:number){
   s.shell(x,z,9,[[y,.24*w,0],[y+h*.27,.1*w,0x392c60],[y+h*.86,.14*w,0x776a9d],
-    [y+h*.89,w,0x9285de],[y+h*.97,w,c],[y+h*1.12,w*.72,c],[y+h*1.18,.02*w,0x9064cd]])
+    [y+h*.89,w,0x9285de],[y+h*.908,w,spots],[y+h*.97,w,c],[y+h*1.12,w*.72,c],[y+h*1.18,.02*w,0x9064cd]])
   for(let j=0;j<16;j++){
     const a=j*tau/16
     const r=w*(.51+.36*Math.sin(j*15)**2)
     const u=Math.cos(a),v=Math.sin(a)
     s.spar([x+u*w*.1,y+h*.85,z+v*w*.1],[x+u*w*.98,y+h*.89,z+v*w*.98],.018*w,.014*w,spots,spots,3)
-    s.ring(x+r*u,y+h*(r>w*.72?1.06:1.155),z+r*v,.046*w,.045*w,spots,5)
+    const tip=y+h*(r>w*.72?1.12-(r/w-.72)*.52:1.18-.082*r/w)
+    s.shell(x+r*u,z+r*v,5,[[tip-.075*h,.041*w,0],[tip+.008*h,.025*w,0xc497eb],[tip+.012*h,0,spots]])
+    if(j%3===1)s.spar([x+u*w*.96,y+h*.9,z+v*w*.96],[x+u*w*.94,y+h*(.77+.06*v),z+v*w*.94],.013*w,.007*w,0x6a5dba,spots,3)
   }
 }

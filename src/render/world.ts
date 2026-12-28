@@ -1,4 +1,5 @@
 import { borders } from './remaster'
+import { realms } from '../levels/depths'
 import { catalog } from '../levels/catalog'
 import { padRipples,wake } from './biomes/water'
 import { blossom } from './models/blossom'
@@ -68,11 +69,13 @@ export function world(run:Run,detail:Detail=2){
   if(bow && ferry)scene.add(ferry,bow)
   const reflectedStar=new T.Vector3()
   const kit=gateKit(actor.position,detail)
-  const entry=gate(1,catalog[level.number-1].color,kit,level.number)
+  const depth=level.journey==='depths'
+  const tint=depth?realms[level.number-12].color:catalog[level.number-1].color
+  const entry=gate(1,tint,kit,level.number)
   entry.position.copy(opening)
   let exit:ReturnType<typeof gate>|undefined
   if(!level.puzzle?.heart && level.journey!=='dawn'){
-    exit=gate(1,catalog[level.number-1].color,kit,level.number)
+    exit=gate(1,tint,kit,level.number)
     exit.position.copy(run.exit)
     exit.position.z-=.28
     scene.add(exit)
@@ -94,7 +97,8 @@ export function world(run:Run,detail:Detail=2){
   if(shadow)scene.add(shadow)
   const stones=run.checkpoints.filter((p,i,a)=>i===0||p.x!==a[i-1].x).map(p=>stone(p,level.number))
   const crawlers=Array.from({length:Math.max(0,...level.clouds.map(c=>c.spawns.length))},()=>crawler(detail))
-  scene.add(meadow(level.lands,level.number,detail,morning,reflectedStar,motion),actor,spell.root,flower.root,entry,shade,
+  if(!depth)scene.add(meadow(level.lands,level.number,detail,morning,reflectedStar,motion))
+  scene.add(actor,spell.root,flower.root,entry,shade,
     ...pads.map(p=>p.root),...crawlers.map(c=>c.mesh),...stones.map(s=>s.ring))
 
   function update(walking:boolean,{reducedMotion,reducedEffects}:Pick<Preferences,'reducedMotion'|'reducedEffects'>){

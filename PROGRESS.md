@@ -380,3 +380,6 @@ Added moon vines and responsive garden cover, changes to porcelain shading and g
 
 ### Four journey specifications and fixed-step traversal
 Wrote the four puzzle specifications before implementing shared crossings, wing commands, valves, the side spur, cooling, sling and guided motion. All ten new simulation tests pass, including all four input-only solutions with their flowers, both handoffs on the final island, restarts and falls. The map and renderer are not wired in this commit.
+
+### Luminous Caverns
+Wired the second-path fixture and the shared banks, switch inlays, HUD and sampled decks. Reviewed three cave compositions in Chromium at 720 × 1280. Added broken cap lights and pendant gills after review. The initial cavern frames cost 25–28 calls. All 489 tests, typecheck and build passed before the gill adjustment. Next are the silk garden and the two guardians.

@@ -7,6 +7,7 @@ import { recordProgress,rememberFlower } from './game/save'
 import { Menu } from './ui/menu'
 import { Soundscape } from './game/audio'
 import { Saves } from './net/saves'
+import { depths,realms } from './levels/depths'
 import { levels,catalog } from './levels/catalog'
 import { ending } from './render/ending'
 import './ui/base.css'
@@ -107,7 +108,7 @@ function enter(level:Level,stone=0) {
   run=new Run(level,stone)
   input.companion(run.journey?.friend.away)
   const current=run
-  const mission=catalog[level.number-1].mission
+  const mission=level.journey==='depths'?realms[level.number-12].mission:catalog[level.number-1].mission
   if(mission && !stone && settings.hints && data.unlockedLevel<=level.number)guide.announce(mission,2.3)
   audio.play('gate')
   current.sound=event=>{
@@ -211,11 +212,11 @@ if(import.meta.env.DEV && params.has('forest')){
   data.planted=data.flowers.slice(0,data.awakened.length).map((flower,i)=>({flower,spot:data.awakened[i]}))
   rebuild()
 }
-if(import.meta.env.DEV && params.has('level'))enter(levels[Number(params.get('level'))-1]??levels[0],Number(params.get('stone')))
+if(import.meta.env.DEV && params.has('level'))enter((params.has('depths')?depths[Number(params.get('level'))-12]:levels[Number(params.get('level'))-1])??levels[0],Number(params.get('stone')))
 if(import.meta.env.DEV && debug){
-  Object.assign(window,{tour:(level:number,stone=0)=>{
+  Object.assign(window,{tour:(level:number,stone=0,deep=false)=>{
     if(level===0)leave()
-    else enter(levels[level-1],stone)
+    else enter(deep?depths[level-12]:levels[level-1],stone)
   }})
 }
 
@@ -420,6 +421,7 @@ loop(dt=>{
   const {calls,triangles}=renderer.info.render
   canvas.dataset.stats=calls+' calls / '+triangles+' triangles'
   if(import.meta.env.DEV){
+    canvas.dataset.route=run?.level.journey??''
     canvas.dataset.detail=String(quality.detail)
     canvas.dataset.memory=JSON.stringify(renderer.info.memory)
     const actor=run?.player??player
