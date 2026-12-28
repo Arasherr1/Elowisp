@@ -44,3 +44,24 @@ it('cuts decor before pixels, ignores interruptions and never auto-selects Ultra
   expect(q.target).toBe(1080)
   expect(budget(2,true)).toMatchObject({water:0,atmosphere:false,halo:false})
 })
+
+import { Live } from '../src/render/live'
+import { dispose } from '../src/render/art'
+it('bounds and deterministically reuses seeded spray, freezes decorative time and releases resources',()=>{
+  for(const detail of [0,1,2] as const){
+    const v=new Live(detail)
+    const make=()=>v.dust(23,[0,0,0],[1,1,1],0xffffff,'spray',10)
+    const a=make(),b=make(),attr=a.geometry.attributes.position
+    expect(attr.array).toEqual(b.geometry.attributes.position.array)
+    expect(attr.count).toBe(budget(detail,false).particles)
+    const flow=v.stream([[1,3,0],[0,1,2],[4,0,0]],1,'water',0xffccdd,true)
+    expect(flow.geometry.attributes.position.array.every(Number.isFinite)).toBe(true)
+    v.tick(42,true,{x:1,y:0,z:0})
+    expect(v.clock.value).toBe(0)
+    expect(v.enabled.value).toBe(0)
+    let released=0
+    for(const mesh of [a,b,flow])for(const r of [mesh.geometry,mesh.material])r.addEventListener('dispose',()=>released++)
+    dispose(v.root)
+    expect(released).toBe(6)
+  }
+})

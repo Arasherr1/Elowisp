@@ -371,3 +371,6 @@ Verified ae7bddde, the existing fifteen gates and the separate #26 follow-up. Pr
 
 ### HD pixel pipeline
 Added 360/480/720/1080 targets with viewport, memory and hardware caps. Auto first removes decorations. Geometry stays resident across density-only changes. The opening veil now scales with the buffer. Extended the browser matrix and preserved the original Low pixel tests. Typecheck, 478 tests, build and Chromium settings, keyboard, audio and mirrored touch passed.
+
+### Shared living environment
+Introduced scene-owned arc-length ribbons, deterministic bounded spray and airborne fields, folded foliage, canopy caps and a single set of render uniforms. Typecheck, 479 tests and production build passed. The disposal test covers all three new GPU buffer owners. Integrate and inspect the fields in the remaster pass.
