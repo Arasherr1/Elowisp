@@ -5,7 +5,8 @@ import assert from 'node:assert/strict'
 
 const dest=process.argv[2] || '/tmp/elowisp-scenes'
 const realm=process.argv.includes('--depths')
-const matrix=process.argv.includes('--matrix')
+const countsOnly=process.argv.includes('--counts-only')
+const intro=process.argv.includes('--intro')
 const base='http://127.0.0.1:5173/'
 mkdirSync(dest,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
@@ -34,7 +35,7 @@ try{
     console.log(id,state.w,state.h,calls,triangles)
     rows.push({id,width:state.w,height:state.h,calls,triangles,...JSON.parse(state.memory)})
     assert.ok(calls<=100 && triangles<=150000,id)
-    if(!matrix)await page.screenshot({path:dest+'/'+id+'.png',animations:'disabled'})
+    if(!countsOnly)await page.screenshot({path:dest+'/'+id+'.png',animations:'disabled'})
   }
   const load=async q=>{await page.goto(base+'?'+q);await page.evaluate(()=>document.fonts.ready)}
   const tour=(i,j)=>page.evaluate(([n,s,mode])=>window.tour(n,s,mode),[i,j,realm])
@@ -45,10 +46,17 @@ try{
       await shot(name,3)
     }
   }
+  if(intro){
+    await page.evaluate(()=>localStorage.setItem('elowisp.paths','depths'))
+    for(const [i,wing] of [-26.8,26.8,-31.1,31.1].entries()){
+      await load('forest&wing='+wing)
+      await shot('arch-'+(12+i),10)
+    }
+  }
   await load('level=1')
   await page.evaluate(()=>window.tick(2))
   const stones=[0,6,7,5,4,4,5,3,2,2,2,2,3,4,5,6]
-  for(const wide of [false,true]){
+  for(const wide of intro?[]:[false,true]){
     if(wide)await page.setViewportSize({width:720,height:405})
     for(let i=realm?12:1;i<=(realm?15:11);i++){
       const last=realm?2:stones[i]
@@ -56,7 +64,10 @@ try{
         await tour(i,j)
         const id=(wide?'wide-':'stage-')+i+'-'+j
         await shot(id)
-        if(realm && !wide && j===2)await shot('motion-'+i,9)
+        if(realm && !wide && j===2){
+          await shot('motion-'+i,7)
+          await shot('motion-b-'+i,8)
+        }
       }
     }
   }

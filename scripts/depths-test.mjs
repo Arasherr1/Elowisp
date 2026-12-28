@@ -174,6 +174,17 @@ try {
       if(n===14 && k===0 || n===15 && k===3)await go('d',27) // The trigger takes over before the lip.
       else await move(lip-.41)
       await step(66)
+      if(n===12 && k===0){
+        const standing=await step()
+        for(const quality of ['medium','low']){
+          await page.evaluate(async pref=>(await import('/src/game/settings.ts')).setSettings({quality:pref}),quality)
+          const state=await step(6)
+          assert.equal(state.player,standing.player)
+          assert.equal(state.light,standing.light)
+          assert.equal(state.companion,'stay')
+          assert.equal(state.detail,quality==='low'?'0':'1')
+        }
+      }
       await shot(n+'-crossing-'+k)
       if(n===14||n===15&&k===3){
         if(n===14 && k>0)await page.keyboard.press('Space')
@@ -199,6 +210,17 @@ try {
     assert.deepEqual(remote.data.depths[n-12],{stone:3,flower:true})
     for(let j=1;j<=3;j++)assert.ok(milestones.has(n+'-'+j))
     assert.deepEqual(errors,[])
+    // Approach the actual arch from its dry landing pad. A replay always
+    // starts at the first stone once its final seal has been banked.
+    await go('w',11)
+    const again=await step(6)
+    assert.equal(again.route,'depths')
+    assert.equal(again.level,'meadow-'+n)
+    assert.equal(again.stone,'0')
+    assert.equal(again.secret,'true')
+    await tap('Pause')
+    await tap('Return to Forest')
+    assert.equal((await step(12)).level,'home')
     await tap('Gate map')
     assert.match(await gate(n).getAttribute('aria-label'),/Completed, secret flower found$/)
   }
