@@ -383,3 +383,6 @@ Wrote the four puzzle specifications before implementing shared crossings, wing 
 
 ### Luminous Caverns
 Wired the second-path fixture and the shared banks, switch inlays, HUD and sampled decks. Reviewed three cave compositions in Chromium at 720 × 1280. Added broken cap lights and pendant gills after review. The initial cavern frames cost 25–28 calls. All 489 tests, typecheck and build passed before the gill adjustment. Next are the silk garden and the two guardians.
+
+### Crimson Silk
+Added multi-ring catenaries, lit coral fans, pendants, loose filaments and energy travelling across the web. TypeScript passed. The sling uses the same time and displacement function for carried motion and drawn geometry.
