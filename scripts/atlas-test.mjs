@@ -14,7 +14,7 @@ const token='b'.repeat(64),code='ABCD2345WXYZ'
 const legacy={v:1,unlockedLevel:4,checkpoint:null,flowers:['meadow-1'],
   planted:[{flower:'meadow-1',spot:'mushroom-a'}],awakened:['mushroom-a'],plantedAt:25}
 let remote={revision:3,data:legacy},writes=0
-const names=['River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit']
+const names=['River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit','Rain Gardens','Amber Conservatory','Moonshadow Observatory','Sea of Memories']
 
 async function profile(old=false){
   const page=await browser.newPage({viewport,deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'})
@@ -54,8 +54,10 @@ async function profile(old=false){
   const button=name=>page.getByRole('button',{name,exact:true})
   const tap=async locator=>{
     const target=typeof locator==='string'?button(locator):locator
+    if(typeof locator!=='string')await target.evaluate(row=>row.scrollIntoView({block:'center',behavior:'instant'}))
     const box=await target.boundingBox()
     assert.ok(box && box.width>=44 && box.height>=44,'Touch target missing or too small: '+target)
+    assert.ok(box.y>=0 && box.y+box.height<=viewport.height,'Target outside the viewport')
     await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
   }
   const start=async()=>{
@@ -182,6 +184,30 @@ try{
   await map(12)
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('elowisp.v1')).data),legacy)
   console.log('Still Marsh unlock, final stone, Dawn Summit clear and eleven completed gates after reload passed.')
+  await tap(gate(12))
+  assert.equal((await tick(3)).level,'meadow-12')
+  await tap('Pause')
+  await tap('Return to Forest')
+  assert.equal((await tick(2)).level,'home')
+
+  // Another device has completed the new routes. Replaying a previous gate
+  // must preserve the flower collection and the old planting assignments.
+  remote={revision:8,data:{...remote.data,unlockedLevel:names.length+1,flowers:names.map((_,i)=>'meadow-'+(i+1)).sort()}}
+  await start()
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('elowisp.v2')).revision===8,null,{polling:100})
+  await tick()
+  for(let n=12;n<=names.length;n++){
+    await map(names.length+1)
+    assert.match(await gate(n).getAttribute('aria-label'),/flower found/)
+    await tap(gate(n))
+    assert.equal((await tick(3)).level,'meadow-'+n)
+    await tap('Pause')
+    await tap('Return to Forest')
+    assert.equal((await tick(2)).level,'home')
+  }
+  assert.equal(writes,2)
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('elowisp.v2')).data),remote.data)
+  console.log('Rain Gardens follows Dawn Summit. All four new gates replay from a completed save.')
   await page.close()
   console.log('Final light, save before skip, all seven completions after reload and legacy cache retention passed.')
 

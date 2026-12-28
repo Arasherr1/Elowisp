@@ -9,12 +9,12 @@ import { palettes } from './palette'
 export function atmosphere(scene:T.Object3D,level:number,detail:Detail,length:number,dawn?:{value:number}){
   const home=level===0
   const palette=palettes[home?3:level-1]
-  const night=home || level===4 || level===8
+  const night=home || level===4 || level===8 || level>=14
   const cave=level===5 || level===10
   const ice=level===6 || level===11
   const left=home?-length/2:-10,right=home?length/2:length+10
   const front=home?-2.12:-6.52
-  const tone=home?0x6ccebe:night?0x8adaca:cave?0x9866da:ice?0xc7e7ff:level===3?0xff9e90:0xffe7ae
+  const tone=level===12?0x8cc1c5:level>=14?0x989ee2:home?0x6ccebe:night?0x8adaca:cave?0x9866da:ice?0xc7e7ff:level===3?0xff9e90:0xffe7ae
   const tint=new T.Color(tone).convertLinearToSRGB()
   if(detail){
     const haze=new T.Mesh(new T.PlaneGeometry(right-left,16),new T.ShaderMaterial({

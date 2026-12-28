@@ -23,7 +23,16 @@ export function cup(face:Paint,x:number,y:number,z:number,r:number,h:number,
 
 // A blossom is one batch with a petal ID per vertex. The second pose folds the same
 // vertices into a bud. The stem, leaves and stamens stay rooted as it opens.
-function corolla(){
+export const blooms=[
+  {name:'Dewdrop Bloom',colors:[0x215675,0x388cbb,0x60c4df,0x9deafa,0xe0ffff],count:6,core:0x82fff3},
+  {name:'Amberheart Bloom',colors:[0x8e3929,0xcb5e24,0xe98432,0xffb542,0xffdc93],count:10,core:0xc6ed82},
+  {name:'Crescent Bloom',colors:[0x52437f,0x777cbe,0x96b9ed,0xc8dbff,0xf9fcff],count:5,core:0xe2fcff},
+  {name:'Memory Bloom',colors:[0x705ba8,0xa39eda,0xcad7f4,0xe5e8ef,0xfff8e9],count:7,core:0xffce65}
+]
+
+function corolla(stage:number){
+  const bloom=blooms[stage-12]
+  const outer=bloom?.count??8
   const xyz:number[]=[],bud:number[]=[],rgb:number[]=[],ids:number[]=[]
   const rand=random(811)
   let petal=-1
@@ -71,17 +80,17 @@ function corolla(){
     const rise=Math.cos(a)*d-Math.sin(a)*w
     return [Math.sin(a)*d+Math.cos(a)*w,.68+.83*rise+.56*h,-.56*rise+.83*h]
   }
-  for(let i=0;i<13;i++){
+  for(let i=0;i<outer+5;i++){
     petal=i
-    const inner=i>=8
-    const a=(inner?(i-8)*tau/5+.38:i*tau/8)+rand()*.17
-    const r=(inner?.293:.49)*(.87+.21*rand()),w=inner?.125:.155
-    const shade=inner?[0xba355e,0xef596f,0xff8c92,0xffbbb0,0xffceb3]:
-      [0x912454,0xc5396c,0xeb567f,0xff92ac,0xffb6a4]
+    const inner=i>=outer
+    const a=(inner?(i-outer)*tau/5+.38:i*tau/outer)+rand()*.17
+    const r=(inner?.293:.49)*(.87+.21*rand()),w=inner?.125:stage===12?.209:stage===14?.16:.155
+    const shade=bloom?.colors??(inner?[0xba355e,0xef596f,0xff8c92,0xffbbb0,0xffceb3]:
+      [0x912454,0xc5396c,0xeb567f,0xff92ac,0xffb6a4])
     const row=(u:number,b:number,h:number):Point[]=>[-1,0,1].map(j=>
-      point(a+.12*u,u*r,j*w*b,h+(inner?.107:.01)+Math.abs(j)*.039*b))
+      point(a+(stage===14?.93:.12)*u,u*r,j*w*b,h+(inner?.107:.01)+Math.abs(j)*.039*b))
     const rows=[row(.064,.05,-.04),row(.44,.66,.005),row(.79,1,.106),
-      row(.965,.48,.147),row(1,.16,.103)]
+      row(.965,stage===12?.78:.48,.147),row(1,stage===14?.025:.16,.103)]
     for(let k=0;k<4;k++)for(let j=0;j<2;j++){
       const tone=k===3?2:k+j+(i%3===0||inner?1:0)
       face(shade[tone],rows[k][j],rows[k][j+1],rows[k+1][j+1],rows[k+1][j])
@@ -89,11 +98,11 @@ function corolla(){
     if(i%2===0)face(shade[4],point(a+.096,r*.62,0,inner?.19:.086),rows[3][1],rows[2][2])
   }
   petal=-2
-  const peak=point(0,0,0,.303)
+  const peak=point(0,stage===12?.265:0,0,stage===12?.39:.303)
   for(let i=0;i<12;i++){
     const a=tau*i/12,b=tau*(i+1)/12
     face(0xe57727,point(a,.163,0,.139),point(b,.163,0,.139),point(b,.124,0,.246),point(a,.124,0,.246))
-    face(i%3?0xffc339:0xffea78,peak,point(a,.124,0,.246),point(b,.124,0,.246))
+    face(bloom?.core??(i%3?0xffc339:0xffea78),peak,point(a,.124,0,.246),point(b,.124,0,.246))
     const d=.09+rand()*.068,h=.27+rand()*.05
     face(0xfff5b0,point(a,d-.03,0,h),point(a,d,.03,h),point(a,d+.023,0,h),point(a,d,-.029,h))
   }
@@ -109,9 +118,10 @@ function corolla(){
 export function blossom(run:Pick<Run,'time'|'flower'|'revealed'|'level'>){
   const root=new T.Group()
   root.position.copy(run.level.flower)
+  root.name=blooms[run.level.number-12]?.name??'Rose'
   root.visible=false
   const uniforms={opening:{value:1},scatter:{value:0},age:{value:0}}
-  const mesh=new T.Mesh(corolla(),new T.ShaderMaterial({
+  const mesh=new T.Mesh(corolla(run.level.number),new T.ShaderMaterial({
     side:T.DoubleSide,uniforms,
     vertexShader:`
       attribute vec3 bud,pigment;

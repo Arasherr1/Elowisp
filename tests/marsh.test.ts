@@ -9,15 +9,19 @@ import { spots } from '../src/game/home'
 it('keeps v1 progress inside the byte limit and protects hidden plants and checkpoints',()=>{
   const data={...fresh(),unlockedLevel:8}
   expect(levels.slice(0,7).every(l=>!l.journey)).toBe(true)
-  expect(catalog.slice(7).map(c=>c.name)).toEqual(['Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit'])
+  expect(catalog.slice(7).map(c=>c.name)).toEqual([
+    'Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit',
+    'Rain Gardens','Amber Conservatory','Moonshadow Observatory','Sea of Memories'
+  ])
   data.flowers=levels.map(l=>l.id)
   data.awakened=spots.map(s=>s.id)
   data.planted=spots.map((s,i)=>({spot:s.id,flower:data.flowers.at(-1-i)!}))
   data.plantedAt=Number.MAX_SAFE_INTEGER
   for(const level of levels.slice(7)){
-    expect(level.stones).toHaveLength(3)
+    const count=[3,3,3,3,4,5,6,7][level.number-8]
+    expect(level.stones).toHaveLength(count)
     expect(level.number).toBe(data.unlockedLevel)
-    recordProgress(data,level.id,2)
+    recordProgress(data,level.id,count-1)
     expect(isSave({...data,flowers:data.flowers.slice(0,level.number),planted:[]})).toBe(true)
     expect(new TextEncoder().encode(JSON.stringify(data)).length).toBeLessThan(8192)
     const old=gateView(data,7)
@@ -27,7 +31,7 @@ it('keeps v1 progress inside the byte limit and protects hidden plants and check
     recordProgress(data,level.id,null)
   }
   expect(isSave(data)).toBe(true)
-  expect(data.unlockedLevel).toBe(12)
+  expect(data.unlockedLevel).toBe(16)
 })
 
 it('only posts safely, exchanges the single light and resets on a fall, distance or restart',()=>{

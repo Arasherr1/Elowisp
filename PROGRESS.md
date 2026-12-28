@@ -350,3 +350,8 @@ The four Crystal Cave falls and two Echo Cavern falls now share a curved curtain
 [Matched frames, motion and diagnostics](docs/waterfall/README.md) cover all six sites, six viewport sizes and five display modes. The 66 pairs include identical Frozen Forest and River controls. In the standard High tour Crystal Cave used 42 calls / 34,969 triangles and Echo Cavern 46 / 32,094. The new spray costs one extra call. Three paired fixed-camera SwiftShader runs had median render times of 99.0 → 117.8 and 112.3 → 124.7 ms respectively, with a wide spread. Physical mobile frame rate remains unmeasured.
 
 All 366 tests including eight new waterfall cases, typecheck, production build and the local atlas, landscape, settings, gallery, performance and nature browser scripts passed. The existing Three.js size advisory remains. The full dist directory weighs 896,987 bytes. Owner review only.
+
+## Beyond the Dawn · foundation and routes
+- Verified main 1f49a40, the eleven-stage catalog and the current save projection. See docs/beyond-the-dawn/inventory.md.
+- Base checks passed including 366 Vitest cases, typecheck, build and Chromium chapter 11. One usable star. Rebuild solved milestones from the existing numeric stone on a safe bank.
+- Add four playable journeys, gate seals, map, chapter audio, profiles and controlled exits. Test a real-input route and optional solutions for each.

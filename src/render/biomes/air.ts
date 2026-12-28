@@ -34,17 +34,36 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
           vec3 day=mix(vec3(1.,.72,.48),vec3(.34,.66,.95),height);
           c=mix(c,day,dawn);
         }
-        if(stage==4 || stage==11 || stage==7){
+        if(stage==4 || stage==11 || stage==7 || stage>=14){
           float star=texture2D(field,floor(p*6.)/256.).a;
-          if(star>.997 && y>6.)c=mix(c,sky[3],(1.-dawn)*.8);
+          if(stage>=14){
+            // A veil of starlight above the horizon, fading at first light.
+            float veil=smoothstep(2.6,8.,y);
+            float lane=abs(p.y-6.4+.23*p.x+seed.r*1.73);
+            c=mix(c,sky[0],veil*(stage==15?.63:.19));
+            if(lane<2.8)c=mix(c,sky[3],band((1.-lane/2.8)*seed.b,8.)*.19);
+            if(star>.989)c=mix(c,sky[3],veil*(star>.996?.91:.54));
+          }else if(star>.997 && y>6.)c=mix(c,sky[3],(1.-dawn)*.8);
         }
         vec2 offset=p-sun-vec2(cameraPosition.x,stage==11?(dawn-1.)*6.:0.);
         float r=length(offset);
-        float disk=stage==4?1.36:stage==7?2.42:1.72;
-        float strength=stage==8?.29:stage==11?dawn:1.;
-        vec3 sunColor=stage==11?vec3(1.,.96,.78):sky[3];
+        if(stage==15){
+          offset.y+=4.8*(1.-dawn);
+          r=length(offset);
+          vec3 newDay=mix(vec3(1.,.78,.61),vec3(.52,.54,.78),height);
+          c=mix(c,newDay,dawn);
+        }
+        float disk=stage==14?3.55:stage==4?1.36:stage==7?2.42:1.72;
+        float strength=stage==12?.19:stage==15?dawn:stage==8?.29:stage==11?dawn:1.;
+        vec3 sunColor=stage==15?vec3(1.,.9,.67):stage==11?vec3(1.,.96,.78):sky[3];
         float glow=band(1.-smoothstep(disk,9.3,r),12.);
         c=mix(c,sunColor,strength*(r<disk?.97:glow*.39));
+        if(stage==14 && r<disk){
+          vec4 dust=texture2D(field,floor(offset*6.)/64.);
+          float lunar=length(offset-vec2(.57,.86))+.47*(dust.r-.5);
+          c=mix(vec3(.55,.61,.82),sky[3],lunar>3.55?.28:dust.r>.64?.69:.98);
+          if(r>disk-.12)c=vec3(.94,.95,1.);
+        }
         // Long anvils and smaller sunlit cumulus. The base is flatter than
         // the billowing top. Empty gaps keep the gradients readable.
         vec2 uv=vec2(p.x*(stage==2?.019:.029),p.y*.057);
@@ -58,7 +77,7 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
         // A smaller, distant cloud shelf remains visible through gaps
         // between the billowing tops of the nearer bank.
         float veil=p.y-6.65-.77*seed.r;
-        if(veil>0. && veil<.21+.83*feather && seed.b>.23 && stage!=4)
+        if(veil>0. && veil<.21+.83*feather && seed.b>.23 && stage!=4 && stage<14)
           c=mix(c,sky[3],stage==11?.09:.37);
         float deck=p.y-7.43-1.58*vapour.r;
         deck+=feather*.31;
@@ -72,9 +91,9 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
           if(deck<-.16)lit=mix(base,c,.45);
           if(cloud<.038 && deck>.58)lit=sky[3];
           if(stage==11)lit=mix(vec3(.53,.41,.69),vec3(1.,.83,.72),dawn);
-          c=mix(c,lit,stage==4?.18:stage==11?.14:.89);
+          c=mix(c,lit,stage>=14?.12:stage==4?.18:stage==11?.14:.89);
         }
-        if(stage!=4 && stage!=11 && vapour.b>.27 && feather>.26)
+        if(stage<14 && stage!=4 && stage!=11 && vapour.b>.27 && feather>.26)
           if(abs(y-11.79-vapour.r)<.14 || abs(y-11.43-vapour.r)<.056)
             c=mix(c,sky[3],.29);
         gl_FragColor=vec4(c,1.);

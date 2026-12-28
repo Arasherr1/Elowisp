@@ -54,7 +54,17 @@ function load(storage:StorageAccess) {
 // layout is committed (or edited here), it only owns the old visible sites.
 function reconcile(entry:Cache,server:SaveData) {
   if(entry.pendingLegacy!==(entry.data.plantedAt??0)){
-    Object.assign(entry.data,merge(entry.data,server))
+    const combined=merge(entry.data,server)
+    // The shared v2 cache can contain a queued garden from a seven- or
+    // eleven-gate browser. Even its latest edit cannot have lifted a
+    // flower absent from its inventory. Keep unseen occupants on conflict,
+    // but respect a deliberate lift if the device already knew the flower.
+    for(const plant of server.planted){
+      if(entry.data.flowers.includes(plant.flower) || combined.planted.some(p=>p.flower===plant.flower))continue
+      combined.planted=combined.planted.filter(p=>p.spot!==plant.spot)
+      combined.planted.push({...plant})
+    }
+    Object.assign(entry.data,combined)
     return
   }
   const layout=mergeLegacy(legacyView(entry.data),server)

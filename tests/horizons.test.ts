@@ -15,11 +15,11 @@ const extents=levels.map(level=>Math.max(...level.lands.map(l=>l.x+l.w/2)))
 const samples=profiles.map((profile,i)=>({profile,stage:i+1,end:extents[i]}))
 
 it('gives every route an independent landform and atmospheric palette',()=>{
-  expect(profiles).toHaveLength(11)
+  expect(profiles).toHaveLength(15)
   for(const property of ['feature','seed','mist'] as const)
-    expect(new Set(profiles.map(p=>p[property])).size).toBe(11)
+    expect(new Set(profiles.map(p=>p[property])).size).toBe(15)
   const peaks=profiles.map(p=>p.skyline.join())
-  expect(new Set(peaks).size).toBe(11)
+  expect(new Set(peaks).size).toBe(15)
   expect(profiles.filter(p=>!p.clouds).map(p=>p.feature)).toEqual(['cathedral','vault'])
 })
 

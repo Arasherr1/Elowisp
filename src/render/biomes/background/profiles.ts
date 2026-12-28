@@ -2,7 +2,7 @@
 // the broad forms here lets a low-detail mesh pass through the same summits.
 type Triple = readonly [number, number, number]
 export type Landmark = 'aqueduct'|'terraces'|'sanctuary'|'greatwood'|'cathedral'|'glacier'
-  |'heartwood'|'causeway'|'pillars'|'vault'|'summit'
+  |'heartwood'|'causeway'|'pillars'|'vault'|'summit'|'cisterns'|'orangery'|'orrery'|'tideline'
 export interface Profile {
   feature: Landmark
   seed: number
@@ -93,5 +93,25 @@ export const profiles: readonly Profile[] = [
     hills:[1.35,6.9],slope:[.3,1.1],erosion:.63,
     stone:[0x23204e,0x534776,0x977da0],foliage:[0x3d3565,0x9485be],mist:0x976699,
     sun:[-5,10],clouds:.39,trees:'fir',life:'snow',sites:[-5,12,28,38],stands:[8,18,28]
+  },{
+    feature:'cisterns',seed:1663,distances:[38,24,16],skyline:[4,7,4,10,6,8,4.5,6.3],
+    peaks:[-16,-7,4,16,32,49,57,75],geology:'fold',hills:[1.8,5.5],slope:[.45,1.7],erosion:.62,
+    stone:[0x1c4659,0x317071,0x8db89c],foliage:[0x153d47,0x68ae89],mist:0x92c8ce,
+    sun:[-6.2,11],clouds:.35,trees:'broad',life:'spores',sites:[-3,12,27,40,53],stands:[13,28,47]
+  },{
+    feature:'orangery',seed:1997,distances:[37,26,16],skyline:[5.2,8.8,4.1,7,3,6,7.8,5.3],
+    peaks:[-18,-3,7,15,30,45,56,79],geology:'pasture',hills:[1.5,4],slope:[.52,1.66],erosion:.32,
+    stone:[0x3f364a,0x9e6352,0xd18b3d],foliage:[0x804737,0xe7af5a],mist:0xf6ce99,
+    sun:[5,12.1],clouds:.24,trees:'broad',life:'seeds',sites:[-3,13,29,45,61],stands:[12,24,48]
+  },{
+    feature:'orrery',seed:2819,distances:[37,28,18],skyline:[2.6,4,2,3.1,1,4,2.1,4],
+    peaks:[-21,-5,8,17,28,41,54,76],geology:'mesa',hills:[.31,2.1],slope:[.09,.72],erosion:.35,
+    stone:[0x161e40,0x313766,0x7379a0],foliage:[0x292e4b,0x74759a],mist:0x625c95,
+    sun:[-4.3,6.15],clouds:.09,trees:'none',life:'moths',sites:[-6,12,27,43,64],stands:[8,17,27]
+  },{
+    feature:'tideline',seed:3323,distances:[38,28,18],skyline:[.47,1.41,.31,.67,1.12,.39,1.84,.5],
+    peaks:[-19,-8,4,20,33,50,61,79],geology:'fold',hills:[.05,.45],slope:[.03,.17],erosion:.14,
+    stone:[0x262842,0x485784,0x8a8caf],foliage:[0x26365b,0x6685b2],mist:0x898ab8,
+    sun:[1.45,5],clouds:.11,trees:'none',life:'seeds',sites:[1,18,33,47,65],stands:[5,9,13]
   }
 ]

@@ -6,13 +6,13 @@ Baseline 602f999. Numbers are stage ordinals, H is the playable home. Count one 
 
 | ID | Stages · sites | State owner → rendering source (relative to src) | Limits, state and art treatment |
 | --- | --- | --- | --- |
-| bank | 1–11 · 49 | game/run.floor → render/meadow.banks | Rectangles w×d at y, including four raised or hidden approaches. Keep grass inside the rim, layer wet rock on the actual edge. Ground beyond a ledge gives no support. |
-| target | 1,2,8,11 · 12 | game/run.land, game/aim → render/meadow | Round stone w/2, throw snap w×.72. Flat diamond becomes a recessed compass, distinct perch socket where occupied. |
+| bank | 1–15 · 81 | game/run.floor → render/meadow.banks | Rectangles w×d at y, including four raised or hidden approaches. Keep grass inside the rim, layer wet rock on the actual edge. Ground beyond a ledge gives no support. |
+| target | 1,2,8,11,14 · 14 | game/run.land, game/aim → render/meadow | Round stone w/2, throw snap w×.72. Flat diamond becomes a recessed compass, distinct perch socket where occupied. |
 | hop | 2 · 2 | game/wind, game/aim → render/meadow | Ø1.48 and 1.6 short steps. Bare tread, weathered sides. Never advertise as assisted light targets. |
-| safe | 1–11 · 51 | game/run.stone → render/models/stone | 53 save indices, last three Moth rounds share x=23. Original lane ±.65/±.95 or later x−.49 and elevation ±.25. Broken seal closes with two leaves. |
-| arch | 1–11,H · 31 | game/gates, game/run, game/home → render/world, render/home, render/models/gate | 11 return gates r.8, 9 exit arches r.9 (Moth arrival scripted), 11 forest gates r.78. Re-arm on departure. Carved jambs, lit threshold, locked and completion marks. |
-| bloom | 1–11 · 11 | game/run.revealed, flower → render/models/blossom | r.82, height tolerance .85. Secret, unfurl, collect, persist. Preserve curved petals. Ground the calyx and the two early concealment leaves. |
-| light | 1–11 · 11 | game/light, game/aim → render/magic, render/traces | One light per run. Grab 1, held shield 2, placed radius 3, throw 2–7 before wind. Keep core, landing validity and trajectory above scenery. Flight, stolen, lost and recall use authoritative positions. |
+| safe | 1–15 · 73 | game/run.stone → render/models/stone | 75 save indices, last three Moth rounds share x=23. Original lane ±.65/±.95 or later x−.49 and elevation ±.25. Broken seal closes with two leaves. |
+| arch | 1–15,H · 43 | game/gates, game/run, game/home → render/world, render/home, render/models/gate | 15 return gates r.8, 13 exit arches r.9 (Moth arrival scripted), 15 forest gates r.78. Re-arm on departure. Carved jambs, lit threshold, locked and completion marks. |
+| bloom | 1–15 · 15 | game/run.revealed, flower → render/models/blossom | r.82, height tolerance .85. Secret, unfurl, collect, persist. Preserve curved petals. Ground the calyx and the two early concealment leaves. |
+| light | 1–15 · 15 | game/light, game/aim → render/magic, render/traces | One light per run. Grab 1, held shield 2, placed radius 3, throw 2–7 before wind. Keep core, landing validity and trajectory above scenery. Flight, stolen, lost and recall use authoritative positions. |
 | lily | 1,2,8 · 23 | game/light.Bud, game/marsh.rows → render/magic, render/marsh | 14 r.9 open .30 s, close after 1.5 s with .5 s warning. 9 r1.04 across 4 timed rows. Separate ribbed pad from folding petals. Keep marked return lily. |
 | ferry | 1,8,11 · 3 | game/run, game/marsh, game/dawn → render/world, render/marsh, render/dawn | Support radii .78, 1.12, 1.11. Light carrier, two-leg boat, thawed skiff. Different leaf rims and trim. Follow actual pose, bend, docking and restart. |
 | eclipse | 1,2 · 2 | game/enemies.Eclipse → render/world | x35/20, 2 s warning then 9/10 s. Incoming shadow, readable boundary, release. |
@@ -41,7 +41,7 @@ Baseline 602f999. Numbers are stage ordinals, H is the playable home. Count one 
 | root-wall | 7 · 1 | game/puzzle.Relay.phase → render/models/roots | x41.35 ±.45. Heat, part, warn, curl shut or latch. Branch seam follows warmth, clearance follows growth. |
 | knots | 7 · 3 | game/puzzle.roots → render/puzzles | Three checkpoint knots, ordinal stars at y+.12, persist on restore. |
 | heart | 7 · 1 | game/puzzle.heart → render/puzzles | x57. Three earned roots enable socket, 1.7 s dwell. Three-part crown and warm core. |
-| perch | 8–11 · 17 | game/journey.Companion → render/journey | Four stump tops and a side perch, four posts per later stage. Range 7, tap 32 px, tether 10 or 13.6. Distinguish selected, occupied and powered with wings. |
+| perch | 8–15 · 29 | game/journey.Companion → render/journey | Four stump tops and a side perch, four posts each for 9–11, then 2, 1, 8 and 1 for 12–15. Range 7, tap 32 px, tether 10 or 13.6. Distinguish selected, occupied and powered with wings. |
 | reeds | 8 · 1 | game/marsh → render/marsh | Rear row x11.55 opens for the secret. Fold fringe back, keep pads visible. |
 | suspension | 9 · 1 | game/cliffs.bridge → render/cliffs | x3.95–10.3, ±.91. Lee or rim activates. Separate loose hanging ropes from continuous taut floor. |
 | pursuit | 9 · 1 | game/cliffs → render/cliffs | x14.35–20.45, ±.88. Lure stop x16.56, recall stripe x18.42. Reinforced timber and safety posts. |
@@ -56,3 +56,16 @@ Baseline 602f999. Numbers are stage ordinals, H is the playable home. Count one 
 | sapling | 11 · 1 | game/dawn, run.complete → render/dawn | Exit x40.65 at y1.12, sapling behind. Twin star and bloom follow completion. |
 | beds | H · 7 | game/home, save → render/garden, woods | Two mushrooms, two leaf sites, three lanterns. Grab 1, spring r.57. Differentiate planting and lasting awakening after lift. |
 | glade | H · 2 | game/homeSurface → render/garden, glades | Two optional routes, each with a spring ledge r1.12, leaf span ±.82 and end island r1.22. Curved permanent approaches remain independent. |
+
+## Beyond the Dawn
+
+| ID | Stage · sites | Source | Reading and recovery |
+| --- | --- | --- | --- |
+| valve | 12 · 5 | game/rain → render/rain | Leaf orientation selects a marked channel. Only connected water moves. |
+| basin | 12 · 5 | game/rain → render/rain | Rising water, unfurling plants and a level band. Includes the secret nursery. |
+| seed | 13 · 9 | game/amber → render/amber | Cycle a pot between low sprout, stepped vine and canopy. Occupied steps cannot be withdrawn. |
+| dial | 14 · 3 | game/moon → render/moon | Turn a celestial pointer before sending the companion. |
+| projection | 14 · 7 | levels/meadow-14 → game/moon | Piecewise shadow ribbon. Solid edge when lit, warns on recall. Includes the balcony. |
+| recorder | 15 · 3 | game/memory → render/memory | Shell and outlined pearls. Confirm at the final node, clear at the shell. |
+| fragment | 15 · 3 | levels/meadow-15 → game/memory | Turn leaf, branch and moon to restore three islands. |
+| remembrance | 15 · 8 | game/memory → render/memory | Seven inlaid spans and a side bridge. The last shadow also requires a wing. |
