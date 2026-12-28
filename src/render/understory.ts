@@ -1,3 +1,4 @@
+import { catalog } from '../levels/catalog'
 import { current } from './biomes/water'
 import * as T from 'three'
 import { leaf } from './models/leaf'
@@ -11,8 +12,11 @@ import type { Detail } from './quality'
 
 // A shaded hollow beneath the walking paths. Dark horizontal ripples and
 // reflected foliage run under the banks, all the way out to both glades.
+// Allow two extra steps past the last gate and a landscape camera on
+// either side. The water used to end in full view of the two outer gates.
+const extent=Math.max(...catalog.map(({gate})=>Math.abs(gate.x)))
 function pool(restored:boolean){
-  const geometry=new T.PlaneGeometry(58,20).rotateX(-Math.PI/2).translate(0,-.78,9)
+  const geometry=new T.PlaneGeometry(2*(extent+22),20).rotateX(-Math.PI/2).translate(0,-.78,9)
   return new T.Mesh(geometry,new T.ShaderMaterial({
     uniforms:{time:breeze.time,flow:{value:restored?1:.38}},
     vertexShader:`varying vec2 p;void main(){
@@ -58,11 +62,15 @@ function cap(g:Grove,x:number,y:number,z:number,s:number){
 export function understory(unlocked:number,detail:Detail){
   const group=new T.Group()
   group.add(pool(unlocked>5))
-  const g=new Grove(4,detail,22)
+  const g=new Grove(4,detail,extent)
   const {rand}=g
   const moss=[0x0b1624,0x111f2b,0x173133,0x21433e]
   const shale=[0x0a1020,0x121728,0x202b3a,0x30384a]
-  for(let i=-15;i<=15;i++){
+  // Append the outer banks after the original seeded run so all plants
+  // in the first two chapters retain their positions.
+  const indices=Array.from({length:31},(_,i)=>i-15)
+  for(let i=16;i<=Math.ceil((extent+6)/1.47);i++)indices.push(-i,i)
+  for(const i of indices){
     const x=i*1.47+rand()*.51, bend=Math.sin(x*.73)*.47
     const bank=5.15+bend-rand()*.66
     stone(g,x,-.86,bank,1+rand()*.68,.6,'boulder',moss)
@@ -108,7 +116,7 @@ export function understory(unlocked:number,detail:Detail){
   group.add(banks)
   // Frame the lower edge with the same pleated leaves as the old canopy.
   const leafRng=random(154)
-  for(let sector=-2;sector<2;sector++){
+  for(const sector of [-2,-1,0,1,-3,2,-4,3]){
     const leaves=[]
     for(let j=0;j<4;j++){
       const x=11*sector+j*2.75+leafRng()*1.82

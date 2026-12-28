@@ -1,9 +1,11 @@
 import { expect,it } from 'vitest'
-import { Mesh,Scene } from 'three'
+import { Box3, Mesh,Scene } from 'three'
 import { walk } from './journey'
 import { Memory } from '../src/game/memory'
 import { Moon } from '../src/game/moon'
 import { memoryView } from '../src/render/memory'
+import { catalog } from '../src/levels/catalog'
+import { understory } from '../src/render/understory'
 import { dispose } from '../src/render/art'
 import { blooms,blossom } from '../src/render/models/blossom'
 
@@ -63,4 +65,18 @@ it.each([0,1,2] as const)('shows a fresh echo on a daytime return at quality %i'
   expect(echo.visible).toBe(false)
   expect(sea.finished).toBe(true)
   dispose(scene)
+})
+
+it('continues the water and near banks beyond both new lanterns',()=>{
+  const hollow=understory(16,0)
+  const water=new Box3().setFromObject(hollow.children[0])
+  const bank=new Box3().setFromObject(hollow.children[1])
+  for(const {gate} of catalog.slice(11)){
+    // The last lit gate must still have a foreground on the far side.
+    for(const bounds of [water,bank]){
+      expect(bounds.min.x).toBeLessThan(gate.x-4)
+      expect(bounds.max.x).toBeGreaterThan(gate.x+4)
+    }
+  }
+  dispose(hollow)
 })
