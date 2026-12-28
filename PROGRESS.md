@@ -365,3 +365,6 @@ Save version 1 and all shipped identifiers remain stable. Stones rebuild solved 
 477 Vitest tests passed in 46 files, along with typecheck and build. The local Worker served 975,899 bytes matching the build. The existing Three chunk advisory remains. Chromium completed all four routes with optional blooms at High and Low, verified all 18 new nonzero checkpoints and revisited the map after reload. Gates, landscape and repeated scene diagnostics cover all 15 routes. The new mid-route samples took 30–41 draws and 15,628–44,372 triangles. SwiftShader measured 10.31–17.46 submissions/s for those samples. Real phone frame rates and unaided first-time pacing remain unverified.
 
 See [chapter notes, screenshots and browser diagnostics](docs/beyond-the-dawn/README.md). Owner merge only.
+
+## HD world expansion · audit
+Verified ae7bddde, the existing fifteen gates and the separate #26 follow-up. Preserve both routes per outer gate. See docs/hd-world-expansion/baseline.md. Clean install, typecheck, 475 tests and production build passed. Captured reference views locally with a detached baseline checkout. No live requests.
