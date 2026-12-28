@@ -355,3 +355,13 @@ All 366 tests including eight new waterfall cases, typecheck, production build a
 - Verified main 1f49a40, the eleven-stage catalog and the current save projection. See docs/beyond-the-dawn/inventory.md.
 - Base checks passed including 366 Vitest cases, typecheck, build and Chromium chapter 11. One usable star. Rebuild solved milestones from the existing numeric stone on a safe bank.
 - Add four playable journeys, gate seals, map, chapter audio, profiles and controlled exits. Test a real-input route and optional solutions for each.
+
+## Beyond the Dawn · integrated journeys and release checks
+
+Dawn Summit opens Rain Gardens, Amber Conservatory, Moonshadow Observatory and Sea of Memories in order. The existing journey loop now handles non-draining irrigation, safe reversible plant forms, marked shadow surfaces and recorded pearl paths. The last scene is skippable. Each route has one optional flower and a permanent forest keepsake. The map, walking paths, bank cover and water reach all fifteen gates.
+
+Save version 1 and all shipped identifiers remain stable. Stones rebuild solved banks with the light and companion. Temporary recordings stay out of saves. Conflict reconciliation preserves plantings with flowers an earlier client never saw. The local D1 API suite covers restricted clients, recovery and the new final rank. No database change is needed.
+
+477 Vitest tests passed in 46 files, along with typecheck and build. The local Worker served 975,899 bytes matching the build. The existing Three chunk advisory remains. Chromium completed all four routes with optional blooms at High and Low, verified all 18 new nonzero checkpoints and revisited the map after reload. Gates, landscape and repeated scene diagnostics cover all 15 routes. The new mid-route samples took 30–41 draws and 15,628–44,372 triangles. SwiftShader measured 10.31–17.46 submissions/s for those samples. Real phone frame rates and unaided first-time pacing remain unverified.
+
+See [chapter notes, screenshots and browser diagnostics](docs/beyond-the-dawn/README.md). Owner merge only.

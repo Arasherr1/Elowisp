@@ -1,6 +1,6 @@
 # Elowisp
 
-[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Screenshot gallery](docs/gallery.md) · [Portal art and comparisons](docs/portal-redesign/README.md) · [Obstacle art and motion](docs/art/README.md) · [Design](DESIGN.md) · [Living Forest review and captures](docs/living-forest/README.md) · [Enchanted Nature gallery](docs/enchanted-nature/README.md) · [Living Horizons comparisons](docs/living-horizons/README.md) · [Environment art review](docs/master-environment-art/README.md) · [Browser measurements](docs/master-environment-art/validation.md)
+[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Beyond the Dawn](docs/beyond-the-dawn/README.md) · [Screenshot gallery](docs/gallery.md) · [Portal art and comparisons](docs/portal-redesign/README.md) · [Obstacle art and motion](docs/art/README.md) · [Design](DESIGN.md) · [Living Forest review and captures](docs/living-forest/README.md) · [Enchanted Nature gallery](docs/enchanted-nature/README.md) · [Living Horizons comparisons](docs/living-horizons/README.md) · [Environment art review](docs/master-environment-art/README.md) · [Browser measurements](docs/master-environment-art/validation.md)
 
 Carry a little light through the gates and bring a sleeping forest back to life. Elowisp is an English-language 3D puzzle adventure in portrait and landscape with touch and keyboard controls.
 
@@ -32,6 +32,10 @@ Tap to skip the opening or wait for **Start**. Drag on the left to walk. You con
 | [Wind Cliffs](docs/enchanted-nature/after/stage-9.png) | Shelter the light, lure a thief past the branch and ride a gust from a mushroom. |
 | [Echo Cavern](docs/enchanted-nature/after/stage-10.png) | Split a beam, read a reflection and line up a charge to move a heavy mirror. |
 | [Dawn Summit](docs/enchanted-nature/after/stage-11.png) | Free the leaf, refreeze the river and stand together at the two roots. |
+| [Rain Gardens](docs/beyond-the-dawn/rainflower.png) | Turn collecting leaves to fill three terraces and open the Rainflower. |
+| [Amber Conservatory](docs/beyond-the-dawn/seed-tree.png) | Train sprouts into vines or canopies. Open a path for sunlight. |
+| [Moonshadow Observatory](docs/beyond-the-dawn/moths.png) | Set the brass dials and cast walkable shadows from wing perches. |
+| [Sea of Memories](docs/beyond-the-dawn/first-dawn.png) | Walk a pattern of pearls, then cross the sea with your echo and companion. |
 
 Each route has one optional flower. Stand beside a garden mark and use the action button to plant a flower or lift it. Two mushrooms launch you to hidden ledges, two leaf sites grow bridges and three lanterns light the outer glades. The glow of a previously awakened site persists after you move a flower. After the seventh gate, walk back to an awakened site. Wildflowers open around the mark and the pair greet them. You can leave and return, even after moving the original flower.
 
@@ -44,14 +48,15 @@ Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npx wrangler de
 | Both TypeScript targets, simulation, saves and routes | `npm run typecheck && npm test && npm run build` |
 | Disposable local D1 players and compatibility checks | `npm run test:api` |
 | Menu, movement and touch | `node scripts/menu-test.mjs && node scripts/play.mjs && node scripts/touch-test.mjs` |
-| Settings, eleven gates, old saves and final completion | `node scripts/settings-test.mjs && node scripts/atlas-test.mjs` |
+| Settings, fifteen gates, old saves and final completion | `node scripts/settings-test.mjs && node scripts/atlas-test.mjs` |
 | Walk back with a flower, survive a ram charge and finish without restarting | `node scripts/gates-test.mjs` |
 | Responsive layouts, hints, quality, resources | `node scripts/performance.mjs` |
 | Landscape, simultaneous input, rotation and lifecycle | `node scripts/landscape-test.mjs` |
 | Capture the original seven routes and the root sequence | `node scripts/living-forest.mjs` |
-| Check companion controls, checkpoints, mirrors and the dawn sequence | `for n in 8 9 10 11; do node scripts/chapter-test.mjs "$n" || break; done` |
+| Check companion controls, checkpoints, mirrors and the dawn sequence | `for n in 8 9 10 11 12 13 14 15; do node scripts/chapter-test.mjs "$n" || break; done` |
 | Matched scenes, mobile layouts and bundled performance | [Run the local comparison scripts](docs/enchanted-nature/README.md#reproduce-locally) |
-| Compare all eleven landscapes at three stones, both orientations and three detail levels | [Reproduce the browser captures](docs/living-horizons/README.md#reproduction) |
+| Play gates 12–15, find all four flowers, then reload a simulated save | `node scripts/beyond-test.mjs` |
+| Compare the original eleven landscapes at three stones, both orientations and three detail levels | [Reproduce the browser captures](docs/living-horizons/README.md#reproduction) |
 | Capture the gallery | `node scripts/gallery.mjs` |
 | Check built files against the local Worker | `node scripts/verify-release.mjs http://127.0.0.1:8787/` |
 
@@ -71,4 +76,8 @@ After the Tree of Life, **Stay** (C) sends the companion with your star to the m
 
 Open a development route with `?level=8&stone=0`, changing the stone to 1 or 2 to visit its later crossings. With local Vite running, `node scripts/chapter-test.mjs 8` checks the portrait controls and gate map. Set `CAPTURES` to a directory to save the screenshots.
 
-The forest map now has eleven gates. Use levels 8 through 11 with any stone from 0 to 2 in the local development link or chapter script. Completing Dawn Summit sets `unlockedLevel` to 12. The map still selects Dawn Summit for replay. The eleven flowers share the original seven planting sites. Lift a flower to free a site.
+The forest has fifteen gates. After Dawn Summit, a save at rank 12 opens Rain Gardens. The four routes in **Beyond the Dawn** share one transferable star. Each completed journey brings a keepsake to its gate. All fifteen flowers share the seven planting sites. Lift a flower to free a site.
+
+Tap the hand or press **E** near a leaf, pot or dial. At a memory shell, start recording and walk through the outlined pearls. Use the hand at the last pearl to play the loop. At the shell, use the same button to cancel or erase and again to record another route. You can skip the final sunrise with a tap or Space.
+
+See the [chapter guide and verification record](docs/beyond-the-dawn/README.md) for checkpoint locations, controls and compatibility notes.

@@ -177,3 +177,18 @@ Only the renderer owns facet colours, physical trim, reaction poses and transien
 Use the [three portal families](docs/portal-redesign/README.md) at home and at both ends of each route. The crown and inner path distinguish sun, crystal and flower. The stationary seal identifies the destination even without colour. Keep the lock, completion mark and flower unobstructed. The stone, opening, ground plane and pivot stay fixed while the light moves through the carved channels.
 
 Keep entry and exit cues on the existing visit, completion and return events. Approach light uses player distance only for shading. The gate latch, proximity checks and progress rules own traversal. Suppress decorative motion when either visual reduction preference is enabled.
+
+## Beyond the Dawn · gates 12–15
+
+Light returns from Dawn Summit as a resource that can be shared. The two lights in the summit finale retain their meaning there. Beyond the summit, Stay transfers the single playable star. Come always brings the companion back. A projection, watered leaf or recorded echo never becomes a second usable light.
+
+| Journey | First discovery | Development | Reunion |
+| --- | --- | --- | --- |
+| Rain Gardens | Water follows a tilted leaf. | Split the stream, fill both basins and carry water from an elevated source. | The wing and the root seal open a Rainflower staircase. |
+| Amber Conservatory | A vine halves the height of a climb. | Turn a vine into a bridge, shrink a plant to admit light, then climb beside the powered gear. | A sprout, a vine and a canopy open the glass roof. |
+| Moonshadow Observatory | A wing casts a dark path between silver edges. | Choose a crescent, align the dials and project from the tower. | Reunite the lantern and the moth constellation. |
+| Sea of Memories | Record a path from shell to pearl. | Replace a recording at the fork and restore three island memories. | The echo and companion sustain the crossing to the first dawn. |
+
+Dark patterns have no collision unless they belong to a marked receiver. Protect the last supporting shadow during recall. Protect occupied leaves from transformation. Checkpoints reconstruct solved banks from the stone number. Transient flow, angles, commands, recordings and cinematic time never enter a save. Each flower is optional and remains reachable by backtracking. The last stone of the Sea restores daylight and the route home.
+
+The [chapter notes](docs/beyond-the-dawn/README.md) cover art, audio, saved states, release constraints and browser testing.
