@@ -1,3 +1,4 @@
+import { expeditionStone,markDepth } from './game/expedition'
 import { GateLatch,inFrontOf } from './game/gates'
 import { Atlas } from './ui/map'
 import { Guide } from './ui/guide'
@@ -7,13 +8,14 @@ import { recordProgress,rememberFlower } from './game/save'
 import { Menu } from './ui/menu'
 import { Soundscape } from './game/audio'
 import { Saves } from './net/saves'
+import { depths,realms } from './levels/depths'
 import { levels,catalog } from './levels/catalog'
 import { ending } from './render/ending'
 import './ui/base.css'
 import { Vector3, WebGLRenderer } from 'three'
 import { View } from './game/camera'
 import { loop } from './game/loop'
-import { resolution } from './render/pixel'
+import { capabilities,resolution } from './render/pixel'
 import { home } from './render/home'
 import { breeze } from './render/foliage'
 import { GardenVisit, spots, homePlayer, homeSurface, interaction, plant, spring } from './game/home'
@@ -43,7 +45,7 @@ let stage:ReturnType<typeof home>|undefined
 let waveAge=Infinity
 function rebuild(){
   if(stage)dispose(stage.scene)
-  stage=home(data,quality.detail,menu.playing)
+  stage=home(data,quality.detail,menu.playing,atlas.depths)
   stage.lights.material.uniforms.zoom.value=Math.min(canvas.width,canvas.height)/360
 }
 const player=homePlayer()
@@ -77,12 +79,17 @@ const menu=new Menu(root,input,audio,saves,begin,restart,frame!==null?'frame':de
 const atlas=new Atlas(root,data,visit,open=>{
   input.enabled=!open && menu.playing
   audio.pause(open||menu.paused||document.hidden)
+},()=>{
+  rebuild()
+  updateForest(0,false)
+  repaint=true
 })
 menu.returnHome=()=>{if(run)leave()}
 function visit(index:number){
   if(!menu.playing || run || index>=data.unlockedLevel)return
-  const level=levels[index]
-  enter(level,data.checkpoint?.level===level.id?data.checkpoint.stone:0)
+  const deep=atlas.depths && index>=11
+  const level=deep?depths[index-11]:levels[index]
+  enter(level,deep?expeditionStone(data,level.number):data.checkpoint?.level===level.id?data.checkpoint.stone:0)
   meadow?.entry.flash()
 }
 window.addEventListener('online',()=>{if(!debug && menu.playing)void saves.sync()})
@@ -92,6 +99,21 @@ const syncAudio=()=>audio.pause(atlas.open || menu.paused || document.hidden)
 document.addEventListener('visibilitychange',syncAudio)
 document.addEventListener('freeze',()=>audio.pause(true))
 document.addEventListener('resume',syncAudio)
+
+function bankFlower(current:Run){
+  return current.level.journey==='depths'?
+    current.flower && markDepth(data,current.level.number,current.stone,true):
+    rememberFlower(data,current.level.id,current.flower)
+}
+function milestone(current:Run,finish=false){
+  const {level,stone,flower}=current
+  if(level.journey==='depths')markDepth(data,level.number,finish?3:stone,flower)
+  else{
+    recordProgress(data,level.id,finish?null:stone)
+    rememberFlower(data,level.id,flower)
+  }
+  save()
+}
 
 function enter(level:Level,stone=0) {
   menu.inLevel=true
@@ -107,7 +129,7 @@ function enter(level:Level,stone=0) {
   run=new Run(level,stone)
   input.companion(run.journey?.friend.away)
   const current=run
-  const mission=catalog[level.number-1].mission
+  const mission=level.journey==='depths'?realms[level.number-12].mission:catalog[level.number-1].mission
   if(mission && !stone && settings.hints && data.unlockedLevel<=level.number)guide.announce(mission,2.3)
   audio.play('gate')
   current.sound=event=>{
@@ -119,11 +141,9 @@ function enter(level:Level,stone=0) {
       audio.play('checkpoint')
       guide.announce('Checkpoint',.92)
     }
-    recordProgress(data,level.id,current.stone)
-    rememberFlower(data,current.level.id,current.flower)
-    save()
+    milestone(current)
   }
-  current.flower=data.flowers.includes(level.id)
+  current.flower=level.journey==='depths'?!!data.depths?.[level.number-12]?.flower:data.flowers.includes(level.id)
   meadow=world(run,quality.detail)
   snap=true
   input.reset()
@@ -137,7 +157,7 @@ const fadeDuration=.18
 let fadeTime=0
 
 function returnThroughGate(current:Run){
-  if(rememberFlower(data,current.level.id,current.flower))save()
+  if(bankFlower(current))save()
   menu.show('frame')
   audio.play('gate')
   guide.hide()
@@ -164,9 +184,7 @@ window.addEventListener('keydown',event=>{
 },true)
 
 function celebrate(current:Run,field:ReturnType<typeof world>){
-  recordProgress(data,current.level.id,null)
-  rememberFlower(data,current.level.id,current.flower)
-  save()
+  milestone(current,true)
   menu.show('frame')
   guide.hide()
   seconds=0
@@ -175,13 +193,13 @@ function celebrate(current:Run,field:ReturnType<typeof world>){
   closing=ending(current,field.scene,camera,settings.reducedMotion||settings.reducedEffects)
   audio.play(current.level.puzzle?.heart || current.journey?.twin?'awakening':'complete')
   finale.hidden=false
-  finale.querySelector('p')!.textContent=catalog[current.level.number-1].ending
+  finale.querySelector('p')!.textContent=current.level.journey==='depths'?realms[current.level.number-12].ending:catalog[current.level.number-1].ending
 }
 
 function leave(){
   input.companion()
   const arrival=run?inFrontOf(catalog[run.level.number-1].gate):tuning.homeSpawn
-  if(run && !closing && !run.returning && rememberFlower(data,run.level.id,run.flower))save()
+  if(run && !closing && !run.returning && bankFlower(run))save()
   forestGate.reset()
   menu.inLevel=false
   camera.resetFollow(arrival.x-tuning.homeSpawn.x,arrival.z-tuning.homeSpawn.z)
@@ -211,17 +229,22 @@ if(import.meta.env.DEV && params.has('forest')){
   data.planted=data.flowers.slice(0,data.awakened.length).map((flower,i)=>({flower,spot:data.awakened[i]}))
   rebuild()
 }
-if(import.meta.env.DEV && params.has('level'))enter(levels[Number(params.get('level'))-1]??levels[0],Number(params.get('stone')))
+if(import.meta.env.DEV && params.has('level'))enter((params.has('depths')?depths[Number(params.get('level'))-12]:levels[Number(params.get('level'))-1])??levels[0],Number(params.get('stone')))
 if(import.meta.env.DEV && debug){
-  Object.assign(window,{tour:(level:number,stone=0)=>{
+  Object.assign(window,{tour:(level:number,stone=0,deep=false)=>{
     if(level===0)leave()
-    else enter(levels[level-1],stone)
+    else enter(deep?depths[level-12]:levels[level-1],stone)
   }})
 }
 
+const limits=capabilities(renderer.getContext(),(navigator as Navigator & {deviceMemory?:number}).deviceMemory)
+for(const event of ['freeze','resume','visibilitychange'])document.addEventListener(event,()=>quality.reset())
+canvas.addEventListener('webglcontextlost',()=>quality.reset())
+canvas.addEventListener('webglcontextrestored',()=>{resize();repaint=true})
 let viewportWidth=innerWidth, repaint=false
 function resize() {
-  const size = resolution(innerWidth, innerHeight, devicePixelRatio)
+  const size = resolution(innerWidth,innerHeight,devicePixelRatio,quality.target,limits)
+  canvas.dataset.resolution=size.width+'×'+size.height+' @ '+size.scale.toFixed(3)+"×"
   if(canvas.width!==size.width || canvas.height!==size.height){
     renderer.setSize(size.width,size.height,false)
     repaint=true
@@ -266,6 +289,7 @@ function updateForest(dt:number,walking:boolean,cue?:Reaction){
   if(!stage)return
   waveAge+=dt
   const still=settings.reducedMotion || settings.reducedEffects
+  stage.fringe.tick(t,still,player)
   stage.keepsakes(t,still)
   stage.life.update(still?4.2:t,still?Infinity:waveAge)
   if(menu.playing && stage.greeting){
@@ -302,7 +326,7 @@ loop(dt=>{
   if(run || menu.paused)menu.update(run ? Number(run.flower) : data.flowers.length-data.planted.length,false)
   if(menu.paused)return
   if(frame===null)t+=dt
-  audio.update(!run?'night':run.eclipse.active?'cloud':'sun',run?.level.number,run?.wind)
+  audio.update(!run?'night':run.eclipse.active?'cloud':'sun',run?.level.number,run?.wind,run?.level.journey==='depths')
   const move=input.read()
   breeze.decorations.value=settings.reducedMotion || settings.reducedEffects?0:1
   breeze.time.value=breeze.decorations.value?t:4.2
@@ -328,9 +352,9 @@ loop(dt=>{
       return Math.hypot((focus.x+1)*innerWidth/2-tap.x, (1-focus.y)*innerHeight/2-tap.y)
     }))
     if(!hadFlower && run.flower){
-      const bloom=blooms[run.level.number-12]
+      const bloom=blooms[run.level.number-12+(run.level.journey==='depths'?4:0)]
       if(bloom)guide.announce(bloom.name)
-      if(rememberFlower(data,run.level.id,true))save()
+      if(bankFlower(run))save()
     }
     if(run.returning){
       meadow.update(false,settings)
@@ -385,7 +409,21 @@ loop(dt=>{
   }
 },()=>{
   // Resizing clears the drawing buffer, even behind a paused map.
-  if(!repaint && (menu.paused || atlas.open))return
+  if(!repaint && (menu.paused || atlas.open)){quality.reset();return}
+  const previous=quality.detail
+  if(!menu.paused && !atlas.open && !closing && frame===null && quality.sample(performance.now(),settings.quality)){
+    resize()
+    if(previous!==quality.detail){
+      if(meadow && run){
+        dispose(meadow.scene)
+        meadow=world(run,quality.detail)
+        meadow.update(false,settings)
+      }else{
+        rebuild()
+        updateForest(0,false)
+      }
+    }
+  }
   repaint=false
   camera.updateMatrixWorld()
   if(meadow)renderer.render(meadow.scene,camera)
@@ -393,19 +431,14 @@ loop(dt=>{
     const p=focus.copy(stage.actors.position)
     p.y+=.5
     p.project(camera)
-    stage.trees.center.value.set((p.x+1)*canvas.width/2,(p.y+1)*canvas.height/2)
+    stage.trees.center.value.set((p.x+1)*canvas.width/2,(p.y+1)*canvas.height/2,42*Math.min(canvas.width,canvas.height)/360)
     renderer.render(stage.scene,camera)
-  }
-  if(!menu.paused && !atlas.open && !closing && frame===null && quality.sample(performance.now(),settings.quality)){
-    if(meadow && run){
-      dispose(meadow.scene)
-      meadow=world(run,quality.detail)
-    } else rebuild()
   }
   menu.present()
   const {calls,triangles}=renderer.info.render
   canvas.dataset.stats=calls+' calls / '+triangles+' triangles'
   if(import.meta.env.DEV){
+    canvas.dataset.route=run?.level.journey??''
     canvas.dataset.detail=String(quality.detail)
     canvas.dataset.memory=JSON.stringify(renderer.info.memory)
     const actor=run?.player??player

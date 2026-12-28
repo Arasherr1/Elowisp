@@ -1,3 +1,5 @@
+import { Depths } from '../game/depths'
+import { depthsView } from './depths'
 import { Rain } from '../game/rain'
 import { Amber } from '../game/amber'
 import { Moon } from '../game/moon'
@@ -23,7 +25,8 @@ import { Shape } from './obstacles/carving'
 
 export function journeyView(stage:Journey,scene:T.Scene,actor:T.Group,detail:Detail){
   const {friend,run}=stage
-  const update=stage instanceof Rain?rainView(stage,scene,detail):
+  const update=stage instanceof Depths?depthsView(stage,scene,detail):
+    stage instanceof Rain?rainView(stage,scene,detail):
     stage instanceof Amber?amberView(stage,scene,detail):
     stage instanceof Moon?moonView(stage,scene,detail):
     stage instanceof Memory?memoryView(stage,scene,detail):

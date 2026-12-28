@@ -100,6 +100,18 @@ export class Grove {
           float value=grain+.07*pattern();
           float contrast=1.-.76*smoothstep(6.,15.,-world.z);
           vec3 c=rgb*(1.+contrast*(value<.17?-.11:value>.94?.09:0.));
+          // Quantised side light, bedding seams and cool recesses. Texture
+          // coordinates are tied to each plane, fading before the far shore.
+          if(surface>.25 && world.z> -13.){
+            vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
+            float sun=dot(normal,vec3(-.63,.69,.36));
+            float strata=sin(p.y*31.+1.3*sin(p.x*4.3)+grain);
+            float fibre=sin(54.*p.x+sin(19.*p.y)*.54+grain);
+            float vein=surface>.75?strata:fibre;
+            float edge=step(.83,vein)*step(.37,grain);
+            c*=1.+contrast*((sun<-.18?-.19:sun>.52?.14:0.)+.13*edge-.115*step(vein,-.87));
+            if(world.y<-.25)c*=vec3(.76,.82,.91);
+          }
           if(world.z> -6. && world.y<.02){
             float shade=sin(world.x*.43+time*.18)+sin(world.z*.7-world.x*.61+time*.11);
             if(shade+value*.24< -1.15)c*=vec3(.83,.91,.97);

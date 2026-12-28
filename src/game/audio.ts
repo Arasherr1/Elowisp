@@ -52,6 +52,11 @@ const palettes = [
   {air:520,noise:.021,step:1.05,roots:[110,165,131,147],notes:[440,659,587,0,330,0,523,392]},
   {air:387,noise:.015,step:1.64,roots:[147,110,98,110],notes:[880,0,1319,1175,0,0,0,0]},
   {air:310,noise:.02,step:1.39,roots:[147,165,110,147],notes:[440,659,587,0,392,0,294,0]},
+  // The four instrument beds share the existing browser-gesture mixer.
+  {air:1250,noise:.022,step:1.27,roots:[123,165,147,110],notes:[740,0,0,988,659,0,0,494]},
+  {air:415,noise:.029,step:1.08,roots:[98,116,147,131],notes:[349,0,0,466,0,294,392,0]},
+  {air:215,noise:.018,step:1.75,roots:[82,110,92,123],notes:[0,494,0,0,830,0,740,0]},
+  {air:178,noise:.071,step:1.21,roots:[73,87,98,110],notes:[147,0,220,0,0,349,0,294]},
 ]
 
 function note(bus:GainNode, when:number, [hz,length,volume,end=hz,delay=0]:Note,
@@ -153,6 +158,24 @@ function wildlife(sfx:GainNode, level:number, beat:number, at:number){
     case 15:
       if(beat===3)note(sfx,at,[879,2.1,.018,878,.48],.7)
       break
+    case 16:
+      if(beat%3===1){
+        note(sfx,at,[833,.18,.029,1580])
+        note(sfx,at,[1706,.56,.013,1131,.21])
+      }
+      break
+    case 17:
+      if(beat%2===0)for(let i=0;i<3;i++)note(sfx,at,[294+147*i,.74,.014,280+147*i,i*.087],.012,'triangle')
+      break
+    case 18:
+      if(beat===3){
+        note(sfx,at,[216,3.5,.034,95],.64)
+        note(sfx,at,[434,2.7,.016,208,.21],.87)
+      }
+      break
+    case 19:
+      if(beat%2===1)for(let j=0;j<5;j++)note(sfx,at,[117+211*j,.054,.018,68,j*j*.041],.004,'triangle')
+      break
     case 7:
       if(beat%2===0)note(sfx,at,[785,1.9,.021,789,.33],.25)
   }
@@ -212,6 +235,10 @@ export class Soundscape {
     if(!this.context || !this.buses || !this.enabled || this.paused)return
     const now=this.context.currentTime
     for(const cue of cues[event])note(this.buses.sfx,now,cue)
+    if(event==='complete' && this.level===19){
+      for(const [i,hz] of [147,220,294,440,659,880].entries())
+        note(this.buses.music,now,[hz,1.49,.042,hz*1.004,i*.29],.14)
+    }
     if(event==='resolve' && this.level>=12){
       for(const [i,hz] of [440,659,587,880].entries())
         note(this.buses.music,now,[hz,1.7,.049,hz,i*.34],.11)
@@ -231,11 +258,11 @@ export class Soundscape {
     }
   }
 
-  update(scene:Scene,levelNumber=0,gust=0){
+  update(scene:Scene,levelNumber=0,gust=0,depths=false){
     const ctx=this.context, buses=this.buses
     if(!ctx || !buses || !this.enabled || this.paused || ctx.state!=='running')return
     const now=ctx.currentTime
-    const level=scene==='night'?0:(levelNumber||1)
+    const level=scene==='night'?0:depths?levelNumber+4:(levelNumber||1)
     const palette=palettes[level]??palettes[0]
     const changed=scene!==this.scene || level!==this.level
     if(changed){
@@ -243,7 +270,7 @@ export class Soundscape {
       this.level=level
       this.beat=0
       this.next=now
-      const water=scene==='cloud'?0:level===12?.056:level===15?.024:level===8?.024:level===1?.042:level===0?.017:level===10||level===5?.011:0
+      const water=scene==='cloud'?0:level===16?.061:level===18?.018:level===12?.056:level===15?.024:level===8?.024:level===1?.042:level===0?.017:level===10||level===5?.011:0
       buses.brook.setTargetAtTime(water,now,.46)
     }
     // The wind meadow rises and falls with the grass, even between musical beats.

@@ -1,3 +1,5 @@
+import { emblems,realms } from '../levels/depths'
+import { moonGarden } from './remaster'
 import { souvenirs } from './souvenirs'
 import { sight } from './sight'
 import { understory } from './understory'
@@ -34,7 +36,7 @@ const marks=[
   ['0011100','0110001','1100010','0110000','0011110'],
   ['0001000','0111110','0101010','0111110','0001000']
 ]
-function inscription(i:number,unlocked:number,flower:boolean){
+function inscription(i:number,unlocked:number,flower:boolean,deep=false,completed=i+1<unlocked){
   const g=new T.BufferGeometry()
   const xyz:number[]=[],rgb:number[]=[]
   function carve(rows:string[],x:number,y:number,z:number,s:number,tint:number){
@@ -45,9 +47,10 @@ function inscription(i:number,unlocked:number,flower:boolean){
       for(let t=0;t<6;t++)rgb.push(tint>>16,(tint>>8)&255,tint&255)
     }
   }
-  carve(marks[i],.31,3.25,.36,.073,i<unlocked?catalog[i].color:0x72798b)
+  const glyph=deep?emblems[i-11].map(line=>line.replaceAll('#','1')):marks[i]
+  carve(glyph,.31,deep?3.33:3.25,.36,.073,i<unlocked?(deep?realms[i-11].color:catalog[i].color):0x72798b)
   if(i>=unlocked)carve(['01110','10001','10001','11111','11011','11111'],.18,1.8,.14,.09,0xaaa7ad)
-  if(i+1<unlocked)carve(['00001','00010','10100','01000'],-.43,3.2,.35,.063,0xffeda3)
+  if(completed)carve(['00001','00010','10100','01000'],-.43,3.2,.35,.063,0xffeda3)
   if(flower)carve(['00100','10101','01110','10101','00100'],1.02,3.27,.35,.068,0xffb2ba)
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
   g.setAttribute('pigment',new T.Uint8BufferAttribute(rgb,3,true))
@@ -57,18 +60,21 @@ function inscription(i:number,unlocked:number,flower:boolean){
   }))
 }
 
-export function home(data:SaveData,detail:Detail=2,explore=false) {
+export function home(data:SaveData,detail:Detail=2,explore=false,deep=false) {
   const scene=new T.Scene()
   const actors=wisp(),kit=gateKit(actors.position,detail)
   const portals:ReturnType<typeof gate>[]=[]
   catalog.forEach(({level,color,gate:p},i)=>{
     if(!explore && i>=data.unlockedLevel)return
-    const portal=gate(i>=data.unlockedLevel?0:i+1<data.unlockedLevel?.85:1,color,kit,i+1)
+    const alt=deep && i>=11
+    const stamp=data.depths?.[i-11]
+    const completed=alt?stamp?.stone===3:i+1<data.unlockedLevel
+    const portal=gate(i>=data.unlockedLevel?0:completed?.85:1,alt?realms[i-11].color:color,kit,i+1,alt)
     portals[i]=portal
     portal.position.set(p.x,0,p.z)
     if(explore || data.unlockedLevel>1){
       if(i>0)portal.rotation.y=i%2?.27:-.33
-      portal.add(inscription(i,data.unlockedLevel,data.flowers.includes(level.id)))
+      portal.add(inscription(i,data.unlockedLevel,alt?!!stamp?.flower:data.flowers.includes(level.id),alt,completed))
     }
     scene.add(portal)
   })
@@ -86,6 +92,8 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
     shade.visible=explore && grounded
     shade.position.set(body.position.x,.063,.055)
   }
+  const fringe=moonGarden(detail)
+  scene.add(fringe.root)
   const lights=fireflies()
   const life=awakening(data.unlockedLevel)
   scene.add(...floor(detail),...trees.chunks,actors,lights,life.root)
@@ -105,5 +113,5 @@ export function home(data:SaveData,detail:Detail=2,explore=false) {
     }
   }
   tend()
-  return {keepsakes,scene,actors,lights,trees,life,tend,contact,greeting,portals}
+  return {fringe,keepsakes,scene,actors,lights,trees,life,tend,contact,greeting,portals}
 }

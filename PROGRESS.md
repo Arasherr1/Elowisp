@@ -365,3 +365,33 @@ Save version 1 and all shipped identifiers remain stable. Stones rebuild solved 
 477 Vitest tests passed in 46 files, along with typecheck and build. The local Worker served 975,899 bytes matching the build. The existing Three chunk advisory remains. Chromium completed all four routes with optional blooms at High and Low, verified all 18 new nonzero checkpoints and revisited the map after reload. Gates, landscape and repeated scene diagnostics cover all 15 routes. The new mid-route samples took 30–41 draws and 15,628–44,372 triangles. SwiftShader measured 10.31–17.46 submissions/s for those samples. Real phone frame rates and unaided first-time pacing remain unverified.
 
 See [chapter notes, screenshots and browser diagnostics](docs/beyond-the-dawn/README.md). Owner merge only.
+
+## HD world expansion · audit
+Verified ae7bddde, the existing fifteen gates and the separate #26 follow-up. Preserve both routes per outer gate. See docs/hd-world-expansion/baseline.md. Clean install, typecheck, 475 tests and production build passed. Captured reference views locally with a detached baseline checkout. No live requests.
+
+### HD pixel pipeline
+Added 360/480/720/1080 targets with viewport, memory and hardware caps. Auto first removes decorations. Geometry stays resident across density-only changes. The opening veil now scales with the buffer. Extended the browser matrix and preserved the original Low pixel tests. Typecheck, 478 tests, build and Chromium settings, keyboard, audio and mirrored touch passed.
+
+### Shared living environment
+Introduced scene-owned arc-length ribbons, deterministic bounded spray and airborne fields, folded foliage, canopy caps and a single set of render uniforms. Typecheck, 479 tests and production build passed. The disposal test covers all three new GPU buffer owners. Integrate and inspect the fields in the remaster pass.
+
+### Home and gates 1–11
+Added moon vines and responsive garden cover, changes to porcelain shading and gaze, strata, contact shading, broken water highlights and authored shoreline accents by biome. The fixed orbit and original gameplay data are unchanged. Typecheck, 479 tests and build passed. Reviewed the matched opening at 360 and 720 internal pixels. The full comparison sweep is in progress.
+
+### Four journey specifications and fixed-step traversal
+Wrote the four puzzle specifications before implementing shared crossings, wing commands, valves, the side spur, cooling, sling and guided motion. All ten new simulation tests pass, including all four input-only solutions with their flowers, both handoffs on the final island, restarts and falls. The map and renderer are not wired in this commit.
+
+### Luminous Caverns
+Wired the second-path fixture and the shared banks, switch inlays, HUD and sampled decks. Reviewed three cave compositions in Chromium at 720 × 1280. Added broken cap lights and pendant gills after review. The initial cavern frames cost 25–28 calls. All 489 tests, typecheck and build passed before the gill adjustment. Next are the silk garden and the two guardians.
+
+### Crimson Silk
+Added multi-ring catenaries, lit coral fans, pendants, loose filaments and energy travelling across the web. TypeScript passed. The sling uses the same time and displacement function for carried motion and drawn geometry.
+
+### Astral Ocean and upstream integration
+Rebased the local feature series onto 268acce136c1d3d99cbc79c7b3a5d5329e77211c after the owner integrated #26. Retained the initial comparison run. Built the tide-singer from body, fluke, fin, eye and wake samples in one draw. Instanced bells share a pulsing dome and trailing filament shader. TypeScript passed. No input video pixels or sound were used.
+
+### Ember Depths
+Introduced the moving lava field, volcanic chimneys, articulated feather fans, separate tail deformation and caldera sparks. Reviewed portrait captures from all four realms. Node 24 typecheck, 491 tests and Vite passed. Additional foreground separation, guardian movement and gallery review remain.
+
+### Mixed save support
+Negotiated an optional four-slot progress track inside v1. The old projection keeps every garden ID, checkpoint and flower. Legacy clients cannot clear hidden seals. Added a disposable in-memory Miniflare harness. API checks passed for old and new clients, projection, recovery, concurrent writes, stale revisions and 8192-byte validation. A full synthetic save uses 792 bytes and its PUT envelope 833 bytes. Corrected a projected no-op that reordered occupied sites. Typecheck and 495 tests passed.

@@ -109,7 +109,7 @@ export function animate(actor:Group,p:Player,time:number,walking:boolean,light?:
   body.scale.x=Math.sign(body.scale.x)*(1-stretch*.68)
   const stride=walking?.06*Math.abs(Math.sin(time*11)):0
   body.position.y=motion*(.014*Math.sin(time*2)+(p.grounded?.153*joy+stride+.017*rebound:0))
-  body.rotation.y=motion*.13*p.shieldTime*Math.sin(18*time)
+  body.rotation.y=motion*(.13*p.shieldTime*Math.sin(18*time)+.16*p.facing.x+.065*listen)
   body.rotation.z=motion*(p.grounded?(walking?-.12*p.facing.x:.071*listen)+.18*side*joy+
     (light?.mode==='flight'?-.24*bounce:0):MathUtils.clamp(p.vy*.018,-.16,.14))
 
@@ -125,5 +125,6 @@ export function animate(actor:Group,p:Player,time:number,walking:boolean,light?:
   companion.position.set(body.position.x+x,height,state.lagZ)
   companion.scale.x=x<0?-1:1
   companion.scale.y=1+motion*(.03*Math.sin(2.41*time)+.066*joy-.09*bounce+.05*rebound)
+  companion.rotation.y=motion*(.16*p.facing.x+.085*listen)
   companion.rotation.z=motion*(.07*Math.sin(time*2.2)-.065*listen+state.lagX*.17+side*(.22*joy-.16*welcome))
 }

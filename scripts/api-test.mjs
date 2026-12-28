@@ -5,8 +5,9 @@ import { randomBytes } from 'node:crypto'
 
 const port=Number(process.env.ELOWISP_TEST_PORT || '8787')
 assert.ok(Number.isInteger(port) && port>0 && port<=65535)
-async function request(method, route, {token, body, full=false,gates} = {}) {
+async function request(method, route, {token, body, full=false,gates,deep=false} = {}) {
   const headers = { 'Content-Type': 'application/json' }
+  if (deep) headers['X-Elowisp-Depths']='1'
   if (gates) headers['X-Elowisp-Gates']=String(gates)
   if (full) headers['X-Elowisp-Catalog']='7'
   if (token) headers.Authorization = 'Bearer ' + token
@@ -145,6 +146,28 @@ assert.deepEqual(projection.data.flowers,chapter.flowers.filter(id=>Number(id.sl
 assert.equal((await request('GET','save',{token,full:true,gates:16})).status,400)
 assert.deepEqual((await success(await fullRead())).data,complete)
 assert.equal((await success(await read(nextToken))).data.unlockedLevel,4)
+
+// A pre-HD fifteen-gate browser knows all the same flower IDs but cannot
+// read the independent route milestones. Exercise its actual GET/PUT projection.
+const options={token:restored.token,full:true,gates:15,deep:true}
+const extended={...chapter,depths:[3,3,3,2].map(stone=>({stone,flower:true}))}
+const deepPut=(data,baseRevision=revision)=>request('PUT','save',{...options,body:{baseRevision,data}})
+assert.equal((await deepPut(extended)).status,200)
+revision++
+for(const gates of [3,7,8,9,10,11,12,13,14,15]){
+  const client={token:restored.token,full:gates>3,gates}
+  const old=await success(await request('GET','save',client))
+  assert.equal(old.data.depths,undefined)
+  await success(await request('PUT','save',{...client,body:{baseRevision:revision,data:old.data}}))
+  revision++
+  const updated=await success(await request('GET','save',options))
+  assert.deepEqual(updated.data.depths,extended.depths)
+  assert.equal(updated.data.unlockedLevel,16)
+  assert.deepEqual(updated.data.planted,extended.planted)
+}
+assert.equal((await deepPut(chapter)).status,409)
+assert.equal((await deepPut(extended,revision-1)).status,409)
+assert.equal((await deepPut({...extended,depths:[...extended.depths,{}]})).status,400)
 
 // Use well-formed codes so the attempts exercise the limiter, not syntax validation.
 let limited = false

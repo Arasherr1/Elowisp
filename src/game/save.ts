@@ -1,3 +1,4 @@
+import { combineDepths,type Milestone } from './expedition'
 import { levels } from '../levels/catalog'
 import { spots } from './home'
 
@@ -9,13 +10,14 @@ export type SaveData={
   planted:{spot:string,flower:string}[]
   awakened:string[]
   plantedAt?:number
+  depths?:Milestone[]
 }
 export function fresh():SaveData {
   return {v:1,unlockedLevel:1,checkpoint:null,flowers:[],planted:[],awakened:[],plantedAt:0}
 }
 
 const places=spots.map(s=>s.id)
-const fields=Object.keys(fresh())
+const fields=[...Object.keys(fresh()),'depths']
 
 function record(v:unknown,keys:string[]):v is Record<string,unknown>{
   return typeof v==='object' && v!==null && !Array.isArray(v)
@@ -44,6 +46,17 @@ export function isSave(value:unknown):value is SaveData {
   }
   if(!subset(flowers,available.map(l=>l.id)) || !subset(awakened,places))return false
   if(awakened.length && !flowers.length)return false
+  if('depths' in value){
+    const track=value.depths
+    if(!Array.isArray(track) || track.length!==4 || unlockedLevel<12)return false
+    for(let i=0;i<4;i++){
+      const slot:unknown=track[i]
+      if(!record(slot,['stone','flower']) || !integer(slot.stone,0,3) || typeof slot.flower!=='boolean')return false
+      const n=12+i
+      if(slot.flower && !flowers.includes('meadow-'+n))return false
+      if(slot.stone>0 && unlockedLevel<n || slot.stone===3 && unlockedLevel<=n)return false
+    }
+  }
   if(!Array.isArray(planted) || planted.length>flowers.length)return false
   const used=new Set<string>(), occupied=new Set<string>()
   for(const p of planted){
@@ -78,7 +91,7 @@ export function merge(local:SaveData,remote:SaveData):SaveData {
     ? (remote.planted.length ? remote : local)
     : (local.plantedAt??0)>=(remote.plantedAt??0)?local:remote
   return {
-    v:1,
+    v:1,...combineDepths(local,remote),
     unlockedLevel:Math.max(local.unlockedLevel,remote.unlockedLevel),
     checkpoint:cp && {...cp},
     flowers:union(local.flowers,remote.flowers),

@@ -69,7 +69,7 @@ function shelf(g:Grove,land:Land){
   }
 }
 
-function banks(g:Grove,lands:Land[],scene:T.Group,stage:number){
+export function banks(g:Grove,lands:Land[],scene:T.Group,stage:number){
   const {p,rand}=g
   const face=g.face.bind(g),disk=g.disk.bind(g)
   const wildflowers=['daisy','poppy','bells','orchid','star','berry','goldenrod'] as const

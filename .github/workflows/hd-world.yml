@@ -1,0 +1,72 @@
+name: HD world verification
+on:
+  push:
+    branches: [feature/hd-world-expansion]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: hd-world-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Verify the Worker against an isolated in-memory database
+        run: node scripts/local-api.mjs
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [depths, beyond, controls]
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+      QUALITY: low
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Play using local fixtures only
+        run: |
+          node node_modules/vite/bin/vite.js --host 127.0.0.1 --strictPort > "$RUNNER_TEMP/vite.log" &
+          for i in {1..60}; do curl -fs http://127.0.0.1:5173/ >/dev/null && break || sleep 1; done
+          export CAPTURES="$RUNNER_TEMP/scenes"
+          case "${{ matrix.suite }}" in
+            controls)
+              node scripts/touch-test.mjs
+              node scripts/settings-test.mjs
+              node scripts/atlas-test.mjs
+              node scripts/chapter-test.mjs 11
+              ;;
+            depths) node scripts/depths-test.mjs ;;
+            beyond) node scripts/beyond-test.mjs ;;
+          esac
+      - name: Archive rendered views
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Scenes-${{ matrix.suite }}
+          path: ${{ runner.temp }}/scenes
+          if-no-files-found: ignore
+          retention-days: 7

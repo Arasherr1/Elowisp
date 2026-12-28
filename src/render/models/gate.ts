@@ -1,3 +1,4 @@
+import { masks } from '../../levels/depths'
 import * as THREE from 'three'
 import { breeze } from '../foliage'
 import { bayer, random } from '../art'
@@ -147,7 +148,7 @@ export function gateKit(player=new THREE.Vector3(),detail=2){
   return {frame,get geometry(){return frame('tide')},pool,player,detail}
 }
 
-export function gate(brightness=1,tint=0xffffff,kit=gateKit(),level=1){
+export function gate(brightness=1,tint=0xffffff,kit=gateKit(),level=1,deep=false){
   const {player,pool,detail}=kit
   const family=gateFamily(level)
   const geometry=kit.frame(family)
@@ -159,7 +160,7 @@ export function gate(brightness=1,tint=0xffffff,kit=gateKit(),level=1){
     for(let i=1;i<=3;i++)ramp[i].lerp(accent.clone().multiplyScalar(.28+i*.22),tintWeight)
   }
   const uniforms={...breeze,player:{value:player},brightness:{value:brightness},
-    tint:{value:ramp[3]},tones:{value:ramp},route:{value:level},seal:{value:seals[level-1]},
+    tint:{value:ramp[3]},tones:{value:ramp},route:{value:level},seal:{value:deep?masks[level-12]:seals[level-1]},
     activated:{value:-1},departure:{value:0},
     motif:{value:family==='solar'?0:family==='tide'?1:2},detail:{value:detail}}
   const material = new THREE.ShaderMaterial({

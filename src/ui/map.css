@@ -109,3 +109,13 @@
   .atlas-route .place {font-size:16px}
   .atlas-route small {margin-top:0}
 }
+.atlas .paths:not([hidden]) {
+  display:flex;gap:5px;flex:none;margin:0 0 9px;
+}
+.atlas .paths button {
+  flex:1;min-height:44px;border:1px solid #507472;border-radius:6px;
+  font-size:clamp(14px,4vw,17px);color:#d0ebeb;background:#091923;
+}
+.atlas .paths [aria-pressed=true] {
+  background:#23514e;color:#fff3cb;box-shadow:inset 0 -3px #ffdf93;
+}
