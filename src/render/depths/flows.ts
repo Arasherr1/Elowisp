@@ -302,6 +302,8 @@ export function spring(v:Live,g:Grove){
       }
     }
     falls.basin(plunge,1.71,x===13?.78:1.12)
+    g.bed?.reflect(plunge[0],plunge[2],2.49,3.1,105)
+    g.bed?.reflect(plunge[0],plunge[2]+1.31,.59,2.67,222)
   }
   v.root.add(s.mesh())
   falls.add()

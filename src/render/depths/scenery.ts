@@ -88,13 +88,7 @@ export function scenery(v:Live,d:Depths,scene:T.Scene){
   relief(v,g,d.kind,p)
   if(d.kind===0)grotto(v,g)
   const star=new T.Vector3()
-  if(!fire){
-    if(!sea && !silk)for(const [x,z] of [[2.1,-9.3],[13,-13.2],[25.8,-9.4],[41,-11],[50.5,-9.4]]){
-      g.bed.reflect(x,z+3,2.49,3.1,105)
-      g.bed.reflect(x-.57,z+4.31,.59,2.67,222)
-    }
-    water(g,g.bed,v.root,star,undefined,true)
-  }
+  if(!fire)water(g,g.bed,v.root,star,undefined,true)
   g.finish(v.root,true)
   v.dust(500+d.kind,[27,0,-5],[59,11,12],tint,fire?'ember':silk?'silk':'spore')
   return ()=>star.set(d.run.light.pos.x,d.run.light.pos.z,Number(d.run.light.mode!=='lost'))

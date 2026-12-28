@@ -67,8 +67,8 @@ export function loom(v:Live){
         const p=between(center,a,t),q=between(center,b,t)
         const k=between(p,q,.44+r()*.18)
         k[1]-=t*(.09+.13*r())
-        if(v.detail===0&&t===.763)continue
         const strength=braid?.71:t===1?.46:.29+r()*.16
+        if(v.detail===0&&t===.763)continue
         const width=braid?.064:t===1?.031:.019
         cord(p,k,width,strength,t)
         cord(k,q,width,strength,t)
