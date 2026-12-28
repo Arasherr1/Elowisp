@@ -1,5 +1,6 @@
 import type { Sound } from './run'
 import { settings, setSettings } from './settings'
+import { EmberScore } from './ember-score'
 
 type Scene = 'night'|'sun'|'cloud'
 type Cue = Sound|'bloom'|'checkpoint'|'landing'|'spring'|'crystal'|'melt'|'complete'|'awakening'
@@ -109,7 +110,7 @@ function mixer(ctx:AudioContext) {
   }
   const brook=layer(930,.74),leaves=layer(3140,1.34)
   noise.start()
-  return {master,music,sfx,wind:wind.gain,air:filter.frequency,brook,leaves}
+  return {master,music,sfx,buffer,wind:wind.gain,air:filter.frequency,brook,leaves}
 }
 
 function wildlife(sfx:GainNode, level:number, beat:number, at:number){
@@ -173,9 +174,6 @@ function wildlife(sfx:GainNode, level:number, beat:number, at:number){
         note(sfx,at,[434,2.7,.016,208,.21],.87)
       }
       break
-    case 19:
-      if(beat%2===1)for(let j=0;j<5;j++)note(sfx,at,[117+211*j,.054,.018,68,j*j*.041],.004,'triangle')
-      break
     case 7:
       if(beat%2===0)note(sfx,at,[785,1.9,.021,789,.33],.25)
   }
@@ -190,6 +188,8 @@ export class Soundscape {
   private next=0
   private beat=0
   private gust=0
+  private phoenix?:EmberScore
+  private emberEnding=false
 
   get enabled(){ return !settings.muted }
   set enabled(value:boolean){
@@ -227,19 +227,34 @@ export class Soundscape {
   private sync(){
     const ctx=this.context
     if(!ctx || ctx.state==='closed')return
+    if(!this.enabled){
+      // Muting leaves the picture running. Retire the current notes so
+      // unmuting can pick up at the next cue without replaying their tails.
+      this.phoenix?.stop(true)
+      this.phoenix=undefined
+    }
     const change=this.paused || !this.enabled ? ctx.suspend() : ctx.resume()
     void change.catch(()=>{}) // A later gesture can resume an interrupted context.
   }
 
+  ember(seconds:number,calm:boolean){
+    this.emberEnding=true
+    if(!this.phoenix || !this.enabled || this.paused || this.context?.state!=='running')return
+    this.phoenix.advance(seconds,calm)
+  }
+
+  endEmber(){
+    this.emberEnding=false
+    this.phoenix?.stop()
+    this.phoenix=undefined
+  }
+
   play(event:Cue){
     if(!this.context || !this.buses || !this.enabled || this.paused)return
+    if(this.phoenix?.hearth(event))return
     const now=this.context.currentTime
     for(const cue of cues[event])note(this.buses.sfx,now,cue)
-    if(event==='complete' && this.level===19){
-      for(const [i,hz] of [147,220,294,440,659,880].entries())
-        note(this.buses.music,now,[hz,1.49,.042,hz*1.004,i*.29],.14)
-    }
-    if(event==='resolve' && this.level>=12){
+    if(event==='resolve' && this.level>=12 && this.level!==19){
       for(const [i,hz] of [440,659,587,880].entries())
         note(this.buses.music,now,[hz,1.7,.049,hz,i*.34],.11)
     }
@@ -266,6 +281,7 @@ export class Soundscape {
     const palette=palettes[level]??palettes[0]
     const changed=scene!==this.scene || level!==this.level
     if(changed){
+      if(level!==19)this.endEmber()
       this.scene=scene
       this.level=level
       this.beat=0
@@ -280,6 +296,10 @@ export class Soundscape {
       buses.air.setTargetAtTime(scene==='cloud'?265:palette.air+strength*1050,now,.28)
       buses.wind.setTargetAtTime(palette.noise+strength*.084,now,.16)
     }
+    if(level===19){
+      this.phoenix??=new EmberScore(buses)
+      if(this.emberEnding)return
+    }
     // Audio time freezes with the context. Never replay a backlog after a slow frame.
     if(this.next>now+.09)return
     const at=Math.max(now,this.next)
@@ -289,6 +309,9 @@ export class Soundscape {
       note(buses.music,at,[bass,.39,.095,76],.022,'triangle')
       note(buses.music,at,[196,.22,.053,123,.17],.015)
       this.next=at+.72
+    } else if(this.phoenix){
+      this.phoenix.lava(at,i,palette.notes[i],palette.roots[Math.floor(i/2)])
+      this.next=at+palette.step
     } else {
       const pitch=palette.notes[i]
       if(pitch)note(buses.music,at,[pitch,2.2,.041],.08)
