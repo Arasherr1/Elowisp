@@ -427,3 +427,9 @@ Merged origin/main 6bdf642 into this branch. The cavern keeps the new grotto and
 ### ELOWISP-STUDIO-INFRA-001 · Dedicated CPU queue and integration
 
 PR #31 was merged separately at 6bdf642 and PR #30 brought the new grotto into main at 9c52a28. Continued from this combined, approved tree on a fresh branch. Use fd21668, the pre-integration parent of the new grotto, to isolate the geode addition in the new scene. Local generation, synthetic Worker checks, route validation and Three scene construction use the CPU host. Staging caches are separate from builds. A branch-only hosted verification exercises the CLI without any persistent runner or production connection. The production build command and runtime code are unchanged by this follow-up.
+
+## Garden and silhouette follow-up on 9c52a28
+
+Reviewed the integrated cavern entrance after the merge. The geodes flank the waterfall and leave the crossing clear. Moved the decorative rose school out of the whale's path and adjusted the phoenix's turn, altitude and trailing feathers at Hearth 3. Separated fixed Rain Gardens banks for camera culling, indexed the rain ribbons and ordered the two garden backdrops front to back. No game, camera, save, Worker or control changes.
+
+Local type checking, 514 tests in 51 files, Vite build and the in-memory Worker test passed. A new test initially needed an array guard for the shared material. The chunk size advisory remains. Pixel writes fell in both garden samples. Rain timing on SwiftShader was mixed. See the [comparison and measurement notes](docs/luminous-environments/garden-and-creatures.md). Actual phone timing, dim-panel contrast and owner review remain open.

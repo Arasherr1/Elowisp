@@ -96,7 +96,7 @@ function guardian(){
   return s.mesh()
 }
 
-function tail(v:Live){
+function tail(v:Live,updraft:{value:number}){
   const s=new Shape()
   for(let j=-2;j<=2;j++){
     const length=3.74-.56*Math.abs(j)+.08*j
@@ -119,10 +119,12 @@ function tail(v:Live){
   const train=s.mesh()
   train.material.onBeforeCompile=shader=>{
     shader.uniforms.t=v.clock
-    shader.vertexShader='uniform float t;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    shader.uniforms.updraft=updraft
+    shader.vertexShader='uniform float t,updraft;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       float lag=t*1.64+position.y*1.21+.41*position.x;
       transformed.x-=.14*position.y*sin(lag);
+      transformed.x+=.84*updraft*max(0.,-position.y-.48);
       transformed.z+=.07*position.y*cos(lag);
     `)
   }
@@ -131,7 +133,8 @@ function tail(v:Live){
 
 export function firebird(v:Live,d:Depths){
   const group=new T.Group()
-  group.add(guardian(),tail(v))
+  const updraft={value:0}
+  group.add(guardian(),tail(v,updraft))
   const left=wing(v,group,-1),right=wing(v,group,1)
   group.name='caldera-guardian'
   v.root.add(group)
@@ -144,9 +147,16 @@ export function firebird(v:Live,d:Depths){
     const beat=.04+Math.sin(phase)*(.28+.26*flight)
     left(phase,beat);right(phase,beat)
     const p=d.run.player
-    group.position.set(p.x+1.68+.72*Math.sin(.68*t)-flight*1.23+takeoff*takeoff*2.3,
-      3.73+.76*p.y+.27*Math.sin(1.81*t)-.7*flight+takeoff*2.89,-7.1+takeoff*2.7)
-    group.rotation.set(-.22,.31+.17*Math.cos(.53*t),-.07-.18*flight+.17*takeoff)
+    // Bank to the right of Hearth 3's molten curtain. The same current
+    // sweeps the long streamers and embers sideways, anchored at the rump.
+    const bank=T.MathUtils.smootherstep(p.x,20,24)*(1-T.MathUtils.smootherstep(p.x,25.4,31))
+    updraft.value=bank
+    sparks.position.x=1.16*bank
+    // Turn into the valley and lose a little height as the wings rise.
+    const glide=2.93*bank+(.72-.54*bank)*Math.sin(.68*t)
+    group.position.set(p.x+1.68+glide-flight*1.23+takeoff*takeoff*2.3,
+      3.73+.76*p.y+.27*Math.sin(1.81*t)-.78*bank-.7*flight+takeoff*2.89,-7.1-1.25*bank+takeoff*2.7)
+    group.rotation.set(-.22,.31+.46*bank+(.17-.085*bank)*Math.cos(.53*t),-.07-.18*flight+.17*takeoff)
     group.scale.setScalar(.63+.071*Math.min(3,d.progress)+.09*takeoff)
   }
 }

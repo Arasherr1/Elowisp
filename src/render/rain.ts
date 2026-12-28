@@ -239,18 +239,33 @@ function sanctuary(s:Shape,scene:T.Scene,detail:Detail,stage:Rain,clock:{value:n
 }
 
 export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
-  const fixed=new Shape()
   const rainVeil=showers(scene,detail)
   const clock={value:0}
   const {run}=stage
-  for(const [i,land] of run.level.lands.entries())terrace(fixed,land,detail,i)
-  for(const [i,q] of stage.posts.entries())pedestal(fixed,q,.73,i?1.95:1.3)
+  // A single mesh from the first valve to the exit defeated frustum culling.
+  // Attach hardware to the nearest bed at construction. Nothing moves or
+  // changes coordinates when a neighbouring bed falls out of view.
+  const banks=run.level.lands.map((land,i)=>{
+    const shape=new Shape()
+    terrace(shape,land,detail,i)
+    return {land,shape}
+  })
+  function bedAt({x,z}:Position){
+    let nearest=banks[0],best=Infinity
+    for(const bank of banks){
+      const distance=(bank.land.x-x)**2+(bank.land.z-z)**2
+      if(distance<best){best=distance;nearest=bank}
+    }
+    return nearest.shape
+  }
+  for(const [i,q] of stage.posts.entries())pedestal(bedAt(q),q,.73,i?1.95:1.3)
 
   // The two rain catchers always trickle. Only the companion can feed the
   // high spout. An alternate branch diverts the veil at the hidden nursery.
   const rain=new Streams(),suspended=new Streams(),veil=new Streams()
   for(const [i,p] of [pos(2.17,-2.32,2.37),pos(13.27,-2.59,3.16),stage.posts[0]].entries()){
     const q=valves[i===2?3:i].point
+    const fixed=bedAt(q)
     if(i<2)pedestal(fixed,p,.61,q.y)
     const start=xyz(p,-.12),lip=xyz(q,1.43)
     if(i===1)lip[0]+=.54
@@ -267,27 +282,29 @@ export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
   }
   veil.add([11.81,3.84,-4.82],[11.81,-.55,-4.82],.82,true)
   // A planted stone header carries the five fluted spillways.
+  const header=bedAt(run.level.secret)
   for(const [y,w,base,light] of [[3.82,.135,slate,bronze],[3.97,.169,jade,0x84b570]]){
-    fixed.spar([10.58,y,-4.82],[13.05,y,-4.82],w,w,base,light,6)
+    header.spar([10.58,y,-4.82],[13.05,y,-4.82],w,w,base,light,6)
   }
   for(let j=0;j<5;j++){
     const x=11.16+j*.32
-    fixed.spar([x,3.91,-4.91],[x,3.763,-4.68],.139,.125,slate,0x487664,6)
-    fixed.spar([x,3.79,-4.713],[x,3.741,-4.672],.144,.14,bronze,edge,6)
+    header.spar([x,3.91,-4.91],[x,3.763,-4.68],.139,.125,slate,0x487664,6)
+    header.spar([x,3.79,-4.713],[x,3.741,-4.672],.144,.14,bronze,edge,6)
   }
   for(const x of [10.67,12.96]){
-    fixed.spar([x,1.05,-5.24],[x,3.84,-4.82],.17,.13,slate,0x628f74)
-    fixed.shell(x,-4.82,8,[[3.49,.127,0],[3.6,.215,jade],[3.68,.24,bronze],[3.74,.23,edge],[3.91,.21,jade]])
+    header.spar([x,1.05,-5.24],[x,3.84,-4.82],.17,.13,slate,0x628f74)
+    header.shell(x,-4.82,8,[[3.49,.127,0],[3.6,.215,jade],[3.68,.24,bronze],[3.74,.23,edge],[3.91,.21,jade]])
     for(let j=0;j<4;j++){
       const a=.38+j*.93
-      fixed.blade([x,4.03,-4.82],polar(x,4.19+.11*Math.cos(a*3.),-4.82,a,.42),.117,.052,0x21534d,0x7dba71)
+      header.blade([x,4.03,-4.82],polar(x,4.19+.11*Math.cos(a*3.),-4.82,a,.42),.117,.052,0x21534d,0x7dba71)
     }
-    bud(fixed,x,4.1,-4.82,.36)
+    bud(header,x,4.1,-4.82,.36)
   }
   const high=suspended.mesh(clock),curtain=veil.mesh(clock)
   scene.add(rain.mesh(clock),high,curtain)
 
   const controls=valves.map(({point:q,branches},i)=>{
+    const fixed=bedAt(q)
     fixed.shell(q.x,q.z,12,[[q.y,.48,0],[q.y+.12,.49,slate],[q.y+.177,.42,edge],
       [q.y+.21,.34,0x254443],[q.y+.32,.18,0x5b9674]])
     const lever=valve()
@@ -302,7 +319,7 @@ export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
     return {arms,lever}
   })
   const pools=beds.map(q=>{
-    const basin=reservoir(fixed,q,detail)
+    const basin=reservoir(bedAt(q),q,detail)
     scene.add(basin.pool,basin.plants)
     return basin
   })
@@ -312,8 +329,14 @@ export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
     return route
   })
   const seals=[ring(terraceSeal,.82,'twin'),ring(rootSeal,.82,'twin')]
-  const bloom=sanctuary(fixed,scene,detail,stage,clock)
-  scene.add(...seals,fixed.mesh())
+  const bloom=sanctuary(bedAt(rainflower),scene,detail,stage,clock)
+  scene.add(...seals)
+  const first=banks[0].shape.mesh()
+  for(const [i,{shape}] of banks.entries()){
+    const mesh=i===0?first:new T.Mesh(shape.geometry(),first.material)
+    mesh.name='rain-bank-'+i
+    scene.add(mesh)
+  }
 
   return (reduced:boolean)=>{
     clock.value=reduced?0:run.time

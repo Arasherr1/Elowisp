@@ -13,6 +13,17 @@ type Surface = typeof surfaces[number]
 type Part = { xyz:number[], pigment:number[], uv:number[], indices:number[] }
 export type XY = [number,number]
 
+// Garden cliffs, groves and frames are opaque planes with fixed Z. Submit
+// nearer faces first to reject hidden fragments. Stable ties preserve the
+// original order of coplanar inlays. Sort once, outside the render loop.
+function nearFirst({indices,xyz}:Part){
+  const order=Array.from({length:indices.length/3},(_,i)=>i*3)
+  order.sort((a,b)=>xyz[indices[b]*3+2]-xyz[indices[a]*3+2])
+  const sorted:number[]=[]
+  for(const i of order)sorted.push(indices[i],indices[i+1],indices[i+2])
+  return sorted
+}
+
 export class Scenery {
   private parts=new Map<string,Part>()
   private readonly leaves=random(92)
@@ -67,12 +78,13 @@ export class Scenery {
   finish(root:T.Group,uniforms:Light) {
     if (!this.parts.size)return
     const material=sceneryMaterial(uniforms)
+    const garden=this.p.feature==='cisterns'||this.p.feature==='orangery'
     for(const [key,part] of this.parts) {
       const geo=new T.BufferGeometry()
       geo.setAttribute('position',new T.Float32BufferAttribute(part.xyz,3))
       geo.setAttribute('pigment',new T.Uint8BufferAttribute(part.pigment,4,true))
       geo.setAttribute('uv',new T.Float32BufferAttribute(part.uv,2))
-      geo.setIndex(part.indices)
+      geo.setIndex(garden?nearFirst(part):part.indices)
       const mesh=new T.Mesh(geo,material)
       mesh.renderOrder=1
       mesh.name=this.p.feature+' '+key

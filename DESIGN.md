@@ -207,3 +207,5 @@ The journey selects the environment at an existing gate. In Depths, place one il
 In Beyond the Dawn, apply the same value grouping in daylight, amber glass, moonlight and dawn. Give a collector a cupped body and a walking leaf a flat top. Keep the valve, growth sign, shadow dial and recording station clear of decorative detail. Concentrate material changes at cut edges, supports, spouts and contact points. Put the distant groves and ruins in world space. Preserve the projection, discrete lighting, cap, preference handling and source of every safe edge.
 
 See [the paired views, art notes and constraints](docs/luminous-environments/README.md).
+
+At the third hearth the phoenix turns away from the lava column, lowering its shoulders to keep both wings beneath the landscape prompt. The Astral Ocean school gives the singer room on either side of its song. Only decorative animals adjust to these views. See the [portrait and landscape comparisons](docs/luminous-environments/garden-and-creatures.md).

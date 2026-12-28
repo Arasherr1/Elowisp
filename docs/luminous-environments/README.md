@@ -2,6 +2,8 @@
 
 The clean base was `b06bda45057d432f1083c94684d9067e4ed19540` on origin/main. The renderer reviewed here is `34f3ae3`. A separate base worktree kept the original art and simulation available throughout. Only rendering, tests, diagnostics and documentation changed. The Worker, bindings, player data, controls, camera, physics, save validation and level files have no diff.
 
+The [post-merge follow-up](garden-and-creatures.md) covers the bell and tail overlaps recorded below, garden rendering costs, and the combined spring and geodes.
+
 ## Gallery and stage map
 
 Open each plate for two portrait entrances, two landscape midpoint views, a pair of 1:1 crops and two later movement frames. The first row of each pair is identified by revision. The WebP plates are display copies of local gameplay PNGs with the HUD. [Measurement notes](performance.md) and [art direction and study briefs](studies.md) accompany this gallery.

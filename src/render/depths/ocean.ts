@@ -4,6 +4,9 @@ import { Shape,tau,type Point } from '../obstacles/carving'
 import type { Live } from '../live'
 import type { Depths } from '../../game/depths'
 
+// Both animal shaders use the same composition ramp on rotation.
+const shortView='smoothstep(.59,1.,projectionMatrix[1][1]/projectionMatrix[0][0])'
+
 // Both the dark skin and the individual luminous markings must flex around
 // the same spine. Only the pectorals have the second, slower hinge.
 const stroke=`
@@ -11,7 +14,7 @@ const stroke=`
   vec3 swim(vec3 p) {
     // Protect both flukes from the upper safe area as the short axis
     // becomes vertical. Only the ornamental singer adapts to the view.
-    float wide=smoothstep(.59,1.,projectionMatrix[1][1]/projectionMatrix[0][0]);
+    float wide=${shortView};
     float t=clock*1.54;
     float tail=1.-smoothstep(-3.2,1.,p.x);
     float fin=smoothstep(.82,1.62,abs(p.z))*smoothstep(-2.,-1.,p.x);
@@ -217,6 +220,8 @@ export function ocean(v:Live,d:Depths){
         #ifdef USE_INSTANCING
           p.y+=.16*cos(phase);
           p=(instanceMatrix*vec4(p,1.)).xyz;
+          // Only the large rose school shifts into the gap between calls.
+          p.x-=1.75*${shortView}*step(1.,instanceMatrix[0].x);
           rgb*=.83;
         #endif
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
@@ -233,15 +238,17 @@ export function ocean(v:Live,d:Depths){
   ferry.name='bell-ferry'
   v.root.add(ferry)
   const r=random(5651)
+  // Keep the small blue school below unit scale and the rose school
+  // above it. Neither adjustment applies to the uninstanced ferry.
   for(const cool of [false,true]){
     const school=cool
       ?[5.6,-3.5,11,17,18,26,36,37.5,46,52,53]
-      :[.25,12.25,24.25,37.15,51]
+      :[-2.46,8.89,21.91,34.35,45.77]
     const bells=new T.InstancedMesh(cool?bell(true,0):rose,material,school.length)
     school.forEach((x,i)=>{
-      const scale=cool?.27+r()*.47:1.05+r()*.5
+      const scale=cool?.27+r()*.47:1.08+r()*.25
       bells.setMatrixAt(i,new T.Matrix4().makeScale(scale,scale,scale).setPosition(
-        x,cool?2+r()*5.9:2.69+r()*1.16,-7.85-r()*3.4))
+        x,cool?2+r()*5.9:2.58+r()*.67,-7.85-r()*(cool?3.4:.78)))
     })
     v.root.add(bells)
   }
