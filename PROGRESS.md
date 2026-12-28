@@ -392,3 +392,6 @@ Rebased the local feature series onto 268acce136c1d3d99cbc79c7b3a5d5329e77211c a
 
 ### Ember Depths
 Introduced the moving lava field, volcanic chimneys, articulated feather fans, separate tail deformation and caldera sparks. Reviewed portrait captures from all four realms. Node 24 typecheck, 491 tests and Vite passed. Additional foreground separation, guardian movement and gallery review remain.
+
+### Mixed save support
+Negotiated an optional four-slot progress track inside v1. The old projection keeps every garden ID, checkpoint and flower. Legacy clients cannot clear hidden seals. Added a disposable in-memory Miniflare harness. API checks passed for old and new clients, projection, recovery, concurrent writes, stale revisions and 8192-byte validation. A full synthetic save uses 792 bytes and its PUT envelope 833 bytes. Corrected a projected no-op that reordered occupied sites. Typecheck and 495 tests passed.

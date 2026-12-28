@@ -1,3 +1,4 @@
+import { classic,depthsHeader,preservesDepths } from '../src/game/expedition'
 import { fresh, isSave, type SaveData } from '../src/game/save'
 import { gatesHeader, gateView, restoreGates, catalogHeader, catalogVersion, fitsLegacy, legacyView, restoreLegacy } from '../src/game/legacy'
 import { levels } from '../src/levels/catalog'
@@ -99,7 +100,7 @@ async function recover(db:D1Database, request:Request, code:unknown) {
 }
 
 function advances(current:SaveData, next:SaveData) {
-  if(next.unlockedLevel < current.unlockedLevel ||
+  if(!preservesDepths(current,next) || next.unlockedLevel < current.unlockedLevel ||
      current.flowers.some(id=>!next.flowers.includes(id)) ||
      current.awakened.some(id=>!next.awakened.includes(id)) ||
      (next.plantedAt??0)<(current.plantedAt??0))return false
@@ -128,18 +129,20 @@ async function save(db:D1Database, request:Request, body:Record<string,unknown>)
   const gates=Number(request.headers.get(gatesHeader)??7)
   if(!legacy && (!Number.isInteger(gates) || gates<7 || gates>levels.length))return reply({error:'Unknown catalog'},400)
   const limited=!legacy && gates<levels.length
-  const view=(data:SaveData)=>legacy?legacyView(data):limited?gateView(data,gates):data
+  const deep=!legacy && !limited && request.headers.get(depthsHeader)==='1'
+  const view=(data:SaveData)=>legacy?legacyView(data):limited?gateView(data,gates):deep?data:classic(data)
   const server={revision:row.revision, data:view(current)}
   if(request.method==='GET')return reply(server)
 
   const {baseRevision,data}=body
   if(Object.keys(body).length!==2 || typeof baseRevision!=='number' ||
      !Number.isSafeInteger(baseRevision) || baseRevision<0 || !isSave(data) ||
-     (legacy && !fitsLegacy(data)) || (limited && (data.unlockedLevel>gates+1 ||
+     (!deep && data.depths) || (legacy && !fitsLegacy(data)) || (limited && (data.unlockedLevel>gates+1 ||
        data.flowers.length!==gateView(data,gates).flowers.length || !!data.checkpoint!==!!gateView(data,gates).checkpoint)))return reply({error:'Invalid save'},400)
 
   if(row.revision!==baseRevision || !advances(server.data,data))return reply(server,409)
-  const next=legacy?restoreLegacy(current,data):limited?restoreGates(current,data,gates):data
+  const next=legacy?restoreLegacy(current,data):limited?restoreGates(current,data,gates):
+    !deep && current.depths?{...data,depths:current.depths}:data
   if(!next || !isSave(next))return reply(server,409)
 
   // The revision can still change between the read and write.

@@ -1,3 +1,4 @@
+import { classic,depthsHeader,preservesDepths } from '../game/expedition'
 import { fresh, isSave, merge, type SaveData } from '../game/save'
 import { levels } from '../levels/catalog'
 import { gatesHeader, catalogHeader, catalogVersion, fitsLegacy, legacyView, mergeLegacy } from '../game/legacy'
@@ -14,6 +15,12 @@ const empty=():Cache=>({revision:0,data:fresh(),token:'',code:'',queued:false})
 function parseCache(raw:string):Cache|undefined {
   try {
     const item=JSON.parse(raw)
+    // Keep the v2 envelope readable by shipped browsers. The sibling field
+    // survives their round trip but is only sent in negotiated requests.
+    if(item?.expedition && isSave({...item.data,depths:item.expedition})){
+      item.data.depths=item.expedition
+      delete item.expedition
+    }
     if(item && isSave(item.data) && Number.isSafeInteger(item.revision) && item.revision>=0 &&
        typeof item.queued==='boolean' && typeof item.code==='string' && typeof item.token==='string' &&
        !!item.code===!!item.token)return item as Cache
@@ -78,7 +85,7 @@ class SaveError extends Error {
 
 async function api(path:string,token='',body?:object) {
   const method=body?(path==='save'?'PUT':'POST'):'GET'
-  const headers=new Headers({[catalogHeader]:catalogVersion,[gatesHeader]:String(levels.length)})
+  const headers=new Headers({[depthsHeader]:'1',[catalogHeader]:catalogVersion,[gatesHeader]:String(levels.length)})
   if(token)headers.set('Authorization','Bearer '+token)
   if(body)headers.set('Content-Type','application/json')
   const response=await fetch('/api/'+path,{method,body:JSON.stringify(body),headers,signal:AbortSignal.timeout(8000)})
@@ -111,7 +118,9 @@ export class Saves {
   get queued(){return this.cache.queued}
   private persist(){
     try{
-      this.storage.setItem(key,JSON.stringify(this.cache))
+      const {data}=this.cache
+      this.storage.setItem(key,JSON.stringify(data.depths
+        ?{...this.cache,data:classic(data),expedition:data.depths}:this.cache))
       this.persisted=true
     }catch{this.persisted=false}
   }
@@ -152,7 +161,7 @@ export class Saves {
       // A legacy cache may be a projection of the same server revision. Read
       // the complete layout before allowing its first queued PUT.
       if(server.revision===entry.revision && !entry.queued && entry.pendingLegacy===undefined &&
-        (server.data.unlockedLevel>entry.data.unlockedLevel || server.data.flowers.length>entry.data.flowers.length ||
+        (!preservesDepths(server.data,entry.data) || server.data.unlockedLevel>entry.data.unlockedLevel || server.data.flowers.length>entry.data.flowers.length ||
           server.data.planted.length>entry.data.planted.length || (!entry.data.checkpoint && server.data.checkpoint))){
         // A previous build cached a projection of this exact revision.
         Object.assign(entry.data,server.data)
@@ -202,6 +211,7 @@ export class Saves {
       if(this.cache.code!==normalized)delete this.cache.imported
       delete this.cache.pendingLegacy
       Object.assign(this.cache,{token,code:normalized,revision,queued:false})
+      delete this.data.depths
       Object.assign(this.data,data)
       this.started=true
       this.persist()
