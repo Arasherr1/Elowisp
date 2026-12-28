@@ -107,7 +107,7 @@ export const profiles: readonly Profile[] = [
     feature:'orrery',seed:2819,distances:[37,28,18],skyline:[2.6,4,2,3.1,1,4,2.1,4],
     peaks:[-21,-5,8,17,28,41,54,76],geology:'mesa',hills:[.31,2.1],slope:[.09,.72],erosion:.35,
     stone:[0x161e40,0x313766,0x7379a0],foliage:[0x292e4b,0x74759a],mist:0x625c95,
-    sun:[-2.7,8.2],clouds:.09,trees:'none',life:'moths',sites:[-6,12,27,43,64],stands:[8,17,27]
+    sun:[-4.3,6.15],clouds:.09,trees:'none',life:'moths',sites:[-6,12,27,43,64],stands:[8,17,27]
   },{
     feature:'tideline',seed:3323,distances:[38,28,18],skyline:[.47,1.41,.31,.67,1.12,.39,1.84,.5],
     peaks:[-19,-8,4,20,33,50,61,79],geology:'fold',hills:[.05,.45],slope:[.03,.17],erosion:.14,

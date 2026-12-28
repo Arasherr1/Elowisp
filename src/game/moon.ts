@@ -79,6 +79,7 @@ export class Moon extends Journey {
     if(!dial || (!input.release && !tap))return false
     const hit=tap && Math.min(tap(dial.at),tap({...dial.at,y:dial.at.y+.84}))<=25
     if(!hit && !(this.hand && input.release))return false
+    if(this.run.light.mode==='held')this.run.light.take(this.run.player)
     dial.angle=(dial.angle+1)%3
     this.run.sound(dial.angle===dial.target?'align':'crystal')
     return true
@@ -171,10 +172,15 @@ export class Moon extends Journey {
   }
   get cameraTarget(){
     if(this.finished && this.ascent<4)return 51.85
-    if(this.dial)return this.dial.at.x+2.3
-    if(this.reached===1 && this.run.player.x<16)return 17.9
+    if(this.dial && distance(this.dial.at,this.run.player)<6)return this.dial.at.x+2.3
+    if(this.reached===1 && this.run.player.x>10 && this.run.player.x<16)return 17.9
   }
   get hint(){
+    if(this.friend.stationed && !this.friend.carries)return 'Use Come to bring your friend back.'
+    if(this.run.player.x>9 && this.run.player.x<21 && this.reached>1){
+      if(this.run.flower)return 'Return along the silver path.  →'
+      return this.shadows[balcony].live?'Take the far shadow to the flower.':'Use Stay at the back wing for the balcony.'
+    }
     if(this.finished)return 'The moths know the way home.  →'
     if(this.friend.powers(this.posts[balcony]))return 'Take the far shadow to the flower.'
     if(this.shadows[4].locked){

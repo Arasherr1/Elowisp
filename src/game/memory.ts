@@ -118,6 +118,7 @@ export class Memory extends Journey {
     const i=this.fragment
     const q=desk?.station.nodes[0]??fragments[i]??current?.station.nodes[current.route.at(-1)!]
     if(!q || (tap && !input.release && tap(q)>44))return false
+    this.run.light.take(this.run.player)
     if(desk){
       const stop=desk===current
       current?.clear()
@@ -204,17 +205,21 @@ export class Memory extends Journey {
     return ''
   }
   get hint(){
-    if(this.finished)return 'Carry the first dawn home.'
+    if(this.friend.stationed && !this.friend.carries)return 'Use Come to bring your friend back.'
+    if(this.desk && this.active!==this.desk)return 'Tap the hand to start a new recording.'
     if(this.finale)return 'We remember.'
     if(this.confirming)return 'Tap the hand to send your echo.'
     if(this.active?.mode==='writing')return this.active.ready?'Return to the last pearl.':'Walk through the outlined pearls.'
     if(this.desk && this.active===this.desk)return 'Tap the hand to erase. Record again here.'
     if(this.active?.mode==='playing' && !this.active.received)return 'Watch your echo reach the last pearl.'
-    if(this.run.player.x>46 && this.desks[2].received)return 'Stay at the wing. Cross the moonlit path.'
+    if(this.run.player.x<21 && this.balcony && !this.run.flower)return 'A flower waits across the near water.'
+    if(this.finished)return 'Carry the first dawn home.'
+    if(this.run.player.x>46 && this.desks[2].received)return this.bridges[5]?
+      'Cross the moonlit path.  →':'Send your friend to the wing with Stay.'
     if(this.next>=2 && this.next<5)return ['Turn the leaf to catch the rain.','Unfold the amber branch.','Turn the moon to its reflection.'][this.next-2]
-    if(this.next===1 && this.balcony)return 'A flower waits across the near water.'
+    if(this.next===1 && this.balcony)return 'Record the far route from the shell.'
     if(this.next===1)return 'The far pearls remember the way onward.'
-    if(this.next===5)return 'Record the last path, then call your friend.'
+    if(this.next===5)return this.friend.away?'Come back with the light to record.':'Record the last path, then use Stay.'
     return 'Tap the hand on the shell to record.'
   }
   get help(){return this.active?.mode==='writing'?'Finish at the last pearl or cancel at the shell.':this.hint}

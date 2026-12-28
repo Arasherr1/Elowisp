@@ -154,6 +154,12 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
         float curl=texture2D(eddies,flow*vec2(.11,.21)).r-.5;
         float cap=texture2D(eddies,flow*vec2(.27,.86)+vec2(.024*t,.03*curl)).r-.5;
         vec3 w=waves(p+vec2(curl*.6,curl*.38+.091*cap),t,shore.a);
+        #if SEA == 1
+          // Let the water settle as the echo dissolves. Damping the waves
+          // keeps the same phase on either side of the skippable sequence.
+          w*=1.-.63*dawn;
+          cap*=1.-.58*dawn;
+        #endif
         vec2 offset=vec2(.17*w.x+.095*w.y+.052*w.z,.12*w.y+.054*w.z);
         vec4 bent=texture2D(bed,uvBed+offset*scale);
         float glitter=w.y*.44+w.z*.39+cap*.74;

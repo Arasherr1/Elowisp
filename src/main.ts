@@ -22,6 +22,7 @@ import { tuning } from './game/tuning'
 import { animate,type Reaction } from './render/actor'
 import { Run } from './game/run'
 import { dispose } from './render/art'
+import { blooms } from './render/models/blossom'
 import { world } from './render/world'
 import type { Level } from './levels/types'
 
@@ -106,6 +107,8 @@ function enter(level:Level,stone=0) {
   run=new Run(level,stone)
   input.companion(run.journey?.friend.away)
   const current=run
+  const mission=catalog[level.number-1].mission
+  if(mission && !stone && settings.hints && data.unlockedLevel<=level.number)guide.announce(mission,2.3)
   audio.play('gate')
   current.sound=event=>{
     if(event==='hurt')guide.hints.missed()
@@ -324,7 +327,11 @@ loop(dt=>{
       focus.copy(point).project(camera)
       return Math.hypot((focus.x+1)*innerWidth/2-tap.x, (1-focus.y)*innerHeight/2-tap.y)
     }))
-    if(!hadFlower && run.flower && rememberFlower(data,run.level.id,true))save()
+    if(!hadFlower && run.flower){
+      const bloom=blooms[run.level.number-12]
+      if(bloom)guide.announce(bloom.name)
+      if(rememberFlower(data,run.level.id,true))save()
+    }
     if(run.returning){
       meadow.update(false,settings)
       returnThroughGate(run)

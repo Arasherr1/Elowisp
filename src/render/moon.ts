@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { tideGarden } from './tidegarden'
 import type { Moon } from '../game/moon'
 import { projections,balcony } from '../levels/meadow-14'
 import type { Detail } from './quality'
@@ -80,6 +81,9 @@ function cloister(x:number,detail:Detail){
 }
 
 function monument(stage:Moon,scene:T.Scene,detail:Detail){
+  const banks=new Shape()
+  tideGarden(banks,stage.run.level.lands,detail,true)
+  scene.add(banks.mesh())
   for(const x of [1.4,12.47,25.83,39.63,51.48,62.25])scene.add(cloister(x,detail))
   for(const [i,p] of stage.posts.entries()){
     const g=new Shape()

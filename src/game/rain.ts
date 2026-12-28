@@ -153,7 +153,7 @@ export class Rain extends Journey {
   get cue(){
     if(this.finished)return 'Rainflower awake'
     if(this.bloom>0)return 'The garden opens'
-    if(this.hand)return 'Turn leaf · E'
+    if(this.hand)return 'Turn leaf'
     return 'Terraces · '+this.terraces+' / 3'
   }
   get hint(){
@@ -161,7 +161,8 @@ export class Rain extends Journey {
     if(this.friend.stationed && !this.friend.carries)return 'Pass the light back or call your friend.'
     if(p.x<10)return this.fill[0]<1?'With light in hand, turn the leaf toward the dry bed.':'Jump onto the open leaves  →'
     if(p.x<24){
-      if(this.selected[1]===-1)return this.run.revealed?'Jump north through the falls for a bloom.':'Watch the hidden nursery fill.'
+      if(this.run.flower && this.selected[1]===-1 && this.terraces<2)return 'Turn the first leaf back toward the fork.'
+      if(this.selected[1]===-1 && !this.run.flower)return this.run.revealed?'Jump north through the falls for a bloom.':'Watch the hidden nursery fill.'
       if(!this.selected[1])return 'Turn the first leaf toward the fork.'
       if(this.fill[1]===1 && this.fill[2]===1)return 'Both pools are full. Jump across  →'
       return 'Turn the fork to fill both pools, one at a time.'

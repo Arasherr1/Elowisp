@@ -36,7 +36,14 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
         }
         if(stage==4 || stage==11 || stage==7 || stage>=14){
           float star=texture2D(field,floor(p*6.)/256.).a;
-          if(star>.997 && y>6.)c=mix(c,sky[3],(1.-dawn)*.8);
+          if(stage>=14){
+            // A veil of starlight above the horizon, fading at first light.
+            float veil=smoothstep(2.6,8.,y);
+            float lane=abs(p.y-6.4+.23*p.x+seed.r*1.73);
+            c=mix(c,sky[0],veil*(stage==15?.63:.19));
+            if(lane<2.8)c=mix(c,sky[3],band((1.-lane/2.8)*seed.b,8.)*.19);
+            if(star>.989)c=mix(c,sky[3],veil*(star>.996?.91:.54));
+          }else if(star>.997 && y>6.)c=mix(c,sky[3],(1.-dawn)*.8);
         }
         vec2 offset=p-sun-vec2(cameraPosition.x,stage==11?(dawn-1.)*6.:0.);
         float r=length(offset);

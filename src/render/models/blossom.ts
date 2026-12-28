@@ -23,7 +23,7 @@ export function cup(face:Paint,x:number,y:number,z:number,r:number,h:number,
 
 // A blossom is one batch with a petal ID per vertex. The second pose folds the same
 // vertices into a bud. The stem, leaves and stamens stay rooted as it opens.
-const blooms=[
+export const blooms=[
   {name:'Dewdrop Bloom',colors:[0x215675,0x388cbb,0x60c4df,0x9deafa,0xe0ffff],count:6,core:0x82fff3},
   {name:'Amberheart Bloom',colors:[0x8e3929,0xcb5e24,0xe98432,0xffb542,0xffdc93],count:10,core:0xc6ed82},
   {name:'Crescent Bloom',colors:[0x52437f,0x777cbe,0x96b9ed,0xc8dbff,0xf9fcff],count:5,core:0xe2fcff},

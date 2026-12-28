@@ -54,6 +54,31 @@ export function beyond(g:Scenery){
       // The outlines of earlier places disappear into the tidal haze.
       const u=x+1
       arch(g,u,-1,z,2.1,2.68,mid,true)
+      // Echoes of a suspended rain garden, a copper roof and an armillary
+      // survive as disconnected outlines, high above the tidal ruins.
+      if(i%3===0){
+        for(const side of [-1,1]){
+          g.bow(z+.4,[u,1.2],[u-side*.51,3.96],[u+side*1.01,5.18],.22,.049,mid,'bark')
+          g.bow(z+.45,[u+.5*side,5.27],[u+2.52*side,5.79],[u+3.12*side,4.04],.19,.04,lit)
+          for(let k=1;k<=4;k++){
+            const a=u+side*k*.66,b=4.86+.43*Math.sin(k*.87)
+            g.bow(z+.36,[a,b],[a+side*.6,b+.37],[a+side*.91,b-.46],.28,.02,mid)
+            g.bow(z+.34,[a,b-.12],[a+.23,b-.83],[a,b-1-.52*Math.cos(k)],.047,.008,mid,'root')
+          }
+        }
+      }else if(i%3===1){
+        for(const side of [-1,1])for(let k=1;k<=3;k++){
+          const a=u+side*1.23*k
+          g.patch('stone',a,1.8,z+.25,.076,2.37,mid)
+          g.bow(z+.23,[a,4.11],[u+side*.9,6.34],[u,6.7],.083,.046,lit)
+          if(k<3)g.patch('stone',a,3.54,z+.27,1.21,.057,lit)
+        }
+      }else{
+        for(let j=0;j<38;j++){
+          const step=(t:number,r:number):[number,number]=>[u+r*Math.cos(t*.138+.35),3.14+r*Math.sin(t*.138+.35)]
+          g.plane(z+.25,j%4===0?lit:mid,[step(j,2.81),step(j+1,2.81),step(j+1,3.14),step(j,3.14)])
+        }
+      }
       for(let n=0;n<3;n++){
         const v=x+3.61+n*1.5,h=.8+Math.sin(n+i)*.66
         g.patch('stone',v,h*.44,z+.05,.21,h*.83,mid)

@@ -144,8 +144,7 @@ export class Amber extends Journey {
       }
     }else if(light.mode!=='held')return false
     seed.next()
-    light.charge=0
-    light.path.length=0
+    if(light.mode==='held')light.take(player)
     this.noticeTime=0
     this.run.sound('grow')
     return true
@@ -177,8 +176,8 @@ export class Amber extends Journey {
   get cue(){
     if(this.awakening)return this.finished?'Seed Tree · Awake':'The roof unfolds'
     const q=this.near()
-    if(!q)return ''
-    return q.form+' → '+forms[(forms.indexOf(q.form)+1)%3]
+    if(!q || q.supports(this.run.player))return ''
+    return q.mature?q.form+' → '+forms[(forms.indexOf(q.form)+1)%3]:'Growing · '+q.form
   }
   get hint(){
     const s=this.seeds

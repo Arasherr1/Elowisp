@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { tideGarden } from './tidegarden'
 import { fragments,spans } from '../levels/meadow-15'
 import type { Memory } from '../game/memory'
 import { random } from './art'
@@ -101,10 +102,20 @@ function shrine(scene:T.Scene,detail:Detail){
 
 export function memoryView(stage:Memory,scene:T.Scene,detail:Detail){
   const fixed=new Shape(),floating=new Shape()
+  tideGarden(fixed,stage.run.level.lands,detail,false)
+  const refraction=random(299)
   const rand=random(854)
   for(let x=-3;x<76;x+=2.2+rand()*3.1){
     const z=-4.9-rand()*6,y=-.4+rand()*2.65,k=.26+rand()*.73
-    lantern(floating,x,y,z,k,rand()<.46?0xd4ad91:0x87b7d3)
+    const light=rand()<.46?0xf2c790:0xabccea
+    lantern(floating,x,y,z,k,light)
+    // Scatter a broken reflection toward the camera. Different strips on
+    // each lantern stop the reflection from reading as another pearl trail.
+    for(let j=0;j<5+detail*3;j++){
+      const t=j*.094, u=x+.14*(refraction()-.5), v=z+.34+t*(1.23+y*.35)
+      const size=k*(.11+.19*refraction())*(1-.44*t)
+      fixed.face(j%4===0?light:rim,[u-size,-.566,v],[u,-.566,v-.052],[u+size,-.566,v],[u,-.566,v+.041])
+    }
     for(let j=0;j<4;j++)fixed.ring(x,-.54+j*.002,z,.18+j*.137,.027,0x6685b2)
   }
   const lights=floating.mesh()
@@ -163,6 +174,7 @@ export function memoryView(stage:Memory,scene:T.Scene,detail:Detail){
   const sun=shrine(scene,detail)
   scene.add(fixed.mesh())
   const echo=wisp()
+  echo.name='Memory echo'
   const body=echo.getObjectByName('player') as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>
   echo.children[0].visible=false
   body.position.x=0
@@ -196,16 +208,20 @@ export function memoryView(stage:Memory,scene:T.Scene,detail:Detail){
     for(const [i,{mark,bloom}] of memories.entries()){
       mark.rotation.z=i===1?0:(stage.forms[i]-1)*.98
       mark.scale.setScalar(i===1?.54+stage.forms[i]*.25:1)
-      mark.material.color.setScalar(stage.bridges[i+2]?1.16:.74)
+      const connected=stage.bridges[i+2]
+      mark.material.color.setScalar(connected?1.16:.74)
+      mark.position.y=1.04+(connected?.28:0)+(reduced?0:.055*Math.sin(1.71*t+i))
       bloom.visible=dawn>.24 && (reduced?stage.finished:dawn<.93)
       bloom.position.y=1.08+(reduced?0:dawn*1.38)
     }
     const a=stage.active
-    echo.visible=!!a && a.mode==='playing' && dawn<.79
+    // A fresh recording on the return trip still plays in daylight.
+    const dissolving=stage.finale?dawn:0
+    echo.visible=!!a && a.mode==='playing' && dissolving<.79
     if(a && echo.visible){
       const x=stage.run.player.x+.78
       echo.position.set(stage.finale?x:a.ghost.x,.08+Math.sin(t*4)*.036,stage.finale?.38:a.ghost.z)
-      body.material.opacity=.69*(1-T.MathUtils.smoothstep(dawn,.39,.79))
+      body.material.opacity=.69*(1-T.MathUtils.smoothstep(dissolving,.39,.79))
     }
     sun.visible=dawn>.14
     sun.material.color.setScalar(.64+dawn*.61)
