@@ -51,7 +51,15 @@ try {
       return {...document.querySelector('canvas').dataset}
     }
   },{seed:{...remote,token:'b'.repeat(64),code:'ABCD2345WXYZ',queued:false},quality:process.env.QUALITY??'low'})
-  const step=(ticks=1)=>page.evaluate(n=>window.step(n),ticks)
+  // Long synchronous batches starve pending fetch responses on software
+  // WebGL. Yield between whole frames, preserving the exact input/tick count.
+  const step=async(ticks=1)=>{
+    while(ticks>30){
+      await page.evaluate(()=>window.step(30))
+      ticks-=30
+    }
+    return page.evaluate(n=>window.step(n),ticks)
+  }
   const shot=async name=>{
     if(!output)return
     await page.screenshot({path:output+'/'+name+'.png',scale:'css'})
