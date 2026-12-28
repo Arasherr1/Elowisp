@@ -48,12 +48,44 @@ export function scenery(v:Live,d:Depths,scene:T.Scene){
   g.bed=new Riverbed(54,lands)
   banks(g,lands,v.root,d.run.level.number)
   const r=random(921+d.kind),near:Point[]=[]
+  const trim=new Shape(),cut=random(114+d.kind)
   for(const b of lands){
+    // Local silhouettes stay below the walkable lip. Leave a gap for the
+    // bloom route. These forms never mask the striped triggers or companion.
+    const front=b.z+b.d*.5+.04
+    for(let u=.42;u<b.w-.32;u+=.4+cut()*.24){
+      const x=b.x-b.w*.5+u, h=.19+cut()*.57,y=b.y
+      if(fire){
+        trim.spar([x,y-.64,front],[x+.065,y+.038,front],.22,.143,0x170f1a,0x562737,5)
+        trim.spar([x+.12,y-.08,front+.16],[x-.11,y-.18-h*.14,front+.24],.028,.009,0x943332,0xfba74c,3)
+        trim.spar([x-.11,y-.18-h*.14,front+.24],[x,y-.65,front+.25],.014,.007,0xfa7125,0x8c3323,3)
+      }else if(silk){
+        trim.spar([x,y-.03,front],[x+.28,y-.21-h*.35,front+.1],.024,.014,0x852649,tint,4)
+        trim.spar([x+.28,y-.21-h*.35,front+.1],[x+.56,y-.03,front],.014,.023,0xff98b7,white,4)
+        trim.blade([x+.27,y-.2-h*.35,front+.11],[x+.28,y-.54-h*.49,front+.19],.092,.012,0xa12646,0xff7493)
+      }else if(sea){
+        for(let j=0;j<3;j++){
+          const a=x+.13*j
+          trim.blade([a,y-.06,front],[a-.28,y-h-.19*j,front+.27],.094,.036,0x154654,j===1?0x86fafe:0x466aa2)
+        }
+        trim.shell(x,front+.09,6,[[y-.23,.012,0],[y-.11,.106,0x7c53bf],[y-.02,.038,0x99e4fd]])
+      }else{
+        trim.spar([x,y-.12,front],[x-.07,y-.31-h,front+.27],.104,.017,0x21216e,0x8166d4,4)
+        trim.spar([x-.07,y-.31-h,front+.27],[x-.083,y-.43-h,front+.31],.033,.009,0x8484df,0xa9fafb,4)
+      }
+    }
+    for(const dir of [-1,1]){
+      const x=b.x+dir*(b.w*.5-.39),z=b.z-b.d*.45
+      if(!fire && !sea && !silk)cap(trim,x,b.y,z,.39+cut()*.34,.34,0x683588,0xb0e5ff)
+      if(silk || sea)for(let j=0;j<7;j++)trim.blade([x,b.y,z],[x+Math.sin(j)*.38,b.y+.23+cut()*.53,z+Math.cos(j)*.34],.085,.035,bright,tint)
+      if(fire)for(let j=0;j<4;j++)trim.spar([x,b.y,z],[x+.11*j,b.y+.19+cut()*.54,z+.08*j],.142,.012,0x391e2e,0xdf6436,5)
+    }
     for(let i=0;i<b.w*1.43;i++){
       const x=b.x+(r()-.5)*(b.w-.5),z=b.z+(i%3?-1:1)*(b.d*.5-.18)
       near.push([x,b.y,z])
     }
   }
+  v.root.add(trim.mesh())
   v.foliage(near,779,[mid,bright,tint],sea?1.06:.81)
   // Two separate silhouettes behind the landmarks, with rifts between them.
   for(let j=0;j<2;j++)for(let x=-14;x<70;x+=1.37+r()*2.91){

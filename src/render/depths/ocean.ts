@@ -22,7 +22,7 @@ export function cetacean(v:Live){
   }
   for(let i=0;i<n*.31;i++){
     const side=i%2?1:-1,a=r(),w=(r()-.5)*Math.sin(a*Math.PI)
-    dot(-3.14-1.22*a+.84*w,.33+a*.74+.46*w,side*1.64*a,1)
+    dot(-3.14-1.44*a+1.43*w,.33+a*.77+.73*w,side*1.91*a,1)
     dot(1.15-a*1.54+w*.72,-.29-1.21*a+.39*w,side*(.64+.85*a),2)
   }
   for(let j=0;j<54;j++){
@@ -51,15 +51,15 @@ export function cetacean(v:Live){
           p.y+=sin(t+p.x)*.21;
           p.z+=sin(p.x*3.+t)*.32;
         }else if(mark.x>1.5&&mark.x<2.5)p.y+=sin(t+.63)*abs(p.z-.6)*.36;
-        p.y+=wave*(.09+.45*tail)+p.z*.31*tail;
+        p.y+=wave*(.09+.45*tail)+p.z*.52*tail;
         p.z+=cos(t+.63*p.x)*tail*.26;
         vec4 view=modelViewMatrix*vec4(p,1.);
         gl_Position=projectionMatrix*view;
         float edge=step(.78,mark.y);
-        ink=vec4(mix(vec3(.21,.69,.85),vec3(.83,1.,1.),edge),.47+.43*edge);
+        ink=vec4(mix(vec3(.12,.56,.84),vec3(.73,.96,1.),edge),.39+.41*edge);
         if(mark.x==3.)ink=vec4(1.,.85,.41,1.);
         if(mark.x>3.5)ink.a*=enabled*.6;
-        gl_PointSize=zoom*(1.24+edge*.81+step(2.99,mark.x)*.51)*23./max(2.,-view.z);
+        gl_PointSize=zoom*(.95+edge*.63+step(2.99,mark.x)*.51)*23./max(2.,-view.z);
       }`,
     fragmentShader:`varying vec4 ink;
       void main(){gl_FragColor=ink;}`
@@ -70,6 +70,7 @@ export function cetacean(v:Live){
     mat.uniforms.zoom.value=Math.min(size.x,size.y)/360
   }
   whale.name='tide-singer'
+  whale.scale.setScalar(.84)
   v.root.add(whale)
   return whale
 }
@@ -132,9 +133,9 @@ export function ocean(v:Live,d:Depths){
   return (closing:number)=>{
     const t=v.clock.value
     const p=d.run.player
-    const x=d.airborne?p.x+2:p.x+1.43
-    whale.position.set(x+1.15*Math.sin(t*.46)+closing*5,
-      4.95+p.y*.79+.49*Math.cos(t*.51)+closing*1.9,-5.75+.86*Math.sin(t*.37))
+    const x=p.x+(d.finished?.44:d.airborne?2.76:2.2)
+    whale.position.set(x+.65*Math.sin(t*.46)+closing*closing*4.15,
+      4.49+p.y*.72+.41*Math.cos(t*.51)+closing*1.06,-5.75+.86*Math.sin(t*.37))
     whale.rotation.set(.21,.2+.12*Math.sin(t*.62),.09+.12*Math.sin(t*.71)+closing*.19)
   }
 }

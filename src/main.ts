@@ -326,7 +326,7 @@ loop(dt=>{
   if(run || menu.paused)menu.update(run ? Number(run.flower) : data.flowers.length-data.planted.length,false)
   if(menu.paused)return
   if(frame===null)t+=dt
-  audio.update(!run?'night':run.eclipse.active?'cloud':'sun',run?.level.number,run?.wind)
+  audio.update(!run?'night':run.eclipse.active?'cloud':'sun',run?.level.number,run?.wind,run?.level.journey==='depths')
   const move=input.read()
   breeze.decorations.value=settings.reducedMotion || settings.reducedEffects?0:1
   breeze.time.value=breeze.decorations.value?t:4.2

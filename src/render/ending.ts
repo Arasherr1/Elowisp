@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { realms } from '../levels/depths'
 import { catalog } from '../levels/catalog'
 import type { Run } from '../game/run'
 import type { View } from '../game/camera'
@@ -8,15 +9,17 @@ import { bayer,random } from './art'
 // along the roots, up the trunk and out through the branches of the crown.
 export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean){
   const final=!!run.level.puzzle?.heart
-  const entry=catalog[run.level.number-1]
+  const deep=run.level.journey==='depths'
+  const entry=deep?realms[run.level.number-12]:catalog[run.level.number-1]
   const dawn=run.level.journey==='dawn'
-  const duration=reduced?2.6:final?15:dawn?5:2.6
+  const duration=reduced?2.6:deep?4.8:final?15:dawn?5:2.6
   const start=camera.position.clone()
   const {player,exit}=run
   const from=new T.Vector3(player.x,player.y,player.z)
   const pitch=camera.rotation.x
   const destination=final
     ? new T.Vector3(exit.x,exit.y+19.9,exit.z+28.2)
+    : deep?new T.Vector3(exit.x+.25,start.y+3.1,start.z+4.2)
     : new T.Vector3(exit.x+(dawn?1.43:0),start.y,start.z-1.5)
   const age={value:0}
   const rand=random(901)
@@ -80,6 +83,7 @@ export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean){
     }
     const u=T.MathUtils.smootherstep(age.value,0,.73)
     camera.position.lerpVectors(start,destination,u)
+    if(deep)camera.rotation.x=T.MathUtils.lerp(pitch,T.MathUtils.degToRad(-17),u)
     if(final)camera.rotation.x=T.MathUtils.lerp(pitch,T.MathUtils.degToRad(-15),u)
     return walking
   }}

@@ -63,15 +63,16 @@ export function firebird(v:Live,d:Depths){
   const sparks=v.dust(687,[0,-3,0],[3,5,2],0xffbe43,'ember',.51)
   group.add(sparks)
   return (closing:number)=>{
-    const t=v.clock.value,flight=d.finished?1:0
-    const beat=.23+Math.sin(t*(flight?2.86:1.54))*(flight?.55:.29)
+    const t=v.clock.value,flight=d.finished?1:d.progress===3?d.ride:0
+    const takeoff=T.MathUtils.smootherstep(closing,.16,.88)
+    const beat=.23+Math.sin(t*1.64+closing*7.9)*(.28+.26*flight)
     left.rotation.z=-beat;right.rotation.z=beat
     left.rotation.y=.22+.24*beat;right.rotation.y=-left.rotation.y
     const p=d.run.player
-    group.position.set(p.x+2+Math.sin(.68*t)+closing*1.45,
-      4.3+.8*p.y+.27*Math.sin(1.81*t)+closing*2.17,-7.4+flight*1.6)
-    group.rotation.set(-.22,.31+.17*Math.cos(.53*t),-.07-.13*closing)
-    group.scale.setScalar(.64+.092*d.progress)
+    group.position.set(p.x+1.68+.72*Math.sin(.68*t)-flight*1.23+takeoff*takeoff*2.3,
+      3.73+.76*p.y+.27*Math.sin(1.81*t)-.7*flight+takeoff*2.89,-7.1+takeoff*2.7)
+    group.rotation.set(-.22,.31+.17*Math.cos(.53*t),-.07+.17*takeoff)
+    group.scale.setScalar(.63+.071*Math.min(3,d.progress)+.09*takeoff)
   }
 }
 
