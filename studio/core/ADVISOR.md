@@ -11,6 +11,10 @@ python3 -B -m unittest discover -s studio/tests -p 'test_advisor.py' -v
 
 Choose one of `director`, `architecture`, `gameplay`, `art`, `environment`, `procedural`, `shader`, `creature`, `level`, `performance`, `qa`, `docs`. Each specialist checks a fixed scope, reports missing inputs, counts source files, selects a permitted job kind, offers a diagnostic step and points to review. A recommendation has no execution privileges. The queue retains authority over edits, generation, tests and retries. The deterministic path requires no AI account, model, network or installer.
 
+## Bounded follow-up
+
+With no flags, a plan only writes a report. An operator can add one or more `--follow` options when creating a plan. The scheduler checks the artifact manifest again, intersects the selected action with both the role's choices and those flags, and admits at most one matching CPU task. Only `generate`, `validate`, `worker`, `scene` and `world` are eligible. The derived job inherits the reviewed revisions, priority and retry limit. It has zero model budget and no delegation. A transaction records the child ID and insertion together. Inspect the parent's logs to see the child ID or the skipped decision. Cancel an already launched child separately. Only the operator can initiate a build, publication review or further plan.
+
 ## Optional offline model
 
 Both budgets default to zero. A real request requires a scheduler-assigned job ID, a nonzero token budget (use 256), one request and a preapproved local provider. Only an operator may provision this outside the repository. No credential, URL, system prompt or arbitrary command is supported.

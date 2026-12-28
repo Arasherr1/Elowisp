@@ -69,6 +69,24 @@ try {
   if(!report.views.slice(0,2).some(v=>v.metrics.changed)){
     report.warnings.push('No visible pilot change in either primary view. Check placement and build revisions.')
   }
+  // Reverse the order in fresh contexts. Preserve both samples, even if they disagree.
+  const primary = report.views[0]
+  report.current = 'counterbalanced timing repeat'
+  report.repeat = {}
+  for(const side of ['after','before']){
+    report.side = side
+    const {stats} = await capture(browser,builds[side],primary.pose)
+    for(const key of ['raster','renderer','calls','triangles','controls']){
+      assert.deepEqual(stats[key],primary[side][key],'Unmatched repeat '+key)
+    }
+    report.repeat[side] = stats
+  }
+  for(const sample of [primary,report.repeat]){
+    if(sample.after.frameIntervals.p95 > 1.1 * sample.before.frameIntervals.p95){
+      report.warnings.push('High portrait P95 increased over 10% in the '+
+        (sample===primary?'original':'reverse')+' order. Recheck on hardware.')
+    }
+  }
   report.status = 'awaiting review'
   delete report.current
   delete report.side
@@ -108,10 +126,19 @@ try {
       ['JS heap after GC in MiB',s=>s.usedJsHeapBytes/1048576]
     ]
     text.push('', '## Stone 2, High portrait', '',
+      'Renderer reported by WebGL — '+primary.after.renderer, '',
       'The native sample excludes three warm-up submissions. It covers 31 intervals. No manual frames enter this sample.',
       '', '| Metric (ms unless marked) | Before | After |','| --- | ---: | ---: |',
       ...metrics.map(([label,read])=>'| '+[label,read(primary.before).toFixed(2),
         read(primary.after).toFixed(2)].join(' | ')+' |'))
+  }
+  if(report.repeat?.before && report.repeat?.after){
+    const {before,after} = report.repeat
+    text.push('', '## Second timing sample', '',
+      'Candidate ran first. Columns still read before / after. Same pose and 31 intervals.', '',
+      '| Metric (ms) | Before | After |','| --- | ---: | ---: |',
+      ...['median','p95','mean'].map(key=>'| '+[key,before.frameIntervals[key].toFixed(2),
+        after.frameIntervals[key].toFixed(2)].join(' | ')+' |'))
   }
   write('report.md',text.join('\n')+'\n')
 }

@@ -56,6 +56,8 @@ Each gate has one optional garden flower. Stand beside a garden mark and use the
 
 ## Development
 
+The optional [private CPU studio](studio/README.md) runs reproducible graphics jobs and synthetic checks. Regular game builds use the committed client assets.
+
 Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npx wrangler dev --local --port 8787` with an initialized local D1 database. In another terminal run `npm run dev -- --host 127.0.0.1`. The Vite server proxies API traffic to the local Worker.
 
 | Check | Command |

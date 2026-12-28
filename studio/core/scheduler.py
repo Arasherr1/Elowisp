@@ -9,6 +9,9 @@ import subprocess
 import sys
 import time
 
+from types import SimpleNamespace
+
+import advisor
 import audit
 import store
 
@@ -19,23 +22,46 @@ TICKS=os.sysconf('SC_CLK_TCK')
 def process(pid):
     try:
         fields=Path('/proc',str(pid),'stat').read_text().rsplit(')',1)[1].split()
-        return dict(group=int(fields[2]),birth=fields[19],rss=int(fields[21])*os.sysconf('SC_PAGE_SIZE'),
+        return dict(parent=int(fields[1]),group=int(fields[2]),birth=fields[19],rss=int(fields[21])*os.sysconf('SC_PAGE_SIZE'),
                     ticks=sum(map(int,fields[11:15])))
     except (OSError,ValueError,IndexError):
         return {}
 
 
-def sample(pid):
-    rows=[process(p.name) for p in Path('/proc').iterdir() if p.name.isdigit()]
-    group=[r for r in rows if r.get('group')==pid]
-    return sum(r['rss'] for r in group),sum(r['ticks'] for r in group)/TICKS
+def sample(pid,tracked=None):
+    """Include new sessions spawned by browser automation, even after reparenting."""
+    rows={int(p.name):process(p.name) for p in Path('/proc').iterdir() if p.name.isdigit()}
+    if tracked is None: tracked={}
+    members={n for n,r in rows.items() if r and (r['group']==pid or tracked.get(n)==r['birth'])}
+    children={}
+    for n,r in rows.items():
+        if r: children.setdefault(r['parent'],[]).append(n)
+    pending=list(members)
+    while pending:
+        for child in children.get(pending.pop(),[]):
+            if child not in members:
+                members.add(child)
+                pending.append(child)
+    tracked.clear()
+    tracked.update((n,rows[n]['birth']) for n in members)
+    return sum(rows[n]['rss'] for n in members),sum(rows[n]['ticks'] for n in members)/TICKS
 
 
-def stop_group(pid):
+def stop_group(pid,tracked=None):
     if not pid or pid<=1: return
+    if tracked is None: tracked={}
     for sig in (signal.SIGTERM,signal.SIGKILL):
+        sample(pid,tracked)
+        if not tracked: break
+        # The worker owns its session. Address other sessions only by a specific
+        # descendant PID and matching kernel start time, never an ambient group.
         try: os.killpg(pid,sig)
-        except ProcessLookupError: break
+        except ProcessLookupError: pass
+        for child,birth in tracked.items():
+            r=process(child)
+            if r.get('birth')==birth and r['group']!=pid:
+                try: os.kill(child,sig)
+                except ProcessLookupError: pass
         if sig==signal.SIGTERM: time.sleep(.25)
 
 
@@ -50,8 +76,10 @@ def recover(db):
                 if r['id'].encode() in cmd and os.fsencode(Path(__file__).with_name('worker.py')) in cmd:
                     stop_group(pid)
             except OSError: pass
-        status='cancelled' if r['cancel'] else ('queued' if r['attempt']<=r['retries'] else 'failed')
         with db:
+            db.execute('BEGIN IMMEDIATE')
+            cancelled=store.job(db,r['id'])['cancel']
+            status='cancelled' if cancelled else ('queued' if r['attempt']<=r['retries'] else 'failed')
             db.execute("UPDATE jobs SET status=?,ended=?,reason='interrupted',pid=NULL WHERE id=?",
                        (status,time.time(),r['id']))
             store.event(db,r['id'],'Recovered after interruption: '+status)
@@ -82,7 +110,7 @@ def launch(db,row,cores):
     finally:
         os.close(write_fd)
         os.close(read_fd)
-    return dict(proc=proc,cores=cores,limits=json.loads(row['limits']),start=time.monotonic(),
+    return dict(proc=proc,tracked={},cores=cores,limits=json.loads(row['limits']),start=time.monotonic(),
                 stats=dict(peakRSSBytes=0,peakDiskBytes=0,cpuSeconds=0),lastDisk=0)
 
 
@@ -93,7 +121,7 @@ def poll(db,jid,live,shutdown):
     l=live['limits']
     now=time.monotonic()
     out=store.ROOT/'artifacts'/jid
-    rss,cpu=sample(p.pid)
+    rss,cpu=sample(p.pid,live['tracked'])
     stats['peakRSSBytes']=max(rss,stats['peakRSSBytes'])
     stats['cpuSeconds']=max(cpu,stats['cpuSeconds'])
     stats['elapsedSeconds']=round(now-live['start'],3)
@@ -109,7 +137,7 @@ def poll(db,jid,live,shutdown):
     elif stats['peakDiskBytes']>l['diskMiB']*MIB: reason='disk limit'
     elif shutil.disk_usage(store.ROOT).free<512*MIB: reason='disk reserve'
     if not reason and p.poll() is None: return False
-    stop_group(p.pid)
+    stop_group(p.pid,live['tracked'])
     rc=p.wait()
     status='completed'
     if reason=='cancelled': status='cancelled'
@@ -126,10 +154,43 @@ def poll(db,jid,live,shutdown):
         status,reason,artifacts='failed','invalid artifact',[]
     store.remove('workspace',jid)
     with db:
+        db.execute('BEGIN IMMEDIATE')
+        if store.job(db,jid)['cancel']: status,reason='cancelled','cancelled'
         db.execute('UPDATE jobs SET status=?,ended=?,reason=?,stats=?,artifacts=?,pid=NULL WHERE id=?',
                    (status,time.time(),reason,json.dumps(stats),json.dumps(artifacts),jid))
         store.event(db,jid,status+' '+reason)
     return True
+
+
+def follow_up(db):
+    # Process a completed plan once, including after a crash. A model selects
+    # a single enum. The operator, role and CPU catalog all have to allow it.
+    plans=db.execute("""SELECT j.*, d.permitted FROM jobs j JOIN delegation d ON d.parent=j.id
+                  WHERE j.status='awaiting review' AND d.child IS NULL""").fetchall()
+    for plan in plans:
+        jid=plan['id']
+        directory=store.ROOT/'artifacts'/jid
+        try:
+            if store.manifest(directory)!=json.loads(plan['artifacts']):
+                raise ValueError('Artifact changed')
+            recommendation=directory/str(plan['attempt'])/'plan.json'
+            if recommendation.stat().st_size>8192: raise ValueError('Oversized plan')
+            kind=json.loads(recommendation.read_text())['action']
+            role_options=advisor.ROLES[plan['role']][2].split()
+            if (kind not in ('scene','validate','generate','world','worker') or kind not in role_options
+                    or kind not in json.loads(plan['permitted'])):
+                raise ValueError('No matching permission')
+        except (ValueError,TypeError,OSError,KeyError):
+            with db:
+                db.execute("UPDATE delegation SET child='skipped' WHERE parent=?",(jid,))
+                store.event(db,jid,'No authorized follow-up')
+            continue
+        # The delegated job has no model or delegation budget, no ability to
+        # widen the revision scope and no authority to commit its results.
+        task=SimpleNamespace(kind=kind,rev=plan['rev'],base=plan['base'],role=plan['role'],
+            priority=plan['priority'],after=[jid],objective='Run approved '+kind+' check',
+            timeout=0,retries=plan['retries'],tokens=0,requests=0,follow=[],require=[])
+        store.submit(db,task,parent=jid)
 
 
 def schedule(db,watch=False):
@@ -151,6 +212,14 @@ def schedule(db,watch=False):
             for jid in list(live):
                 if poll(db,jid,live[jid],stopping): del live[jid]
             if stopping and not live: break
+            follow_up(db)
+            rows=db.execute("""SELECT * FROM jobs WHERE status='queued' OR
+                (status='blocked' AND reason IN ('dependency','resources'))
+                ORDER BY priority DESC,created""").fetchall()
+            if not rows:
+                if not live and not watch: break
+                time.sleep(.18 if live else 2)
+                continue
             cpu,ram=audit.quotas()
             pool=sorted(os.sched_getaffinity(0))[:max(1,cpu-1)]
             free=[n for n in pool if all(n not in v['cores'] for v in live.values())]
@@ -158,9 +227,6 @@ def schedule(db,watch=False):
             memory=min(audit.memory()['MemAvailable'],ram-sum(v['limits']['ramMiB'] for v in live.values()))-reserve
             disk=min(16*1024-store.usage(store.ROOT/'artifacts')//MIB,
                      shutil.disk_usage(store.ROOT).free//MIB-1024)-sum(v['limits']['diskMiB'] for v in live.values())
-            rows=db.execute("""SELECT * FROM jobs WHERE status='queued' OR
-                (status='blocked' AND reason IN ('dependency','resources'))
-                ORDER BY priority DESC,created""").fetchall()
             pending=False
             for row in rows:
                 if stopping: break
@@ -193,7 +259,7 @@ def schedule(db,watch=False):
             time.sleep(.18 if live else 2)
     finally:
         for jid,worker in live.items():
-            stop_group(worker['proc'].pid)
+            stop_group(worker['proc'].pid,worker['tracked'])
             worker['proc'].wait()
         for sig,fn in previous.items(): signal.signal(sig,fn)
         lock.close()

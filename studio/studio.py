@@ -40,6 +40,8 @@ def arguments():
     create.add_argument('--tokens',type=int,default=0)
     create.add_argument('--requests',type=int,default=0)
     create.add_argument('--role',choices=sorted(advisor.ROLES),default='director')
+    create.add_argument('--follow',choices=['scene','validate','generate','world','worker'],
+                        action='append',default=[],help='permit a plan to enqueue one of these offline tasks')
     create.add_argument('--require',choices=store.CAPABILITIES+store.FUTURE,action='append',default=[])
     clean=commands.add_parser('prune')
     clean.add_argument('--days',type=int,default=30)

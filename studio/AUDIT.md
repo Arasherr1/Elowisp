@@ -4,6 +4,8 @@ ELOWISP-STUDIO-INFRA-001 · 2026-12-28 · [approved main snapshot b06bda4](https
 
 This is a source inventory and a record of the integration decisions. The [studio verification run](https://github.com/Arasherr1/Elowisp/actions/runs/52332671884) is evidence for revision `627c2a14edd3096047b152e4f0bf349fef0422a5` only. Earlier numbers in the repository describe their own revisions. Check the latest job report and exact commit before drawing conclusions about a later revision.
 
+The [combined grotto validation](https://github.com/Arasherr1/Elowisp/actions/runs/52388380765) exercised the later environment from PR #30 with the geodes from PR #31. The queue from PR #33 entered main at `aef7a82`. See [the operating guide](README.md) for reproduction and outstanding checks.
+
 ## Authority and release boundary
 
 Read [AGENTS.md](../AGENTS.md) first. Its opening release rules supersede older migration and publication instructions later in that document. [DESIGN.md](../DESIGN.md) covers several generations of the game. The seven original gates remain playable. [README.md](../README.md), [PROGRESS.md](../PROGRESS.md) and the [HD expansion record](../docs/hd-world-expansion/README.md) document subsequent journeys and the existing owner-controlled release flow.
@@ -62,11 +64,11 @@ The following scripts exist under [scripts/](../scripts/). This inventory descri
 | --- | --- |
 | `hd-matrix.mjs` | Development tour of home, 15 catalog routes and four Depths alternatives across two orientations and seven profile or reduction combinations. Checks counters and attempts context restoration where supported. |
 | `hd-frames.mjs` | Fixed manual clock at High, local camera fixtures, memory and call counts. `--depths` selects the four alternatives. `--counts-only` skips the PNGs. |
-| `performance.mjs` | Native submission intervals, repeated tours, layouts, hints, quality adaptation and resource counts. The pilot supplies an explicit private Markdown path to avoid replacing tracked history. |
+| `performance.mjs` | Native submission intervals, repeated tours, layouts, hints, quality adaptation and resource counts. The `soak` job supplies an explicit private Markdown path to avoid replacing tracked history. |
 | `art-compare.mjs` | Compares the older horizon and phone logs, poses and PNG sizes. Its predefined scene list does not include the new gate 12 alternative. The studio comparator covers that gap. |
 | `art-buffers.mjs` | Vite SSR inventory of typed mesh, texture and point storage, including offscreen objects. The new scene check shares its byte counter and adds paired Depths measurements and disposal events. |
 | `gallery.mjs` | Local gallery and interaction captures. Pass a private destination because the default is inside docs. |
-| `depths-test.mjs`, `chapter-test.mjs` | Play all four second paths using intercepted saves and actual controls, or inspect a specific original chapter at gates 8–15. The pilot includes the Dawn Summit handoff. |
+| `depths-test.mjs`, `chapter-test.mjs` | Play all four second paths using intercepted saves and actual controls, or inspect a specific original chapter at gates 8–15. The `soak` job includes the Dawn Summit handoff. |
 | `touch-test.mjs`, `landscape-test.mjs` | Exercise timed touch aiming, movement, cancellation, rotation and lifecycle. Keep the local origin fixed. The touch script accepts its origin argument directly. |
 | `local-api.mjs` | Bundles the real Worker and runs `api-test.mjs` through a temporary loopback Miniflare database. Its compatibility date differs from the production configuration. The emulator cannot establish live behavior. |
 | `hd-download.mjs` | Cold local Vite preview on port 4173 with API and external requests blocked. Checks resource timing and complete distribution size. |

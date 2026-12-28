@@ -39,6 +39,7 @@ ID = re.compile('[a-f0-9]{32}')
 
 
 def private(folder):
+    if folder.resolve()!=folder: raise ValueError('Unsafe directory path')
     folder.mkdir(mode=0o700,parents=True,exist_ok=True)
     info = folder.lstat()
     if (folder.resolve()!=folder or info.st_uid!=os.getuid() or info.st_mode & 0o077
@@ -54,6 +55,14 @@ def connect():
     private(ROOT)
     for name in ('workspace','artifacts','reports','state','config','logs','backups','cache'):
         private(ROOT/name)
+    for file in ('jobs.sqlite','jobs.sqlite-wal','jobs.sqlite-shm','jobs.sqlite-journal',
+                 'scheduler.lock','advisors.sqlite','advisors.sqlite-shm','advisors.sqlite-wal','advisors.sqlite-journal'):
+        path=ROOT/'state'/file
+        try: info=path.lstat()
+        except FileNotFoundError: continue  # SQLite removes transient WAL files on close.
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink!=1
+                or info.st_uid!=os.getuid() or info.st_mode & 0o077):
+            raise ValueError('Unsafe state file')
     db=sqlite3.connect(str(ROOT/'state/jobs.sqlite'),timeout=15)
     db.row_factory=sqlite3.Row
     db.executescript("""
@@ -65,6 +74,7 @@ def connect():
           role TEXT, retries INTEGER, attempt INTEGER DEFAULT 0, status TEXT, created REAL,
           started REAL, ended REAL, pid INTEGER, birth TEXT, reason TEXT, stats TEXT,
           artifacts TEXT, checks TEXT, cancel INTEGER DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS delegation(parent TEXT PRIMARY KEY, permitted TEXT, child TEXT);
         CREATE TABLE IF NOT EXISTS events(id TEXT, at REAL, message TEXT);
     """)
     return db
@@ -133,7 +143,7 @@ def job(db,jid):
     return dict(row)
 
 
-def submit(db,args):
+def submit(db,args,parent=None):
     if args.rev==SPRING_BASE: raise ValueError('Historical build is for comparisons only')
     for rev in (args.rev,args.base):
         if not db.execute('SELECT 1 FROM trusted WHERE rev=?',(rev,)).fetchone():
@@ -144,6 +154,7 @@ def submit(db,args):
         raise ValueError('Invalid retries or timeout')
     if not 0<=args.tokens<=4096 or args.requests not in (0,1):
         raise ValueError('AI budget out of range')
+    if args.follow and args.kind!='plan': raise ValueError('Only a plan may select one follow-up')
     if not re.fullmatch('[a-z-]{2,40}',args.role): raise ValueError('Invalid role')
     jid=uuid.uuid4().hex
     limits=dict(cpu=cores,ramMiB=ram,diskMiB=disk,seconds=args.timeout or seconds,heavy=heavy)
@@ -161,6 +172,13 @@ def submit(db,args):
             (jid,args.kind,objective,args.rev,args.base,str(ROOT/'workspace'/jid),args.priority,
              json.dumps(args.after),json.dumps(limits),json.dumps(sorted(set(caps))),
              json.dumps(dict(tokens=args.tokens,requests=args.requests)),args.role,args.retries,'queued',time.time()))
+        if parent:
+            changed=db.execute('UPDATE delegation SET child=? WHERE parent=? AND child IS NULL',
+                               (jid,parent)).rowcount
+            if changed!=1: raise ValueError('Duplicate task')
+            event(db,parent,'Delegated '+args.kind+' '+jid)
+        if args.follow:
+            db.execute('INSERT INTO delegation VALUES(?,?,NULL)',(jid,json.dumps(args.follow)))
         event(db,jid,'Enqueued '+args.kind)
     return jid
 
@@ -184,10 +202,13 @@ def digest(path):
 
 
 def manifest(folder):
+    if folder.resolve()!=folder: raise ValueError('Unsafe artifact path')
     items=[]
     for path in sorted(folder.rglob('*')):
         if path.is_symlink(): raise ValueError('Artifact links forbidden')
         if path.is_dir(): continue
+        if path.stat().st_size>64*1024**2 or len(items)>=2500:
+            raise ValueError('Oversized artifact set')
         if path.suffix not in {'.png','.jpg','.md','.json','.ts','.txt','.diff','.svg','.csv'}:
             raise ValueError('Unrecognized artifact type')
         items.append(dict(file=str(path.relative_to(folder)),bytes=path.stat().st_size,
