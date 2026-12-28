@@ -95,7 +95,8 @@ function visit(index:number){
 window.addEventListener('online',()=>{if(!debug && menu.playing)void saves.sync()})
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
 window.addEventListener('keydown',()=>audio.unlock(),{once:true})
-const syncAudio=()=>audio.pause(atlas.open || menu.paused || document.hidden)
+let suspended=false
+const syncAudio=()=>audio.pause(suspended || atlas.open || menu.paused || document.hidden)
 document.addEventListener('visibilitychange',syncAudio)
 document.addEventListener('freeze',()=>audio.pause(true))
 document.addEventListener('resume',syncAudio)
@@ -144,7 +145,7 @@ function enter(level:Level,stone=0) {
     milestone(current)
   }
   current.flower=level.journey==='depths'?!!data.depths?.[level.number-12]?.flower:data.flowers.includes(level.id)
-  meadow=world(run,quality.detail)
+  meadow=world(run,quality.detail,quality.tier==='ultra')
   snap=true
   input.reset()
 }
@@ -169,13 +170,32 @@ function returnThroughGate(current:Run){
 const finale=document.createElement('section')
 finale.className='finale'
 finale.hidden=true
-finale.innerHTML='<p role="status"></p><button type="button">Skip</button>'
+finale.innerHTML='<p role="status"></p><button type="button">Skip</button><button class="hold" type="button" hidden>Pause</button>'
 root.append(finale)
 let closing:ReturnType<typeof ending>|undefined
 let seconds=0
-const skip=()=>{if(closing)seconds=closing.duration}
+const hold=finale.querySelector<HTMLButtonElement>('.hold')!
+function suspend(value:boolean){
+  suspended=value
+  finale.classList.toggle('paused',value)
+  hold.textContent=value?'Resume':'Pause'
+  syncAudio()
+}
+hold.onclick=()=>suspend(!suspended)
+const skip=()=>{
+  if(!closing)return
+  if(suspended)suspend(false)
+  seconds=closing.duration
+}
+const closingLine=finale.querySelector('p')!
 finale.querySelector('button')!.onclick=skip
 window.addEventListener('keydown',event=>{
+  if(closing && meadow?.ember && (event.code==='KeyP' || event.target===hold && ['Space','Enter'].includes(event.code))){
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if(!event.repeat)suspend(!suspended)
+    return
+  }
   if(closing && ['Escape','Enter','Space'].includes(event.code)){
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -190,10 +210,15 @@ function celebrate(current:Run,field:ReturnType<typeof world>){
   seconds=0
   input.companion()
   field.exit?.flash()
-  closing=ending(current,field.scene,camera,settings.reducedMotion||settings.reducedEffects)
-  audio.play(current.level.puzzle?.heart || current.journey?.twin?'awakening':'complete')
+  closing=ending(current,field.scene,camera,settings.reducedMotion||settings.reducedEffects,field.ember)
+  hold.hidden=!field.ember
+  finale.classList.toggle('rebirth',!!field.ember)
+  finale.style.setProperty('--fade','0')
+  if(field.ember)audio.ember(0,field.ember.calm)
+  else audio.play(current.level.puzzle?.heart || current.journey?.twin?'awakening':'complete')
   finale.hidden=false
-  finale.querySelector('p')!.textContent=current.level.journey==='depths'?realms[current.level.number-12].ending:catalog[current.level.number-1].ending
+  closingLine.hidden=!!field.ember
+  closingLine.textContent=field.ember?'From the ashes, light remembers how to fly.':current.level.journey==='depths'?realms[current.level.number-12].ending:catalog[current.level.number-1].ending
 }
 
 function leave(){
@@ -209,6 +234,10 @@ function leave(){
   if(meadow)dispose(meadow.scene)
   const through=run && (run.returning || closing)?run.level.number-1:-1
   waveAge=closing?0:Infinity
+  if(meadow?.ember){
+    audio.endEmber()
+    if(suspended)suspend(false)
+  }
   meadow=run=closing=undefined
   finale.hidden=true
   menu.show('play')
@@ -310,7 +339,7 @@ function updateForest(dt:number,walking:boolean,cue?:Reaction){
   stage.lights.material.uniforms.time.value=still?4.2:t
 }
 
-loop(dt=>{
+loop((dt,overflow)=>{
   // A pause or map tap during the return must never freeze the fade.
   if(!fade.hidden){
     if(run?.returning){
@@ -328,7 +357,7 @@ loop(dt=>{
   if(atlas.open)return
   // Never query the parked forest avatar while a level or ending owns input.
   if(run || menu.paused)menu.update(run ? Number(run.flower) : data.flowers.length-data.planted.length,false)
-  if(menu.paused)return
+  if(menu.paused || suspended)return
   if(frame===null)t+=dt
   audio.update(!run?'night':run.eclipse.active?'cloud':'sun',run?.level.number,run?.wind,run?.level.journey==='depths')
   const move=input.read()
@@ -339,9 +368,13 @@ loop(dt=>{
   if(run && meadow){
     if(closing){
       const prev=seconds
+      if(meadow.ember)dt+=overflow
       seconds+=dt
       if(seconds>=closing.duration){leave();return}
-      if(closing.duration>5 && [3,6,9].some(second=>prev<second && seconds>=second))audio.play('crystal')
+      if(meadow.ember){
+        audio.ember(seconds,meadow.ember.calm)
+        closingLine.hidden=seconds<closing.duration-(meadow.ember.calm?2.6:3.5)
+      }else if(closing.duration>5 && [3,6,9].some(second=>prev<second && seconds>=second))audio.play('crystal')
       run.time+=dt
       const walkingHome=closing.update(seconds)
       meadow.update(walkingHome,settings)
@@ -382,6 +415,11 @@ loop(dt=>{
       run.complete=true
       camera.track(run.exit.x,run.exit.y,run.exit.z,dt,true)
       if(run.puzzle)run.puzzle.heart=1
+      if(meadow.ember){
+        run.journey!.reset(4)
+        trackRun(run,dt,true,0,false)
+        meadow.update(false,settings)
+      }
     }
     if(run.complete){
       celebrate(run,meadow)
@@ -413,14 +451,14 @@ loop(dt=>{
   }
 },()=>{
   // Resizing clears the drawing buffer, even behind a paused map.
-  if(!repaint && (menu.paused || atlas.open)){quality.reset();return}
+  if(!repaint && (menu.paused || atlas.open || suspended)){quality.reset();return}
   const previous=quality.detail
   if(!menu.paused && !atlas.open && !closing && frame===null && quality.sample(performance.now(),settings.quality)){
     resize()
-    if(previous!==quality.detail){
+    if(previous!==quality.detail || meadow?.ember && (meadow.ember.tier===3)!==(quality.tier==='ultra')){
       if(meadow && run){
         dispose(meadow.scene)
-        meadow=world(run,quality.detail)
+        meadow=world(run,quality.detail,quality.tier==='ultra')
         meadow.update(false,settings)
       }else{
         rebuild()
@@ -428,6 +466,7 @@ loop(dt=>{
       }
     }
   }
+  if(repaint && closing && 'frame' in closing)closing.frame(seconds)
   repaint=false
   camera.updateMatrixWorld()
   if(meadow)renderer.render(meadow.scene,camera)

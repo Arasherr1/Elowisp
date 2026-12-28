@@ -1,3 +1,5 @@
+import type { EmberDirector } from './depths/ember/director'
+import { rebirth } from './depths/ember/camera'
 import * as T from 'three'
 import { realms } from '../levels/depths'
 import { catalog } from '../levels/catalog'
@@ -7,7 +9,8 @@ import { bayer,random } from './art'
 
 // Seeds spiral out of the carried light. At the last gate they travel back
 // along the roots, up the trunk and out through the branches of the crown.
-export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean){
+export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean,ember?:EmberDirector){
+  if(ember)return rebirth(ember,camera,reduced)
   const final=!!run.level.puzzle?.heart
   const deep=run.level.journey==='depths'
   const entry=deep?realms[run.level.number-12]:catalog[run.level.number-1]

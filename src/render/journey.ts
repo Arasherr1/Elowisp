@@ -1,3 +1,4 @@
+import type { EmberDirector } from './depths/ember/director'
 import { Depths } from '../game/depths'
 import { depthsView } from './depths'
 import { Rain } from '../game/rain'
@@ -23,9 +24,9 @@ import { ring } from './perch'
 import { oval } from './art'
 import { Shape } from './obstacles/carving'
 
-export function journeyView(stage:Journey,scene:T.Scene,actor:T.Group,detail:Detail){
+export function journeyView(stage:Journey,scene:T.Scene,actor:T.Group,detail:Detail,ember?:EmberDirector){
   const {friend,run}=stage
-  const update=stage instanceof Depths?depthsView(stage,scene,detail):
+  const update=stage instanceof Depths?depthsView(stage,scene,detail,ember):
     stage instanceof Rain?rainView(stage,scene,detail):
     stage instanceof Amber?amberView(stage,scene,detail):
     stage instanceof Moon?moonView(stage,scene,detail):

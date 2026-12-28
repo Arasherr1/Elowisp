@@ -41,3 +41,8 @@
 @media (orientation:portrait) and (max-width:375px) {
   .guide .gust:not(:empty) {font-size:13px;letter-spacing:0;padding-inline:6px}
 }
+.finale.rebirth { background:linear-gradient(transparent 84%,#10081d96) }
+.finale.rebirth .hold { left:max(12px,env(safe-area-inset-left));right:auto }
+.finale.rebirth button { bottom:max(10px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right)) }
+.finale.rebirth p { margin:0;top:max(6%,env(safe-area-inset-top));font-size:clamp(19px,min(6vw,6dvh),32px);text-shadow:0 2px 3px #1f071e,0 0 10px #1d0e1f }
+.finale.rebirth.paused { opacity:1 }

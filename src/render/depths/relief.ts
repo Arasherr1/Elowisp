@@ -4,7 +4,7 @@ import { blend } from '../biomes/palette'
 import type { Grove,Point } from '../biomes/mesh'
 import type { Live } from '../live'
 
-// The darkest recesses fall behind the web, whale, springs and hearths.
+// The darkest recesses fall behind the web, whale, and springs.
 // Sections share a keystone line, giving the return face a different width
 // from the lit plane. Sections are in world coordinates, never camera UVs.
 type Section=[number,number,number] // x, level, half width
@@ -27,7 +27,7 @@ function buttress(g:Grove,z:number,sections:Section[],shade:number,light:number,
 }
 
 export function relief(v:Live,g:Grove,kind:number,[dark,mid,accent]:readonly number[]){
-  const sea=kind===2,silk=kind===1,fire=kind===3
+  const sea=kind===2,silk=kind===1
   const rng=random(5620+kind),hue=(t:number)=>blend(dark,mid,t)
   const shade=blend(dark,0x01040c,.35),rim=blend(mid,accent,sea?.08:.19)
   // Open water has no ceiling. Suspended fronds taper toward the caustics.
@@ -44,20 +44,6 @@ export function relief(v:Live,g:Grove,kind:number,[dark,mid,accent]:readonly num
           const fold:Point=[a[0]+side*.24,a[1]+.53,a[2]+.36]
           g.face(hue(.39),a,fold,leaf)
           g.face(i%5===0?hue(.91):hue(.59),a,leaf,[a[0]+side*.54,a[1]+.34,a[2]+.08])
-        }
-      }
-    }
-  }else if(fire){
-    // Fracture families, cooled columns and a few hairline vents.
-    for(const [x,h,width] of [[-9,16,8],[5.8,8,3],[16,14,5],[20,4,4],[29,9,4],[37,14,5],[48,6,3],[56,16,8]]){
-      for(let i=0;i<7;i++){
-        const u=x+(i-3)*width*.23,w=width*(.13+rng()*.07),y=h*(.48+rng()*.45)
-        const z=-17+rng()*4
-        buttress(g,z,[[u,-2,w*1.6],[u+.36,y*.51,w],[u-.2,y-.29,w*.97],[u,y,w*.79]],
-          shade,blend(dark,0x604057,.46),hue(.62))
-        if(i%4===0){
-          const a=u-.52*w,b=z+w*.44
-          g.face(0x823132,[a,y-.37,b],[a+.03,y-.37,b],[a+.41,y*.61,b],[a+.35,y*.57,b])
         }
       }
     }
@@ -87,7 +73,7 @@ export function relief(v:Live,g:Grove,kind:number,[dark,mid,accent]:readonly num
     for(let x=-25;x<80;){
       const w=1.65+rng()*4.1,z=-26+layer*12+rng()
       const h=(layer?(sea?1.6:2.75):sea?6:12)*(.51+.31*Math.sin(.71*x)+rng()*.51)
-      const dx=(fire?.38:1.69)*(rng()-.48)
+      const dx=1.69*(rng()-.48)
       buttress(g,z,[[x,-3,w*1.37],[x+dx,h*.48,w],[x-dx,h*.79,w*.71],[x+dx,h,w*.29]],
         layer?shade:hue(.16),layer?hue(.59):hue(.36),layer?hue(.84):hue(.51))
       x+=w*(.9+rng()*.71)
@@ -95,7 +81,7 @@ export function relief(v:Live,g:Grove,kind:number,[dark,mid,accent]:readonly num
   }
   const backdrop=new T.Mesh(new T.PlaneGeometry(156,76),new T.ShaderMaterial({
     uniforms:{tone:{value:new T.Color(mid).convertLinearToSRGB()},dark:{value:new T.Color(shade).convertLinearToSRGB()},
-      clock:v.clock,rise:v.rise,center:{value:fire?1:sea?12:6}},
+      clock:v.clock,rise:v.rise,center:{value:sea?12:6}},
     vertexShader:`varying vec2 p;
       void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:bayer+`

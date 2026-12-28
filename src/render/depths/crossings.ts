@@ -74,6 +74,16 @@ function deck(v:Live,d:Depths,s:Crossing,tint:number){
             if(a>.63 && a<.7)c=tone;
             if(max(knot,knot2)<.115)c=vec3(1.,.89,.78);
             if(abs(a-.59)<.021)c=vec3(.78,.52,.61);
+          #elif STYLE==3
+            // Dark chords of quenched glass. Only the leading rim warms
+            // up again, leaving the bright route arrows and fuse intact.
+            vec2 q=floor(st*vec2(42.,186.));
+            float chisel=fract(dot(q,vec2(.37,.28)));
+            float joint=abs(fract(u*2.7+.1*sin(floor(v*13.)*3.2)+q.y*.01)-.5);
+            float cut=min(joint,seam);
+            c=cut<.055?vec3(.066,.034,.104):cut<.122?vec3(.52,.41,.46):vec3(.23,.2,.31);
+            c+=vec3(.035,.026,.028)*floor(chisel*3.);
+            if(cut<.05 && timeLeft<.34)c=mix(c,tone,.92-timeLeft);
           #else
             float cell=abs(fract(2.*u+.15*sin(21.*v))-.5);
             c=seam<.074||cell<.062?vec3(.09,.053,.107):vec3(.23,.195,.27);
