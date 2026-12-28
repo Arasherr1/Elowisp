@@ -95,6 +95,14 @@ function bell(tint:number,light:number,detail:number){
 
 export function ocean(v:Live,d:Depths){
   const whale=cetacean(v)
+  // A single bell stays under the passenger for the full assisted arc.
+  // A flat crown keeps its visual support coupled to the simulation.
+  const ferry=new T.Mesh(bell(0x7241c9,0xabefff,v.detail),new T.MeshBasicMaterial({
+    vertexColors:true,transparent:true,opacity:.83,depthWrite:false,side:T.DoubleSide
+  }))
+  ferry.scale.set(.71,.42,.71)
+  ferry.name='bell-ferry'
+  v.root.add(ferry)
   const material=new T.ShaderMaterial({
     vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false,
     uniforms:{clock:v.clock},
@@ -133,6 +141,12 @@ export function ocean(v:Live,d:Depths){
   return (closing:number)=>{
     const t=v.clock.value
     const p=d.run.player
+    ferry.visible=d.airborne
+    if(d.airborne){
+      ferry.position.set(p.x,p.y-.31,p.z)
+      const width=.71+.078*Math.sin(v.clock.value*5.4)
+      ferry.scale.set(width,.42,width)
+    }
     // On the last pair of calls, sound beside the bell, then lead the
     // moving rider. The whale is slaved to the flight, never its driver.
     const sing=d.airborne && d.progress>=2?Math.sin(d.ride*Math.PI):0
