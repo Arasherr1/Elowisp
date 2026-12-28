@@ -1,21 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync, writeFileSync, mkdirSync, symlinkSync, rmSync} from 'node:fs'
-import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {origin, reply, fixture, snapshot, intervals, validate, poses} from './checks.mjs'
 
-test('only captured assets and one negotiated save read may resolve',t=>{
-  const root=mkdtempSync(join(tmpdir(),'elowisp-qa-'))
-  t.after(()=>rmSync(root,{recursive:true,force:true}))
-  mkdirSync(join(root,'assets'))
-  writeFileSync(join(root,'index.html'),'test')
-  writeFileSync(join(root,'assets','game.js'),'')
-  const build=snapshot(root), save=fixture(2)
+test('only captured assets and one negotiated save read may resolve',()=>{
+  // Keep the worker's filesystem read-only, even for fixture setup.
+  const build={files:new Map([
+    ['/index.html',{body:Buffer.from('test')}],
+    ['/assets/game.js',{contentType:'text/javascript'}]
+  ])}, save=fixture(2)
   const get=(url,method='GET',header='1')=>reply(build,save,{
     url:()=>url, method:()=>method, headers:()=>({'x-elowisp-depths':header})
   })
-  assert.equal(build.bytes,4)
   assert.equal(get(origin+'/').body.toString(),'test')
   assert.equal(get(origin+'/assets/game.js').contentType,'text/javascript')
   assert.equal(get(origin+'/api/save').json.data.depths[0].stone,2)
@@ -25,8 +21,8 @@ test('only captured assets and one negotiated save read may resolve',t=>{
     origin+'/api/save?extra',origin+'/assets/%2e%2e/.git/config',origin+'/api/studio']){
     assert.equal(get(url),undefined)
   }
-  symlinkSync(join(root,'index.html'),join(root,'assets','linked.js'))
-  assert.throws(()=>snapshot(root),/link/)
+  assert.throws(()=>snapshot(fileURLToPath(new URL('../../public/',import.meta.url))),/Missing built index/)
+  assert.throws(()=>snapshot(fileURLToPath(new URL('./',import.meta.url))),/Unexpected dist file/)
 })
 
 test('three warm-ups are excluded and nearest ranks come from actual samples',()=>{
