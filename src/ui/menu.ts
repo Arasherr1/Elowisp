@@ -209,7 +209,9 @@ export class Menu {
       const status=this.panel.querySelector('p')!
       const value=format(this.saves.code)||'Connecting…'
       if(label.textContent!==value)label.textContent=value
-      const text=!this.saves.persisted?"Local storage unavailable. Keep your code and stay online.":this.saves.queued?'Waiting to sync your progress.':
+      const text=!this.saves.persisted?"Local storage unavailable. Keep your code and stay online.":
+        this.saves.queued && this.saves.delayed?'Saved on this device. Sync is temporarily unavailable.':
+        this.saves.queued?'Waiting to sync your progress.':
         this.saves.code?'Keep this code private. Use it to play on another device.':'Connect to get a recovery code.'
       if(status.textContent!==text)status.textContent=text
     }

@@ -407,3 +407,11 @@ The follow-up adjusts the guardian camera, portal crowns, riding bell, final res
 PR 28 was independently merged at 1830aaa. Its [four jobs](https://github.com/Arasherr1/Elowisp/actions/runs/52261926889) subsequently passed. Follow-up work on feature/hd-frame-safety starts from that merge. Under concurrent software rendering a local PUT approached the 8 s deadline during a first ending draw, and the landscape test sometimes ticked before delivery of pointer cancellation. Keep the synchronous disk snapshot, start the unchanged PUT deadline after the frame and wait for the browser cancellation event before driving the next manual tick.
 
 Clean install, both strict checks, 499 tests, build, isolated API and the cold download test passed. Run the two browser regressions with the local [reproduction guide](docs/hd-world-expansion/reproduction.md) and inspect the PR checks. There was no manual release or production data operation. Hardware timing and audio review remain outstanding.
+
+### ELOWISP-STUDIO-INFRA-001 · Baseline and synchronization
+
+Started at b06bda45057d432f1083c94684d9067e4ed19540. Keep the four shared gates and existing production configuration. The client now limits automatic retries per outage, observes a quota cooldown across further checkpoints in the session and leaves the latest queued save on the device. Added synthetic outage coverage and a local Worker/SQLite probe. The host cannot fetch uncached npm dependencies in its isolated network namespace. The three required npm checks were attempted locally and could not start. Keep hosted verification independent. No live operation.
+
+### ELOWISP-STUDIO-INFRA-001 · Spring pilot
+
+The [initial verification](https://github.com/Arasherr1/Elowisp/actions/runs/52332292966) passed type checking, Vitest, production build and in-memory API tests. Added a precomputed fan of fluted crystals behind the spring in Luminous Caverns. The generator and material sheet are offline. The regular build reads a packed TypeScript constant. The same renderer, ridge batch and game clock remain in use. The puzzle, camera, stage IDs and Worker are unchanged. Compare the candidate and approved baseline under identical display settings before accepting the art.
