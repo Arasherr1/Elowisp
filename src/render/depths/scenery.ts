@@ -85,7 +85,7 @@ export function scenery(v:Live,d:Depths,scene:T.Scene){
   v.root.add(backdrop)
   if(d.kind===0)grotto(v,g)
   const star=new T.Vector3()
-  water(g,g.bed,v.root,star)
+  if(!fire)water(g,g.bed,v.root,star)
   g.finish(v.root,true)
   v.dust(500+d.kind,[27,0,-5],[59,11,12],tint,fire?'ember':silk?'silk':'spore')
   return ()=>star.set(d.run.light.pos.x,d.run.light.pos.z,Number(d.run.light.mode!=='lost'))

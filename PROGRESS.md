@@ -389,3 +389,6 @@ Added multi-ring catenaries, lit coral fans, pendants, loose filaments and energ
 
 ### Astral Ocean and upstream integration
 Rebased the local feature series onto 268acce136c1d3d99cbc79c7b3a5d5329e77211c after the owner integrated #26. Retained the initial comparison run. Built the tide-singer from body, fluke, fin, eye and wake samples in one draw. Instanced bells share a pulsing dome and trailing filament shader. TypeScript passed. No input video pixels or sound were used.
+
+### Ember Depths
+Introduced the moving lava field, volcanic chimneys, articulated feather fans, separate tail deformation and caldera sparks. Reviewed portrait captures from all four realms. Node 24 typecheck, 491 tests and Vite passed. Additional foreground separation, guardian movement and gallery review remain.
