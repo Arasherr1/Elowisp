@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [feature/elowisp-studio-infra-001]
+    branches: [feature/elowisp-studio-operations]
 permissions:
   contents: read
 concurrency:
@@ -32,7 +32,7 @@ jobs:
           echo "STUDIO_BUILD_MS=$(($(date +%s%3N)-start))" >> "$GITHUB_ENV"
       - run: node scripts/local-api.mjs
       - run: node studio/compliance/benchmark.mjs
-      - run: node --test studio/qa/*.spec-node.mjs
+      - run: node --test studio/qa/*.spec-node.mjs studio/graphics/*.spec-node.mjs studio/compliance/tests.mjs
       - run: node studio/compliance/check.mjs "$RUNNER_TEMP/free"
       - if: ${{ !cancelled() }}
         run: cat "$RUNNER_TEMP/free/compliance.md"
@@ -57,31 +57,47 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - name: Build matched revisions
+      - name: Prepare disposable caches for branch validation
         run: |
-          before="$RUNNER_TEMP/before"
-          git worktree add --detach "$before" b06bda45057d432f1083c94684d9067e4ed19540
-          for directory in "$before" "$PWD"; do
-            (cd "$directory" && npm ci --no-audit --ignore-scripts && npm run build)
-          done
-          node scripts/art-buffers.mjs "$before" .
-          node node_modules/playwright/cli.js install --with-deps chromium
-      - name: Check initial downloads in isolation
-        run: node scripts/hd-download.mjs "$RUNNER_TEMP/before" .
-      - name: Capture the spring
-        run: node studio/qa/compare.mjs "$RUNNER_TEMP/before/dist" "$PWD/dist" "$RUNNER_TEMP/views"
+          echo "ELOWISP_HOME=$RUNNER_TEMP/elowisp-studio" >> "$GITHUB_ENV"
+          export ELOWISP_HOME="$RUNNER_TEMP/elowisp-studio"
+          python3 -I studio/studio.py trust "$GITHUB_SHA"
+          python3 -I studio/studio.py trust fd216680ffcac1cec7b05dcfab2dcc3bb14ac87f
+          python3 -I studio/studio.py prepare --rev "$GITHUB_SHA"
+      - name: Validate the complete pilot in an isolated snapshot
+        run: |
+          job=$(python3 -I studio/studio.py create pilot --rev "$GITHUB_SHA" --base fd216680ffcac1cec7b05dcfab2dcc3bb14ac87f)
+          echo "PILOT=$job" >> "$GITHUB_ENV"
+          echo "OUT=$ELOWISP_HOME/artifacts/$job/1" >> "$GITHUB_ENV"
+          python3 -I studio/studio.py run
+          python3 -I studio/studio.py logs "$job"
+          python3 -I studio/studio.py verify "$job"
+          python3 -I studio/studio.py export "$job"
+          python3 -I studio/studio.py show "$job" | python3 -c "import json,sys; sys.exit(json.load(sys.stdin)['status'] != 'awaiting review')"
       - name: Review measurements
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.PILOT }}
         run: |
-          cat "$RUNNER_TEMP/views/report.md"
-          if test -f "$RUNNER_TEMP/views/preview.jpg"; then
+          if test -f "$OUT/checks.json"; then cat "$OUT/checks.json"; fi
+          if test -f "$OUT/cold.txt"; then cat "$OUT/cold.txt"; fi
+          if test -f "$OUT/views/report.md"; then cat "$OUT/views/report.md"; fi
+          if test -f "$OUT/views/preview.jpg"; then
             echo 'Studio contact sheet'
-            base64 "$RUNNER_TEMP/views/preview.jpg" -w 2048
+            base64 "$OUT/views/preview.jpg" -w 2048
             echo 'End of sheet'
           fi
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.PILOT }}
         with:
           name: Caverns-comparison
-          path: ${{ runner.temp }}/views
+          path: |
+            ${{ env.OUT }}/views
+            ${{ env.OUT }}/free
+            ${{ env.OUT }}/checks.json
+            ${{ env.OUT }}/scene.json
+            ${{ env.OUT }}/cold.txt
+            ${{ env.OUT }}/buffers.md
+            ${{ env.OUT }}/route/plan.svg
+            ${{ env.OUT }}/graphics/manifest.json
+            ${{ env.OUT }}/graphics/comparison.png
+            ${{ env.ELOWISP_HOME }}/reports
           retention-days: 7

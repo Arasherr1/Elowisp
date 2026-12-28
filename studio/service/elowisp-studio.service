@@ -1,0 +1,56 @@
+[Unit]
+Description=Elowisp development queue
+After=local-fs.target
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=elowisp-studio
+Group=elowisp-studio
+UMask=0077
+StateDirectory=elowisp-studio
+StateDirectoryMode=0700
+WorkingDirectory=/opt/elowisp-studio/repo
+Environment=HOME=/var/lib/elowisp-studio
+Environment=ELOWISP_HOME=/var/lib/elowisp-studio
+Environment=PATH=/opt/elowisp-studio/node/bin:/usr/bin:/bin
+Environment=WRANGLER_SEND_METRICS=false
+ExecStartPre=/usr/bin/python3 -I -B studio/service/preflight.py
+ExecStart=/usr/bin/python3 -I -B studio/studio.py serve
+Restart=on-failure
+RestartSec=10
+KillMode=mixed
+TimeoutStopSec=45
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+TemporaryFileSystem=/run:ro
+ReadOnlyPaths=/opt/elowisp-studio
+LimitCORE=0
+LimitNOFILE=4096
+CPUAccounting=yes
+CPUQuota=600%
+MemoryAccounting=yes
+MemoryMax=11G
+TasksMax=512
+
+[Install]
+WantedBy=multi-user.target
