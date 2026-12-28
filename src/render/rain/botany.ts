@@ -157,9 +157,12 @@ export function platform(row:(Position & {r:number})[],index:number){
     const center:Point=[x,y-.057,z],root:Point=[x-.32,y-.88,z+.18]
     s.spar([x+.48,-.62,z-.18],root,.155,.1,stem,jade)
     s.spar(root,center,.1,.21,stem,reed)
+    // Keep braces within the shadow of the rising staircase. The rim
+    // itself still spans the entire support disk.
+    const rising=i>0&&q.y>row[i-1].y
     for(let j=0;j<5;j++){
       const a=j*tau/5
-      s.blade(root,polar(x,y-.09,z,a,.85),.26,.085,stem,jade)
+      s.blade(root,polar(x,y-.09,z,a,rising?.58:.85),rising?.16:.26,.085,stem,jade)
     }
   }
   return s.mesh()

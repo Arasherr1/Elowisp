@@ -50,24 +50,24 @@ export function loom(v:Live){
       const p:Point=[x+w*span*Math.cos(a)+offset,y+h*span*Math.sin(a)-.51,z-.74-.38*Math.sin(2*a)]
       tips.push(p)
       // Only the load-bearing threads reach the hollow centre.
-      const start=i%4?.115:.041
-      const inner=between(center,p,start)
-      cord(inner,p,i%4?.022:.041,i%4?.38:.67,start,1)
-      if(i%4===0)cord(inner,between(center,p,.28),.027,.94,start,.28)
       if(i%4===0){
+        const inner=between(center,p,.041),bend=between(center,p,.28)
+        cord(inner,bend,.041,.94,.041,.28)
+        cord(bend,p,.041,.67,.28,1)
         const corner=anchors[(Math.cos(a)<0?2:0)+Number(Math.sin(a)>.27)]
         cord(p,corner,.036,.55,1,1.13)
-      }
+      }else cord(between(center,p,.115),p,.022,.38,.115,1)
     }
     const rings=[.115,.168,.26,.39,.53,.67,.763,.89,1]
     for(let i=0;i<count;i++){
       const a=tips[i],b=tips[(i+1)%count]
       for(const t of rings){
         const braid=t===.168||t===.67
-        if(!braid && t<1 && (r()<.105 || (v.detail===0&&t===.763)))continue
+        if(!braid && t<1 && r()<.105)continue
         const p=between(center,a,t),q=between(center,b,t)
         const k=between(p,q,.44+r()*.18)
         k[1]-=t*(.09+.13*r())
+        if(v.detail===0&&t===.763)continue
         const strength=braid?.71:t===1?.46:.29+r()*.16
         const width=braid?.064:t===1?.031:.019
         cord(p,k,width,strength,t)
@@ -111,8 +111,8 @@ export function loom(v:Live){
   v.root.add(lace,bark.mesh())
 }
 
-// Folded, tapered filaments. The silhouette comes from the direction
-// of each segment rather than a strip of identical upright stalks.
+// Folded, tapered filaments. Rails share the tangent of each joint,
+// keeping a continuous silhouette through the bends.
 function shoot(s:Shape,points:Point[],radii:number[],colors:number[]){
   const rails=points.map(([x,y,z],i)=>{
     const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)]
