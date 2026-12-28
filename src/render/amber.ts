@@ -126,6 +126,22 @@ function glasshouse(stage:Amber,scene:T.Scene,detail:Detail){
       for(const y of [h-3.85,h-.55]){
         s.shell(x,z,8,[[y-.18,.22,0],[y-.12,.29,copper],[y+.09,.29,walnut],[y+.16,.19,honey]])
       }
+      // Verdigris spandrels. A curved brace carries the brass seam over
+      // each tall pane. Leave the central sunlight and plant signs open.
+      for(const sign of [-1,1]){
+        const jamb=x+(sign<0?6:0),top=h-.55
+        const bracket=(t:number,offset:number):Point=>[jamb+sign*(1.63+offset)*(1-Math.cos(t)),
+          top-(1.63+offset)*(1-Math.sin(t)),z+.078]
+        for(let seg=0;seg<10;seg++){
+          const a=seg*Math.PI/20,b=a+Math.PI/20
+          s.face(seg%3?copper:petrol,bracket(a,0),bracket(b,0),bracket(b,.145),bracket(a,.145))
+          s.face(0xd5a360,bracket(a,.145),bracket(b,.145),bracket(b,.182),bracket(a,.182))
+        }
+        const socket:Point=[jamb+sign*.23,top-.17,z+.2]
+        for(let k=0;k<4;k++){
+          s.blade(socket,[socket[0]+sign*(.22+.19*k),socket[1]-.66+.16*k,z+.29],.091,.049,petrol,k%2?honey:0x799276)
+        }
+      }
       for(let k=0;k<4;k++){
         const u=x+1.5*k,v=u+1.5
         const cap=(a:number)=>h+1.28*Math.sin((a-x)*Math.PI/6)
@@ -184,6 +200,16 @@ function glasshouse(stage:Amber,scene:T.Scene,detail:Detail){
     for(let j=0;j<w/1.4;j++){
       const u=x+w*.5-.48-1.4*j
       trim.spar([u,y-.46,front],[u,y-.03,front],.086,.097,copper,honey)
+      trim.spar([u,y-.14,front+.05],[u,y-.14,front+.16],.077,.062,petrol,0xb99d64)
+      if((j+Math.floor(x))%3===0){
+        let foot:Point=[u-.32,y-.03,front-.18]
+        for(let i=0;i<6;i++){
+          const end:Point=[u-.19+.13*Math.sin(i),y-.09*i,front+.21]
+          trim.spar(foot,end,.027,.022,petrol,green,3)
+          trim.blade(end,[end[0]+(i%2?-.18:.21),end[1]-.17,front+.26],.093,.02,green,i%3?0x959b46:honey)
+          foot=end
+        }
+      }
     }
     for(let j=0;j<w*(2+detail);j++){
       const u=x+(rand()-.5)*(w-.47),v=z+(rand()-.5)*(d-.4)

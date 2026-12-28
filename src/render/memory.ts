@@ -14,6 +14,14 @@ function lantern(s:Shape,x:number,y:number,z:number,k:number,lit:number){
   s.shell(x,z,8,[[y,.04*k,0],[y+.14*k,.31*k,ink],[y+.21*k,.29*k,gold],
     [y+.36*k,.39*k,lit],[y+.78*k,.29*k,lit],[y+.85*k,.43*k,0xab8067],
     [y+1.05*k,.12*k,deep],[y+1.22*k,.01*k,gold]])
+  // Hood, lip and paper ribs share the lantern pivot.
+  s.shell(x,z,8,[[y+.49*k,.32*k,0],[y+.53*k,.34*k,0xd7a882],[y+.555*k,.37*k,deep]])
+  for(let i=0;i<8;i++){
+    const a=i*tau/8
+    const e=polar(x,y+.82*k,z,a,.48*k)
+    s.face(i%2?ink:rim,[x,y+1.07*k,z],e,polar(x,y+.82*k,z,a+tau/8,.48*k))
+    if(i%2)s.blade(e,[e[0],e[1]-.28*k,e[2]],.062*k,.019*k,rim,lit)
+  }
   for(let i=0;i<6;i++)s.spar(polar(x,y+.18*k,z,i*tau/6,.29*k),
     polar(x,y+.86*k,z,i*tau/6,.34*k),.028*k,.019*k,ink,0xdfb786,4)
 }
@@ -116,7 +124,10 @@ export function memoryView(stage:Memory,scene:T.Scene,detail:Detail){
       const size=k*(.11+.19*refraction())*(1-.44*t)
       fixed.face(j%4===0?light:rim,[u-size,-.566,v],[u,-.566,v-.052],[u+size,-.566,v],[u,-.566,v+.041])
     }
-    for(let j=0;j<4;j++)fixed.ring(x,-.54+j*.002,z,.18+j*.137,.027,0x6685b2)
+    for(let j=0;j<4;j++){
+      const a=1.16*x+j*2.73
+      fixed.arc(x,-.54+j*.002,z,.18+j*.137,.027,a,a+2.1,j%2?rim:lilac)
+    }
   }
   const lights=floating.mesh()
   scene.add(lights)

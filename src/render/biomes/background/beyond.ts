@@ -1,4 +1,5 @@
 import { arch,cascade,type Scenery } from './scenery'
+import { copse,escarpments,meridian,reef } from './headlands'
 import { blend } from '../palette'
 
 // Distant structures reference the local craft, but are always beyond the
@@ -6,9 +7,11 @@ import { blend } from '../palette'
 export function beyond(g:Scenery){
   const {p}=g
   const [dark,mid,lit]=p.stone
+  if(p.feature==='cisterns'||p.feature==='orangery')escarpments(g)
   for(const [i,x] of p.sites.entries()){
     const z=-p.distances[2]+1.6+(i%2)*1.12
     if(p.feature==='cisterns'){
+      copse(g,x+(i%2?6.57:1.21),-10.7-i%2,i)
       for(let j=0;j<3;j++){
         const u=x+3.73*j,h=3.2+1.42*j+.72*Math.sin(x)
         arch(g,u,-1,z,1.78,h+1,mid)
@@ -24,6 +27,8 @@ export function beyond(g:Scenery){
       }
     }else if(p.feature==='orangery'){
       // Copper ribs run in pairs up to an irregular broken roof.
+      copse(g,x+1.54,-9.8,i)
+      copse(g,x+9,-12.1,i+5)
       const h=7+i*.79
       for(let n=-2;n<=2;n++){
         const u=x+3.13*n,top=h-.66*Math.abs(n)
@@ -39,6 +44,7 @@ export function beyond(g:Scenery){
         g.crown(u,1.2+i*.47,z+.14,1.4+(n%2)*.42,p.foliage[(n+2)%2])
       }
     }else if(p.feature==='orrery'){
+      meridian(g,x+9.2,3.7+(i%3)*.85,z-3.77,i%2?-1:1)
       const h=2.8+(i%3)*.86
       for(const d of [-1,1]){
         arch(g,x+d*2.1,-1,z,1.9,h,mid,i%2===0)
@@ -52,6 +58,7 @@ export function beyond(g:Scenery){
       for(let n=0;n<9;n++)g.patch('gem',x+Math.sin(n*.73)*1.55,h-.48+Math.cos(n*.73)*1.38,z+.25,.046,.046,lit)
     }else{
       // The outlines of earlier places disappear into the tidal haze.
+      reef(g,x+(i%2?5.3:-4.7),z+3.23,i)
       const u=x+1
       arch(g,u,-1,z,2.1,2.68,mid,true)
       // Echoes of a suspended rain garden, a copper roof and an armillary
