@@ -1,52 +1,72 @@
+import passage from './ember/passage.mp3'
+import cinder from './ember/cinder.mp3'
+
 // Original Web Audio score for Ember Depths. Cue times are seconds on the
 // director's clock. All pitches are Hz, all gains precede the device mixer.
 type Cue =
   | [number,'pad',hold:number,gain:number,...pitches:number[]]
   | [number,'bell'|'call',pitch:number,gain:number]
   | [number,'wing',strength:number,pan:number]
-  | [number,'land'|'burst'|'dive'|'gift'|'inhale']
+  | [number,'gate'|'touch'|'land'|'burst'|'dive'|'gift'|'inhale']
 
 const flight:Cue[]=[
   // A half-heard D minor phrase above the moving rock.
   [0,'pad',2.7,.052,73,147,220,330],
-  [.63,'wing',.45,.25],[.94,'bell',294,.044],
-  [1.75,'bell',440,.042],[2.2,'wing',.47,.23],
-  [2.72,'call',587,.038],[3.8,'wing',.66,.12],
+  [.94,'bell',294,.044],
+  [1.75,'bell',440,.042],[2.05,'wing',.46,.23],
+  [2.72,'call',587,.038],
   // Fold into silence before the fire opens out in F.
   [4,'pad',1.66,.046,98,147,233,349],
-  [4.55,'bell',349,.04],[5.25,'wing',.5,-.08],[5.65,'land'],
+  [4.55,'bell',349,.04],[4.98,'wing',.5,-.08],[5.65,'land'],
   [6.32,'inhale'],[7.6,'burst'],[7.6,'pad',1.1,.085,87,175,262,440],
   [7.78,'call',698,.068],[8.46,'bell',880,.057],
   // Climb, bank left and dive towards the viewer.
   [9,'pad',2.15,.067,131,196,294,330],[9.66,'wing',1,-.24],
-  [10,'bell',392,.052],[10.5,'bell',587,.043],[11.02,'wing',.85,-.52],
+  [10,'bell',392,.052],[10.5,'bell',587,.043],[10.93,'wing',.85,-.52],
   [11.48,'call',784,.045],[12,'pad',2.88,.07,73,147,220,349],
-  [12.74,'dive'],[14.18,'wing',1,-.24],[14.5,'bell',440,.056],
-  [15,'bell',523,.048],[15.5,'bell',587,.05],[15.75,'wing',.63,.6],
-  // Two rising answers around the spiral, then the high sustained call.
+  [12.74,'dive'],[14.5,'bell',440,.056],[14.62,'wing',1,-.24],
+  [15,'bell',523,.048],[15.5,'bell',587,.05],
+  // Two rising answers over the thermal, then the high sustained call.
   [16,'pad',1.2,.07,117,175,294,440],[16,'bell',698,.06],
-  [16.67,'bell',587,.046],[17.33,'bell',880,.05],[17.9,'call',880,.044],
+  [16.43,'wing',.73,.6],[16.67,'bell',587,.046],[17.33,'bell',880,.05],[17.9,'call',880,.044],
   [18,'pad',1.2,.075,131,196,330,523],[18.67,'bell',784,.054],
   [19.33,'bell',1175,.046],[20,'pad',1.2,.078,147,220,349,523],
-  [20.37,'call',1047,.054],[20.47,'wing',.46,-.26],[21.44,'bell',698,.036],
-  // The second landing is intimate. The feather separates, then glints.
-  [22,'pad',1.22,.044,110,165,294,440],[22.02,'wing',.33,.45],
-  [23.58,'wing',.39,.26],[24.48,'land'],[25.45,'bell',440,.039],
-  [26.7,'gift'],[27.2,'bell',659,.042],[27.92,'bell',880,.045],
+  [20.37,'call',1047,.054],[21.44,'bell',698,.036],
+  // One soft wing stroke during the farewell pass, no second landing.
+  [22,'pad',1.22,.044,110,165,294,440],[24.32,'wing',.45,-.32],
+  [25.45,'bell',440,.039],[27.2,'bell',659,.042],[27.92,'bell',880,.045],
   // Raise the third of the opening chord and let the last call recede.
   [28,'pad',1.6,.052,98,196,294,494],[28.28,'wing',.77,0],
-  [29,'bell',587,.043],[29.5,'wing',.84,.24],
-  [30,'pad',2.14,.065,73,147,220,370,659],[30.38,'call',740,.039],
-  [30.76,'wing',.51,.15],[31.5,'bell',587,.043],
-  [32.34,'wing',.25,-.21],[32.5,'bell',880,.019],
+  [29,'bell',587,.043],[29.28,'call',740,.034],[29.7,'gate'],
+  [30,'pad',2.14,.065,73,147,220,370,659],[30.4,'gift'],
+  [31.5,'bell',587,.029],[32.7,'touch'],[32.82,'bell',880,.019],
 ]
 const calm:Cue[]=[
   [0,'pad',1.9,.038,98,196,294,494],[1.4,'bell',440,.028],
-  [2.4,'call',587,.022],[3,'gift'],[3,'pad',1.32,.041,147,220,370],
-  [3.7,'bell',659,.03],[4.52,'bell',587,.025],
+  [2.4,'call',587,.022],[2.58,'gate'],[3,'pad',1.32,.041,147,220,370],[3.2,'gift'],
+  [3.7,'bell',659,.03],[4.52,'bell',587,.025],[5,'touch'],
 ]
 
 interface Mixer { music:GainNode; sfx:GainNode; buffer:AudioBuffer }
+
+// Only the Ember mixer requests these two local sounds. The decoded
+// samples belong to its context and survive a replay without a second fetch.
+type Effects=Partial<Record<'gate'|'touch',AudioBuffer>>
+const samples=new WeakMap<BaseAudioContext,Promise<Effects>>()
+function load(ctx:BaseAudioContext){
+  const existing=samples.get(ctx)
+  if(existing)return existing
+  async function decode(url:string){
+    if(!ctx.decodeAudioData)return
+    try{
+      const res=await fetch(url)
+      if(res.ok)return await ctx.decodeAudioData(await res.arrayBuffer())
+    }catch{ /* The score and simulation are independent of sample availability. */ }
+  }
+  const job=Promise.all([decode(passage),decode(cinder)]).then(([gate,touch])=>({gate,touch}))
+  samples.set(ctx,job)
+  return job
+}
 
 export class EmberScore {
   private readonly ctx:BaseAudioContext
@@ -55,9 +75,15 @@ export class EmberScore {
   private readonly strings:PeriodicWave
   private readonly voices=new Set<AudioScheduledSourceNode>()
   private index=0
+  private effects:Effects={}
+  readonly ready:Promise<boolean>
 
   constructor(private readonly mixer:Mixer){
     const ctx=this.ctx=mixer.music.context
+    this.ready=load(ctx).then(effects=>{
+      this.effects=effects
+      return !!(effects.gate && effects.touch)
+    })
     this.music=ctx.createGain()
     this.sfx=ctx.createGain()
     this.music.connect(mixer.music)
@@ -190,6 +216,19 @@ export class EmberScore {
           this.rush(at,220,1260,.29,1.24,2.13,-.32)
           this.rush(at+.23,660,110,.57,1.15,2.38,.35)
           break
+        case 'gate':
+        case 'touch': {
+          const sample=this.effects[cue[1]]
+          if(!sample)break
+          const source=this.ctx.createBufferSource(),level=this.ctx.createGain()
+          source.buffer=sample
+          level.gain.value=(cue[1]==='gate'?.39:.29)*(reduced?.58:1)
+          source.connect(level).connect(this.sfx)
+          this.voices.add(source)
+          source.onended=()=>{this.voices.delete(source)}
+          source.start(at)
+          break
+        }
         case 'gift':
           this.bell(at,1175,reduced?.038:.055,this.sfx)
           this.rush(at,2650,540,.056,.22,1.18)
