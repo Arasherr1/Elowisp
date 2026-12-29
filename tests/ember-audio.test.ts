@@ -122,11 +122,13 @@ it('silences active hearth voices on mute and leaves Sea of Memories on its own 
 })
 
 it('decodes the local cues once, routes each once per replay and stops them with Skip',async()=>{
-  const fetchSounds=vi.fn(async()=>new Response(new Uint8Array([12])))
+  const fetchSounds=vi.fn()
   vi.stubGlobal('fetch',fetchSounds)
   const ctx=new Recorder()
   const decoded:ReturnType<Recorder['createBuffer']>[]=[]
-  Object.assign(ctx,{decodeAudioData:async()=>{
+  const sizes:number[]=[]
+  Object.assign(ctx,{decodeAudioData:async(data:ArrayBuffer)=>{
+    sizes.push(data.byteLength)
     const sample=ctx.createBuffer()
     decoded.push(sample)
     return sample
@@ -149,6 +151,7 @@ it('decodes the local cues once, routes each once per replay and stops them with
     score.stop()
     expect(local.every(n=>n.stopAt<=ctx.currentTime+.05)).toBe(true)
   }
-  expect(fetchSounds).toHaveBeenCalledTimes(2)
+  expect(fetchSounds).not.toHaveBeenCalled()
+  expect(sizes).toEqual([22364,14084])
   expect(decoded).toHaveLength(2)
 })

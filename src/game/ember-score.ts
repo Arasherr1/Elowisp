@@ -1,5 +1,5 @@
-import passage from './ember/passage.mp3'
-import cinder from './ember/cinder.mp3'
+import passage from './ember/passage.mp3?inline'
+import cinder from './ember/cinder.mp3?inline'
 
 // Original Web Audio score for Ember Depths. Cue times are seconds on the
 // director's clock. All pitches are Hz, all gains precede the device mixer.
@@ -49,18 +49,18 @@ const calm:Cue[]=[
 
 interface Mixer { music:GainNode; sfx:GainNode; buffer:AudioBuffer }
 
-// Only the Ember mixer requests these two local sounds. The decoded
-// samples belong to its context and survive a replay without a second fetch.
+// Vite embeds both cues. Only the Ember mixer expands the base64 and
+// decodes it, once per audio context even across scene rebuilds.
 type Effects=Partial<Record<'gate'|'touch',AudioBuffer>>
 const samples=new WeakMap<BaseAudioContext,Promise<Effects>>()
 function load(ctx:BaseAudioContext){
   const existing=samples.get(ctx)
   if(existing)return existing
-  async function decode(url:string){
+  async function decode(data:string){
     if(!ctx.decodeAudioData)return
     try{
-      const res=await fetch(url)
-      if(res.ok)return await ctx.decodeAudioData(await res.arrayBuffer())
+      const bytes=Uint8Array.from(atob(data.slice(data.indexOf(',')+1)),c=>c.charCodeAt(0))
+      return await ctx.decodeAudioData(bytes.buffer)
     }catch{ /* The score and simulation are independent of sample availability. */ }
   }
   const job=Promise.all([decode(passage),decode(cinder)]).then(([gate,touch])=>({gate,touch}))

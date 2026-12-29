@@ -31,7 +31,7 @@ The pixel renderer still honours the user's selected quality, DPR and hardware l
 | Magma samples per world unit near contact | 52 | 76 | 120 | 176 |
 | Contact particles, maximum | 20 | 32 | 50 | 68 |
 
-The two original AudioGen effects use the existing effects bus. The rush of air was trimmed to 2.13 s with a fading tail. The cinder hiss lasts 1.3 s. The mono 32 kHz MP3s total 36,448 bytes. The game only requests them when the Ember mixer initializes. Both are decoded once per audio context. Losing a sample does not delay the film or affect progression. The music remains the project's own Web Audio performance. See [audio cues](../audio.md).
+The two original AudioGen effects use the existing effects bus. The rush of air was trimmed to 2.13 s with a fading tail. The cinder hiss lasts 1.3 s. The mono 32 kHz MP3s total 36,448 bytes. Vite embeds them in the game bundle. They need no extra requests. Only the Ember mixer decodes the clips, once per audio context. Losing a sample does not delay the film or affect progression. The music remains the project's own Web Audio performance. See [audio cues](../audio.md).
 
 ## Validation
 
@@ -50,7 +50,7 @@ Thirty High pairs compare main at `bc9e41e` with the revised route at matching e
 
 The two new camera angles change what the renderer can cull. In High landscape the crossing at 30.25 s takes 20 calls and 44,377 triangles. The impact at 32.7 s takes 14 calls and 39,669 triangles. The counts exclude driver overhead. The local browser used software WebGL. These are frame submissions and do not establish phone frame rates. The documentation film samples the live canvas offline at 24 fps with the local mixer rendered separately. The HTML overlay is visible in the comparison sheets. No video plays in the game.
 
-The Low browser route completed Depths 12–15, recovered the secret flowers on replay and restored both journeys from the same mocked profile. Local Vitest passed 536 tests in 54 files. Type checks, Vite build and isolated in-memory API tests passed. The existing large JavaScript chunk advisory remains. Chromium verified the 34 s ending, touch and keyboard pause, skip, visibility changes, live rotation, quality switches and both six-second modes. Three Low re-entries each reported 30 geometries, 7 textures and 20 programs. Four home returns each reported 29, 3 and 14 respectively. Hardware frame pacing and speaker balance remain to be checked on phones.
+The Low browser route completed Depths 12–15, recovered the secret flowers on replay and restored both journeys from the same mocked profile. Local Vitest passed 536 tests in 54 files. Type checks, Vite build and isolated in-memory API tests passed. The existing large JavaScript chunk advisory remains. After embedding the two effects, all 25 studio tests and the distribution checks passed without changing the network policy. The 9 production assets total 1,187,026 bytes. One synthetic local API CPU sample exceeded 10 ms under load. A quiet rerun cleared the warning. Chromium verified the 34 s ending, touch and keyboard pause, skip, visibility changes, live rotation, quality switches and both six-second modes. Three Low re-entries each reported 30 geometries, 7 textures and 20 programs. Four home returns each reported 29, 3 and 14 respectively. Hardware frame pacing and speaker balance remain to be checked on phones.
 
 ## Local reproduction
 

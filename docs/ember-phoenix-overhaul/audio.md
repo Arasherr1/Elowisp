@@ -1,6 +1,6 @@
 # Ember Depths audio
 
-[EmberScore](../../src/game/ember-score.ts) is an original procedural score and set of effects for the Depths journey at gate 15. [Soundscape](../../src/game/audio.ts) uses mixer index 19 for that journey. Sea of Memories at the same gate keeps index 15. On first use the Ember mixer fetches its two local effects. Decoded buffers are shared across replays in the same context. They use the existing effects bus and stop on skip or mute. A failed decode leaves the score playable.
+[EmberScore](../../src/game/ember-score.ts) is an original procedural score and set of effects for the Depths journey at gate 15. [Soundscape](../../src/game/audio.ts) uses mixer index 19 for that journey. Sea of Memories at the same gate keeps index 15. Vite inlines both MP3s into the game module. The Ember mixer decodes them on first use without issuing a network request. Decoded buffers are shared across replays in the same context. They use the existing effects bus and stop on skip or mute. A failed decode leaves the score playable.
 
 ## Crossing the caldera
 
