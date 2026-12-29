@@ -1,6 +1,8 @@
 import { MathUtils } from 'three'
 import type { Depths } from '../../../game/depths'
 import type { PhoenixPose } from './director'
+import { sunGate } from './portal'
+import { crossingTime } from './feather'
 
 const {smoothstep:S,lerp,clamp}=MathUtils
 export const still=():PhoenixPose=>({x:0,y:0,z:0,yaw:0,pitch:0,roll:0,scale:1,beat:0,
@@ -55,18 +57,21 @@ export function watch(d:Depths,time:number,p:PhoenixPose){
   p.z+=free*(.92*Math.cos(time*.63+x*.15)-hidden*6.1)
   p.roll+=free*thermal*.28
   p.yaw+=free*(.63*Math.cos(time*.63+x*.15)-.44)
-  p.beat=4.7*time
+  // Long periods waiting for the star should read as riding a current.
+  // Let the upper crossing breathe between unequal strokes.
+  const upper=S(x,40,46)
+  p.beat=4.7*time+upper*(1.13*Math.sin(.83*time)+.55*Math.sin(.49*time))
   p.bow=.58*perch*(1-S(x,0,1.9))+.13*free*(1+thermal)
   p.gaze=clamp((light.pos.x-p.x)*.24,-1,1)
   p.fold=.96*perch+.12*free*(1+thermal)
   p.feet=perch
   p.flap=free*(.32+.23*Math.cos(time*1.43)+.29*heat+.15*Number(d.airborne))
+  p.flap*=1-upper*.86*S(Math.cos(.98*time)+.34*thermal,-.55,.42)
   p.glow=.05+.14*d.progress+.16*heat+.11*Number(d.friend.stationed)
   p.ash=.18*perch
 }
 
-// The west fall sits at x=43 behind the first turn. Stay in front of the
-// wheel (-7.6) until high enough to depart through its open clerestory.
+// A single landing, one sweeping bank across the caldera and the final passage.
 export const dais=4.32
 const rest=dais+1.25*1.14
 const arc:Key[]=[
@@ -76,26 +81,45 @@ const arc:Key[]=[
   [10.2,48.6,9.35,-1.72,-.93,-.49,.25],[11.65,43.4,11.7,-4.6,-1.96,.02,.51],
   [12.8,39.8,10.1,-5.9,-.54,.51,.66],[14.08,43.6,6.7,-.6,1.03,.18,.24],
   [15.15,50.9,7.3,1.15,1.63,-.28,-.21],[16.3,56,10.3,-1.4,2.78,-.32,-.5],
-  [17.55,54,12.6,-4.96,4.13,-.2,-.49],[18.9,48.1,13.95,-5.65,5.05,-.11,-.5],
-  [20,45.7,14,-2.68,6.3,.18,-.56],[21.15,48.4,13.1,.68,7.49,.23,-.43],
-  [22.4,53.45,10.65,-1.35,8.84,.55,-.31],[23.35,52.7,7.44,-3.9,10.71,.25,-.4],
-  [24.48,50.5,rest,-3.26,12.23,0,0],[28.1,50.5,rest,-3.26,12.23,0,0],
-  [28.7,50.5,rest+.7,-3,12.83,-.21,0],[30,52.2,10,-3.7,14.5,-.45,-.51],
-  [31.65,51.15,14.1,-10.8,15.94,-.32,-.22],[34,48,17.5,-27,15.68,-.15,.16]
+  [17.75,55.2,14.1,-6.2,3.98,-.36,-.69],
+  [19.5,49.3,15.3,-7.8,4.74,.01,-.24],
+  [21.45,43.8,12.95,-6.7,5.32,.47,-.52],
+  [22.7,42.75,10,-4.45,6.18,.53,-.68],
+  [24.28,45.8,7.62,-1.84,7.51,.27,-.39],
+  [25.8,49.9,6.38,-1.35,7.89,.06,.12],
+  [26.92,52.62,6.53,-2.35,8.75,-.18,-.52],
+  [27.84,53.16,7.08,-4.27,9.72,-.2,-.36],
+  [29,51.37,8.18,-8.21,9.72,-.16,.14],
+  [29.76,50.54,8.69,-12.42,9.48,-.04,.08],
+  [crossingTime,sunGate.x,sunGate.y,sunGate.z,3*Math.PI,0,0],
+  [31.45,50.5,8.75,-24.7,3*Math.PI,0,0],
+  [34,50.5,8.75,-32,3*Math.PI,0,0]
+]
+
+// A stroke has a short drive and a slower recovery. Between impulses the
+// wrist opens out and the bird rides the thermal, without a metronomic beat.
+const strokes=[
+  [1.32,1.68,.37],[4.54,1.09,.52],[9.02,1.03,1],[10.31,1.39,.84],
+  [14.05,1.42,.62],[15.68,1.78,.82],[23.62,1.64,.32],[27.72,1.52,.95],
 ]
 export function flight(t:number,p:PhoenixPose){
   follow(arc,t,p)
-  const first=S(t,5,6.3)*(1-S(t,7.03,8.42)),last=S(t,23.7,25.1)*(1-S(t,27.83,28.84))
-  const launch=S(t,8.9,9.48)*(1-S(t,11.15,12.18))
   p.scale=1.14
   p.time=t
-  p.feet=S(t,4.32,5.48)*(1-S(t,9.07,10.36))+S(t,22.84,24.25)*(1-S(t,28.2,29.44))
-  p.bow=S(t,5.5,6.64)*(1-S(t,7,7.88))+S(t,24.7,25.63)*(1-S(t,26.16,27.94))
-  p.gaze=.25*Math.sin(t*.9)*(1-p.bow)
-  p.fold=first+.9*last+.19*S(t,12,12.88)*(1-S(t,13,14.3))
-  p.beat=t*4+S(t,8,11)*2.25+S(t,28,31)*2.8
-  p.flap=.45*(1-S(t,4.7,5.63))+.78*launch+.16*S(t,11,12)*(1-S(t,22.32,24.2))+
-    .37*S(t,14,15.1)*(1-S(t,15.1,16.5))+.73*S(t,28.2,29)*(1-S(t,30.6,33.8))
+  p.feet=S(t,4.32,5.48)*(1-S(t,9.07,10.36))
+  p.bow=S(t,5.5,6.64)*(1-S(t,7,7.88))+.34*S(t,24.3,25.7)*(1-S(t,25.8,27.1))
+  p.gaze=.25*Math.sin(t*.9)*(1-p.bow)-.8*S(t,24,25.65)*(1-S(t,25.9,27.4))
+  p.fold=S(t,5,6.3)*(1-S(t,7.03,8.42))+.32*S(t,12,12.88)*(1-S(t,13,14.3))+
+    .42*S(t,19.8,22.27)*(1-S(t,22.5,23.78))+.16*S(t,26,26.85)*(1-S(t,27.1,27.9))
+  p.flap=0
+  p.beat=0
+  for(const [start,duration,force] of strokes){
+    if(t<start || t>start+duration)continue
+    const u=(t-start)/duration
+    p.beat=2*Math.PI*(u+.08*Math.sin(Math.PI*u))
+    p.flap=force*S(u,0,.21)*(1-S(u,.74,1))
+    break
+  }
   p.glow=.21+.79*S(t,7,7.82)*(1-S(t,8,10))+.41*S(t,10,17)+.32*S(t,26,28)
   p.ash=S(t,5.78,6.9)*(1-S(t,7.02,7.79))
 }

@@ -4,7 +4,9 @@
 
 This is the second journey at gate 15. Enter **The Depths** in the atlas and select **Ember Depths**. Sea of Memories still uses the original journey. The last Hearth opens the updraft. Bring both spirits and the star to the restored gate to see the new ending.
 
-[Matched gallery](gallery.md) · [34-second capture](rebirth.mp4) · [Measurements](performance.md) · [Verification](testing.md)
+[The last feather](last-feather/README.md) · [Watch in 720p](last-feather/flight.mp4) · [Portrait](last-feather/portrait.webp) · [Landscape](last-feather/landscape.webp)
+
+The [first remaster](gallery.md), its [performance data](performance.md) and [original test record](testing.md) document the earlier choreography from PR #35. The current comparisons and results use that revision as the baseline.
 
 ## What changed
 

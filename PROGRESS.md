@@ -443,3 +443,9 @@ Continued from the integrated queue at aef7a82 and refreshed against 1e6a0f3 wit
 Built from main at 0d4dd4a. The Depths route at gate 15 now has four carved Hearth sites, a layered basalt chamber, branching molten falls and an articulated guardian. Its 34-second real-time ending follows six acts with a shared camera, animation and audio clock. Either reduction preference selects a six-second gift. Completion still precedes the skippable sequence. The other journey at gate 15, puzzle simulation, saves, Worker and D1 remain unchanged.
 
 Local verification passed 533 tests in 54 files, type checking, the production build, isolated API checks, the Depths browser route and the Ember lifecycle script. The existing Vite chunk warning remains. Samples peaked at 43 calls and 61,829 triangles. SwiftShader frame intervals regressed and real phone testing is still required. See the [field guide and film](docs/ember-phoenix-overhaul/gallery.md), [measurements](docs/ember-phoenix-overhaul/performance.md) and [release checks](docs/ember-phoenix-overhaul/known-limitations.md).
+
+### Ember Depths · The last feather
+
+Starting at bc9e41e, the guardian now lands once, banks over the caldera and leaves through a distant sun gate. A single feather drifts back onto the lava. Its reflection, cooling rim and contact sound follow the same clock. The six-second accessible version holds the gate and lava in one shot. The ceremonial arch is separate from the playable exit. Neither journey's progression changed.
+
+Local checks passed 536 tests in 54 files, type checking, build, isolated API tests, the Low Depths route and the browser lifecycle script. The existing Vite chunk advisory remains. Revised frames peaked at 34 draws and 64,015 triangles in software WebGL. Phone frame pacing and speaker balance still need hardware verification. See the [film, matched views and measurements](docs/ember-phoenix-overhaul/last-feather/README.md).
