@@ -1,0 +1,594 @@
+{
+  "initial": [
+    {
+      "quality": "medium",
+      "version": "before",
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "first": 4338.6,
+      "stats": "30 calls / 21949 triangles",
+      "res": "480\u00d7960 @ 2.250\u00d7",
+      "memory": {
+        "geometries": 30,
+        "textures": 2
+      },
+      "rate": 10.51,
+      "p50": 83.2,
+      "p95": 293.8,
+      "submit": 1.6,
+      "error": 0,
+      "gaps": [
+        96.4,
+        12.3,
+        92.4,
+        96.5,
+        293.8,
+        89.9,
+        72.3,
+        24.1,
+        55.9,
+        92,
+        184.4,
+        17.4,
+        100.2,
+        80.2,
+        96.4,
+        365.5,
+        99.8,
+        105.2,
+        67.2,
+        45.7,
+        153.8,
+        105.3,
+        65.7,
+        79.6,
+        83.2,
+        19.2,
+        57.4,
+        104.6,
+        70,
+        84.8,
+        68.9,
+        63.8
+      ]
+    },
+    {
+      "quality": "medium",
+      "version": "after",
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "first": 3427.1,
+      "stats": "31 calls / 36311 triangles",
+      "res": "480\u00d7960 @ 2.250\u00d7",
+      "memory": {
+        "geometries": 31,
+        "textures": 7
+      },
+      "rate": 3.56,
+      "p50": 194.5,
+      "p95": 705,
+      "submit": 4,
+      "error": 0,
+      "gaps": [
+        618.5,
+        902.2,
+        194.5,
+        33.2,
+        245.5,
+        232.4,
+        210.3,
+        657.3,
+        76.9,
+        705,
+        704.1,
+        268.8,
+        517.5,
+        149,
+        180.6,
+        18.7,
+        172.5,
+        22.8,
+        206.2,
+        11.2,
+        704.3,
+        13.3,
+        252.9,
+        234,
+        230.4,
+        616.8,
+        131.7,
+        168,
+        131.5,
+        49.4,
+        150.9,
+        188
+      ]
+    },
+    {
+      "quality": "high",
+      "version": "after",
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "first": 4522.7,
+      "stats": "31 calls / 43951 triangles",
+      "res": "720\u00d71440 @ 1.500\u00d7",
+      "memory": {
+        "geometries": 31,
+        "textures": 7
+      },
+      "rate": 3.12,
+      "p50": 263.2,
+      "p95": 825.5,
+      "submit": 2.2,
+      "error": 0,
+      "gaps": [
+        740.4,
+        21.3,
+        436,
+        1475.7,
+        351.9,
+        32.8,
+        214.7,
+        251,
+        200.7,
+        253.6,
+        268.2,
+        230.5,
+        479.3,
+        216.5,
+        74.5,
+        245.6,
+        263.2,
+        537.9,
+        296,
+        277.7,
+        5.9,
+        490.7,
+        8.4,
+        471,
+        13.3,
+        295.1,
+        287.9,
+        399.4,
+        308.6,
+        825.5,
+        250.3,
+        35.1
+      ]
+    },
+    {
+      "quality": "high",
+      "version": "before",
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "first": 2559.1,
+      "stats": "30 calls / 23747 triangles",
+      "res": "720\u00d71440 @ 1.500\u00d7",
+      "memory": {
+        "geometries": 30,
+        "textures": 2
+      },
+      "rate": 5.09,
+      "p50": 174,
+      "p95": 449.6,
+      "submit": 2.5,
+      "error": 0,
+      "gaps": [
+        275.9,
+        11.2,
+        152.1,
+        164.6,
+        165.3,
+        345,
+        22.9,
+        431,
+        12.5,
+        389.6,
+        135.4,
+        224.7,
+        174,
+        282.3,
+        334.4,
+        263.3,
+        180.8,
+        155.9,
+        18.1,
+        141.1,
+        449.6,
+        255.1,
+        187.2,
+        11.6,
+        153.9,
+        188,
+        5.3,
+        182.9,
+        457.9,
+        32.8,
+        308.3,
+        174
+      ]
+    }
+  ],
+  "final": [
+    {
+      "quality": "medium",
+      "version": "before",
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "first": 3878,
+      "stats": "30 calls / 21949 triangles",
+      "res": "480\u00d7960 @ 2.250\u00d7",
+      "memory": {
+        "geometries": 30,
+        "textures": 2
+      },
+      "rate": 7.65,
+      "p50": 125.5,
+      "p95": 194.9,
+      "submit": 4.6,
+      "error": 0,
+      "gaps": [
+        132,
+        22.5,
+        167.6,
+        259,
+        182.6,
+        153.7,
+        134.7,
+        60.3,
+        117.4,
+        93.7,
+        165.3,
+        194.9,
+        185.9,
+        118.7,
+        116.4,
+        113.4,
+        148.7,
+        124.2,
+        99.6,
+        109.2,
+        89.6,
+        92.3,
+        115.6,
+        134.5,
+        119.2,
+        124.9,
+        136.7,
+        146.4,
+        139.3,
+        125.5,
+        132.3,
+        128.8
+      ]
+    },
+    {
+      "quality": "medium",
+      "version": "after",
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "first": 3251.4,
+      "stats": "31 calls / 36311 triangles",
+      "res": "480\u00d7960 @ 2.250\u00d7",
+      "memory": {
+        "geometries": 31,
+        "textures": 7
+      },
+      "rate": 5.24,
+      "p50": 166,
+      "p95": 459.1,
+      "submit": 2.6,
+      "error": 0,
+      "gaps": [
+        290.8,
+        191.4,
+        491.7,
+        11.2,
+        143.8,
+        181.4,
+        374.8,
+        30.3,
+        278.7,
+        17.6,
+        298.5,
+        184.6,
+        70.6,
+        136,
+        459.1,
+        166.9,
+        40.3,
+        410.9,
+        146.7,
+        292.4,
+        353.6,
+        97.8,
+        97.2,
+        243.5,
+        166.5,
+        139.7,
+        178.2,
+        166,
+        138.6,
+        111.4,
+        97.3,
+        103.3
+      ]
+    },
+    {
+      "quality": "high",
+      "version": "after",
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "first": 2728.3,
+      "stats": "31 calls / 43951 triangles",
+      "res": "720\u00d71440 @ 1.500\u00d7",
+      "memory": {
+        "geometries": 31,
+        "textures": 7
+      },
+      "rate": 3.11,
+      "p50": 304.4,
+      "p95": 734.3,
+      "submit": 1.7,
+      "error": 0,
+      "gaps": [
+        301.9,
+        373.4,
+        348.2,
+        328.7,
+        433.3,
+        264.1,
+        360.1,
+        639.8,
+        34.7,
+        299.3,
+        353.6,
+        788,
+        8.8,
+        587.6,
+        283,
+        129.9,
+        466.6,
+        315.3,
+        505.6,
+        14.7,
+        734.3,
+        13.3,
+        449.7,
+        10.8,
+        425.1,
+        252.6,
+        547.9,
+        304.4,
+        212.5,
+        29.7,
+        197.4,
+        284.1
+      ]
+    },
+    {
+      "quality": "high",
+      "version": "before",
+      "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+      "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "first": 2257.9,
+      "stats": "30 calls / 23747 triangles",
+      "res": "720\u00d71440 @ 1.500\u00d7",
+      "memory": {
+        "geometries": 30,
+        "textures": 2
+      },
+      "rate": 5.52,
+      "p50": 163.9,
+      "p95": 421.4,
+      "submit": 1.6,
+      "error": 0,
+      "gaps": [
+        227.5,
+        23.2,
+        161.8,
+        198.1,
+        379.9,
+        190.6,
+        229.4,
+        40.1,
+        249.8,
+        120.6,
+        128.3,
+        19.6,
+        130.1,
+        119.7,
+        271.2,
+        120.4,
+        17.1,
+        287.6,
+        142.8,
+        130.1,
+        163.1,
+        30.2,
+        188.7,
+        283.7,
+        223.7,
+        426.3,
+        421.4,
+        163.9,
+        164.2,
+        141.6,
+        218.4,
+        188.7
+      ]
+    }
+  ],
+  "ultraWarm": {
+    "t8.7": [
+      [
+        5.3,
+        934.3
+      ],
+      [
+        1.9,
+        726.3
+      ],
+      [
+        3.5,
+        1033.9
+      ],
+      [
+        4.5,
+        922.5
+      ],
+      [
+        1.4,
+        1050.2
+      ],
+      [
+        2.8,
+        1166.7
+      ],
+      [
+        1.3,
+        1040.4
+      ],
+      [
+        3.4,
+        1266.1
+      ]
+    ],
+    "t14": [
+      [
+        3.7,
+        1297.4
+      ],
+      [
+        3.4,
+        1303.9
+      ],
+      [
+        3.8,
+        1425.3
+      ],
+      [
+        7.1,
+        1280.8
+      ],
+      [
+        2.1,
+        1162.8
+      ],
+      [
+        2.2,
+        980.4
+      ],
+      [
+        1.3,
+        1245
+      ],
+      [
+        6.1,
+        1671.2
+      ]
+    ],
+    "t20": [
+      [
+        1.1,
+        959.5
+      ],
+      [
+        7.2,
+        1601.6
+      ],
+      [
+        1.6,
+        531.4
+      ],
+      [
+        1.1,
+        703.1
+      ],
+      [
+        1.3,
+        823.1
+      ],
+      [
+        8.7,
+        691.3
+      ],
+      [
+        1.3,
+        579.7
+      ],
+      [
+        1,
+        639.8
+      ]
+    ],
+    "t26.5": [
+      [
+        1.2,
+        879.1
+      ],
+      [
+        2.4,
+        813.4
+      ],
+      [
+        1,
+        975.1
+      ],
+      [
+        7.4,
+        1121.7
+      ],
+      [
+        1.2,
+        1225.7
+      ],
+      [
+        1.1,
+        1330
+      ],
+      [
+        4.5,
+        1187.4
+      ],
+      [
+        0.7,
+        1340.9
+      ]
+    ],
+    "t33": [
+      [
+        1.1,
+        733.6
+      ],
+      [
+        0.9,
+        794.4
+      ],
+      [
+        3.4,
+        642.7
+      ],
+      [
+        1,
+        720.8
+      ],
+      [
+        3.9,
+        754.4
+      ],
+      [
+        2.7,
+        662.9
+      ],
+      [
+        1.2,
+        608.5
+      ],
+      [
+        0.9,
+        525.4
+      ]
+    ]
+  }
+}
