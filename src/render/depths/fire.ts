@@ -68,13 +68,30 @@ function wings(ink:Ink,tier:number){
     }
     for(let j=0;j<n;j++){
       const a=wrist(j/n,side),b=wrist((j+1)/n,side)
-      const r=.145-.062*j/n
-      s.spar(a,b,r,r-.062/n,0x992234,0xffb12e,5)
+      const r=.125-.059*j/n
+      s.spar(a,b,r,r-.059/n,0x912039,0xe65224,5)
       if(tier>0){
         const p=j/n
         const f=next()
         s.stroke(a,[a[0]+.44*p*side,a[1]+.19,-.56],[a[0]+side*(.38*p+.21),a[1]-.49,-.95-.14*f],
           [side*.17,.06,0],Coat.Copper,f,5,-.093)
+      }
+    }
+    // A darker row crests the leading edge and turns over onto the
+    // back. Stagger each barb against the scallop directly below it.
+    const capCount=n+(tier>1?6:2)
+    for(let i=0;i<capCount;i++){
+      const f=i/capCount,phase=next(),a=wrist(f,side),h=.118-.055*f
+      const curl=(.12+.08*phase)*(.61+f)
+      s.stroke([a[0],a[1]+h,a[2]+.142],
+        [a[0]+side*.023,a[1]+h+.15,a[2]-.06],
+        [a[0]+side*curl,a[1]+h-.152,a[2]-.36],
+        [side*.108,.049,0],i%4===0?Coat.Honey:Coat.Copper,phase,tier>1?7:5)
+      if(tier>0){
+        s.stroke([a[0],a[1]+h,a[2]-.062],
+          [a[0]+side*.09,a[1]+h+.14,a[2]+.16],
+          [a[0]+side*(.196+curl),a[1]+h-.17,a[2]+.355],
+          [side*.111,.049,.03],i%3===0?Coat.Copper:Coat.Honey,phase,6)
       }
     }
   }
@@ -142,6 +159,23 @@ function throat(ink:Ink,tier:number){
     [.49,.052,.21,.22,0xffc143],[.65,.143,.19,.209,0xffd160],
     [.78,.24,.179,.199,0xff9c28],[.87,.23,.06,.08,0xfe7623]
   ],tier?14:10)
+  // The departing bird reveals the nape. A chevron mantle runs down
+  // the back of the head and over the upper surface of the neck.
+  const mane=tier>1?7:5
+  for(let row=0;row<3;row++)for(let j=-mane;j<=mane;j++){
+    const u=j/mane,side=Math.sin(u*1.66),rear=Math.cos(u*1.66)
+    const height=.38+.19*row
+    const breadth=.38-.047*row
+    const y=height-.4-.24*rear
+    const dx=.095*5/mane
+    s.stroke(
+      [.179*side,height,.082-.197*rear],
+      [breadth*side,height-.235,.042-(.382-.019*row)*rear],
+      [(breadth+.084)*side,y,-.056-(.67-.16*row)*rear],
+      [rear*dx,.014,side*dx],
+      row===2?Coat.Honey:row===1?Coat.Copper:Coat.Scarlet,
+      .5+.45*u,tier>1?7:5,-.046)
+  }
   for(let i=0;i<9;i++){
     const u=(i-4)/4
     const x=Math.sin(u*1.78),z=Math.cos(u*1.78)
@@ -187,7 +221,8 @@ function head(ink:Ink,tier:number){
       for(let i=0;i<k;i++)iris.face(color,pt(x,y,f),edge(i*tau/k),edge((i+1)*tau/k))
     }
     disk(.006,.014,.099,.089,.028,0x260e21)
-    disk(.004,.012,.081,.068,.032,0xff8d29)
+    disk(.004,.012,.081,.068,.032,0xc34328)
+    disk(-.001,.003,.072,.059,.034,0xffba36)
     disk(-.009,.024,.055,.059,.036,0x260d1c)
     disk(-.029,.05,.021,.022,.041,0xfffddb)
     disk(.027,-.013,.009,.009,.041,0xffd876)
@@ -202,12 +237,27 @@ function head(ink:Ink,tier:number){
     s.face(0xde7020,corner,[0,-.11,.36],[0,-.14,.401],[0,-.158,.199])
     s.face(0x744021,[side*.075,.021,.313],[side*.049,.043,.32],[side*.042,.033,.352])
   }
+  // Smaller interlocking brow plumes surround the centre flame. They
+  // continue the split at the bill into two longer filaments on the crest.
+  for(let i=-4;i<=4;i++){
+    const u=i/4,x=.225*u,k=Math.abs(u),z=.30-.14*k
+    s.stroke([x*.76,.061+.028*k,z],[x,.274-.079*k,.184-.114*k],
+      [x*1.14,.287-.014*k,-.063-.124*k],[.045,0,.032*u],
+      k<.2?Coat.Sun:k<.7?Coat.Copper:Coat.Honey,.5+u*.45,7,.032)
+    if(tier>0)s.stroke([x,.125,.062-.118*k],[x*1.36,.24-.072*k,-.275],
+      [x*1.57,.117-.203*k,-.506],[.07,.024*u,0],
+      k<.45?Coat.Copper:Coat.Flight,.5+u*.41,7,-.07)
+  }
   for(let i=-3;i<=3;i++){
     const f=i/3,k=Math.abs(f)
     s.stroke([f*.122,.113,.1],[f*.3,.375-.19*k,-.343],[f*.36,.742-.56*k,-.89+.22*k],
       [.074+.04*(1-k),.004,.03],i%2===0?Coat.Copper:Coat.Flight,.5+.45*f,9,.085)
     if(k<.99)s.stroke([f*.113,.115,.141],[f*.229,.45-.14*k,-.299],
       [f*.35,.715-.46*k,-.84+.22*k],[.044,.01,.017],Coat.Sun,.5+.35*f,8,.041)
+  }
+  for(const side of [-1,1]){
+    s.stroke([side*.072,.14,.191],[side*.122,.425,-.26],
+      [side*.204,.739,-.902],[.015,.009,.008],Coat.Sun,.5,11,.014)
   }
   s.stroke([0,.085,.279],[0,.305,.213],[0,.47,-.07],[.074,0,0],Coat.Sun,.5,8)
   const face=s.part(ink,Joint.Crown)
@@ -236,11 +286,10 @@ function legs(ink:Ink,tier:number){
   return s.part(ink)
 }
 
-export function giftFeather(){
-  const brush=new Plumage(2)
-  brush.stroke([0,-.49,0],[-.186,.14,.026],[.139,.62,0],[.165,-.025,.013],Coat.Gift,.6,21,.037)
-  brush.spar([.026,-.604,.014],[-.04,-.237,.036],.012,.006,0xf18e34,0xfff2a6)
-  const mesh=brush.part(enamel(2))
+export function giftFeather(tier=2){
+  const brush=new Plumage(tier)
+  brush.quill()
+  const mesh=brush.part(enamel(tier,true))
   mesh.name='phoenix-gift'
   return mesh
 }
@@ -262,11 +311,17 @@ export function firebird(v:Live,tier:number){
     bird.scale.setScalar(p.scale)
     const t=p.time
     const bow=p.bow
-    neck.rotation.set(.17+.064*Math.sin(t*1.89)+.84*bow-.12*p.fold,.27*p.gaze,.034*Math.sin(t*2))
-    face.rotation.set(-.09+.49*bow+.026*Math.sin(t*1.47),.69*p.gaze,-.08*p.gaze)
-    eyes.scale.y=1-.95*T.MathUtils.smoothstep(Math.cos(t*1.334+1),.98,.999)
+    // Stabilise the head through a banking turn and let it lead the
+    // gaze. Blinks lengthen at a bow and settle closed in the ashes.
+    const breath=Math.sin(t*1.61+.54*Math.sin(.81*t))
+    const blink=Math.cos(t*1.538+1.14*Math.sin(t*.75)+.26)
+    neck.rotation.set(.17+.052*breath+.84*bow-.12*p.fold,.27*p.gaze,
+      .029*Math.sin(t*2)-.35*p.roll)
+    face.rotation.set(-.09+.49*bow+.026*Math.sin(t*1.47)-.32*p.pitch,
+      .69*p.gaze-.15*p.roll,-.08*p.gaze-.29*p.roll)
+    eyes.scale.y=1-.96*Math.max(p.ash*p.ash,T.MathUtils.smoothstep(blink,.981-.02*bow,.999))
     claws.rotation.x=1.36*(1-p.feet)
     ink.motion.set(t,p.beat,p.flap,p.fold)
-    ink.light.set(p.glow,p.ash,p.feet,0)
+    ink.light.set(p.glow,p.ash,p.feet,p.roll)
   }
 }

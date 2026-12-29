@@ -3,6 +3,7 @@ import type { Depths } from '../../../game/depths'
 import { random } from '../../art'
 import type { Live } from '../../live'
 import { giftFeather } from '../fire'
+import { closeUpTime,landingTime,releaseTime } from './feather'
 import { flight,still } from './flight'
 import type { EmberDirector } from './director'
 
@@ -11,7 +12,7 @@ import type { EmberDirector } from './director'
 function wake(d:EmberDirector){
   const xyz:number[]=[],uv:number[]=[],indices:number[]=[],p=still()
   const rate=14+6*d.tier
-  for(let i=0;i<=25*rate;i++){
+  for(let i=0;i<=14*rate;i++){
     const t=9+i/rate
     flight(t,p)
     for(const edge of [-1,1]){
@@ -38,9 +39,9 @@ function wake(d:EmberDirector){
       uniform float age;
       void main(){
         float k=age-path.x;
-        float tail=mix(1.45,4.3,smoothstep(14.,17.,age));
+        float tail=mix(1.45,3.6,smoothstep(14.,17.,age));
         float power=smoothstep(.1,.45,k)*(1.-smoothstep(.25,tail,k));
-        power*=1.-smoothstep(22.,24.,age)+smoothstep(28.6,30.1,path.x);
+        power*=1.-smoothstep(21.,23.,age);
         float fil=abs(path.y+.29*sin(path.x*7.)-.12*sin(path.x*15.));
         if(power<.05||fil>power)discard;
         vec3 c=fil<.17?vec3(1.,.95,.61):fil<.41?vec3(1.,.69,.17):vec3(1.,.32,.07);
@@ -66,7 +67,7 @@ function embers(d:EmberDirector){
         float a=position.x*6.283,seed=position.y,id=position.z;
         float t=age-seed*.4,k=fract(id+.39*t);
         vec3 p;
-        float feather=step(.91,id);
+        float feather=age<22.?step(.91,id):0.;
         float fade=1.;
         if(age<9.5){
           float u=clamp((t-7.16)*.61,0.,1.);
@@ -138,22 +139,24 @@ function corona(d:EmberDirector){
 }
 
 export function ritual(v:Live,d:Depths,director:EmberDirector){
-  const feather=giftFeather(),trail=wake(director),ash=embers(director),halo=corona(director)
+  const feather=giftFeather(director.tier),trail=wake(director),ash=embers(director),halo=corona(director)
   v.root.add(feather,trail,ash,halo)
   v.dust(470,[26,-.4,-3.6],[57,11,10],0xffab53,'ember',.8)
   return ()=>{
-    const {gift:u,calm,age:{value:t}}=director
+    const {calm,age:{value:t},power,fall:u}=director
+    const delta=power.contact.value
     halo.visible=!calm && t>4.5 && t<9.35
-    trail.visible=!calm && (t>9 && t<24 || t>28.6)
-    ash.visible=!calm && (t>2 && t<24 || t>28)
-    feather.visible=u>0 && u<1
+    trail.visible=!calm && t>9 && t<23
+    ash.visible=!calm && (t>2 && t<24 || t>28 && t<closeUpTime)
+    feather.visible=delta>(calm?-1.84:releaseTime-landingTime) && delta<1.19
     if(feather.visible){
-      const player=d.run.player
-      feather.position.set(T.MathUtils.lerp(50.05,player.x,u)+(calm?0:.38*Math.sin(5.9*u)),
-        6.19-u*1.04+.33*Math.sin(u*Math.PI),T.MathUtils.lerp(-1.68,player.z+.13,u))
-      feather.rotation.y=.62
-      feather.rotation.z=calm?-.2:.54*Math.sin(u*8)-.2
-      feather.scale.setScalar(.92*Math.min(1,u*6,(1-u)*6))
+      const {smoothstep:S}=T.MathUtils
+      feather.position.copy(power.quill.value)
+      const drift=calm?0:Math.sin(u*Math.PI)
+      feather.rotation.set(-1.46*S(u,.68,1),.21+drift*.45*Math.sin(6*u)+1.18*S(u,.73,1),
+        -.21+.7*S(u,.6,1)+drift*.73*Math.cos(u*8.6),'YXZ')
+      feather.scale.setScalar((calm?1.54:1)*S(u,0,.028)*(1-S(delta,.87,1.19)))
+      feather.material.uniforms.light.value.set(.39+.17*S(u,.59,.98),S(delta,.04,1.13),0,0)
     }
   }
 }

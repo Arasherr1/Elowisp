@@ -4,6 +4,8 @@ import { random } from '../../art'
 import type { Live } from '../../live'
 import { cataracts, type Impact } from './cataracts'
 import type { EmberLight } from './director'
+import { gilding, impact, splash } from './impact'
+
 
 const byte=(f:number)=>Math.min(255,Math.max(0,Math.round(f*255)))
 
@@ -123,6 +125,7 @@ const skin=`
       h<.725?vec3(.99,.357,.089):h<.865?vec3(1.,.563,.148):vec3(1.,.795,.298);
   }
 
+  ${gilding}
   void main(){
     vec2 grid=(floor(p*DENSITY)+.5)/DENSITY;
     vec4 map=texture2D(field,(grid+vec2(12.,20.))/vec2(80.,40.));
@@ -161,6 +164,7 @@ const skin=`
     tone*=1.-.61*map.g-.21*smoothstep(4.,11.,p.y);
     tone=mix(tone,vec3(.24,.102,.156),.74*smoothstep(12.,28.,-p.y));
     tone+=vec3(.089,.057,.026)*dawn;
+    if(contact> -1.48)tone=touch(tone,p);
     gl_FragColor=vec4(tone,1.);
   }`
 
@@ -169,8 +173,9 @@ export function magma(v:Live,d:Depths,tier:number,power:EmberLight){
   const falls=cataracts(v,tier,power,stone)
   const surface=new T.Mesh(new T.PlaneGeometry(180,82).rotateX(-Math.PI/2),new T.ShaderMaterial({
     uniforms:{clock:v.clock,star:v.star,bird:power.bird,pulse:power.pulse,dawn:power.dawn,
+      landing:{value:impact},quill:power.quill,quiet:power.quiet,contact:power.contact,portal:power.portal,
       relief:{value:stone},field:{value:currents(d,falls)}},
-    defines:{TIER:tier,DENSITY:[12,17,25,38][tier].toFixed(1)},
+    defines:{TIER:tier,CLOSE_DENSITY:[52,76,120,176][tier].toFixed(1),DENSITY:[12,17,25,38][tier].toFixed(1)},
     vertexShader:`
       varying vec2 p;
       void main(){
@@ -182,6 +187,7 @@ export function magma(v:Live,d:Depths,tier:number,power:EmberLight){
   }))
   surface.renderOrder=40
   surface.name='Clinker sea'
-  surface.position.set(25,-.545,0)
+  surface.position.set(25,impact.y,0)
   v.root.add(surface)
+  return splash(v,tier,power)
 }

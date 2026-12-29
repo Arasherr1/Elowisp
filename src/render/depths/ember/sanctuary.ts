@@ -5,6 +5,7 @@ import type { Live } from '../../live'
 import type { Depths } from '../../../game/depths'
 import type { EmberLight } from './director'
 import { dais } from './flight'
+import { portal,sunGate } from './portal'
 
 // Chips, horizontal faults and vesicles are baked in the local stone grain.
 // Kept separate from the moving light so the cuts never crawl over the slab.
@@ -54,7 +55,7 @@ function stone(v:Live,power:EmberLight,tier:number){
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`
-      uniform float altar,pulse,dawn,fire;
+      uniform float altar,pulse,dawn,fire,portal,passage;
       uniform sampler2D grain;
       uniform vec3 bird,star;
       varying vec3 p,base;
@@ -73,6 +74,14 @@ function stone(v:Live,power:EmberLight,tier:number){
         float metal=smoothstep(.47,.82,base.r);
         float front=smoothstep(.11,.38,altar-.095*length(p.xy-vec2(50.5,4.3)));
         c=mix(c,base*vec3(1.23,1.48,1.35)+vec3(.24,.36,.14)*pulse,metal*(.17*fire+.83*ring*front));
+        if(p.z< -12.){
+          float radial=length(p.xy-vec2(50.5,8.75));
+          float arrival=1.-smoothstep(.1,.92,abs(radial-passage*8.1));
+          float flare=smoothstep(.05,.32,portal-(p.y+1.)*.033);
+          float ember=.19*altar+.67*flare+.46*arrival;
+          c+=vec3(.4,.25,.084)*ember*(.27+.73*metal);
+          c+=vec3(.03,.085,.036)*metal*flare;
+        }
         gl_FragColor=vec4(c,1.);
       }`
   })
@@ -180,7 +189,7 @@ function geode(s:Shape,x:number,z:number,y:number,h:number,side:number,tier:numb
   }
 }
 
-function wheel(s:Shape,tier:number){
+function daisRelief(s:Shape){
   column(s,50.5,-3.26,dais,1.05)
   s.ring(50.5,dais+.02,-3.26,.85,.47,coal)
   // Twin fans of broken imperial feathers below the nave.
@@ -197,34 +206,12 @@ function wheel(s:Shape,tier:number){
       s.spar(ridge,tip,.025,.008,rim,copper,4)
     }
   }
-  const cx=50.5,cy=6.72,z=-7.6
-  function at(a:number,r:number,d:number):Point{return [cx+r*Math.sin(a),cy+r*Math.cos(a),z+d]}
-  for(let i=0;i<32;i++){
-    const a=i*tau/32,b=(i+.937)*tau/32,c=(a+b)*.5
-    const arm=i%4===0?1.34:i%2?.21:.53
-    const face=(r:number,w:number,d:number,col:number)=>s.face(col,at(a,r,d),at(b,r,d),at(b,w,d),at(a,w,d))
-    face(4.5,3.81,.22,i%2?shale:0x4d2d3e)
-    face(4.56,4.44,.28,rim)
-    face(4.4,4.35,.28,copper)
-    face(3.87,3.76,.25,copper)
-    face(3.6,3.54,.27,0xe0964b)
-    s.face(soot,at(a,3.81,.22),at(b,3.81,.22),at(b,3.81,-.58),at(a,3.81,-.58))
-    s.face(0x382338,at(a,4.5,.22),at(b,4.5,.22),at(b,4.5,-.58),at(a,4.5,-.58))
-    s.face(0x482236,at(a,4.5,0),at(c,4.55+arm,-.19),at(b,4.5,0))
-    s.face(i%2?rim:copper,at(a,4.48,.1),at(c,4.55+arm,-.19),at(c,4.46,.39))
-    const top=at(c,4.39,.36),bot=at(c,3.87,.36)
-    s.face(i%4?rim:0xffac4e,top,at(c-.044,4.13,.31),bot,at(c+.044,4.13,.31))
-    if(tier>0){
-      const needle=at(c,3.59,.3)
-      s.face(copper,needle,at(c-.014,3.38,.28),at(c,3.42-arm*.31,.28),at(c+.014,3.38,.28))
-    }
-    // Gilded channels fan over the paving, never across the updraft.
-    if(i%2===0){
-      const d=tau*i/32
-      const point=(r:number,ang:number)=>polar(cx,3.615,0,ang,r)
-      s.face(copper,point(.71,d-.047),point(2.37,d-.008),point(2.37,d+.008),point(.71,d+.047))
-      s.arc(cx,3.613,0,1.85,.037,d+.04,d+.34,copper)
-    }
+  // Gilded channels fan over the paving, never across the updraft.
+  for(let i=0;i<16;i++){
+    const d=tau*i/16
+    const point=(r:number,ang:number)=>polar(50.5,3.615,0,ang,r)
+    s.face(copper,point(.71,d-.047),point(2.37,d-.008),point(2.37,d+.008),point(.71,d+.047))
+    s.arc(50.5,3.613,0,1.85,.037,d+.04,d+.34,copper)
   }
 }
 
@@ -256,10 +243,14 @@ export function sanctuary(v:Live,d:Depths,tier:number,power:EmberLight){
         geode(s,37+side*2.13,-7,3.8,1.8,side,tier)
       }
     }else if(i===4){
-      wheel(s,tier)
+      daisRelief(s)
+      portal(v,s,power,tier)
+      // The twin gate supports start in the lava on the far side of the channel.
       for(const side of [-1,1]){
-        column(s,50.5+side*4.78,-6.95,5.65,.84)
-        geode(s,50.5+side*4.78,-6.95,5.65,1.21,side,tier)
+        const x=sunGate.x+side*4.36,z=sunGate.z+.32
+        column(s,x,z,3.23,1.13)
+        geode(s,x+side*.75,z+.32,2.84,1.48,side,tier)
+        if(tier>0)column(s,x+side*1.63,z-.24,4.21,.48,false)
       }
     }else geode(s,12,-8.8,.59,1,-1,tier)
     // The hearth count is repeated in the lintel. Each hanging tooth

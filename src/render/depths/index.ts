@@ -22,7 +22,7 @@ export function depthsView(d:Depths,scene:Scene,detail:Detail,ember?:EmberDirect
     const director=ember??new EmberDirector(detail)
     const {tier,power}=director
     kingdom(v,d,scene,tier,power)
-    magma(v,d,tier,power)
+    const splash=magma(v,d,tier,power)
     sanctuary(v,d,tier,power)
     const bird=firebird(v,tier)
     const sparks=ritual(v,d,director)
@@ -31,6 +31,7 @@ export function depthsView(d:Depths,scene:Scene,detail:Detail,ember?:EmberDirect
       director.play(d,v.clock.value)
       bird(director.pose)
       sparks()
+      splash()
       paths()
     }
   }
