@@ -11,6 +11,7 @@
 | Covert rows per wing | 2 | 4 | 4 | 5 |
 | Main tail feathers | 5 | 7 | 7 | 7 |
 | Tail segments | 11 | 16 | 21 | 28 |
-| Pixels per vane in the atlas | 32 × 64 | 32 × 64 | 64 × 128 | 64 × 128 |
+| Pixels per vane in the atlas | 32 × 64 | 48 × 96 | 64 × 128 | 96 × 192 |
+| Pixels in the separate falling quill | 48 × 144 | 64 × 192 | 96 × 288 | 128 × 384 |
 
 The body mesh and quills share a four-component brush attribute. Solid paint stores linear colour. A vane stores coordinates, phase and coat. The shader clamps the sample inside its strip at the selected mip level. Pigment, char and returning heat apply across the same body. No per-quill mesh or per-frame buffer rebuild is required.

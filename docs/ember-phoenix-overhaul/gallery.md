@@ -1,4 +1,6 @@
-# Field guide and film
+# Field guide and film · original remaster
+
+This gallery records PR #35. [See the current departure and matched frames](last-feather/README.md).
 
 [Download or view the complete 34-second in-engine sequence with score](rebirth.mp4)
 

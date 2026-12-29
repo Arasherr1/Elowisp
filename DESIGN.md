@@ -212,6 +212,6 @@ At the third hearth the phoenix turns away from the lava column, lowering its sh
 
 ### Ember Depths · the guardian's covenant
 
-Keep the ancient caldera specific to The Depths at gate 15. Lead from the watch post through the split sanctuary and the column chamber to a stone sun above the updraft. The same split diamond appears on the pier, in the wheel and on the feather. Cool stone, moving lava and bright path markings must stay visually separate. The guardian's arc moves from a sleeping witness to a traveller, then a host offering one quill. Completing the existing gate records restoration before any cinematic frame. Returning home grants no additional item. Either reduction preference replaces the aerial choreography with the short gift tableau.
+Keep the ancient caldera specific to The Depths at gate 15. Lead from the watch post through the split sanctuary and the column chamber to a stone sun above the updraft. The same split diamond appears on the pier, in the wheel and on the feather. Cool stone, moving lava and bright path markings must stay visually separate. The guardian's arc moves from a sleeping witness to a traveller, then a guide passing through the distant sun gate. One quill returns to the lava after the last flight. Completing the existing gate records restoration before any cinematic frame. Returning home grants no additional item. Either reduction preference replaces the aerial choreography with a quiet six-second crossing.
 
-See the [art, timeline, camera and validation record](docs/ember-phoenix-overhaul/README.md).
+See the [art, timeline, camera and validation record](docs/ember-phoenix-overhaul/README.md) and [the last feather](docs/ember-phoenix-overhaul/last-feather/README.md).
