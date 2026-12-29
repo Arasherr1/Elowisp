@@ -26,11 +26,13 @@ export function showers(scene:T.Scene,detail:Detail){
         vec3 p=position;
         float drop=float((gl_VertexID%4)/2);
         float id=float(gl_VertexID/4);
-        float speed=7.+2.9*fract(id*.731);
+        float depth=smoothstep(1.,10.,-p.z);
+        float speed=8.6+2.3*fract(id*.731)-2.8*depth;
+        p.x+=float(gl_VertexID%2)*(.007-.011*depth);
         float h=mod(p.y-clock*speed,14.);
-        p.x+=.073*h;
+        p.x+=.073*h-.018*drop;
         p.y=h-.6+drop*(.13+.18*fract(id*.43));
-        alpha=smoothstep(0.,1.4,h)*(.33-.15*soft);
+        alpha=smoothstep(0.,1.4,h)*(.42-.17*depth-.15*soft);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
       }`,
     fragmentShader:`

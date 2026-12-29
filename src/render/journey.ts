@@ -24,13 +24,13 @@ import { ring } from './perch'
 import { oval } from './art'
 import { Shape } from './obstacles/carving'
 
-export function journeyView(stage:Journey,scene:T.Scene,actor:T.Group,detail:Detail,ember?:EmberDirector){
+export function journeyView(stage:Journey,scene:T.Scene,actor:T.Group,detail:Detail,ember?:EmberDirector,ultra=false){
   const {friend,run}=stage
-  const update=stage instanceof Depths?depthsView(stage,scene,detail,ember):
-    stage instanceof Rain?rainView(stage,scene,detail):
-    stage instanceof Amber?amberView(stage,scene,detail):
-    stage instanceof Moon?moonView(stage,scene,detail):
-    stage instanceof Memory?memoryView(stage,scene,detail):
+  const update=stage instanceof Depths?depthsView(stage,scene,detail,ember,ultra):
+    stage instanceof Rain?rainView(stage,scene,detail,ultra):
+    stage instanceof Amber?amberView(stage,scene,detail,ultra):
+    stage instanceof Moon?moonView(stage,scene,detail,ultra):
+    stage instanceof Memory?memoryView(stage,scene,detail,ultra):
     stage instanceof Dawn?dawnView(stage,scene,actor,detail):
     stage instanceof Echo?echoView(stage,scene,detail):
     stage instanceof Cliffs?cliffsView(stage,scene,detail):

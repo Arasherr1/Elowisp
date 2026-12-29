@@ -1,3 +1,4 @@
+import { illuminate } from './illumination'
 import { EmberDirector } from './depths/ember/director'
 import { borders } from './remaster'
 import { realms } from '../levels/depths'
@@ -9,7 +10,7 @@ import { sight } from './sight'
 import { tuning } from '../game/tuning'
 import { entry as opening } from '../game/gates'
 import { puzzles } from './puzzles'
-import type { Detail } from './quality'
+import { budget,type Detail } from './quality'
 import { traces } from './traces'
 import { aimTarget } from '../game/aim'
 import { summitView } from './summit'
@@ -35,10 +36,10 @@ export function world(run:Run,detail:Detail=2,ultra=false){
   const actor=wisp(), spell=magic(), flower=blossom(run)
   const reaction=routeReactions(run)
   const {level}=run
-  const border=level.number<=11?borders(level,detail):undefined
+  const border=level.number<=11?borders(level,detail,ultra):undefined
   if(border)scene.add(border.root)
-  const ember=level.journey==='depths' && level.number===15?new EmberDirector(ultra?3:detail):undefined
-  const chapter=run.journey?journeyView(run.journey,scene,actor,detail,ember):undefined
+  const ember=level.journey==='depths' && level.number===15?new EmberDirector(budget(detail,false,ultra).lava):undefined
+  const chapter=run.journey?journeyView(run.journey,scene,actor,detail,ember,ultra):undefined
   const motion=new HorizonMotion(detail)
   const morning=level.journey==='dawn'||level.journey==='memory'?{value:0}:undefined
   const effects=traces(run,detail)
@@ -103,6 +104,8 @@ export function world(run:Run,detail:Detail=2,ultra=false){
   scene.add(actor,spell.root,flower.root,entry,shade,
     ...pads.map(p=>p.root),...crawlers.map(c=>c.mesh),...stones.map(s=>s.ring))
 
+  const lightSurfaces=ember?undefined:illuminate(scene,detail,ultra,tint)
+
   function update(walking:boolean,{reducedMotion,reducedEffects}:Pick<Preferences,'reducedMotion'|'reducedEffects'>){
     const reduced=reducedMotion || reducedEffects
     motion.update(run,reduced)
@@ -118,6 +121,7 @@ export function world(run:Run,detail:Detail=2,ultra=false){
     if(exit && level.number>=12)exit.visible=!!run.journey?.finished && !(ember && run.complete)
     if(morning)morning.value=run.complete?1:run.journey!.sunrise
     chapter?.(reduced)
+    lightSurfaces?.(p,light.mode==='lost'?undefined:light.pos)
     spell.update(light,p,p.grounded?p.y:run.floor(p),reduced,run.journey?.friend.carries,run.canPick)
     const next=light.mode==='held' && !light.charge && !peak && !chapter
       ? aimTarget(run,{aimX:0,aimZ:0},0) : undefined
