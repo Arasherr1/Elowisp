@@ -178,7 +178,7 @@ Use the [three portal families](docs/portal-redesign/README.md) at home and at b
 
 Keep entry and exit cues on the existing visit, completion and return events. Approach light uses player distance only for shading. The gate latch, proximity checks and progress rules own traversal. Suppress decorative motion when either visual reduction preference is enabled.
 
-## Beyond the Dawn · gates 12–15
+## Beyond the Dawn · ranks 12–15
 
 Light returns from Dawn Summit as a resource that can be shared. The two lights in the summit finale retain their meaning there. Beyond the summit, Stay transfers the single playable star. Come always brings the companion back. A projection, watered leaf or recorded echo never becomes a second usable light.
 
@@ -196,13 +196,15 @@ The [chapter notes](docs/beyond-the-dawn/README.md) cover art, audio, saved stat
 
 ## HD world and The Depths
 
-Keep the opening's 360-unit short-axis composition. Resolve density per device. Auto starts at High, lowers decorative load first and never selects Ultra. [Quality rules](docs/hd-world-expansion/quality-presets.md) describe display limits and the fallback ladder.
+Keep the opening's 360-unit short-axis composition. Resolve density per device. Auto starts at High, lowers decorative load first and never selects Ultra. [Quality rules](docs/cinematic-world-overhaul/quality-presets.md) describe display limits and the fallback ladder.
 
-Dawn Summit remains the end of the companion chapter. A rank of 12 reveals two choices on the map. Beyond the Dawn and The Depths use the same four outer arches. The latter introduces currents, a suspended web, a bell ride and thermal cooling. It retains the existing star, companion, fall recovery and garden. The four restoration sequences are short, skippable and committed locally before the reveal. See the [playable journey guide](docs/hd-world-expansion/README.md).
+Dawn Summit remains the end of the companion chapter. Rank 12 opens the first destination on each outer bank. Beyond the Dawn occupies the west wing. The Depths introduces currents, a suspended web, a bell ride and thermal cooling on the east. Both retain the star, companion, fall recovery and garden. Earlier ranks keep their earned access. Only a witnessed clear earns a completion mark on the outer banks. [Destination rules](docs/cinematic-world-overhaul/gate-architecture.md) separate each of the nineteen entrances from its durable progression keys.
 
-## Luminous environments · shared gates 12–15
+Record restoration before the reveal. All endings allow Pause and Skip. In Ocean the guide sings and turns while the ride stays bound to the bell. Keep Ember's 34-second ceremony and quiet six-second version intact. See the [playable journey guide](docs/hd-world-expansion/README.md).
 
-The journey selects the environment at an existing gate. In Depths, place one illuminated subject above the useful light, then leave a quiet strip across the player line. Each silhouette has a different support system. Cut a wet shelf into a grotto, hold a loom between four bent cables, articulate a singer in open water and frame the firebird between basalt runs. The bell crown and the active strips follow the journey, while the ornamental whale alone fits its pose to the viewport.
+## Cinematic world · nineteen destinations
+
+Follow the [art bible](docs/cinematic-world-overhaul/art-bible.md) and review [matched scenes](docs/cinematic-world-overhaul/gallery.md). Give surface relief a stable local scale. Stage clusters behind the receiving edge and keep the star legible with decorative movement off. In Depths, place one illuminated subject above the useful light, then leave a quiet strip across the player line. Each silhouette has a different support system. Cut a wet shelf into a grotto, hold a loom between four bent cables, articulate a singer in open water and frame the firebird between basalt runs. The bell crown and the active strips follow the journey, while the ornamental whale alone fits its pose to the viewport.
 
 In Beyond the Dawn, apply the same value grouping in daylight, amber glass, moonlight and dawn. Give a collector a cupped body and a walking leaf a flat top. Keep the valve, growth sign, shadow dial and recording station clear of decorative detail. Concentrate material changes at cut edges, supports, spouts and contact points. Put the distant groves and ruins in world space. Preserve the projection, discrete lighting, cap, preference handling and source of every safe edge.
 

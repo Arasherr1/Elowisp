@@ -1,27 +1,27 @@
 # Elowisp
 
-[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [The Depths and HD gallery](docs/hd-world-expansion/README.md) · [Beyond the Dawn](docs/beyond-the-dawn/README.md) · [Screenshot gallery](docs/gallery.md) · [Portal art and comparisons](docs/portal-redesign/README.md) · [Obstacle art and motion](docs/art/README.md) · [Design](DESIGN.md) · [Living Forest review and captures](docs/living-forest/README.md) · [Enchanted Nature gallery](docs/enchanted-nature/README.md) · [Living Horizons comparisons](docs/living-horizons/README.md) · [Environment art review](docs/master-environment-art/README.md) · [Browser measurements](docs/master-environment-art/validation.md)
+[Play Elowisp](https://elowisp.arasher1200.workers.dev/) · [Cinematic world and comparisons](docs/cinematic-world-overhaul/README.md) · [The Depths and HD gallery](docs/hd-world-expansion/README.md) · [Beyond the Dawn](docs/beyond-the-dawn/README.md) · [Screenshot gallery](docs/gallery.md) · [Portal art and comparisons](docs/portal-redesign/README.md) · [Obstacle art and motion](docs/art/README.md) · [Design](DESIGN.md) · [Living Forest review and captures](docs/living-forest/README.md) · [Enchanted Nature gallery](docs/enchanted-nature/README.md) · [Living Horizons comparisons](docs/living-horizons/README.md) · [Environment art review](docs/master-environment-art/README.md) · [Browser measurements](docs/master-environment-art/validation.md)
 
 Carry a little light through the gates and bring a sleeping forest back to life. Elowisp is an English-language 3D puzzle adventure in portrait and landscape with touch and keyboard controls.
 
 ## The Depths
 
-After Dawn Summit, open **Gate map → The Depths**. The outer four arches change their crests and destinations. The map remembers the selected path on this device. Return to **Beyond the Dawn** to continue the earlier journeys. A shared rank opens the gates. Each Depths checkpoint and ending is recorded separately.
+Open **Gate map** to see all nineteen destinations. After Dawn Summit, walk west to **Beyond the Dawn** or east to **The Depths**. Tap a journey name to jump to its section of the map. Each outer arch leads to one stage. A shared rank opens a pair of gates. The two journeys keep separate checkpoints and completion marks. An older save can show Open if a past clear cannot be confirmed.
 
-| Gate | Destination | First move |
+| Access rank | Destination | First move |
 | --- | --- | --- |
 | 12 | Luminous Caverns | Send Stay to the spring and follow the blue crest. |
 | 13 | Crimson Silk | Hold the wing until the loose thread draws taut. |
 | 14 | Astral Ocean | Step onto the first bell. Jump from the later ones. |
 | 15 | Ember Depths | Cross when the stone has a solid white edge. Watch the countdown. |
 
-Past the first landing, use the hand or **E** on a marked seal while the companion holds the star. Bring the star back with Come or **C** after crossing. Look for another wing behind the first checkpoint. Both paths share one plantable flower per gate.
+Past the first landing, use the hand or **E** on a marked seal while the companion holds the star. Bring the star back with Come or **C** after crossing. Look for another wing behind the first checkpoint. The two discoveries at each outer rank share one plantable flower. During an ending use Pause or P to hold the scene and Skip or Escape to return.
 
-Display settings now offer Auto, Low, Medium, High and Ultra. See [device profiles](docs/hd-world-expansion/quality-presets.md) and [matched captures](docs/hd-world-expansion/gallery.md).
+Display settings now offer Auto, Low, Medium, High and Ultra. See [device profiles](docs/cinematic-world-overhaul/quality-presets.md) and [matched captures](docs/cinematic-world-overhaul/gallery.md).
 
 ## Playing
 
-Tap to skip the opening or wait for **Start**. Drag on the left to walk. You control the little spirit on the ground. The round companion floats alongside you. Walk through a lit gate or tap the compass above the forest to open the map. The arrow points to the newest gate. A flower beside a gate records its hidden discovery.
+Tap to skip the opening or wait for **Start**. Drag on the left to walk. You control the little spirit on the ground. The round companion floats alongside you. Walk through a lit gate or tap the compass above the forest to open the map. The arrow points toward the suggested gate in the current region. A flower beside a gate records its hidden discovery.
 
 - Tap the hand near your light to pick it up. Tap the star to put it down.
 - Tap a reachable gold stone, socket, mushroom or ferry to throw. A ripple marks a reachable target. Aiming assistance can be disabled without losing direct taps.
@@ -52,7 +52,7 @@ Tap to skip the opening or wait for **Start**. Drag on the left to walk. You con
 | [Moonshadow Observatory](docs/beyond-the-dawn/moths.png) | Set the brass dials and cast walkable shadows from wing perches. |
 | [Sea of Memories](docs/beyond-the-dawn/first-dawn.png) | Walk a pattern of pearls, then cross the sea with your echo and companion. |
 
-Each gate has one optional garden flower. Stand beside a garden mark and use the action button to plant a flower or lift it. Two mushrooms launch you to hidden ledges, two leaf sites grow bridges and three lanterns light the outer glades. The glow of a previously awakened site persists after you move a flower. After the seventh gate, walk back to an awakened site. Wildflowers open around the mark and the pair greet them. You can leave and return, even after moving the original flower.
+Each stage has an optional hidden flower. Stand beside a garden mark and use the action button to plant a flower or lift it. Two mushrooms launch you to hidden ledges, two leaf sites grow bridges and three lanterns light the outer glades. The glow of a previously awakened site persists after you move a flower. After the seventh gate, walk back to an awakened site. Wildflowers open around the mark and the pair greet them. You can leave and return, even after moving the original flower.
 
 ## Development
 
@@ -65,9 +65,10 @@ Use Node.js 22.12+ and npm. Run `npm ci`, `npm run build`, then `npx wrangler de
 | Both TypeScript targets, simulation, saves and routes | `npm run typecheck && npm test && npm run build` |
 | Disposable, in-memory API and mixed-client tests | `node scripts/local-api.mjs` |
 | Four Depths routes, arches, hidden blooms and reload | `node scripts/depths-test.mjs` |
+| Explore both wings and replay the two creature endings | `node scripts/portal-smoke.mjs && node scripts/ocean-lifecycle.mjs && node scripts/ember-lifecycle.mjs` |
 | All display profiles and both orientations | `node scripts/hd-matrix.mjs` |
 | Menu, movement and touch | `node scripts/menu-test.mjs && node scripts/play.mjs && node scripts/touch-test.mjs` |
-| Settings, fifteen gates, old saves and final completion | `node scripts/settings-test.mjs && node scripts/atlas-test.mjs` |
+| Settings, nineteen gates, old saves and final completion | `node scripts/settings-test.mjs && node scripts/atlas-test.mjs` |
 | Walk back with a flower, survive a ram charge and finish without restarting | `node scripts/gates-test.mjs` |
 | Responsive layouts, hints, quality, resources | `node scripts/performance.mjs` |
 | Landscape, simultaneous input, rotation and lifecycle | `node scripts/landscape-test.mjs` |
@@ -87,7 +88,7 @@ Use `?frame=0` for the original reference orbit, `?frame=4.2` for the opening sh
 
 Worker `elowisp` serves the Vite output and handles `/api/*` with the existing D1 binding `DB`. Cloudflare Workers Builds publishes changes merged to main. Merges are reserved for the owner. Follow [repository rules](AGENTS.md) for deployment and database safety. This release has no schema change. Keep credentials out of source control.
 
-The shared [catalog](src/levels/catalog.ts) defines stable IDs, ordinal progress, gate locations and ending text. Existing players with three cleared gates have `unlockedLevel=4`. Seven completed gates use 8. Save payloads stay at v1. The browser imports the earlier cache, preserves queued changes and keeps device preferences separate. See [release and rollback notes](docs/release.md) before rolling back the server.
+The [catalog](src/levels/catalog.ts) defines fifteen durable ranks. The [destinations](src/levels/destinations.ts) define the nineteen playable routes, map order and forest positions. Existing players with three cleared gates have `unlockedLevel=4`. Seven completed gates use 8. Save payloads stay at v1. The browser imports the earlier cache, preserves queued changes and keeps device preferences separate. See [release and rollback notes](docs/release.md) before rolling back the server.
 
 ## Companion controls
 
@@ -95,7 +96,7 @@ After the Tree of Life, **Stay** (C) sends the companion with your star to the m
 
 Open a development route with `?level=8&stone=0`, changing the stone to 1 or 2 to visit its later crossings. With local Vite running, `node scripts/chapter-test.mjs 8` checks the portrait controls and gate map. Set `CAPTURES` to a directory to save the screenshots.
 
-The forest has fifteen gates. After Dawn Summit, rank 12 opens Rain Gardens and Luminous Caverns. The four routes in **Beyond the Dawn** share one transferable star. Each completed journey brings a keepsake to its gate. All fifteen flowers share the seven planting sites. Lift a flower to free a site.
+The forest has eleven central gates and two wings of four. After Dawn Summit, rank 12 opens Rain Gardens and Luminous Caverns. The four routes in **Beyond the Dawn** share one transferable star. The existing four outer keepsakes follow the shared progression rank. All fifteen flowers share the seven planting sites. Lift a flower to free a site.
 
 Tap the hand or press **E** near a leaf, pot or dial. At a memory shell, start recording and walk through the outlined pearls. Use the hand at the last pearl to play the loop. At the shell, use the same button to cancel or erase and again to record another route. You can skip the final sunrise with a tap or Space.
 
