@@ -68,7 +68,7 @@ try {
   await capture('wide-home')
   checkBudget(start)
   await tap('.wayfinder')
-  assert.equal(await page.locator('.atlas-route button:enabled').count(),15)
+  assert.equal(await page.locator('.atlas-route button:enabled').count(),19)
   await capture('wide-map')
   await tap('[aria-label="Close map"]')
   for(const [i,s] of [[1,1],[2,2],[3,3],[4,2],[5,2],[6,4],[7,2],[8,1],[9,2],[10,1],[11,2],[12,2],[13,3],[14,4],[15,5]]){

@@ -179,6 +179,58 @@ function wildlife(sfx:GainNode, level:number, beat:number, at:number){
   }
 }
 
+// Filtered gestures in the existing effects bus. The one-shot source borrows
+// the wind buffer. Each filter decays with its source, even after a fast exit.
+function answer(bus:ReturnType<typeof mixer>,level:number,event:Cue,at:number){
+  const {sfx,buffer}=bus,ctx=sfx.context
+  function sweep(from:number,to:number,q:number,duration:number,volume:number,delay=0){
+    const source=ctx.createBufferSource(),band=ctx.createBiquadFilter(),amp=ctx.createGain()
+    const start=at+delay
+    source.buffer=buffer
+    band.type='bandpass'
+    band.Q.value=q
+    band.frequency.setValueAtTime(from,start)
+    band.frequency.exponentialRampToValueAtTime(to,start+duration)
+    amp.gain.setValueAtTime(0,start)
+    amp.gain.linearRampToValueAtTime(volume,start+duration*.17)
+    amp.gain.exponentialRampToValueAtTime(.0001,start+duration)
+    source.connect(band).connect(amp).connect(sfx)
+    source.start(start)
+    source.stop(start+duration)
+  }
+  switch(level){
+    case 12: // Diverted stream, then the last two drops under the lip.
+      if(event==='route')sweep(740,3100,.85,.72,.084)
+      if(event==='open'){
+        note(sfx,at,[876,.09,.032,1832,.28])
+        note(sfx,at,[732,.13,.023,1610,.49])
+      }
+      break
+    case 13:
+      if(event==='grow'||event==='roots')sweep(620,3900,1.5,event==='roots'?1.75:.52,.097)
+      break
+    case 14:
+      if(event==='align')sweep(2850,730,8,.26,.13)
+      break
+    case 15:
+      if(event==='recallNote')for(let i=1;i<=2;i++)sweep(1720,680,4,.51,.087/i,.21*i)
+      break
+    case 16:
+      if(event==='route'||event==='open')sweep(1610,340,.78,1.28,.121)
+      break
+    case 17:
+      if(event==='align')sweep(430,2440,12,.34,.127)
+      if(event==='close')sweep(1140,190,7,.42,.08)
+      break
+    case 18:
+      if(event==='grow'||event==='complete'){
+        const end=event==='complete'
+        sweep(325,96,.87,end?2.4:1.21,.14)
+        note(sfx,at,[end?186:122,end?2.3:1.2,.042,end?81:187,.06],.21)
+      }
+  }
+}
+
 export class Soundscape {
   private context?:AudioContext
   private buses?:ReturnType<typeof mixer>
@@ -254,6 +306,7 @@ export class Soundscape {
     if(this.phoenix?.hearth(event))return
     const now=this.context.currentTime
     for(const cue of cues[event])note(this.buses.sfx,now,cue)
+    if(this.level>=12 && this.level<=18)answer(this.buses,this.level,event,now)
     if(event==='resolve' && this.level>=12 && this.level!==19){
       for(const [i,hz] of [440,659,587,880].entries())
         note(this.buses.music,now,[hz,1.7,.049,hz,i*.34],.11)

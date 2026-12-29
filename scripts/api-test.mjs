@@ -5,8 +5,9 @@ import { randomBytes } from 'node:crypto'
 
 const port=Number(process.env.ELOWISP_TEST_PORT || '8787')
 assert.ok(Number.isInteger(port) && port>0 && port<=65535)
-async function request(method, route, {token, body, full=false,gates,deep=false} = {}) {
+async function request(method, route, {token, body, full=false,gates,deep=false,dawn=false} = {}) {
   const headers = { 'Content-Type': 'application/json' }
+  if (dawn) headers['X-Elowisp-Dawn']='1'
   if (deep) headers['X-Elowisp-Depths']='1'
   if (gates) headers['X-Elowisp-Gates']=String(gates)
   if (full) headers['X-Elowisp-Catalog']='7'
@@ -154,6 +155,37 @@ const extended={...chapter,depths:[3,3,3,2].map(stone=>({stone,flower:true}))}
 const deepPut=(data,baseRevision=revision)=>request('PUT','save',{...options,body:{baseRevision,data}})
 assert.equal((await deepPut(extended)).status,200)
 revision++
+const current={...options,dawn:true}
+// All four inventory keys were collected before the first Depths pickup.
+const discoveries=Array.from({length:4},()=>({stone:0,cycle:0,flower:true}))
+assert.deepEqual(await success(await request('GET','save',current)),{revision,data:{...extended,dawn:discoveries}})
+// On a different account only the first key predates the two new HD blooms.
+// A newly minted key must never be credited to both routes.
+const hd={...options,token:(await success(await request('POST','players'))).token}
+const rain={...initial.data,unlockedLevel:13,flowers:['meadow-12']}
+await success(await request('PUT','save',{...hd,body:{baseRevision:0,data:rain}}))
+const silk={...rain,flowers:[...rain.flowers,'meadow-13'],
+  depths:discoveries.map((_,i)=>({stone:0,flower:i<2}))}
+const beforeDawn=await success(await request('PUT','save',{...hd,body:{baseRevision:1,data:silk}}))
+assert.deepEqual(beforeDawn,{revision:2,data:silk})
+const mixed=await success(await request('GET','save',{...hd,dawn:true}))
+assert.deepEqual(mixed,{revision:2,data:{...silk,dawn:discoveries.map((slot,i)=>({...slot,flower:i===0}))}})
+// A classic browser changes stages using the single checkpoint field.
+// The current browser must still be able to resume Rain independently.
+const older={...hd,deep:false}
+const atRain={...rain,flowers:silk.flowers,checkpoint:{level:'meadow-12',stone:3}}
+const atAmber={...atRain,checkpoint:{level:'meadow-13',stone:2}}
+for(const [baseRevision,data] of [[2,atRain],[3,atAmber]]){
+  const response=await success(await request('PUT','save',{...older,body:{baseRevision,data}}))
+  assert.deepEqual(response,{revision:baseRevision+1,data})
+}
+const switched=await success(await request('GET','save',{...hd,dawn:true}))
+const retained=structuredClone(mixed.data)
+retained.dawn[0].stone=3
+assert.deepEqual(switched,{revision:4,data:{...retained,checkpoint:atAmber.checkpoint}})
+// A legacy clear drops the visible stone and cannot establish a new cycle.
+await success(await request('PUT','save',{...older,body:{baseRevision:4,data:{...atAmber,unlockedLevel:14,checkpoint:null}}}))
+assert.deepEqual(await success(await request('GET','save',{...hd,dawn:true})),{revision:5,data:{...retained,unlockedLevel:14}})
 for(const gates of [3,7,8,9,10,11,12,13,14,15]){
   const client={token:restored.token,full:gates>3,gates}
   const old=await success(await request('GET','save',client))
@@ -168,6 +200,44 @@ for(const gates of [3,7,8,9,10,11,12,13,14,15]){
 assert.equal((await deepPut(chapter)).status,409)
 assert.equal((await deepPut(extended,revision-1)).status,409)
 assert.equal((await deepPut({...extended,depths:[...extended.depths,{}]})).status,400)
+
+// A Dawn history must be explicitly negotiated. A rollback client can
+// still change its visible layout without clearing a single hidden stamp.
+const history={...extended,dawn:[3,4,5,6].map((stone,i)=>({stone,cycle:i<2?1:0,flower:true}))}
+const putCurrent=(data,baseRevision=revision)=>request('PUT','save',{...current,body:{baseRevision,data}})
+assert.equal((await deepPut(history)).status,400)
+assert.equal((await putCurrent({...history,dawn:history.dawn.slice(1)})).status,400)
+const missing=structuredClone(history)
+missing.dawn[0].flower=false
+assert.equal((await putCurrent(missing)).status,409)
+await success(await putCurrent(history))
+revision++
+assert.equal((await putCurrent(extended)).status,409)
+const reversal=structuredClone(history)
+reversal.dawn[1].cycle=0
+assert.equal((await putCurrent(reversal)).status,409)
+for(const client of [{token:restored.token},{...options,gates:7},{...options,gates:11},{...options,deep:false},options]){
+  const old=await success(await request('GET','save',client))
+  assert.equal(old.data.dawn,undefined)
+  if(client===options)assert.deepEqual(old.data.depths,extended.depths)
+  await success(await request('PUT','save',{...client,body:{baseRevision:revision,data:old.data}}))
+  revision++
+  const updated=await success(await request('GET','save',current))
+  assert.deepEqual(updated,{revision,data:history})
+}
+const race=[2,3].map(i=>{
+  const copy=structuredClone(history)
+  copy.dawn[i].cycle=1
+  return copy
+})
+const contenders19=await Promise.all(race.map(data=>putCurrent(data)))
+assert.deepEqual(contenders19.map(r=>r.status).sort(),[200,409])
+revision++
+const latest=race[contenders19.findIndex(r=>r.ok)]
+for(const response of contenders19)assert.deepEqual(await response.json(),{revision,data:latest})
+const recovered=await success(await recover(recoveryCode))
+assert.deepEqual(await success(await request('GET','save',{...current,token:recovered.token})),{revision,data:latest})
+console.log('Independent destinations passed projection, rollback, validation, concurrent update and recovery.')
 
 // Use well-formed codes so the attempts exercise the limiter, not syntax validation.
 let limited = false

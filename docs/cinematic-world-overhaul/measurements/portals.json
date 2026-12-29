@@ -1,0 +1,98 @@
+[
+  {
+    "id": "dawn.rain-gardens",
+    "buffer": [
+      720,
+      1280
+    ],
+    "calls": 36,
+    "triangles": 64332,
+    "objects": 74,
+    "textures": 5,
+    "error": 0
+  },
+  {
+    "id": "dawn.amber-conservatory",
+    "buffer": [
+      720,
+      1280
+    ],
+    "calls": 33,
+    "triangles": 49861,
+    "objects": 78,
+    "textures": 5,
+    "error": 0
+  },
+  {
+    "id": "dawn.moonshadow-observatory",
+    "buffer": [
+      720,
+      1280
+    ],
+    "calls": 33,
+    "triangles": 51037,
+    "objects": 82,
+    "textures": 5,
+    "error": 0
+  },
+  {
+    "id": "dawn.sea-of-memories",
+    "buffer": [
+      720,
+      1280
+    ],
+    "calls": 28,
+    "triangles": 41867,
+    "objects": 85,
+    "textures": 5,
+    "error": 0
+  },
+  {
+    "id": "depths.luminous-caverns",
+    "buffer": [
+      720,
+      1280
+    ],
+    "calls": 33,
+    "triangles": 61710,
+    "objects": 102,
+    "textures": 5,
+    "error": 0
+  },
+  {
+    "id": "depths.crimson-silk",
+    "buffer": [
+      720,
+      1280
+    ],
+    "calls": 32,
+    "triangles": 51385,
+    "objects": 107,
+    "textures": 5,
+    "error": 0
+  },
+  {
+    "id": "depths.astral-ocean",
+    "buffer": [
+      720,
+      1280
+    ],
+    "calls": 30,
+    "triangles": 47086,
+    "objects": 109,
+    "textures": 5,
+    "error": 0
+  },
+  {
+    "id": "depths.ember-depths",
+    "buffer": [
+      720,
+      1280
+    ],
+    "calls": 29,
+    "triangles": 44823,
+    "objects": 113,
+    "textures": 5,
+    "error": 0
+  }
+]

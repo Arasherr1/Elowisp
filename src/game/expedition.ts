@@ -1,3 +1,4 @@
+import { dawnState,recordDawn } from './dawnProgress'
 import type { SaveData } from './save'
 
 // A gate still has one garden flower. Each route can independently remember
@@ -14,6 +15,8 @@ export function markDepth(data:SaveData,number:number,stone:number,flower:boolea
   const slot=track[number-12]
   const changed=slot.stone<stone || (flower && !slot.flower)
   slot.stone=Math.max(slot.stone,stone)
+  // Preserve an unambiguous old Dawn discovery before sharing the key.
+  if(flower && !slot.flower && dawnState(data,number).flower)recordDawn(data,number,{flower:true})
   slot.flower ||=flower
   if(flower && !data.flowers.includes('meadow-'+number))data.flowers.push('meadow-'+number)
   if(stone===3)data.unlockedLevel=Math.max(number+1,data.unlockedLevel)
@@ -27,7 +30,7 @@ export function combineDepths(a:SaveData,b:SaveData){
   })
   return {depths}
 }
-export function classic({depths:_,...data}:SaveData){return data}
+export function classic({depths:_,dawn:__,...data}:SaveData){return data}
 export function preservesDepths(a:SaveData,b:SaveData){
   return !a.depths || a.depths.every((slot,i)=>{
     const next=b.depths?.[i]

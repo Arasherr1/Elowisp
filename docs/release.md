@@ -2,7 +2,11 @@
 
 [Gallery](gallery.md) · [Diagnostic results](performance.md) · [Build history](../PROGRESS.md)
 
-## Current HD world compatibility
+## Cinematic world compatibility
+
+The nineteen-destination client negotiates fifteen legacy ranks, the Depths extension and an optional Dawn history. Keep a Worker that can read and project both arrays during a browser rollback. Old readers can reject new documents. No D1 schema operation is needed. See the [release checklist](cinematic-world-overhaul/migration-plan.md), [client table](cinematic-world-overhaul/save-compatibility.md) and [local evidence](cinematic-world-overhaul/testing.md).
+
+## Earlier HD world compatibility
 
 The fifteen-gate Worker must also recognise the optional four-slot Depths extension. See [negotiation and rollback](hd-world-expansion/save-compatibility.md) and [the review checklist](hd-world-expansion/validation.md). Existing fifteen-gate clients see the classic response. No D1 schema, database binding, credential format or deployment action changes are required.
 

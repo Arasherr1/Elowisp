@@ -25,7 +25,7 @@ try{
   await page.route(u=>u.pathname==='/src/main.ts',async r=>{
     const response=await r.fetch()
     await r.fulfill({response,body:await response.text()+
-      '\nwindow.viewPortal=()=>({stage,meadow,camera,renderer,player,settings,run,catalog,breeze,data,updateForest,'+
+      '\nwindow.viewPortal=()=>({stage,meadow,camera,renderer,player,settings,run,catalog:destinations.slice(0,15),breeze,data,updateForest,'+
       'clock:value=>{t=value},forest:explore=>{dispose(stage.scene);stage=home(data,quality.detail,explore)}});'})
   })
   await page.addInitScript(({detail,still})=>{

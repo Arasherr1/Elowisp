@@ -1,4 +1,5 @@
-import { emblems,realms } from '../levels/depths'
+import { illuminate } from './illumination'
+import { emblems } from '../levels/depths'
 import { moonGarden } from './remaster'
 import { souvenirs } from './souvenirs'
 import { sight } from './sight'
@@ -9,7 +10,8 @@ import { wisp } from './models/wisp'
 import { woods } from './woods'
 import { fireflies } from './particles'
 import { floor } from './foliage'
-import { catalog } from '../levels/catalog'
+import { destinations,type Destination } from '../levels/destinations'
+import { destinationState } from '../game/destinations'
 import type { SaveData } from '../game/save'
 import { awakening } from './awakening'
 import { garden,welcome } from './garden'
@@ -36,7 +38,8 @@ const marks=[
   ['0011100','0110001','1100010','0110000','0011110'],
   ['0001000','0111110','0101010','0111110','0001000']
 ]
-function inscription(i:number,unlocked:number,flower:boolean,deep=false,completed=i+1<unlocked){
+function inscription(gate:Destination,open:boolean,completed:boolean,flower:boolean){
+  const i=gate.rank-1,deep=gate.region==='depths'
   const g=new T.BufferGeometry()
   const xyz:number[]=[],rgb:number[]=[]
   function carve(rows:string[],x:number,y:number,z:number,s:number,tint:number){
@@ -48,8 +51,8 @@ function inscription(i:number,unlocked:number,flower:boolean,deep=false,complete
     }
   }
   const glyph=deep?emblems[i-11].map(line=>line.replaceAll('#','1')):marks[i]
-  carve(glyph,.31,deep?3.33:3.25,.36,.073,i<unlocked?(deep?realms[i-11].color:catalog[i].color):0x72798b)
-  if(i>=unlocked)carve(['01110','10001','10001','11111','11011','11111'],.18,1.8,.14,.09,0xaaa7ad)
+  carve(glyph,.31,deep?3.33:3.25,.36,.073,open?gate.color:0x72798b)
+  if(!open)carve(['01110','10001','10001','11111','11011','11111'],.18,1.8,.14,.09,0xaaa7ad)
   if(completed)carve(['00001','00010','10100','01000'],-.43,3.2,.35,.063,0xffeda3)
   if(flower)carve(['00100','10101','01110','10101','00100'],1.02,3.27,.35,.068,0xffb2ba)
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
@@ -60,21 +63,21 @@ function inscription(i:number,unlocked:number,flower:boolean,deep=false,complete
   }))
 }
 
-export function home(data:SaveData,detail:Detail=2,explore=false,deep=false) {
+export function home(data:SaveData,detail:Detail=2,explore=false,ultra=false) {
   const scene=new T.Scene()
   const actors=wisp(),kit=gateKit(actors.position,detail)
   const portals:ReturnType<typeof gate>[]=[]
-  catalog.forEach(({level,color,gate:p},i)=>{
-    if(!explore && i>=data.unlockedLevel)return
-    const alt=deep && i>=11
-    const stamp=data.depths?.[i-11]
-    const completed=alt?stamp?.stone===3:i+1<data.unlockedLevel
-    const portal=gate(i>=data.unlockedLevel?0:completed?.85:1,alt?realms[i-11].color:color,kit,i+1,alt)
+  destinations.forEach((place,i)=>{
+    const {gate:p,color,rank,region}=place
+    const {open,completed,flower}=destinationState(data,place)
+    if(!explore && !open)return
+    const portal=gate(!open?0:completed?.85:1,color,kit,rank,region==='depths')
     portals[i]=portal
+    portal.name=place.id
     portal.position.set(p.x,0,p.z)
     if(explore || data.unlockedLevel>1){
       if(i>0)portal.rotation.y=i%2?.27:-.33
-      portal.add(inscription(i,data.unlockedLevel,alt?!!stamp?.flower:data.flowers.includes(level.id),alt,completed))
+      portal.add(inscription(place,open,completed,flower))
     }
     scene.add(portal)
   })
@@ -92,7 +95,7 @@ export function home(data:SaveData,detail:Detail=2,explore=false,deep=false) {
     shade.visible=explore && grounded
     shade.position.set(body.position.x,.063,.055)
   }
-  const fringe=moonGarden(detail)
+  const fringe=moonGarden(detail,ultra)
   scene.add(fringe.root)
   const lights=fireflies()
   const life=awakening(data.unlockedLevel)
@@ -102,6 +105,8 @@ export function home(data:SaveData,detail:Detail=2,explore=false,deep=false) {
   if(greeting)scene.add(greeting.root)
   const keepsakes=souvenirs(scene,data.unlockedLevel,detail)
   const reveal=explore?sight(scene,actors,trees.chunks[0]):undefined
+  // Garden plots can be replaced and disposed independently.
+  const moonlight=illuminate(scene,detail,ultra,0x8ce6da)
   let flowers:T.Group|undefined
   function tend(){
     if(flowers){scene.remove(flowers);dispose(flowers)}
@@ -113,5 +118,5 @@ export function home(data:SaveData,detail:Detail=2,explore=false,deep=false) {
     }
   }
   tend()
-  return {fringe,keepsakes,scene,actors,lights,trees,life,tend,contact,greeting,portals}
+  return {fringe,keepsakes,moonlight,scene,actors,lights,trees,life,tend,contact,greeting,portals}
 }

@@ -1,3 +1,5 @@
+import { enamel } from '../illumination'
+import { surfaces,type Surface } from '../pigments'
 import type { Riverbed } from './water'
 import { Canopy } from './canopy'
 import * as T from 'three'
@@ -45,8 +47,8 @@ export class Grove {
 
   // Tag the face in the fourth pigment byte. Never interpolate the tag
   // across materials, so vertices can be shared within a face only.
-  surface(kind:'plain'|'bark'|'stone',color:number,...pts:Point[]){
-    const tag=kind==='plain'?0:kind==='bark'?127:255
+  surface(kind:'plain'|Surface,color:number,...pts:Point[]){
+    const tag=kind==='plain'?0:kind==='bark'?127:kind==='stone'?255:surfaces[kind]+1
     const [x,,z]=pts[0]
     const key=z<-12?'ridge':(z<-5?'shore':z>5?'front':'path')+Math.floor(x/11)
     let part=this.parts.get(key)
@@ -82,36 +84,34 @@ export class Grove {
             world.y+=.011*wave;
           }
           rgb=pigment.rgb;
-          surface=pigment.a;
+          float tag=floor(pigment.a*255.+.5);
+          surface=tag==127.?1.:tag==255.?0.:tag-1.;
           gl_Position=projectionMatrix*modelViewMatrix*vec4(world,1.);
         }`,
-      fragmentShader:bayer+(meadow?gladeLight:'')+`
+      fragmentShader:bayer+enamel+(meadow?gladeLight:'')+`
         uniform float time;
         uniform vec3 haze;
+        uniform mat4 modelMatrix;
         varying vec3 rgb,world;
         varying float surface;
         void main(){
           // Local pixel clusters. Bark runs mostly vertically. Bedding
           // tilts gently along rock shelves. Distance suppresses fine detail.
           vec2 p=world.xy+world.z*vec2(.61,.29);
-          if(surface>.75) p=vec2(p.x*.36,p.y+p.x*.19);
-          else if(surface>.25) p=vec2(p.x+.062*sin(p.y*2.+p.x),p.y*.21);
+          if(surface==0.) p=vec2(p.x*.36,p.y+p.x*.19);
+          else if(surface==1.) p=vec2(p.x+.062*sin(p.y*2.+p.x),p.y*.21);
           float grain=fract(sin(dot(floor(p*9.),vec2(16.,37.)))*12567.);
           float value=grain+.07*pattern();
           float contrast=1.-.76*smoothstep(6.,15.,-world.z);
           vec3 c=rgb*(1.+contrast*(value<.17?-.11:value>.94?.09:0.));
-          // Quantised side light, bedding seams and cool recesses. Texture
-          // coordinates are tied to each plane, fading before the far shore.
-          if(surface>.25 && world.z> -13.){
-            vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
-            float sun=dot(normal,vec3(-.63,.69,.36));
-            float strata=sin(p.y*31.+1.3*sin(p.x*4.3)+grain);
-            float fibre=sin(54.*p.x+sin(19.*p.y)*.54+grain);
-            float vein=surface>.75?strata:fibre;
-            float edge=step(.83,vein)*step(.37,grain);
-            c*=1.+contrast*((sun<-.18?-.19:sun>.52?.14:0.)+.13*edge-.115*step(vein,-.87));
-            if(world.y<-.25)c*=vec3(.76,.82,.91);
-          }
+          #ifdef INK_TIER
+            if(surface>=0. && world.z> -21.){
+              // Keep bright snow quieter under the thin aiming circle.
+              float ink=surface==${surfaces.ice}.?.37:.9;
+              c=paint(c,world,(modelMatrix*vec4(world,1.)).xyz,surface,ink);
+              if(world.y<-.25)c*=vec3(.76,.82,.91);
+            }
+          #endif
           if(world.z> -6. && world.y<.02){
             float shade=sin(world.x*.43+time*.18)+sin(world.z*.7-world.x*.61+time*.11);
             if(shade+value*.24< -1.15)c*=vec3(.83,.91,.97);
@@ -129,12 +129,13 @@ export class Grove {
           if(world.z< -2.){
             float mist=.21*smoothstep(2.3,7.,-world.z);
             float seam=sin(world.x*29.+sin(world.y*2.4+world.z)*1.8);
-            if(surface>.25 && surface<.75 && seam>.57 && grain>.25)c*=vec3(1.17,1.21,1.19);
+            if(surface==1. && seam>.57 && grain>.25)c*=vec3(1.17,1.21,1.19);
             c=mix(c,vec3(.05,.17,.2),mist);
           }`}
           gl_FragColor=vec4(c,1.);
         }`
     })
+    material.userData.engraved=true
     for(const [key,{xyz,rgb,indices}] of this.parts){
       const geometry=new T.BufferGeometry()
       geometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3))

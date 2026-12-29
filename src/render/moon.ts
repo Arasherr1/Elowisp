@@ -1,3 +1,5 @@
+import { orrery } from './beyond/orrery'
+import { Fronds } from './beyond/fronds'
 import * as T from 'three'
 import { tideGarden } from './tidegarden'
 import type { Moon } from '../game/moon'
@@ -91,14 +93,51 @@ function cloister(x:number,detail:Detail){
       pin(g,p[0],p[1]-v-.12,p[2],.14,silver)
     }
   }
-  return g.mesh()
+  const portal=g.mesh()
+  portal.userData.surface='carved'
+  return portal
 }
 
-function monument(stage:Moon,scene:T.Scene,detail:Detail){
+function monument(stage:Moon,scene:T.Scene,detail:Detail,ultra:boolean){
   const banks=new Shape()
   tideGarden(banks,stage.run.level.lands,detail,true)
-  scene.add(banks.mesh())
-  for(const x of [1.4,12.47,25.83,39.63,51.48,62.25])scene.add(cloister(x,detail))
+  const borders=banks.mesh()
+  borders.userData.surface='stone'
+  scene.add(borders)
+  const plants=new Fronds()
+  const wheels=[1.4,12.47,25.83,39.63,51.48,62.25].map((x,i)=>{
+    scene.add(cloister(x,detail))
+    return orrery(stage,scene,x,i,detail,ultra)
+  })
+  const base=new Shape()
+  for(const land of stage.run.level.lands){
+    if(land.stone)continue
+    const {x,y,z,d,w}=land
+    plants.patch(scene,'Silver iris '+x,plant=>{
+      for(const side of [-1,1]){
+        for(let i=0;i<(ultra?9:3+detail*2);i++){
+          const h=.54+.13*Math.cos(x+.8*i)
+          const u=x+side*(w*.5-.42-i*.18)
+          plant('iris',[u,y-.08,z-d*.47],.45,h,side*.53*Math.sin(i),i*.28,.91)
+        }
+      }
+    })
+    // Each landing rests on an engraved front beam. The hour marks sit
+    // below floor level so they cannot read as part of the silver path.
+    const front=z+d*.5+.16
+    const n=Math.round(w/.67)
+    for(let i=0;i<n;i++){
+      const u=x+(w-.48)*(i/n-.5),v=u+(w-.48)/n-.034
+      const point=(x:number,h:number):Point=>[x,y+h,front]
+      base.face(i%2?ink:indigo,point(u,-.12),point(v,-.12),point(v,-.41),point(u,-.41))
+      base.face(i%3===0?silver:slate,point(u,-.12),point(v,-.12),point(v,-.071),point(u,-.071))
+      base.face(bronze,point(u,-.41),point(v,-.41),point(v,-.377),point(u,-.377))
+      pin(base,(u+v)*.5,y-.24,front+.02,.115,i%2?slate:silver)
+    }
+  }
+  const rows=base.mesh()
+  rows.userData.surface='carved'
+  scene.add(rows)
   for(const [i,p] of stage.posts.entries()){
     const g=new Shape()
     if(p.y>0 && (i===3 || i===4))column(g,p.x,p.z,p.y,.56)
@@ -125,6 +164,10 @@ function monument(stage:Moon,scene:T.Scene,detail:Detail){
       g.star(...v,.12,gold)
     }
     scene.add(g.mesh())
+  }
+  return (reduced:boolean)=>{
+    plants.tick(stage.run.time,reduced,stage.reached/5)
+    for(const move of wheels)move(reduced?0:stage.run.time)
   }
 }
 
@@ -211,7 +254,12 @@ function dialView(scene:T.Scene,stage:Moon,index:number){
   pin(g,x+.84*Math.cos(t),h+.84*Math.sin(t),z,.16,pearl)
   const band=new Shape()
   circle(band,.67,30)
+  for(let j=0;j<24;j++){
+    const at=(k:number,r:number):Point=>[Math.cos(k*tau/24)*r,Math.sin(k*tau/24)*r,-.014]
+    band.face(j%3?bronze:gold,at(j-.29,.66),at(j,.74),at(j+.29,.66))
+  }
   const fixed=band.mesh()
+  fixed.userData.surface='metal'
   fixed.position.set(x,h,z)
   const needle=new Shape()
   needle.spar([-.48,0,0],[.38,0,0],.053,.064,bronze,gold)
@@ -249,10 +297,23 @@ function moths(scene:T.Scene,stage:Moon,detail:Detail){
       }
     }
     for(const side of [-1,1]){
-      face(pearl,[0,0,0],[.24*side,.205,0],[.16*side,-.042,0])
-      face(0xa0a6f2,[0,0,0],[.13*side,-.023,0],[.12*side,-.128,0])
+      const fan=(u:number,v:number,h=.006):Point=>[u*side,v,h]
+      const root=fan(.013,.003)
+      const outline=[[.051,.11],[.182,.198],[.282,.187],[.23,.062],[.184,-.016],[.128,-.019],
+        [.171,-.077],[.132,-.141],[.105,-.164],[.031,-.084]]
+      for(let k=0;k<outline.length-1;k++){
+        const [u,v]=outline[k],[w,h]=outline[k+1]
+        face(k<5?0x98a9d4:0x7467bd,root,fan(u,v),fan(w,h))
+        face(k<5?pearl:0xbdc6ff,root,fan(u*.83,v*.83,.012),fan(w*.83,h*.83,.012))
+      }
+      if(detail){
+        face(0x6e69bf,fan(.092,.091,.018),fan(.17,.147,.018),fan(.157,.046,.018))
+        face(gold,fan(.115,.088,.022),fan(.151,.115,.022),fan(.143,.068,.022))
+        face(pearl,fan(.017,.069),fan(.08,.16),fan(.012,.094))
+      }
     }
-    face(gold,[0,.09,.01],[-.046,-.07,.01],[.046,-.07,.01])
+    face(gold,[0,-.122,.028],[-.04,.073,.026],[.04,.073,.026])
+    face(pearl,[0,.112,.03],[-.041,.053,.03],[.041,.053,.03])
   })
   const geometry=new T.BufferGeometry()
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
@@ -287,6 +348,7 @@ function moths(scene:T.Scene,stage:Moon,detail:Detail){
   }))
   geometry.boundingSphere=new T.Sphere(new T.Vector3(0,2,0),4.8)
   mesh.position.set(51.7,3.25,-3.14)
+  mesh.name='Lunar silk moths'
   scene.add(mesh)
   return (reduced:boolean)=>{
     uniforms.time.value=reduced?0:stage.run.time
@@ -321,6 +383,7 @@ function lantern(scene:T.Scene,stage:Moon){
   pin(lamp,0,-.08,.52,.37,0xfff2ca)
   const heart=lamp.mesh()
   heart.position.set(x,3.52,z)
+  heart.userData.beacon=true
   scene.add(g.mesh(),heart)
   const orbits=[1.31,1.96].map(r=>{
     const ring=new Shape()
@@ -342,9 +405,8 @@ function lantern(scene:T.Scene,stage:Moon){
   }
 }
 
-export function moonView(stage:Moon,scene:T.Scene,detail:Detail){
-  monument(stage,scene,detail)
-  const parts=[
+export function moonView(stage:Moon,scene:T.Scene,detail:Detail,ultra=false){
+  const parts=[monument(stage,scene,detail,ultra),
     ...projections.map((_,i)=>shadowPath(scene,stage,i)),
     ...stage.dials.map((_,i)=>dialView(scene,stage,i)),
     lantern(scene,stage),moths(scene,stage,detail)

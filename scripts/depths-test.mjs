@@ -100,7 +100,7 @@ try {
     const state=await step(wait)
     assert.equal(state.stone,String(index),state.level+' at '+state.player)
   }
-  const gate=n=>page.locator('[data-gate="'+n+'"]')
+  const gate=n=>page.locator('[data-gate="'+(n+4)+'"]')
   async function start(){
     await page.goto(base.href)
     assert.equal((await step()).level,'home')
@@ -233,7 +233,9 @@ try {
   assert.equal((await step(10)).level,'home')
   await tap('Gate map')
   await tap('Beyond the Dawn')
-  await tap(await gate(12).getAttribute('aria-label'))
+  const rain=page.locator('[data-destination="dawn.rain-gardens"]')
+  assert.equal(await rain.getAttribute('aria-label'),'Rain Gardens, Open')
+  await tap(await rain.getAttribute('aria-label'))
   await stone(3,10)
   assert.deepEqual(errors,[])
   console.log('Both journeys restored from the same profile.')

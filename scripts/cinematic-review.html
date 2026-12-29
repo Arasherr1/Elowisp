@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elowisp · Matched frames</title>
+<style>
+:root{color-scheme:dark;background:#09131e;color:#ede5ca;font:16px system-ui,sans-serif}
+body{max-width:1800px;margin:auto;padding:12px}
+h1{font:normal clamp(1.4rem,3.2vw,2.5rem) Georgia,serif;margin:4px 0 14px}
+h1 span{color:#89d5ca}
+form,footer{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+label{display:grid;gap:5px}
+label,figcaption,output{font-size:.85rem;color:#9bd6c9}
+button,select{background:#112632;color:#f6edcf;border:1px solid #315964;font:inherit;padding:9px;border-radius:6px;min-height:44px}
+button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#295352}
+:focus-visible{outline:2px solid #f6ca70}
+main{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+figure{margin:0;min-width:0}figure div{overflow:auto;display:grid;background:#050c15}
+figcaption{padding:8px 0}b{color:#fff2ba;font-size:1rem}
+img{object-fit:contain;width:100%;height:calc(100dvh - 253px);min-height:264px}
+.native img{width:auto;height:auto;min-height:0}.native div{display:block;max-height:72dvh}
+footer{align-items:center}footer span{font-size:.88rem;color:#a6bcc5}
+@media(max-width:560px){body{padding:6px}form{gap:6px}label{min-width:115px;flex:auto}select{max-width:100%}img{height:auto;min-height:0}main{align-items:start}.native div{max-height:55dvh}}
+</style>
+<h1>Elowisp <span> / Matched frames</span></h1>
+<form onsubmit="return false">
+<label>Scene<select id="scene"></select></label>
+<label>Quality<select id="tier"><option>Low</option><option>Medium</option><option selected>High</option><option>Ultra</option></select></label>
+<label>View<select id="view"><option value="tall">Portrait</option><option value="wide">Landscape</option></select></label>
+<label>Checkpoint<select id="pose"></select></label>
+<button type="button" id="native" aria-pressed="false">1∶1 pixels</button>
+</form>
+<main>
+<figure><figcaption><b>Before</b> · 1513051</figcaption><div><img alt="Baseline"></div></figure>
+<figure><figcaption><b>After</b> · Cinematic world</figcaption><div><img alt="Revised game"></div></figure>
+</main>
+<footer><button id="back">Previous</button><button id="next">Next scene</button><output aria-live="polite"></output>
+<span>Drag either native view to pan the pair. The CSV lists drawing and memory counts.</span></footer>
+<script>
+const get=id=>document.getElementById(id)
+const scene=get('scene'),tier=get('tier'),view=get('view'),pose=get('pose')
+const roots=['before','after']
+const frames=[...document.querySelectorAll('figure img')]
+const panels=[...document.querySelectorAll('figure div')]
+for (const [prefix,titles] of [
+  ['depths',['Luminous Caverns','Crimson Silk','Astral Ocean','Ember Depths']],
+  ['dawn',['Rain Gardens','Amber Conservatory','Moonshadow Observatory','Sea of Memories']],
+  ['original',['Home forest','River','Wind','Moth','Glowing Forest','Crystal Cave','Frozen Forest','Tree of Life','Still Marsh','Wind Cliffs','Echo Cavern','Dawn Summit']]]){
+  const group=document.createElement('optgroup')
+  group.label={depths:'The Depths',dawn:'Beyond the Dawn',original:'Original World'}[prefix]
+  titles.forEach((title,i)=>group.append(new Option(title,prefix==='original'?(i?'original'+i:'home'):prefix+(12+i))))
+  scene.append(group)
+}
+function center(){
+  for(const panel of panels)panel.scrollTo((panel.scrollWidth-panel.clientWidth)/2,(panel.scrollHeight-panel.clientHeight)/2)
+}
+function update(){
+  const choices=scene.selectedIndex>=8?['route']:tier.selectedIndex<2?['early']:['entry','early','middle','late','secret','landmark','ending']
+  const last=pose.value||'early'
+  pose.replaceChildren(...choices.map(x=>new Option(x[0].toUpperCase()+x.slice(1),x)))
+  pose.value=choices.includes(last)?last:choices[0]
+  pose.disabled=choices.length===1
+  const file=[tier.value.toLowerCase(),view.value,scene.value,pose.value].join('-')+'.webp'
+  frames.forEach((img,i)=>{img.src=roots[i]+'/'+file})
+  document.querySelector('output').textContent='Loading…'
+  Promise.all(frames.map(f=>f.decode())).then(()=>{
+    center()
+    document.querySelector('output').textContent=frames[0].naturalWidth+' × '+frames[0].naturalHeight+' px'
+  }).catch(()=>{if(frames[0].src.endsWith(file))document.querySelector('output').textContent='Extract the entire archive first.'})
+}
+document.querySelector('form').onchange=update
+get('native').onclick=e=>{
+  e.currentTarget.setAttribute('aria-pressed',String(document.querySelector('main').classList.toggle('native')))
+  center()
+}
+for(const [i,el] of panels.entries()){
+  el.onscroll=()=>{
+    const to=panels[1-i]
+    if(to.scrollLeft!==el.scrollLeft)to.scrollLeft=el.scrollLeft
+    if(to.scrollTop!==el.scrollTop)to.scrollTop=el.scrollTop
+  }
+  el.onpointerdown=e=>{
+    if(e.pointerType!=='mouse')return
+    e.preventDefault()
+    el.setPointerCapture(e.pointerId)
+    el.onpointermove=m=>el.scrollBy(-m.movementX,-m.movementY)
+    el.onlostpointercapture=()=>{el.onpointermove=null}
+  }
+}
+function step(by){scene.selectedIndex=(scene.selectedIndex+by+scene.length)%scene.length;update()}
+get('next').onclick=()=>step(1)
+get('back').onclick=()=>step(-1)
+scene.value='depths14'
+update()
+</script>
+</html>

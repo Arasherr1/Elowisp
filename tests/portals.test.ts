@@ -3,6 +3,8 @@ import { Mesh, ShaderMaterial, Vector3, type BufferGeometry } from 'three'
 import { entry } from '../src/game/gates'
 import { Run } from '../src/game/run'
 import { fresh } from '../src/game/save'
+import { destinations } from '../src/levels/destinations'
+import { masks } from '../src/levels/depths'
 import { catalog } from '../src/levels/catalog'
 import { dispose } from '../src/render/art'
 import { breeze } from '../src/render/foliage'
@@ -65,19 +67,20 @@ it('allocates one 15 by 15 stamp per destination without duplicate glyphs',()=>{
   ])
 })
 
-it('places the fifteen forest frames and marks, then disposes shared buffers once',()=>{
+it('places the nineteen forest frames and marks, then disposes shared buffers once',()=>{
   const data={...fresh(),unlockedLevel:3,flowers:[catalog[0].level.id]}
   const {scene,portals}=home(data,2,true)
-  expect(portals.length).toBe(15)
+  expect(portals.length).toBe(19)
   const geometries=new Set<BufferGeometry>()
   portals.forEach((g,i)=>{
-    const origin=catalog[i].gate
+    const origin=destinations[i].gate
+    expect(g.name).toBe(destinations[i].id)
     expect(g.position.toArray()).toEqual([origin.x,0,origin.z])
     expect(g.rotation.y).toBe(i===0?-.48:i%2?.27:-.33)
     expect(state(g).brightness.value).toBe(i<2?.85:i===2?1:0)
-    expect(state(g).seal.value).toBe(seals[i])
+    expect(state(g).seal.value).toBe(i<15?seals[i]:masks[i-15])
     expect(g.children[1].visible).toBe(i<3)
-    expect(g.children.length).toBe(3)
+    expect(g.children.length).toBe(i<11?3:4)
     geometries.add(frame(g).geometry)
     geometries.add((g.children[1] as Mesh).geometry)
   })

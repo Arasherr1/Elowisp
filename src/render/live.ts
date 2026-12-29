@@ -13,8 +13,8 @@ export class Live {
   readonly rise={value:0}
   readonly effects:ReturnType<typeof budget>
   readonly root=new T.Group()
-  constructor(readonly detail:Detail){
-    this.effects=budget(detail,false)
+  constructor(readonly detail:Detail,readonly ultra=false){
+    this.effects=budget(detail,false,ultra)
     this.root.name='living-light'
   }
   tick(time:number,reduced:boolean,star:{x:number,y:number,z:number},gust=0,rise=0){

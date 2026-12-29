@@ -1,3 +1,5 @@
+import { Fronds } from './beyond/fronds'
+import { fernery,raindrops } from './rain/terraces'
 import { showers } from './rain/showers'
 import * as T from 'three'
 import { beds, gardens, outletPoint, rainflower, rootSeal, terraceSeal, valves, type Rain } from '../game/rain'
@@ -174,6 +176,12 @@ function reservoir(fixed:Shape,q:Position,detail:Detail){
   }
   const pool=water.mesh(), plants=shoots.mesh()
   plants.position.set(x,y+.234,z)
+  // Discharge below the two lower lip stones, only while the input
+  // line is actively pouring into a full basin.
+  for(const side of [-1,1]){
+    const u=x+side*.29
+    fixed.spar([u,y+.31,z+.48],[u,y+.29,z+.68],.098,.084,bronze,edge)
+  }
   return {pool,plants}
 }
 
@@ -219,6 +227,8 @@ function sanctuary(s:Shape,scene:T.Scene,detail:Detail,stage:Rain,clock:{value:n
     core.shell(top[0],top[2],5,[[top[1]-.09,.046,0],[top[1],.086,0xffb366],[top[1]+.081,0,sun]])
   }
   const pollen=core.mesh(),water=falls.mesh(clock),veins=roots.mesh()
+  pollen.userData.beacon=true
+  for(const layer of opening)layer.userData.surface='petal'
   pollen.position.set(x,y,z)
   for(const layer of opening)layer.position.set(x,y,z)
   scene.add(...opening,pollen,water,veins)
@@ -238,18 +248,27 @@ function sanctuary(s:Shape,scene:T.Scene,detail:Detail,stage:Rain,clock:{value:n
   }
 }
 
-export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
+export function rainView(stage:Rain,scene:T.Scene,detail:Detail,ultra=false){
+  const fronds=new Fronds(),drips:Point[]=[]
   const rainVeil=showers(scene,detail)
   const clock={value:0}
   const {run}=stage
   // A single mesh from the first valve to the exit defeated frustum culling.
   // Attach hardware to the nearest bed at construction. Nothing moves or
   // changes coordinates when a neighbouring bed falls out of view.
+  const islets=new Shape()
   const banks=run.level.lands.map((land,i)=>{
     const shape=new Shape()
-    terrace(shape,land,detail,i)
+    terrace(shape,land,detail,i,drips)
+    fernery(scene,islets,fronds,land,i,detail,ultra)
     return {land,shape}
   })
+  // Keep the back edge separate so its broad radius cannot pull a
+  // neighbouring valve assembly through the frustum.
+  const sill=islets.mesh()
+  sill.userData.surface='stone'
+  scene.add(sill)
+  const droplets=raindrops(scene,drips,detail,ultra)
   function bedAt({x,z}:Position){
     let nearest=banks[0],best=Infinity
     for(const bank of banks){
@@ -266,7 +285,19 @@ export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
   for(const [i,p] of [pos(2.17,-2.32,2.37),pos(13.27,-2.59,3.16),stage.posts[0]].entries()){
     const q=valves[i===2?3:i].point
     const fixed=bedAt(q)
-    if(i<2)pedestal(fixed,p,.61,q.y)
+    if(i<2){
+      pedestal(fixed,p,.61,q.y)
+      // A cup of curled sepals catches the rain. The existing perch
+      // remains unobstructed at the third source.
+      for(let k=0;k<9;k++){
+        const a=k*tau/9
+        const outer=polar(p.x,p.y+.48+.09*Math.sin(3*a),p.z,a,.96)
+        const arc=polar(p.x,p.y+.44,p.z,a+.11,.85)
+        fixed.blade(xyz(p,-.14),outer,.25,.09,0x194648,0x469865)
+        fixed.spar(arc,outer,.022,.018,0x68a87c,0xbacf85,3)
+      }
+      fixed.ring(p.x,p.y+.076,p.z,.47,.47,0x75c4b4)
+    }
     const start=xyz(p,-.12),lip=xyz(q,1.43)
     if(i===1)lip[0]+=.54
     fixed.spar(start,lip,.145,.11,slate,0x7b9d72)
@@ -308,6 +339,7 @@ export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
     fixed.shell(q.x,q.z,12,[[q.y,.48,0],[q.y+.12,.49,slate],[q.y+.177,.42,edge],
       [q.y+.21,.34,0x254443],[q.y+.32,.18,0x5b9674]])
     const lever=valve()
+    lever.userData.surface='leaf'
     lever.position.set(q.x,q.y+.388,q.z)
     scene.add(lever)
     const arms=branches.map(outlet=>{
@@ -318,13 +350,21 @@ export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
     })
     return {arms,lever}
   })
-  const pools=beds.map(q=>{
+  const pools=beds.map((q,i)=>{
     const basin=reservoir(bedAt(q),q,detail)
-    scene.add(basin.pool,basin.plants)
-    return basin
+    const spill=new Streams()
+    for(const side of [-1,1]){
+      const x=q.x+side*.29
+      spill.add([x,q.y+.37,q.z+.66],[x,q.y+.038,q.z+.78],.036,true)
+    }
+    const overflow=spill.mesh(clock)
+    overflow.name='Basin spill '+i
+    scene.add(basin.pool,basin.plants,overflow)
+    return {...basin,overflow}
   })
   const paths=gardens.map((row,index)=>{
     const route=platform(row,index)
+    route.userData.surface='leaf'
     scene.add(route)
     return route
   })
@@ -335,12 +375,15 @@ export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
   for(const [i,{shape}] of banks.entries()){
     const mesh=i===0?first:new T.Mesh(shape.geometry(),first.material)
     mesh.name='rain-bank-'+i
+    mesh.userData.surface='moss'
     scene.add(mesh)
   }
 
   return (reduced:boolean)=>{
     clock.value=reduced?0:run.time
     rainVeil(run.time,stage.bloom,reduced)
+    fronds.tick(run.time,reduced,stage.terraces*.13+stage.bloom*.61)
+    droplets(run.time,reduced)
     for(let i=0;i<controls.length;i++){
       const {arms,lever}=controls[i]
       const t=stage.tilt[i]
@@ -351,6 +394,7 @@ export function rainView(stage:Rain,scene:T.Scene,detail:Detail){
     }
     for(let i=0;i<pools.length;i++){
       const {pool,plants}=pools[i],q=beds[i],fill=stage.fill[i]
+      pools[i].overflow.visible=stage.filling[i] && fill===1
       pool.visible=fill>0
       pool.position.set(q.x,q.y+.119+.214*fill,q.z)
       plants.visible=fill>.4

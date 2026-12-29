@@ -76,6 +76,7 @@ export function moth(brightness=1) {
   root.add(torso)
   torso.rotation.x=-.42
   const right=wing(),left=right.clone()
+  left.userData.surface=right.userData.surface='petal'
   left.scale.x=-1
   left.scale.y=right.scale.y=.78
   const fluff=[
@@ -105,6 +106,8 @@ export function moth(brightness=1) {
   }
   const body=batch(fluff), antennae=batch(whiskers)
   for(const mesh of [body,antennae,right])mesh.material.color.setScalar(brightness)
+  body.userData.surface='silk'
+  body.userData.beacon=true
   torso.add(body,antennae)
   root.add(left,right)
   left.rotation.order=right.rotation.order="YXZ"

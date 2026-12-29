@@ -6,7 +6,7 @@ import { plantTree } from './biomes/arbor'
 import type { TreeArchetype } from './biomes/botany'
 import { plant } from './biomes/plants'
 import { stone } from './biomes/rocks'
-import { gates,trail } from '../game/home'
+import { gates,trail,bankEdge } from '../game/home'
 import type { Detail } from './quality'
 import { breeze } from './foliage'
 import { bayer } from './art'
@@ -73,16 +73,30 @@ export function glades(unlocked:number,detail:Detail){
     for(const gate of gates.slice(7)){
       if(Math.sign(gate.x)!==side)continue
       const base=Math.abs(gate.x)-3.5
+      const edge=bankEdge(gate)
+      const wing=Math.abs(gate.x)>24
+      const deep=wing && side===1
+      const floor=deep?[0x17182f,0x1b263b,0x1a3b4b]:wing?[0x133235,0x275846,0x4d7446]:moss
       for(let i=0;i<22;i++){
         const x=side*(base+i*.25),u=x+side*.25
-        g.face(moss[0],[x,-.035,-1.45],[x,-.035,3.1],[u,-.035,3.1],[u,-.035,-1.45])
+        g.face(floor[0],[x,-.035,edge],[x,-.035,3.1],[u,-.035,3.1],[u,-.035,edge])
         g.face(rock[i%3],[x,-.035,3.1],[u,-.035,3.1],[u,-1,3],[x,-.8,3])
-        for(let k=0;k<4;k++)g.disk(x,-.022+rand()*.013,rand()*4-1.2,.17+rand()*.26,.13,moss[k%3])
-        if(i%2===0)plant(g,x,0,2.89,.26+rand()*.37,'bells')
-        if(i%3===0)stone(g,x,0,-1.38,.41,.54+rand(),'quartz')
+        for(let k=0;k<4;k++)g.disk(x,-.022+rand()*.013,rand()*(2.55-edge)+edge+.25,.17+rand()*.26,.13,floor[k%3])
+        if(i%2===0)plant(g,x,0,2.89,.26+rand()*.37,deep?'coral':'bells')
+        if(i%3===0)stone(g,x,0,edge+.07,.41,.54+rand(),'quartz')
+        if(wing && i%3===0){
+          const v=edge-.65-rand()*.7
+          if(deep){
+            stone(g,x,-.7,v,.54,2.1+rand()*1.9,'basalt',[0x100e24,0x1c1932,0x293759,0x427689])
+            stone(g,x,-.18,edge+.11,.21,.61+rand(),'shard',[0x1b2145,0x155677,0x34aeaf,0xb8e5ed])
+          }else{
+            plant(g,x,-.05,edge+.32,.94+rand()*.47,i%2?'goldenrod':'fan')
+            plant(g,x+.17,-.02,edge+.53,.47+rand()*.53,'bells')
+          }
+        }
       }
-      bankTree(gate.x+side*1.86,-4.56,8.41,side>0?'wind':'moonwood')
-      bankTree(gate.x-side*1.32,-6.29,7.12,'sapling')
+      bankTree(gate.x+side*1.86,edge-3.11,8.41,deep?'snag':wing?'elder':side>0?'wind':'moonwood',wing && !deep)
+      bankTree(gate.x-side*1.32,edge-4.84,7.12,deep?'moonwood':'sapling')
       for(let j=0;j<18;j++){
         const x=gate.x+side*(rand()*4.9-3)
         stone(g,x,-.55,3.05+rand()*.36,.26+rand()*.42,.31+rand()*.31,'boulder',rock)

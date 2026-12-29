@@ -1,3 +1,4 @@
+import { atrium,veils } from './atrium'
 import * as T from 'three'
 import { random } from '../art'
 import { Live,cap } from '../live'
@@ -19,7 +20,9 @@ export function grotto(v:Live,g:Grove){
   minerals(geodes,v.detail,(tint,...points)=>g.face(tint,...points))
   const out=new Shape()
   shelves(v,out)
-  v.root.add(out.mesh())
+  const roots=out.mesh()
+  roots.userData.surface='bark'
+  v.root.add(roots)
   spring(v,g)
 }
 
@@ -82,10 +85,14 @@ export function scenery(v:Live,d:Depths,scene:T.Scene){
       near.push([x,b.y,z])
     }
   }
-  v.root.add(trim.mesh())
+  const fringe=trim.mesh()
+  fringe.userData.surface=sea?'shell':silk?'silk':'crystal'
+  v.root.add(fringe)
   v.foliage(near,779,[mid,bright,tint],sea?1.06:.81)
   relief(v,g,d.kind,p)
   if(d.kind===0)grotto(v,g)
+  if(sea)atrium(g)
+  if(!silk)veils(v,sea)
   const star=new T.Vector3()
   water(g,g.bed,v.root,star,undefined,true)
   g.finish(v.root,true)

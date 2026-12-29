@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 const gate=Number(process.argv[2]??8)
 const stones=[3,3,3,3,4,5,6,7]
 assert.ok(Number.isInteger(gate) && gate>=8 && gate<8+stones.length,'Select chapter 8–15')
-const gateCount=7+stones.length
+const gateCount=7+stones.length+4
 const base=new URL(process.argv[3]??'http://127.0.0.1:5173/')
 assert.ok(['localhost','127.0.0.1','[::1]'].includes(base.hostname))
 const dir=process.env.CAPTURES
@@ -109,7 +109,7 @@ try{
     await page.setViewportSize({width:360,height:640})
     await tick(3)
     await tap('Gate map')
-    // The map intentionally scrolls on compact screens. Each of the fifteen
+    // The map intentionally scrolls on compact screens. Each of the nineteen
     // full-sized buttons must be able to enter the viewport unobstructed.
     const rows=await page.locator('[data-gate]').evaluateAll(nodes=>nodes.map(n=>{
       n.scrollIntoView({block:'center',behavior:'instant'})

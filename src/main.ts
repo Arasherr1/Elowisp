@@ -1,4 +1,6 @@
-import { expeditionStone,markDepth } from './game/expedition'
+import { markDepth } from './game/expedition'
+import { destinationFor,destinations } from './levels/destinations'
+import { canEnter,destinationState } from './game/destinations'
 import { GateLatch,inFrontOf } from './game/gates'
 import { Atlas } from './ui/map'
 import { Guide } from './ui/guide'
@@ -8,8 +10,8 @@ import { recordProgress,rememberFlower } from './game/save'
 import { Menu } from './ui/menu'
 import { Soundscape } from './game/audio'
 import { Saves } from './net/saves'
-import { depths,realms } from './levels/depths'
-import { levels,catalog } from './levels/catalog'
+import { depths } from './levels/depths'
+import { levels } from './levels/catalog'
 import { ending } from './render/ending'
 import './ui/base.css'
 import { Vector3, WebGLRenderer } from 'three'
@@ -45,7 +47,7 @@ let stage:ReturnType<typeof home>|undefined
 let waveAge=Infinity
 function rebuild(){
   if(stage)dispose(stage.scene)
-  stage=home(data,quality.detail,menu.playing,atlas.depths)
+  stage=home(data,quality.detail,menu.playing,quality.tier==='ultra')
   stage.lights.material.uniforms.zoom.value=Math.min(canvas.width,canvas.height)/360
 }
 const player=homePlayer()
@@ -79,17 +81,13 @@ const menu=new Menu(root,input,audio,saves,begin,restart,frame!==null?'frame':de
 const atlas=new Atlas(root,data,visit,open=>{
   input.enabled=!open && menu.playing
   audio.pause(open||menu.paused||document.hidden)
-},()=>{
-  rebuild()
-  updateForest(0,false)
-  repaint=true
 })
 menu.returnHome=()=>{if(run)leave()}
 function visit(index:number){
-  if(!menu.playing || run || index>=data.unlockedLevel)return
-  const deep=atlas.depths && index>=11
-  const level=deep?depths[index-11]:levels[index]
-  enter(level,deep?expeditionStone(data,level.number):data.checkpoint?.level===level.id?data.checkpoint.stone:0)
+  const gate=destinations[index]
+  if(!menu.playing || run || !gate || !canEnter(data,gate))return
+  atlas.track(gate.region)
+  enter(gate.level,destinationState(data,gate).stone)
   meadow?.entry.flash()
 }
 window.addEventListener('online',()=>{if(!debug && menu.playing)void saves.sync()})
@@ -130,8 +128,10 @@ function enter(level:Level,stone=0) {
   run=new Run(level,stone)
   input.companion(run.journey?.friend.away)
   const current=run
-  const mission=level.journey==='depths'?realms[level.number-12].mission:catalog[level.number-1].mission
-  if(mission && !stone && settings.hints && data.unlockedLevel<=level.number)guide.announce(mission,2.3)
+  const gate=destinationFor(level)
+  const {mission}=gate
+  const state=destinationState(data,gate)
+  if(mission && !stone && settings.hints && !state.completed)guide.announce(mission,2.3)
   audio.play('gate')
   current.sound=event=>{
     if(event==='hurt')guide.hints.missed()
@@ -144,7 +144,7 @@ function enter(level:Level,stone=0) {
     }
     milestone(current)
   }
-  current.flower=level.journey==='depths'?!!data.depths?.[level.number-12]?.flower:data.flowers.includes(level.id)
+  current.flower=state.flower
   meadow=world(run,quality.detail,quality.tier==='ultra')
   snap=true
   input.reset()
@@ -190,7 +190,7 @@ const skip=()=>{
 const closingLine=finale.querySelector('p')!
 finale.querySelector('button')!.onclick=skip
 window.addEventListener('keydown',event=>{
-  if(closing && meadow?.ember && (event.code==='KeyP' || event.target===hold && ['Space','Enter'].includes(event.code))){
+  if(closing && (event.code==='KeyP' || event.target===hold && ['Space','Enter'].includes(event.code))){
     event.preventDefault()
     event.stopImmediatePropagation()
     if(!event.repeat)suspend(!suspended)
@@ -211,19 +211,20 @@ function celebrate(current:Run,field:ReturnType<typeof world>){
   input.companion()
   field.exit?.flash()
   closing=ending(current,field.scene,camera,settings.reducedMotion||settings.reducedEffects,field.ember)
-  hold.hidden=!field.ember
+  hold.hidden=false
   finale.classList.toggle('rebirth',!!field.ember)
   finale.style.setProperty('--fade','0')
   if(field.ember)audio.ember(0,field.ember.calm)
   else audio.play(current.level.puzzle?.heart || current.journey?.twin?'awakening':'complete')
   finale.hidden=false
   closingLine.hidden=!!field.ember
-  closingLine.textContent=field.ember?'From the ashes, light remembers how to fly.':current.level.journey==='depths'?realms[current.level.number-12].ending:catalog[current.level.number-1].ending
+  closingLine.textContent=field.ember?'From the ashes, light remembers how to fly.':destinationFor(current.level).ending
 }
 
 function leave(){
   input.companion()
-  const arrival=run?inFrontOf(catalog[run.level.number-1].gate):tuning.homeSpawn
+  const origin=run?destinationFor(run.level):undefined
+  const arrival=origin?inFrontOf(origin.gate):tuning.homeSpawn
   if(run && !closing && !run.returning && bankFlower(run))save()
   forestGate.reset()
   menu.inLevel=false
@@ -232,12 +233,12 @@ function leave(){
   quality.reset()
   breeze.gust.value=0
   if(meadow)dispose(meadow.scene)
-  const through=run && (run.returning || closing)?run.level.number-1:-1
+  const through=origin && (run?.returning || closing)?destinations.indexOf(origin):-1
   waveAge=closing?0:Infinity
   if(meadow?.ember){
     audio.endEmber()
-    if(suspended)suspend(false)
   }
+  if(suspended)suspend(false)
   meadow=run=closing=undefined
   finale.hidden=true
   menu.show('play')
@@ -289,6 +290,12 @@ function resize() {
 }
 resize()
 window.addEventListener('resize', resize)
+// Moving between monitors can change DPR without changing the CSS viewport.
+function watchDensity(){
+  const query=matchMedia(`(resolution: ${devicePixelRatio}dppx)`)
+  query.addEventListener('change',()=>{resize();watchDensity()},{once:true})
+}
+watchDensity()
 const focus=new Vector3()
 function trackRun(current:Run,dt:number,snap:boolean,direction:number,aiming:boolean){
   const {player:p,light,puzzle,summit}=current
@@ -323,6 +330,7 @@ function updateForest(dt:number,walking:boolean,cue?:Reaction){
   waveAge+=dt
   const still=settings.reducedMotion || settings.reducedEffects
   stage.fringe.tick(t,still,player)
+  stage.moonlight(player)
   stage.keepsakes(t,still)
   stage.life.update(still?4.2:t,still?Infinity:waveAge)
   if(menu.playing && stage.greeting){
@@ -452,10 +460,10 @@ loop((dt,overflow)=>{
 },()=>{
   // Resizing clears the drawing buffer, even behind a paused map.
   if(!repaint && (menu.paused || atlas.open || suspended)){quality.reset();return}
-  const previous=quality.detail
+  const previous=quality.detail,wasUltra=quality.tier==='ultra'
   if(!menu.paused && !atlas.open && !closing && frame===null && quality.sample(performance.now(),settings.quality)){
     resize()
-    if(previous!==quality.detail || meadow?.ember && (meadow.ember.tier===3)!==(quality.tier==='ultra')){
+    if(previous!==quality.detail || wasUltra!==(quality.tier==='ultra')){
       if(meadow && run){
         dispose(meadow.scene)
         meadow=world(run,quality.detail,quality.tier==='ultra')

@@ -110,7 +110,7 @@ class Falls {
     mesh.name='spring-overflows'
     v.root.add(mesh)
     const rng=random(5641),points:number[]=[],seed:number[]=[]
-    const count=[5,12,21][v.detail]
+    const count=v.ultra?36:[5,12,21][v.detail]
     for(let i=0;i<this.spray.length;i+=3)for(let j=0;j<count;j++){
       points.push(this.spray[i],this.spray[i+1]+.04,this.spray[i+2]+.13)
       seed.push(rng(),rng(),rng())
@@ -166,18 +166,25 @@ const springWater=`
       c=mix(c,vec3(.71,.97,.99),.74);
     if(f.z<1.5 && d>.74+.08*a && broken<.45)discard;
   }else{
-    float s=f.y-clock*1.69;
+    // A succession of broken sheets drawing apart on each descent.
+    vec2 flowCell=floor(f.xy*vec2(22.,13.));
+    float s=flowCell.y/13.-clock*2.23;
     float side=f.x+.052*sin(s*2.8)+.039*sin(f.y*4.-clock);
     float core=1.-abs(side);
     float braid=sin(7.4*side+1.3*sin(s*1.19)+.44*sin(s*2.3));
     float streak=sin(14.*side+s*.72+.67*braid);
     float foam=f.w*(.48+grain*.87+.38*sin(s*4.1));
-    float film=.08+.38*core+.25*braid+.12*streak+.53*foam+.08*rise;
+    float filament=sin(flowCell.x*1.79+sin(s*1.93)+.48*streak);
+    float rush=sin(s*4.+sin(floor(flowCell.x*.5)));
+    float film=.08+.38*core+.25*braid+.12*streak+.53*foam+.08*rise+.105*filament;
+    if(filament>.68&&rush>.37)film+=.19;
+    if(foam>.43&&grain>.71)film+=.39;
     c=film<.16?vec3(.094,.209,.36):film<.36?vec3(.12,.39,.55):
       film<.54?vec3(.18,.60,.73):film<.76?vec3(.39,.81,.88):vec3(.69,.93,.97);
     if(abs(side+.49+.12*sin(s*2.))<.065&&sin(s*3.)>-.36)c=vec3(.65,.93,.97);
     if(abs(side-.7+.10*cos(s*2.1))<.043&&sin(2.7*s+side*4.)>.12)c=vec3(.48,.78,.91);
     if(core<.07)c*=.72;
+    if(core<.06&&grain<.21)discard;
   }
 `
 
@@ -237,6 +244,27 @@ export function spring(v:Live,g:Grove){
         g.surface('stone',0x314070,[a,-.64,b],[a-sign*.58,y,b-.4],[a-.58*sign,-.64,b+.29])
       }
     }
+    // A broken double vault. Offset the rear arch from the falls and
+    // tuck the turquoise lichen into the lowest exposed steps.
+    for(let k=0;k<=v.detail;k++){
+      const side=k===1?-1:1,span=3.46+.58*k
+      for(let j=0;j<13;j++){
+        const arch=(t:number,depth:number,thick:number):Point=>{
+          const a=.21+t*2.75
+          return [x+side*span+Math.cos(a)*(span+thick),h*(.28+.21*k)+Math.sin(a)*(3.3+thick),
+            z-2.3-1.41*k+depth]
+        }
+        const a=j/13,b=(j+1)/13
+        const drop=.15+.46*Math.cos(j*8+x)**2
+        const u=arch(a,0,0),w=arch(b,0,0),q=arch(a,-.25,1.54),e=arch(b,-.25,1.54)
+        g.surface('stone',k?0x162043:0x1a2b55,u,w,e,q)
+        g.surface('stone',0x0a1432,u,w,arch(b,-.87,0),arch(a,-.87,0))
+        g.surface('stone',k?0x172f51:0x255171,u,w,arch(b,.07,.13),arch(a,.07,.13))
+        if(j<2||j>11)continue
+        g.face(0x142c53,u,w,[u[0]-.14,u[1]-drop,u[2]+.063])
+        if(j%3)g.face(0x367795,u,arch((a+b)*.5,.06,0),[u[0],u[1]-drop*.59,u[2]+.053])
+      }
+    }
     const source:Point=[x,h+.16,z+1.22]
     s.shell(x,z+.63,10,[[h-.49,1.12,0],[h-.18,1.48,0x152342],[h-.074,1.45,0x2a5574],[h,1.31,0x4e90a5],[h,.08,0x214861]])
     const a:Point=[x+left,h*upper,z+2.11],b:Point=[x+right,h*lower,z+2.58]
@@ -269,10 +297,33 @@ export function spring(v:Live,g:Grove){
         falls.seep(s,point(.58+.126*i,-.17,-.22),.18+.77*Math.cos(u*4+i)**2)
       }
     }
+    // Spillage from the lower shelf hits its own pool alongside the jet.
+    const hand=Math.sign(right)
+    const lip:Point=[b[0]+hand*.69,b[1]-.085,b[2]-.12]
+    const reach:Point=[lip[0]+hand*.42,-.54,lip[2]+.39]
+    falls.pour([lip,[reach[0]-.12*hand,lip[1]-.17,lip[2]+.18],
+      [reach[0],lip[1]-.57,lip[2]+.27],reach],.42,s,[reach],x+7)
+    falls.basin(reach,.85,.78)
+    g.bed?.reflect(reach[0],reach[2]+.87,.66,2,207)
+    if(v.detail){
+      // Break the bare cliff face with nested ribs and mineral joints.
+      for(let j=0;j<12;j++){
+        const sign=j%2?-1:1,px=x+sign*(.79+.46*Math.sin(j*5))
+        const y=.6+j*h*.057,pz=z+1.41
+        const a:Point=[px,y,pz],b:Point=[px+sign*.69,y-.12,pz+.29]
+        const c:Point=[px+sign*.95,y-.24,pz+.16],e:Point=[px+sign*.41,y-.66,pz+.14]
+        s.face(0x1a3656,a,b,e)
+        s.face(0x142044,e,c,b)
+        s.face(j%3?0x345782:0x3f7b93,a,b,c,[px+sign*.58,y-.11,pz-.61])
+        if(j%3===0)s.spar(a,b,.043,.018,0x20496a,0x5596a9,4)
+      }
+    }
     falls.basin(plunge,1.71,x===13?.78:1.12)
     g.bed?.reflect(plunge[0],plunge[2],2.49,3.1,105)
     g.bed?.reflect(plunge[0],plunge[2]+1.31,.59,2.67,222)
   }
-  v.root.add(s.mesh())
+  const cliff=s.mesh()
+  cliff.userData.surface='stone'
+  v.root.add(cliff)
   falls.add()
 }

@@ -1,3 +1,4 @@
+import { bankSprays } from './biomes/bankSprays'
 import { Live,cap } from './live'
 import { random } from './art'
 import { Shape,tau,type Point } from './obstacles/carving'
@@ -7,11 +8,12 @@ import type { Level } from '../levels/types'
 
 // Lower bank details and distant crowns live on different depth planes. Keep
 // their seed independent of both the legacy shore and the current LOD.
-export function borders(level:Level,detail:Detail){
-  const v=new Live(detail),n=level.number,p=palettes[n-1],rand=random(29107+n)
+export function borders(level:Level,detail:Detail,ultra=false){
+  const v=new Live(detail,ultra),n=level.number,p=palettes[n-1],rand=random(29107+n)
   const ice=n===6||n===11,wind=n===2||n===9,cave=n===5||n===10,pond=n===1||n===8
   const tint=ice?0xd5efff:cave?0xc5a4ff:n===4?0x73ffda:0xffdf93
   const length=level.exit+6
+  bankSprays(v,n,level.lands)
   v.dust(510+n,[length*.5-2,0,-5],[length,8,9],tint,
     ice?'snow':wind?'gust':n===3?'ember':cave?'spore':'drift',.85)
   const flora:Point[]=[]
@@ -74,9 +76,10 @@ export function borders(level:Level,detail:Detail){
   return v
 }
 
-export function moonGarden(detail:Detail){
-  const v=new Live(detail),rand=random(342),s=new Shape()
+export function moonGarden(detail:Detail,ultra=false){
+  const v=new Live(detail,ultra),rand=random(342),s=new Shape()
   const herbs:Point[]=[]
+  bankSprays(v,0,[-3.05,3.2].map(x=>({x,y:.024,z:.53,w:2.78,d:4.27})))
   for(let i=0;i<43;i++){
     const x=(rand()-.5)*10,z=rand()*3.4
     if(Math.abs(x+z*.53-1.5)>.92)herbs.push([x,.025,z])

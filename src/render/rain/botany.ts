@@ -9,7 +9,7 @@ const stem=0x18504b,jade=0x408464,reed=0xa8c774
 // A collector grows around an off-centre petiole. The longer front lobes
 // roll over the rib, revealing the shaded wall of the cup. A climbing pad
 // shares the venation but has an exact level disc and a downturned lip.
-function collector(s:Shape,x:number,y:number,z:number,r:number,seed:number,flat=false){
+function collector(s:Shape,x:number,y:number,z:number,r:number,seed:number,flat=false,drips?:Point[]){
   const rng=random(seed*7919), phase=rng()*tau
   const form=seed%3
   const lobes=flat?8:form+5
@@ -48,7 +48,21 @@ function collector(s:Shape,x:number,y:number,z:number,r:number,seed:number,flat=
       s.face(rib,raised(heart),raised(a),vein(a,b,.24))
       s.face(rib,raised(a),raised(c),vein(c,d,.1),vein(a,b,.24))
       s.face(rib,raised(c),raised(e),vein(c,d,.1))
+      // Secondary veins fork out to the lobes and leave small catches
+      // of water where the blade curls away from the main rib.
+      if(!flat)for(const side of [-1,1]){
+        const p=point(i+side,.52),tip=point(i+side,.82)
+        const rim=point(i+side,1)
+        s.face(high,vein(heart,a,.54),vein(heart,a,.65),vein(p,a,.17))
+        s.face(rib,vein(a,c,.31),vein(a,c,.43),vein(tip,c,.28))
+        s.face(high,vein(c,e,.21),vein(c,e,.32),vein(rim,e,.07))
+        if(side>0 && i%8===0){
+          const q=vein(a,b,.84)
+          s.shell(q[0],q[2],5,[[q[1]-.054,.089,0],[q[1]+.04,.09,0x579e90],[q[1]+.087,0,0xcbe8cb]])
+        }
+      }
       if(!flat && (rng()<.31||e[2]-z>.61*r)){
+        drips?.push(e)
         const [u,h,v]=e
         s.shell(u,v,5,[[h-.39,.002,0],[h-.32,.073,0xd0eadd],[h-.28,.078,0x84c4ce],[h-.14,.019,0x478491]])
       }
@@ -88,7 +102,7 @@ function drape(s:Shape,x:number,y:number,z:number,h:number,seed:number){
   }
 }
 
-export function terrace(s:Shape,land:Land,detail:Detail,index:number){
+export function terrace(s:Shape,land:Land,detail:Detail,index:number,drips:Point[]=[]){
   const {x,y,z,w,d}=land
   const seed=9125+index*73
   const rng=random(seed)
@@ -139,11 +153,11 @@ export function terrace(s:Shape,land:Land,detail:Detail,index:number){
     const top:Point=[tx-.61+crown()*1.07,h,tz]
     petiole(s,[tx-.41,-.65,tz],knee,-.22*dir,.2)
     petiole(s,knee,top,.38*dir,.136)
-    collector(s,...top,index===0?[2.24,1.36,1.82][i]:1.49+crown()*.89,seed+i)
+    collector(s,...top,index===0?[2.24,1.36,1.82][i]:1.49+crown()*.89,seed+i,false,drips)
     if(detail && i!==1){
       const low:Point=[tx-1.24*dir,h*.58+.66,tz-.22]
       petiole(s,knee,low,-.22*dir,.096)
-      collector(s,...low,1.25,seed+87+i)
+      collector(s,...low,1.25,seed+87+i,false,drips)
       drape(s,...knee,1.87,seed+32+i)
     }
   }

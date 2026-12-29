@@ -17,6 +17,8 @@ export function stone(g:Grove,x:number,y:number,z:number,r:number,h:number,kind:
     g.bed?.obstruction(x,z,r)
     if(h>.53)g.bed?.reflect(x,z+h*.61,r,h*.84,kind==='quartz'?218:90)
   }
+  const finish=kind==='iceberg'||kind==='drift'?'ice':
+    kind==='quartz'||kind==='shard'||kind==='needle'?'crystal':'stone'
   const [sides,shoulder,flat,skew,depth]=shapes[kind]
   const rot=g.rand()*tau,lean=skew*(g.rand()>.5?1:-1)
   const row=(size:number,t:number)=>Array.from({length:sides},(_,i):Point=>{
@@ -29,9 +31,9 @@ export function stone(g:Grove,x:number,y:number,z:number,r:number,h:number,kind:
   for(let i=0;i<sides;i++){
     const next=(i+1)%sides
     const sun=g.sun*(lip[i][0]+lip[next][0]-2*x-lean*r)>0
-    g.surface('stone',palette[sun?1:0],base[i],base[next],lip[next],lip[i])
-    g.surface('stone',palette[sun?2:1],lip[i],lip[next],top[next],top[i])
-    if(flat===0)g.surface('stone',palette[3],lip[i],[lip[i][0]+.06,lip[i][1],lip[i][2]+.03],top[i])
-    else g.surface('stone',palette[g.id===6||sun?3:2],top[i],top[next],[x+lean*r,y+h*1.12,z])
+    g.surface(finish,palette[sun?1:0],base[i],base[next],lip[next],lip[i])
+    g.surface(finish,palette[sun?2:1],lip[i],lip[next],top[next],top[i])
+    if(flat===0)g.surface(finish,palette[3],lip[i],[lip[i][0]+.06,lip[i][1],lip[i][2]+.03],top[i])
+    else g.surface(finish,palette[g.id===6||sun?3:2],top[i],top[next],[x+lean*r,y+h*1.12,z])
   }
 }

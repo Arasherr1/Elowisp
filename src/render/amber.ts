@@ -1,3 +1,5 @@
+import { Fronds } from './beyond/fronds'
+import { cambium,fanlight } from './beyond/forge'
 import * as T from 'three'
 import { type Amber,breadth,radius,rise } from '../game/amber'
 import { Shape,polar,tau,gold,sun,type Point } from './obstacles/carving'
@@ -111,7 +113,7 @@ function nursery(stage:Amber,scene:T.Scene){
 
 // Segment the galleries into cullable bays. The tracery and plants are
 // opaque. Only scattered shards catch light, leaving clear views outdoors.
-function glasshouse(stage:Amber,scene:T.Scene,detail:Detail){
+function glasshouse(stage:Amber,scene:T.Scene,detail:Detail,plants:Fronds,ultra:boolean){
   const rand=random(19353)
   for(let bay=0;bay<6;bay++){
     const s=new Shape(),pane=new Shape()
@@ -119,6 +121,7 @@ function glasshouse(stage:Amber,scene:T.Scene,detail:Detail){
       const x=bay*12+i*6-4,z=-5.55
       const cornice=(u:number)=>u<5?5.6:u<17?7.9:u<38?6.6:9.4
       const h=cornice(x),hNext=cornice(x+6)
+      fanlight(s,pane,scene,plants,x,h,z,detail,ultra)
       const rib=(a:Point,b:Point,r=.086)=>s.spar(a,b,r,r,walnut,copper,5)
       rib([x,-1,z],[x,h,z],.19)
       if(h>hNext)rib([x+6,hNext,z],[x+6,h,z],.19)
@@ -184,7 +187,9 @@ function glasshouse(stage:Amber,scene:T.Scene,detail:Detail){
         }
       }
     }
-    scene.add(s.mesh())
+    const frame=s.mesh()
+    frame.userData.surface='metal'
+    scene.add(frame)
     const glass=pane.mesh()
     glass.material.transparent=true
     glass.material.opacity=.25
@@ -217,7 +222,9 @@ function glasshouse(stage:Amber,scene:T.Scene,detail:Detail){
         j%2?0xbe682e:0x8e5430,j%3?0xedab4b:0xffdb7a)
     }
   }
-  scene.add(trim.mesh())
+  const wood=trim.mesh()
+  wood.userData.surface='wood'
+  scene.add(wood)
 }
 
 // Light reaches the lower lens only through a short sprout.
@@ -269,7 +276,7 @@ function mechanisms(stage:Amber,scene:T.Scene){
 
 // A permanent trunk, with the outer branch fans opening independently from
 // their grafts. One GPU point batch replaces hundreds of moving seed meshes.
-function tree(stage:Amber,scene:T.Scene,detail:Detail){
+function tree(stage:Amber,scene:T.Scene,detail:Detail,plants:Fronds,ultra:boolean){
   const rand=random(53215)
   const trunk=new Shape(),tree=new T.Group()
   tree.position.set(51.42,5.4,-3.58)
@@ -281,7 +288,12 @@ function tree(stage:Amber,scene:T.Scene,detail:Detail){
     const a=j*tau/14
     const elbow=polar(0,-.45,0,a,.88)
     trunk.spar(polar(.11,1.7,0,a,.33),elbow,.16,.29,bark,copper)
-    trunk.spar(elbow,polar(0,-2.2,0,a,2.87),.29,.076,walnut,0x88512e)
+    const heel=polar(0,-2.12,0,a+.23,2.68)
+    cambium(trunk,elbow,polar(0,-1.56,0,a-.23,1.25),heel,.29,.154,j,detail)
+    for(const side of [-1,1]){
+      const tip=polar(0,-6.05,0,a+.21+.17*side,3.4)
+      cambium(trunk,heel,polar(0,-3.1,0,a+.14*side,2.48),tip,.146,.047,j,detail)
+    }
   }
   // Fold raised ribbons of heartwood over the broad central fork.
   for(let j=0;j<4;j++){
@@ -298,20 +310,58 @@ function tree(stage:Amber,scene:T.Scene,detail:Detail){
     trunk.spar([x,-6,-.43],[x,4.68,-.43],.23,.14,walnut,copper)
     trunk.spar([x,3.9,-.43],[x,4.94,-.43],.148,.225,copper,honey)
   }
-  tree.add(trunk.mesh())
+  const barkMesh=trunk.mesh()
+  barkMesh.userData.surface='bark'
+  tree.add(barkMesh)
+
+  // The graft at the base of the crown is the tree's single living seed.
+  // Narrow channels lead into the tips of the roots as daylight returns.
+  const kernel=new Shape()
+  kernel.shell(0,.86,10,[[.19,.03,0],[.65,.31,0xb04327],[.97,.39,0xf78229],[1.37,.22,gold],[1.64,0,sun]])
+  for(let j=0;j<7;j++){
+    const a=tau*j/7
+    const start=polar(0,.48,.86,a,.23),b=polar(0,.95,.86,a,.42)
+    const end=polar(0,1.49,.86,a,.19)
+    kernel.spar(start,b,.037,.061,walnut,honey)
+    kernel.spar(b,end,.061,.032,copper,gold)
+    const edge=polar(0,-1.91,0,a+.14,2.46)
+    kernel.spar([0,.36,.91],edge,.039,.019,copper,gold)
+  }
+  const seed=kernel.mesh()
+  seed.geometry.translate(0,-.93,-.86)
+  seed.position.set(0,.93,.86)
+  seed.name='First seed'
+  seed.userData.beacon=true
+  tree.add(seed)
+  plants.patch(tree,'Autumn roots',plant=>{
+    for(let j=0;j<(ultra?44:20+6*detail);j++){
+      const x=(rand()-.5)*6.6
+      plant(j%2?'ivy':'pennant',[x,-.49-Math.abs(x)*.54,.52+rand()*.74],.64,1.61+rand(),Math.PI+Math.sign(x)*.19,.19,.81)
+    }
+  })
   const branches=Array.from({length:7},(_,j)=>{
     const branch=new Shape(),foliage=new Shape()
     const dir=j%2?1:-1
     const l=1.98+1.1*Math.cos(j*.64)
     const end:Point=[dir*l,j*.27+.61,Math.sin(j*1.75)*.82]
     const mid:Point=[.42*end[0],.21,end[2]*.38]
-    branch.spar([0,0,0],mid,.32,.23,bark,copper)
-    branch.spar(mid,end,.23,.14,walnut,0xcb7435)
+    cambium(branch,[0,0,0],[mid[0],mid[1]-.74,mid[2]],end,.38,.154,j,detail)
+    const tips:Point[]=[]
     for(let k=0;k<6+detail;k++){
       const a=k*2.37+j
       const b=polar(0,.38+rand()*.46,0,a,.43+rand()*.69)
-      branch.spar(end,[end[0]+b[0],end[1]+b[1],end[2]+b[2]],.093,.043,bark,honey)
-      for(let h=0;h<8+detail*3;h++){
+      const bud:Point=[end[0]+b[0],end[1]+b[1],end[2]+b[2]]
+      const knee:Point=[end[0]+b[0]*.71,end[1]+.064,end[2]+b[2]*.31]
+      cambium(branch,end,knee,bud,.112,.03,k+j,detail)
+      tips.push(b)
+      for(const sign of [-1,1]){
+        const twig=polar(...bud,a+sign*.88,.51)
+        twig[1]+=.18+Math.sin(a)*.21
+        branch.spar(bud,twig,.032,.012,bark,copper,4)
+        const tip=polar(...twig,a+sign*.39,.17)
+        branch.blade(twig,tip,.09,.096,copper,honey)
+      }
+      for(let h=0;h<6+detail;h++){
         const angle=h*2.4
         const c=polar(b[0],b[1]+.5*rand()-.25,b[2],angle,.5+rand()*.66)
         foliage.blade(b,c,.29,.14,h%2?0xae512b:0xdd752e,h%3?0xf8b343:0xfbe272)
@@ -322,6 +372,21 @@ function tree(stage:Amber,scene:T.Scene,detail:Detail){
       }
     }
     const crown=foliage.mesh(),arm=branch.mesh()
+    arm.userData.surface='bark'
+    crown.userData.surface='leaf'
+    crown.name='Seed Tree crown '+j
+    // Local roots follow the graft when the branch opens. Alternate
+    // hanging seed chains and spreading leaves along the outer contour.
+    plants.patch(crown,'Golden fans '+j,plant=>{
+      for(const [i,b] of tips.entries()){
+        const n=ultra?10:4+detail*2
+        for(let k=0;k<n;k++){
+          const h=.72+rand()*.68
+          plant('ginkgo',b,h*.84,h,2.31*(k/(n-1)-.5)+.48*dir,rand()*1.85-.92,.81+.26*rand())
+        }
+        if(i%2===1 || ultra)plant('pennant',b,.67,1.23+rand()*.93,Math.PI-dir*.15,.23)
+      }
+    })
     arm.position.set(.13,1.01+j*.17,0)
     crown.position.set(...end)
     arm.add(crown)
@@ -382,6 +447,11 @@ function tree(stage:Amber,scene:T.Scene,detail:Detail){
   return (reduced:boolean)=>{
     const age=reduced && stage.awakening?8:stage.awakening
     const open=smooth(age,0,1.2)
+    const heart=stage.seeds[6].solved?.54:.2
+    const clock=reduced?0:stage.run.time
+    seed.material.color.setScalar(heart+open*(.78+.11*Math.cos(clock*2)))
+    seed.scale.setScalar(.62+.44*open)
+    barkMesh.material.color.setScalar(.71+open*.41)
     west.rotation.z=open*1.09
     east.rotation.z=-open*1.09
     light.visible=open>0
@@ -391,6 +461,7 @@ function tree(stage:Amber,scene:T.Scene,detail:Detail){
     for(let i=0;i<branches.length;i++){
       const {arm,crown,dir}=branches[i]
       arm.rotation.z=dir*.33*(1-smooth(age,.6,1.62))
+      if(!reduced)arm.rotation.z+=.023*Math.sin(clock*.76+1.27*i)*open
       const burst=smooth(age,1.1+i*.1,2.3+i*.1)
       crown.visible=burst>0
       crown.scale.setScalar(.05+.95*burst)
@@ -398,12 +469,15 @@ function tree(stage:Amber,scene:T.Scene,detail:Detail){
   }
 }
 
-export function amberView(stage:Amber,scene:T.Scene,detail:Detail){
-  glasshouse(stage,scene,detail)
+export function amberView(stage:Amber,scene:T.Scene,detail:Detail,ultra=false){
+  const plants=new Fronds()
+  glasshouse(stage,scene,detail,plants,ultra)
   const crops=nursery(stage,scene)
   const machinery=mechanisms(stage,scene)
-  const seedTree=tree(stage,scene,detail)
+  const seedTree=tree(stage,scene,detail,plants,ultra)
   return (reduced:boolean)=>{
+    const life=stage.awakening?Math.min(1,stage.awakening*.41):stage.geared?.38:stage.shutter?.17:0
+    plants.tick(stage.run.time,reduced,life)
     crops(reduced?0:stage.run.time)
     machinery()
     seedTree(reduced)
