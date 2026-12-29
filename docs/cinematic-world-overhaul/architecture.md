@@ -1,0 +1,11 @@
+# Integration boundaries
+
+1. The fixed simulation owns position, transfer, ferry lift, active span, dial angle, recordings, foliage that can carry weight, discoveries and completion. The only changes to walkable space are the forest approaches. The [journey dispatcher](../../src/render/journey.ts) builds one view around the active controller.
+2. [World](../../src/render/world.ts) builds depth layers and passes view budgets into the existing mesh builders. [Live](../../src/render/live.ts) shares a clock, star position, wind, rise and motion flag. Individual plant instances consume attributes and uniforms. The accompanying DOM interface remains sharp at native layout resolution.
+3. Finish the static scene before binding [illumination](../../src/render/illumination.ts). Grove faces bring a surface ID. Selected opaque models inherit the nearest surface tag. A custom shader can opt in through its material metadata. The home garden can be replaced separately, so bind the forest **before** attaching that subtree. Ember opts out and uses its own director, lava shader and light uniforms.
+4. A material detail transition disposes the old view, keeps the Run and constructs the new view from current state. A buffer-only resize keeps scene resources. During a finale defer budget changes until the transition has finished. Completion is recorded on crossing the gate. Skip and natural completion use the same return.
+5. [Disposal](../../src/render/art.ts) visits geometries, materials and textures once per retired tree. The Basic material hook keeps an enumerable reference to its sheet for disposal. Shader materials expose their sheets in uniforms. CPU maps cache bounded source bytes. Avoid module-level caches of scene materials, callbacks or WebGL objects.
+
+There is one main WebGL draw of the scene per visible game frame. No extra reflection camera, shadow map, compositor target, physics engine, download service or remote renderer was added. Three's built-in shader chunks are a version-sensitive seam. Check both the [material tests](../../tests/cinematic-materials.test.ts) and real shader compilation in the [matrix](../../scripts/hd-matrix.mjs) when upgrading.
+
+See also [the physical destinations](gate-architecture.md), [compatibility](save-compatibility.md) and [the before survey](baseline.md).

@@ -10,7 +10,7 @@ Baseline 602f999. Numbers are stage ordinals, H is the playable home. Count one 
 | target | 1,2,8,11,14 · 14 | game/run.land, game/aim → render/meadow | Round stone w/2, throw snap w×.72. Flat diamond becomes a recessed compass, distinct perch socket where occupied. |
 | hop | 2 · 2 | game/wind, game/aim → render/meadow | Ø1.48 and 1.6 short steps. Bare tread, weathered sides. Never advertise as assisted light targets. |
 | safe | 1–15 · 73 | game/run.stone → render/models/stone | 75 save indices, last three Moth rounds share x=23. Original lane ±.65/±.95 or later x−.49 and elevation ±.25. Broken seal closes with two leaves. |
-| arch | 1–15,H · 43 | game/gates, game/run, game/home → render/world, render/home, render/models/gate | 15 return gates r.8, 13 exit arches r.9 (Moth arrival scripted), 15 forest gates r.78. Re-arm on departure. Carved jambs, lit threshold, locked and completion marks. |
+| arch | 1–15,H · 47 | game/gates, game/run, game/home → render/world, render/home, render/models/gate | 15 return gates r.8, 13 exit arches r.9 (Moth arrival scripted), 19 forest gates r.78. Re-arm on departure. Carved jambs, lit threshold, locked and completion marks. |
 | bloom | 1–15 · 15 | game/run.revealed, flower → render/models/blossom | r.82, height tolerance .85. Secret, unfurl, collect, persist. Preserve curved petals. Ground the calyx and the two early concealment leaves. |
 | light | 1–15 · 15 | game/light, game/aim → render/magic, render/traces | One light per run. Grab 1, held shield 2, placed radius 3, throw 2–7 before wind. Keep core, landing validity and trajectory above scenery. Flight, stolen, lost and recall use authoritative positions. |
 | lily | 1,2,8 · 23 | game/light.Bud, game/marsh.rows → render/magic, render/marsh | 14 r.9 open .30 s, close after 1.5 s with .5 s warning. 9 r1.04 across 4 timed rows. Separate ribbed pad from folding petals. Keep marked return lily. |
@@ -72,7 +72,7 @@ Baseline 602f999. Numbers are stage ordinals, H is the playable home. Count one 
 
 ## The Depths
 
-Four additional routes share the already counted outer gate and flower IDs. The following counts describe the other side of each arch. The 25 samples in a crossing never count as separate platforms.
+Four additional routes have independent forest frames in H and share the classic access ranks and garden flower IDs. Their in-stage portals are counted separately below. The 25 samples in a crossing never count as separate platforms.
 
 | ID | Route · sites | State owner → renderer | Reading and recovery |
 | --- | --- | --- | --- |

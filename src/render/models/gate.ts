@@ -1,4 +1,4 @@
-import { Shape,tau } from '../obstacles/carving'
+import { gateCrown } from './gateCrowns'
 import { masks } from '../../levels/depths'
 import * as THREE from 'three'
 import { breeze } from '../foliage'
@@ -149,34 +149,6 @@ export function gateKit(player=new THREE.Vector3(),detail=2){
   return {frame,get geometry(){return frame('tide')},pool,player,detail}
 }
 
-// Paired finials frame the lintel without covering its state glyph.
-function finials(level:number,tint:number,brightness:number){
-  const crest=new Shape(),shade=0x374055,light=brightness?tint:0x657180
-  for(const side of [-1,1]){
-    const x=.29+side*.94,z=.03
-    if(level===12){
-      for(let i=0;i<3;i++){
-        const a=x+side*(i*.147-.17)
-        crest.spar([a,2.75,z],[a-.05,3.31+.18*i,z],.118,.018,shade,light)
-      }
-    }else if(level===13){
-      for(let j=0;j<12;j++){
-        const u=tau*j/12
-        const dot=(a:number):[number,number,number]=>[x+.31*Math.sin(a),3.14+.36*Math.cos(a),z]
-        crest.spar(dot(u),dot(u+tau/12),.036,.036,shade,light,4)
-        if(!(j%2))crest.spar(dot(u),[x,3.14,z],.014,.022,shade,light,3)
-      }
-    }else if(level===14){
-      crest.shell(x,z,8,[[3,.03,0],[3.07,.31,light],[3.28,.22,shade],[3.35,.032,light]])
-      for(let j=-1;j<2;j++)crest.spar([x+.15*j,3.08,z],[x+.22*j,2.46+.19*j,z],.025,.014,light,light,4)
-    }else{
-      for(let j=0;j<5;j++)crest.blade([x,2.71+.082*j,0],
-        [x+side*(.31+.11*j),2.87+.16*j,-.11],.112,.037,shade,light)
-    }
-  }
-  return crest.mesh(.43+.57*brightness)
-}
-
 export function gate(brightness=1,tint=0xffffff,kit=gateKit(),level=1,deep=false){
   const {player,pool,detail}=kit
   const family=gateFamily(level)
@@ -242,7 +214,7 @@ export function gate(brightness=1,tint=0xffffff,kit=gateKit(),level=1,deep=false
   const light=new THREE.Mesh(pool,spill)
   light.visible=brightness>0
   root.add(light)
-  if(deep)root.add(finials(level,tint,brightness))
+  if(level>=12)root.add(gateCrown(level,deep,tint,brightness,detail))
   root.rotation.y = -.48
   // Only committed transitions send a cue. Scene construction (including
   // adaptive quality changes) never fabricates an arrival.

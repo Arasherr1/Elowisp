@@ -1,10 +1,14 @@
 import { forestRadius,gateZone,type GateLatch } from './gates'
-import { catalog } from '../levels/catalog'
+import { destinations } from '../levels/destinations'
+import { canEnter } from './destinations'
 import { clamp,distance,Player } from './player'
 import type { SaveData } from './save'
 import { tuning } from './tuning'
 
-export const gates=catalog.map(c=>c.gate)
+export const gates=destinations.map(c=>c.gate)
+// Both sightlines and collision follow this outer bank. Leave the front
+// walking lane clear so a player can pass an unlocked gate without entering.
+export const bankEdge=(gate:{z:number})=>Math.min(-1.45,gate.z-1.28)
 export const spots=[
   {id:'mushroom-a',x:-1.64,z:.81},
   {id:'mushroom-b',x:2.5,z:2.4},
@@ -58,7 +62,7 @@ export function homeSurface(p:Player,data:SaveData) {
   // Side paths curve around the older secret leaf bridges, which remain optional.
   const x=Math.abs(p.x)
   if(x>4.28 && x<=8.4 && Math.abs(p.z-trail(x))<=.78)return 0
-  if(gates.some((g,i)=>i>=7 && Math.sign(g.x)===Math.sign(p.x) && x>=Math.abs(g.x)-3.5 && x<=Math.abs(g.x)+2 && p.z>=-1.45 && p.z<=3.1))return 0
+  if(gates.some((g,i)=>i>=7 && Math.sign(g.x)===Math.sign(p.x) && x>=Math.abs(g.x)-3.5 && x<=Math.abs(g.x)+2 && p.z>=bankEdge(g) && p.z<=3.1))return 0
   if(glade(x,p.z)<=1)return 0
   if(p.y>.01 && (Math.abs(p.x)>4.55 || p.z<0 || p.z>4.7))return -Infinity
   if(Math.abs(p.x)>4.65 || p.z<-.1 || p.z>4.8)return -Infinity
@@ -71,7 +75,7 @@ export function interaction(p:Player,data:SaveData,latch?:GateLatch){
   const spot=nearby(p,data)
   const zone=gateZone(p,gates,forestRadius)
   const crossed=latch?latch.cross(zone,p):p.grounded && p.y===0
-  const gate=crossed && zone<data.unlockedLevel ? zone : -1
+  const gate=crossed && zone>=0 && canEnter(data,destinations[zone]) ? zone : -1
   return {hand:!!spot && active(data,spot.id),plantable:!!spot,gate}
 }
 

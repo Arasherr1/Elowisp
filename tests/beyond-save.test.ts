@@ -12,7 +12,7 @@ import { souvenirs } from '../src/render/souvenirs'
 it.each(catalog.slice(11))('can walk to $name from the previous clearing with no planted flowers',({level,gate})=>{
   const data={...fresh(),unlockedLevel:level.number}
   const player=homePlayer(), latch=new GateLatch()
-  const previous=catalog[level.number-3].gate
+  const previous=catalog[level.number===12?9:level.number-2].gate
   player.reset(inFrontOf(previous))
   // Walk along the front of the clearing before approaching the new gate.
   let remaining=4*tuning.fps

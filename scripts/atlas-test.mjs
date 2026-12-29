@@ -68,11 +68,20 @@ async function profile(old=false){
     await tick()
   }
   const gate=n=>page.locator('[data-gate="'+n+'"]')
+  const deep=['Luminous Caverns','Crimson Silk','Astral Ocean','Ember Depths']
   const map=async unlocked=>{
     await tap('Gate map')
-    assert.equal(await page.locator('[data-gate]').count(),names.length)
+    assert.equal(await page.locator('[data-gate]').count(),names.length+deep.length)
+    assert.equal(await page.locator('.atlas-route h3').count(),3)
+    for(let i=0;i<deep.length;i++){
+      const gateButton=gate(16+i)
+      const status=12+i<=unlocked?'Open':'Locked'
+      assert.equal(await gateButton.getAttribute('aria-label'),deep[i]+', '+status)
+      assert.equal(await gateButton.isDisabled(),status==='Locked')
+    }
     for(let n=1;n<=names.length;n++){
-      const state=n<unlocked?'Completed':n===unlocked?'Open':'Locked'
+      // Historical expansion rank alone is insufficient evidence for a clear.
+      const state=n>unlocked?'Locked':n<unlocked && n<=11?'Completed':'Open'
       const label=await gate(n).getAttribute('aria-label')
       assert.ok(label?.startsWith(names[n-1]+', '+state),label)
       assert.equal(await gate(n).isDisabled(),n>unlocked)

@@ -192,7 +192,7 @@ try{
       window.configure({reducedMotion:false,reducedEffects:false})
       document.querySelector('.wayfinder').click()
     })
-    const gate=page.locator('.atlas[open] [data-gate="15"]')
+    const gate=page.locator('.atlas[open] [data-destination="depths.ember-depths"]')
     assert.equal(await gate.getAttribute('aria-label'),'Ember Depths, Completed')
     await gate.evaluate(button=>button.click())
     const replay=await tick()

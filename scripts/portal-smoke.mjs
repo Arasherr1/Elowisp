@@ -77,15 +77,20 @@ try{
   await shot('home')
   const client=await page.context().newCDPSession(page)
   const touch=(type,touchPoints=[])=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
-  for(let i=1;i<=routes.length;i++){
+  const destinations=[...routes,'Luminous Caverns','Crimson Silk','Astral Ocean','Ember Depths']
+  for(let i=1;i<=destinations.length;i++){
+    const rank=i>15?i-4:i
     await tap('.wayfinder')
-    assert.equal(await page.locator('[data-gate]').count(),routes.length)
+    assert.equal(await page.locator('[data-gate]').count(),destinations.length)
     const selector='[data-gate="'+i+'"]'
     const label=await page.locator(selector).getAttribute('aria-label')
-    assert.ok(label.startsWith(routes[i-1]+', Completed'),label)
+    assert.ok(label.startsWith(destinations[i-1]+(i<=11?', Completed':', Open')),label)
     await tap(selector)
     const scene=await tick(2)
-    if(scene.level)assert.equal(scene.level,'meadow-'+i)
+    if(scene.level){
+      assert.equal(scene.level,'meadow-'+rank)
+      assert.equal(scene.route==='depths',i>15)
+    }
     assert.ok(await page.locator('.wayfinder').isHidden(),label)
     if(i<=3 || i>=12)await shot('arrival-'+i)
     const walk=async(dx,dz)=>{
@@ -109,13 +114,16 @@ try{
     const returned=await leave(true)
     // Walk back through the forest arch without opening the map.
     const replay=await walk(0,-60)
-    if(replay.level)assert.equal(replay.level,'meadow-'+i)
+    if(replay.level){
+      assert.equal(replay.level,'meadow-'+rank)
+      assert.equal(replay.route,scene.route)
+    }
     assert.ok(await page.locator('.wayfinder').isHidden(),label)
     await tick(2)
     await leave(false)
-    console.log(i,routes[i-1],scene.stats,returned.stats)
+    console.log(i,destinations[i-1],scene.stats,returned.stats)
   }
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('elowisp.v2')).data),profile.data)
   assert.deepEqual(errors,[])
-  console.log('All fifteen selections, direct entries and touch returns passed, simulated profile unchanged')
+  console.log('All nineteen selections, direct entries and touch returns passed, simulated profile unchanged')
 }finally{await browser.close()}

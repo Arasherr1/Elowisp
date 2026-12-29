@@ -7,7 +7,7 @@ it('unlocks the original seven gates, retains a planted flower per stage and sur
   const data=fresh(), p=homePlayer()
   expect(catalog).toHaveLength(15)
   expect(new Set(levels.map(l=>l.id)).size).toBe(15)
-  expect(gates).toHaveLength(15)
+  expect(gates).toHaveLength(19)
   expect(spots).toHaveLength(7)
   for(const [index,{level,gate}] of catalog.slice(0,7).entries()){
     expect(level.number).toBe(index+1)
