@@ -29,16 +29,19 @@ window.pose=(n,depth,stone,label,at)=>{
     p.reset({x:36,z:0},level.lands[3].y)
     light.take(p)
   }
+  // These two final checkpoints precede their last interaction. The dev
+  // finish flag positions the actor at the gate but does not grow the plants.
+  if(!depth && (label==='landmark' || label==='ending')){
+    if(n===12){d.reset(4);d.roots=d.bloom=d.growth[4]=1}
+    if(n===13){d.reset(5);d.awakening=label==='ending'?8:5.98}
+  }
   if(label==='landmark'){
     if(depth){
       d.reset(4)
       p.reset({x:run.exit.x-2,z:0},run.exit.y)
     }else if(n===12){
-      d.roots=d.bloom=d.growth[4]=1
       p.reset({x:41.38,z:0},1.95)
     }else if(n===13){
-      d.seeds.forEach(s=>s.reset(true))
-      d.awakening=5.98
       p.reset({x:50.2,z:0},5.4)
     }else if(n===14)p.reset({x:51.4,z:0},1.1)
     else {
