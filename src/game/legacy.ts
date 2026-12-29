@@ -15,7 +15,7 @@ function visibleCheckpoint(cp:SaveData['checkpoint']){
 
 // Apply after isSave() so every planted ID is already a member of the save.
 export function fitsLegacy(data:SaveData){
-  return !data.depths && data.unlockedLevel<=4 && visibleCheckpoint(data.checkpoint) &&
+  return !data.depths && !data.dawn && data.unlockedLevel<=4 && visibleCheckpoint(data.checkpoint) &&
     data.flowers.every(id=>lastStone.has(id)) && data.awakened.every(id=>spots.has(id))
 }
 
@@ -36,7 +36,7 @@ export function restoreLegacy(current:SaveData, old:SaveData):SaveData|null{
   const hidden=current.planted.filter(p=>!visible(p))
   if(hidden.some(h=>old.planted.some(p=>p.spot===h.spot || p.flower===h.flower)))return null
   return {
-    ...old,...combineDepths(current,old),
+    ...old,...combineDepths(current,old),...(current.dawn && {dawn:current.dawn}),
     unlockedLevel:Math.max(current.unlockedLevel,old.unlockedLevel),
     checkpoint:visibleCheckpoint(current.checkpoint)?old.checkpoint:current.checkpoint,
     flowers:[...new Set([...current.flowers,...old.flowers])],
@@ -71,7 +71,7 @@ export function restoreGates(full:SaveData,old:SaveData,count:number):SaveData|n
   if(hidden.some(h=>old.planted.some(p=>p.spot===h.spot)))return null
   const unchanged=old.planted.length===view.planted.length && old.planted.every((p,i)=>
     p.spot===view.planted[i].spot && p.flower===view.planted[i].flower)
-  return {...old,...combineDepths(full,old),unlockedLevel:Math.max(old.unlockedLevel,full.unlockedLevel),
+  return {...old,...combineDepths(full,old),...(full.dawn && {dawn:full.dawn}),unlockedLevel:Math.max(old.unlockedLevel,full.unlockedLevel),
     checkpoint:full.checkpoint && !view.checkpoint?full.checkpoint:old.checkpoint,
     flowers:[...new Set([...full.flowers,...old.flowers])],
     awakened:[...new Set([...full.awakened,...old.awakened])],

@@ -1,3 +1,4 @@
+import { dawnHeader,preservesDawn,projectedFlowers,recordDawn } from '../game/dawnProgress'
 import { classic,depthsHeader,preservesDepths } from '../game/expedition'
 import { fresh, isSave, merge, type SaveData } from '../game/save'
 import { levels } from '../levels/catalog'
@@ -17,13 +18,33 @@ function parseCache(raw:string):Cache|undefined {
     const item=JSON.parse(raw)
     // Keep the v2 envelope readable by shipped browsers. The sibling field
     // survives their round trip but is only sent in negotiated requests.
-    if(item?.expedition && isSave({...item.data,depths:item.expedition})){
-      item.data.depths=item.expedition
+    // A rollback client may keep unknown fields on the envelope while
+    // recovering a different player. Do not transfer their route history.
+    if(item && 'dawnHistory' in item){
+      const history=item.dawnHistory
+      if(typeof history?.owner!=='string' || !Array.isArray(history.slots))return
+      if(history.owner===item.code)item.data.dawn=history.slots
+      delete item.dawnHistory
+    }
+    if(item && 'expedition' in item){
+      if(!('expeditionOwner' in item) || item.expeditionOwner===item.code)item.data.depths=item.expedition
+      delete item.expeditionOwner
       delete item.expedition
     }
     if(item && isSave(item.data) && Number.isSafeInteger(item.revision) && item.revision>=0 &&
        typeof item.queued==='boolean' && typeof item.code==='string' && typeof item.token==='string' &&
-       !!item.code===!!item.token)return item as Cache
+       !!item.code===!!item.token){
+      const pending=item.projectedFlowers
+      delete item.projectedFlowers
+      const keys=item.data.flowers.filter((id:string)=>Number(id.slice(7))>=12)
+      if(pending?.owner===item.code){
+        if(!Array.isArray(pending.ids) || pending.ids.length>4 || !pending.ids.every((id:string)=>keys.includes(id)))return
+        if(pending.ids.length)projectedFlowers.set(item.data,pending.ids)
+      }else if(item.token && !item.data.depths && !item.data.dawn && keys.length){
+        projectedFlowers.set(item.data,keys)
+      }
+      return item as Cache
+    }
   } catch { /* Preserve damaged or newer-format records for recovery. */ }
 }
 
@@ -48,7 +69,7 @@ function load(storage:StorageAccess) {
   if(!current)return {cache:{...old,imported,pendingLegacy:old.data.plantedAt??0},migrated:true}
   const samePlayer=(old.token && current.token===old.token) || (old.code && current.code===old.code)
   if(samePlayer && old.queued && current.imported!==imported) {
-    current.data=mergeLegacy(old.data,current.data)
+    Object.assign(current.data,mergeLegacy(old.data,current.data))
     current.imported=imported
     if(!current.queued)current.pendingLegacy=old.data.plantedAt??0
     current.queued=true
@@ -85,7 +106,7 @@ class SaveError extends Error {
 
 async function api(path:string,token='',body?:object) {
   const method=body?(path==='save'?'PUT':'POST'):'GET'
-  const headers=new Headers({[depthsHeader]:'1',[catalogHeader]:catalogVersion,[gatesHeader]:String(levels.length)})
+  const headers=new Headers({[dawnHeader]:'1',[depthsHeader]:'1',[catalogHeader]:catalogVersion,[gatesHeader]:String(levels.length)})
   if(token)headers.set('Authorization','Bearer '+token)
   if(body)headers.set('Content-Type','application/json')
   // Snapshot this revision synchronously, even if a second stone is reached
@@ -129,8 +150,13 @@ export class Saves {
   private persist(){
     try{
       const {data}=this.cache
-      this.storage.setItem(key,JSON.stringify(data.depths
-        ?{...this.cache,data:classic(data),expedition:data.depths}:this.cache))
+      const ids=projectedFlowers.get(data)
+      this.storage.setItem(key,JSON.stringify({
+        ...this.cache,data:classic(data),
+        ...(ids && {projectedFlowers:{owner:this.cache.code,ids}}),
+        ...(data.depths && {expedition:data.depths,expeditionOwner:this.cache.code}),
+        ...(data.dawn && {dawnHistory:{owner:this.cache.code,slots:data.dawn}})
+      }))
       this.persisted=true
     }catch{this.persisted=false}
   }
@@ -170,6 +196,7 @@ export class Saves {
 
   private async flush(){
     const entry=this.cache
+    const projected=projectedFlowers.get(entry.data)
     if(!entry.token){
       const {token,recoveryCode}=await api('players','',{})
       if(!token||!recoveryCode)throw new Error('Could not create player')
@@ -177,19 +204,27 @@ export class Saves {
       entry.code=recoveryCode
       delete entry.pendingLegacy
       this.persist()
-    }else if(entry.pendingLegacy!==undefined || (!this.started && !entry.queued)){
+    }else if(projected || entry.pendingLegacy!==undefined || (!this.started && !entry.queued)){
       const server=await api('save',entry.token)
+      // Verify old keys before even the first queued PUT. Keep inference
+      // suspended through the merge, including for locally added HD tracks.
+      for(const id of projected??[]){
+        const rank=Number(id.slice(7))
+        if(!server.data.depths?.[rank-12]?.flower)recordDawn(entry.data,rank,{flower:true})
+      }
       // A legacy cache may be a projection of the same server revision. Read
       // the complete layout before allowing its first queued PUT.
       if(server.revision===entry.revision && !entry.queued && entry.pendingLegacy===undefined &&
-        (!preservesDepths(server.data,entry.data) || server.data.unlockedLevel>entry.data.unlockedLevel || server.data.flowers.length>entry.data.flowers.length ||
+        (projected || !preservesDawn(server.data,entry.data) || !preservesDepths(server.data,entry.data) || server.data.unlockedLevel>entry.data.unlockedLevel || server.data.flowers.length>entry.data.flowers.length ||
           server.data.planted.length>entry.data.planted.length || (!entry.data.checkpoint && server.data.checkpoint))){
         // A previous build cached a projection of this exact revision.
         Object.assign(entry.data,server.data)
+        projectedFlowers.delete(entry.data)
         this.persist()
         this.onChange()
-      }else if(server.revision>entry.revision || entry.pendingLegacy!==undefined){
+      }else if(projected || server.revision>entry.revision || entry.pendingLegacy!==undefined){
         reconcile(entry,server.data)
+        projectedFlowers.delete(entry.data)
         if(!entry.queued)delete entry.pendingLegacy
         entry.revision=server.revision
         this.persist()
@@ -234,6 +269,8 @@ export class Saves {
       if(this.cache.code!==normalized)delete this.cache.imported
       delete this.cache.pendingLegacy
       Object.assign(this.cache,{token,code:normalized,revision,queued:false})
+      projectedFlowers.delete(this.data)
+      delete this.data.dawn
       delete this.data.depths
       Object.assign(this.data,data)
       this.started=true
