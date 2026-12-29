@@ -1,3 +1,4 @@
+import { EmberDirector } from './depths/ember/director'
 import { borders } from './remaster'
 import { realms } from '../levels/depths'
 import { catalog } from '../levels/catalog'
@@ -28,7 +29,7 @@ import { animate,routeReactions } from './actor'
 import type { Preferences } from '../game/settings'
 import type { Run } from '../game/run'
 
-export function world(run:Run,detail:Detail=2){
+export function world(run:Run,detail:Detail=2,ultra=false){
   const scene=new T.Scene()
   scene.background=new T.Color(0xcbe9fc)
   const actor=wisp(), spell=magic(), flower=blossom(run)
@@ -36,7 +37,8 @@ export function world(run:Run,detail:Detail=2){
   const {level}=run
   const border=level.number<=11?borders(level,detail):undefined
   if(border)scene.add(border.root)
-  const chapter=run.journey?journeyView(run.journey,scene,actor,detail):undefined
+  const ember=level.journey==='depths' && level.number===15?new EmberDirector(ultra?3:detail):undefined
+  const chapter=run.journey?journeyView(run.journey,scene,actor,detail,ember):undefined
   const motion=new HorizonMotion(detail)
   const morning=level.journey==='dawn'||level.journey==='memory'?{value:0}:undefined
   const effects=traces(run,detail)
@@ -113,7 +115,7 @@ export function world(run:Run,detail:Detail=2){
     breeze.gust.value=reduced?0:run.wind
     if(run.thief)weather?.update(run.time,run.wind,p.x,run.thief,reduced)
     animate(actor,p,time,walking,light,reduced,reaction())
-    if(exit && level.number>=12)exit.visible=!!run.journey?.finished
+    if(exit && level.number>=12)exit.visible=!!run.journey?.finished && !(ember && run.complete)
     if(morning)morning.value=run.complete?1:run.journey!.sunrise
     chapter?.(reduced)
     spell.update(light,p,p.grounded?p.y:run.floor(p),reduced,run.journey?.friend.carries,run.canPick)
@@ -159,5 +161,5 @@ export function world(run:Run,detail:Detail=2){
     crawlers.forEach((c,i)=>c.update(eclipse.crawlers[i],p.x,reduced?0:time))
     stones.forEach((s,i)=>s.update(i<=run.stone))
   }
-  return {scene,update,entry,exit}
+  return {scene,update,entry,exit,ember}
 }

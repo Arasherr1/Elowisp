@@ -4,8 +4,8 @@ import type { Preferences } from '../game/settings'
 export type Detail = 0 | 1 | 2
 export type Preference = Preferences['quality']
 
-// Geometry is independent of the drawing buffer. Ultra spends the extra
-// pixels on the existing high-detail forms. Never change collision geometry.
+// Ultra shares the high geometry budget by default. Ember explicitly
+// opts in to finer tiers. Neither tier affects collision geometry.
 export function budget(detail:Detail,reduced:boolean){
   const fx=reduced?0:detail
   return {

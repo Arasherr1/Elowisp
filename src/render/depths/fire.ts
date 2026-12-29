@@ -1,162 +1,272 @@
 import * as T from 'three'
 import type { Live } from '../live'
-import { Shape,tau,type Point } from '../obstacles/carving'
-import type { Depths } from '../../game/depths'
+import { random } from '../art'
+import { tau,type Point } from '../obstacles/carving'
+import type { PhoenixPose } from './ember/director'
+import { Coat,enamel,Joint,Plumage } from './ember/plumage'
 
-// Fold a paired vane along a swept shaft. The narrow gold lip stays
-// on the forward plane and the red underside separates overlapping tips.
-function feather(s:Shape,a:Point,b:Point,w:number,bow:number,hot:number,shade:number){
-  const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy)
-  const point=(t:number,k:number):Point=>{
-    const lift=Math.sin(t*Math.PI)
-    const d=(bow+k*w)*lift
-    return [a[0]+dx*t-d*dy/length,a[1]+dy*t+d*dx/length,
-      a[2]+(b[2]-a[2])*t+lift*(.09-.08*Math.abs(k))]
+type Ink=ReturnType<typeof enamel>
+type Section=[height:number,forward:number,width:number,depth:number,colour:number]
+
+// Ring centres follow the S of the neck. Sculpt the broad light and shadow
+// here so the face still reads when seen against a hot wall in profile.
+function volume(s:Plumage,sections:Section[],sides:number){
+  const rgb=new T.Color()
+  const at=(i:number,a:number):Point=>{
+    const [y,z,w,d]=sections[i]
+    return [w*Math.sin(a),y,z+d*Math.cos(a)]
   }
+  for(let i=1;i<sections.length;i++)for(let j=0;j<sides;j++){
+    const a=j*tau/sides,b=(j+1)*tau/sides
+    const n=Math.cos(a+.58)
+    const c=rgb.setHex(sections[i][4]).multiplyScalar(n<-.35?.52:n<.47?.76:1).getHex()
+    s.face(c,at(i-1,a),at(i,a),at(i,b),at(i-1,b))
+  }
+}
+
+function wings(ink:Ink,tier:number){
+  const s=new Plumage(tier)
+  const n=[9,10,12,13][tier],steps=[5,6,8,10][tier]
+  const wrist=(t:number,side:number):Point=>[
+    side*(.19+2.17*t),.21+.88*Math.sin(t*1.66)-.19*t*t,.07+.35*Math.sin(t*2.6)]
   for(const side of [-1,1]){
-    const color=side<0?hot:shade
-    const mid=point(.43,0),rib=point(.77,0)
-    const lobe=point(.43,side),edge=point(.77,side)
-    s.face(color,a,lobe,mid)
-    s.face(color,lobe,edge,rib,mid)
-    s.face(color,rib,edge,b)
-  }
-}
-
-function wing(v:Live,group:T.Group,side:number){
-  const s=new Shape()
-  // A bowed leading edge supports the flight feathers and two shorter
-  // overlapping ranks of coverts. Mirror the whole wing about its pivot.
-  const wrist=(t:number,layer:number):Point=>[
-    .09+t*2.64,.11+1.2*Math.sin(t*1.73)-.32*t*t,.09*layer-.16*t]
-  const count=v.detail?13:10
-  for(let i=0;i<count;i++){
-    const t=i/(count-1),a=wrist(t,0)
-    const b:Point=[a[0]+.17+1.14*t,a[1]-1.48+.42*t+.76*t**5,-.48+.19*t]
-    feather(s,a,b,(.32-.084*t)*13/count,.07+.11*t,i%3?0xf36629:0xfe8933,0xb2302b)
-  }
-  for(let j=1;j<=2;j++){
-    const n=count+2*j
-    for(let i=0;i<n;i++){
-      const t=i/(n-1),a=wrist(t,j)
-      const span=(j===1?.68:.34)*(1-.48*t**5)
-      const b:Point=[a[0]+(.29+1.1*t)*span,a[1]-1.16*span,a[2]+.05]
-      feather(s,a,b,.24*16/n,.065,j===1?0xff9935:0xffdd68,j===1?0xeb5022:0xff882e)
-      if(j===2&&i>0)s.spar(wrist((i-1)/(n-1),2),a,.066,.06,0xffb53a,0xffed99,4)
+    const next=random(7829+side)
+    // Finger the outer fan and leave scalloped slivers of sky between tips.
+    // The primary roots point forward. The secondaries trail the forearm.
+    for(let j=0;j<n;j++){
+      const u=j/(n-1),phase=next(),f=phase-.5
+      const a=wrist(.72+.28*u,side)
+      const x=3.03+1.25*Math.sin(u*1.91)-.27*u*u+f*.16
+      const y=-.45+1.89*u+.38*u**5+f*.17
+      const z=-1.43+u*1.5
+      const w=(.24-.125*u)*11/n
+      s.stroke(a,[side*(x-.47),.04+.51*u+.43*u*u,z*.38+.14],[x*side,y,z],
+        [side*w*(.9-u*1.81),w*(.74+.37*u),w*.39],j===n-1?Coat.Copper:Coat.Flight,phase,steps,.077)
     }
-  }
-  const mesh=s.mesh()
-  mesh.scale.x=side
-  mesh.position.set(side*.14,.13,0)
-  const beat={value:0}
-  mesh.material.onBeforeCompile=shader=>{
-    shader.uniforms.stroke=beat
-    // Distal feathers respond after the shoulder, tips flexing last.
-    shader.vertexShader='uniform float stroke;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-      #include <begin_vertex>
-      float wrist=smoothstep(.64,4.,position.x);
-      transformed.y+=wrist*.64*sin(stroke-1.5*position.x*.29+.37*position.y);
-      transformed.z-=wrist*.31*cos(stroke-.36*position.x);
-    `)
-  }
-  group.add(mesh)
-  return (phase:number,angle:number)=>{
-    beat.value=phase
-    mesh.rotation.set(.04,side*(-.16-.23*angle),side*angle)
-  }
-}
-
-function guardian(){
-  const s=new Shape()
-  // A curved neck leans into the flight and returns under a raised brow.
-  const rings=[
-    [-.88,-.29,.028,0],[-.53,-.14,.26,0xc53626],[-.11,-.04,.36,0xff7520],
-    [.24,.015,.35,0xff9632],[.47,.07,.229,0xffb73e],[.77,.22,.168,0xffc94c],
-    [.95,.41,.196,0xffe27b],[1.12,.49,.255,0xffae30],[1.29,.44,.201,0xffd963],[1.35,.45,.03,0xffee99]
-  ]
-  function section(i:number,j:number):Point{
-    const [y,x,w]=rings[i]
-    return [x+w*Math.cos(j*tau/10),y,w*Math.sin(j*tau/10)]
-  }
-  for(let j=0;j<10;j++){
-    for(let i=1;i<rings.length;i++){
-      const color=j===2?0xffed93:j===4?0xf4711f:rings[i][3]
-      s.face(color,section(i-1,j),section(i,j),section(i,j+1),section(i-1,j+1))
+    for(let j=0;j<n;j++){
+      const t=j/(n-1),a=wrist(.76*t,side),f=next()
+      const x=.61+t*2.45,y=-1.09+.58*t+.17*f
+      s.stroke(a,[(x-.67*t)*side,y+.15+.77*t,-.58],[x*side,y,-1.08-.36*t],
+        [side*.23*11/n,.061,.009],Coat.Scarlet,f,steps,.095)
     }
-  }
-  for(let i=-2;i<=2;i++){
-    const t=i*.39
-    feather(s,[.29,.92,.09],[t*.35-.27,.16+.2*t,.25],.132,.095,0xf99326,0xdb4924)
-    feather(s,[.45,1.23,.03],[-.52+.19*i,1.35+.11*i,.04],.081,.116,0xffd547,0xff7a33)
-  }
-  s.face(0xff9136,[.54,1.22,.16],[1.03,1.04,.15],[.74,1.045,.15],[.51,1.03,.16])
-  s.face(0xffefab,[.54,1.24,.16],[.91,1.16,.162],[1.03,1.04,.15],[.57,1.15,.17])
-  s.spar([.49,1.155,.225],[.63,1.18,.23],.067,.041,0x481426,0x481426,6)
-  s.spar([.53,1.173,.281],[.559,1.184,.28],.023,.017,0xffeb98,0xffffff,4)
-  return s.mesh()
-}
-
-function tail(v:Live,updraft:{value:number}){
-  const s=new Shape()
-  for(let j=-2;j<=2;j++){
-    const length=3.74-.56*Math.abs(j)+.08*j
-    function strand(t:number,k:number):Point{
-      const spread=.86*t+.13*Math.sin(t*5.1+j)
-      const w=.094-.068*t
-      return [j*.63*spread-.19-.48*t+.35*t*Math.sin(t*5+j*.47)+k*w,
-        -.48-t*length,-.13-.29*t-.065*Math.abs(k)]
-    }
-    const n=v.detail?16:10
-    for(let i=0;i<n;i++){
-      for(const k of [-1,1]){
-        s.face(k===1?0xef5424:0xffce55,strand(i/n,0),strand(i/n,k),strand((i+1)/n,k),strand((i+1)/n,0))
+    // Tapered, overlapping coverts wrap the wrist on both faces.
+    const rows=tier===0?2:tier===3?5:4
+    for(let layer=0;layer<rows;layer++){
+      const k=layer/(rows-1)
+      const count=Math.floor(n*(1.22+.58*k))
+      for(let i=0;i<count;i++){
+        const u=i/(count-1),phase=next(),f=phase-.5
+        const a=wrist(u,side)
+        a[2]+=.105+.16*k
+        const dx=(.24+1.07*u)*(.94-k*.69),dy=(.97+.43*u-.91*u**4)*(1-.83*k)
+        const z=a[2]-(1.08+.11*u-.3*u*u)*(1-k*.87)
+        const w=(.23-.104*k)*12/n
+        const coat=layer===0?Coat.Copper:k<.76?Coat.Honey:Coat.Sun
+        s.stroke(a,[a[0]+side*dx*.49,a[1]-dy*.42+.09,z*.32+a[2]*.68+.09],
+          [a[0]+side*dx,a[1]-dy+.067*f,z],[side*w,w*.34,w*.26],coat,phase,Math.max(3,steps-3))
       }
     }
-    const [x,y,z]=strand(1,0)
-    s.shell(x,z,7,[[y-.26,.001,0],[y-.08,.149,0xff852e],[y+.07,.126,0xffdf81],[y+.23,.001,0xff892c]])
-    s.shell(x,z+.075,6,[[y-.18,0,0],[y-.051,.101,0xcaa5ee],[y+.14,0,0xffecff]])
+    for(let j=0;j<n;j++){
+      const a=wrist(j/n,side),b=wrist((j+1)/n,side)
+      const r=.145-.062*j/n
+      s.spar(a,b,r,r-.062/n,0x992234,0xffb12e,5)
+      if(tier>0){
+        const p=j/n
+        const f=next()
+        s.stroke(a,[a[0]+.44*p*side,a[1]+.19,-.56],[a[0]+side*(.38*p+.21),a[1]-.49,-.95-.14*f],
+          [side*.17,.06,0],Coat.Copper,f,5,-.093)
+      }
+    }
   }
-  const train=s.mesh()
-  train.material.onBeforeCompile=shader=>{
-    shader.uniforms.t=v.clock
-    shader.uniforms.updraft=updraft
-    shader.vertexShader='uniform float t,updraft;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-      #include <begin_vertex>
-      float lag=t*1.64+position.y*1.21+.41*position.x;
-      transformed.x-=.14*position.y*sin(lag);
-      transformed.x+=.84*updraft*max(0.,-position.y-.48);
-      transformed.z+=.07*position.y*cos(lag);
-    `)
-  }
-  return train
+  const pair=s.part(ink,Joint.Wing)
+  pair.name='phoenix-wings'
+  return pair
 }
 
-export function firebird(v:Live,d:Depths){
-  const group=new T.Group()
-  const updraft={value:0}
-  group.add(guardian(),tail(v,updraft))
-  const left=wing(v,group,-1),right=wing(v,group,1)
-  group.name='caldera-guardian'
-  v.root.add(group)
-  const sparks=v.dust(5652,[-.47,-4,0],[2.9,3.7,1.1],0xffbb59,'ember',.16)
-  group.add(sparks)
-  return (closing:number)=>{
-    const t=v.clock.value,flight=d.finished?1:d.progress===3?d.ride:0
-    const takeoff=T.MathUtils.smootherstep(closing,.16,.88)
-    const phase=t*1.64+closing*7.9
-    const beat=.04+Math.sin(phase)*(.28+.26*flight)
-    left(phase,beat);right(phase,beat)
-    const p=d.run.player
-    // Bank to the right of Hearth 3's molten curtain. The same current
-    // sweeps the long streamers and embers sideways, anchored at the rump.
-    const bank=T.MathUtils.smootherstep(p.x,20,24)*(1-T.MathUtils.smootherstep(p.x,25.4,31))
-    updraft.value=bank
-    sparks.position.x=1.16*bank
-    // Turn into the valley and lose a little height as the wings rise.
-    const glide=2.93*bank+(.72-.54*bank)*Math.sin(.68*t)
-    group.position.set(p.x+1.68+glide-flight*1.23+takeoff*takeoff*2.3,
-      3.73+.76*p.y+.27*Math.sin(1.81*t)-.78*bank-.7*flight+takeoff*2.89,-7.1-1.25*bank+takeoff*2.7)
-    group.rotation.set(-.22,.31+.46*bank+(.17-.085*bank)*Math.cos(.53*t),-.07-.18*flight+.17*takeoff)
-    group.scale.setScalar(.63+.071*Math.min(3,d.progress)+.09*takeoff)
+function train(ink:Ink,tier:number){
+  const s=new Plumage(tier)
+  const n=[11,16,21,28][tier]
+  const count=tier===0?2:3
+  for(let j=-count;j<=count;j++){
+    const t=j/count,m=Math.abs(t),dir=Math.sign(j)||1
+    const len=2.96-m*1.42+.16*Math.sin(j*2.8)
+    const a:Point=[t*.22,-.29,-.67]
+    const c:Point=[1.59*t-.19-.33*Math.sin(j*3.4),-.47-len,-4.1+m*1.2-.24*len]
+    const bend:Point=[.65*t+.18*dir,-2.4+m,-1.14]
+    s.stroke(a,bend,c,[.19+.06*(1-m),.036,.09],j%2===0?Coat.Plume:Coat.Copper,.5+.1*j,n,.086)
+    const end:Point=[c[0]-.31*dir,c[1]+.18*Math.cos(j*2.5),c[2]-.5]
+    s.stroke(a,[bend[0]+.48*dir,bend[1]-.09,bend[2]+.08],end,
+      [.038,.014,.038],Coat.Sun,.5+.15*j,n,.021)
+    if(tier>=2)s.stroke(a,[bend[0]-.26*dir,bend[1]-.19,bend[2]+.23],
+      [end[0]+.37*dir,end[1]-.34,end[2]+.39],[.017,.057,.025],Coat.Ember,m,n,.02)
+  }
+  const tail=s.part(ink,Joint.Train)
+  tail.name='phoenix-train'
+  return tail
+}
+
+function breast(ink:Ink,tier:number){
+  const s=new Plumage(tier),n=tier?16:10
+  volume(s,[
+    [-.69,-.57,.02,.02,0],[-.54,-.41,.29,.56,0x8b1536],
+    [-.32,-.29,.43,.76,0xbf2034],[.01,-.14,.46,.72,0xe84026],
+    [.21,-.06,.38,.54,0xff7c26],[.34,.07,.34,.29,0xffc447],[.38,.05,0,0,0xffae35]
+  ],n)
+  // Scale-shaped rows turn around the sides of the keel.
+  for(let row=0;row<(tier?3:2);row++){
+    const count=tier===0?10:tier===3?20:14
+    for(let i=0;i<count;i++){
+      const a=(i+row*.5)*tau/count,x=Math.sin(a),z=Math.cos(a)
+      const height=-.08+.17*row
+      const y=height-.45-.13*Math.max(0,z)
+      const r=.23*11/count
+      s.stroke(
+        [.37*x,height,-.16+.71*z],
+        [.56*x,height-.36,-.2+.85*z],
+        [.32*x,y,-.32+.79*z],
+        [z*r,.017,-x*r],row?z>.52?Coat.Honey:Coat.Copper:Coat.Scarlet,i/count,tier===3?6:4,.031*z)
+    }
+  }
+  for(const side of [-1,1])for(let j=0;j<4;j++){
+    const f=j/3
+    s.stroke([side*.22,.08,.48],[side*(.34-.19*f),-.14,.67],[side*(.26-.22*f),-.38-.2*f,.38],
+      [side*.097,.038,0],j<2?Coat.Honey:Coat.Sun,f,6,.038)
+  }
+  return s.part(ink)
+}
+
+function throat(ink:Ink,tier:number){
+  const s=new Plumage(tier)
+  volume(s,[
+    [-.18,.12,.33,.37,0],[.11,.08,.32,.34,0xfc7024],[.29,.045,.235,.268,0xff9b23],
+    [.49,.052,.21,.22,0xffc143],[.65,.143,.19,.209,0xffd160],
+    [.78,.24,.179,.199,0xff9c28],[.87,.23,.06,.08,0xfe7623]
+  ],tier?14:10)
+  for(let i=0;i<9;i++){
+    const u=(i-4)/4
+    const x=Math.sin(u*1.78),z=Math.cos(u*1.78)
+    s.stroke([.17*x,.62,.125+.19*z],[.23*x,.22,.04+.28*z],[.33*x,-.023-.17*z,.145+.39*z],
+      [.109*z,0,-.122*x],Math.abs(u)<.23?Coat.Sun:Coat.Honey,.5+.4*u,6,.026)
+  }
+  for(const side of [-1,1]){
+    const count=tier===0?5:8
+    for(let j=0;j<count;j++){
+      const f=j/(count-1),t=.69-.42*f
+      s.stroke([side*.112,t,.11],[side*.22,t-.21,-.05],
+        [side*(.29+.35*f),t-.24,-.32-.11*f],[.01,.103,-.061],j%3?Coat.Copper:Coat.Scarlet,f,5)
+    }
+  }
+  return s.part(ink)
+}
+
+function head(ink:Ink,tier:number){
+  const s=new Plumage(tier),iris=new Plumage(tier)
+  volume(s,[
+    [-.268,-.05,.012,.012,0],[-.19,-.012,.167,.196,0xffad37],[-.088,0,.239,.267,0xffe893],
+    [.029,0,.266,.291,0xffc34f],[.139,-.014,.237,.254,0xff9727],[.211,-.041,.167,.2,0xf96328],
+    [.243,-.052,.046,.05,0xd44221]
+  ],tier?18:12)
+
+  // Amber irises inside a swept dark orbital mask. The eyes share a
+  // blink pivot and sit on inclined planes around the two sides.
+  for(const side of [-1,1]){
+    const pt=(u:number,y:number,z:number):Point=>[side*(.191+u*.602+z*.799),y,.181-u*.799+z*.602]
+    const a=pt(-.127,.028,-.008),b=pt(.076,.14,-.002),c=pt(.312,.061,-.069),d=pt(.008,-.068,.005)
+    s.face(0x661433,a,b,c,d)
+    s.face(0x852137,d,c,pt(.189,-.078,-.073))
+    s.face(0xffdb54,a,pt(.129,.205,-.016),pt(.368,.166,-.082),b)
+    s.face(0xff9d21,b,pt(.368,.166,-.082),c)
+    for(let j=0;j<4;j++){
+      const f=j/3
+      s.stroke(pt(.027,.011-.036*j,-.017),pt(.138,-.074-.09*f,-.041),pt(.4-.16*f,.064-.281*f,-.092),
+        [side*.02,.039,.01],j===0?Coat.Flight:j===1?Coat.Sun:Coat.Copper,f,6,.01)
+    }
+    function disk(x:number,y:number,r:number,w:number,f:number,color:number){
+      const k=tier===0?8:14
+      const edge=(a:number)=>pt(x+r*Math.cos(a),y+w*Math.sin(a),f)
+      for(let i=0;i<k;i++)iris.face(color,pt(x,y,f),edge(i*tau/k),edge((i+1)*tau/k))
+    }
+    disk(.006,.014,.099,.089,.028,0x260e21)
+    disk(.004,.012,.081,.068,.032,0xff8d29)
+    disk(-.009,.024,.055,.059,.036,0x260d1c)
+    disk(-.029,.05,.021,.022,.041,0xfffddb)
+    disk(.027,-.013,.009,.009,.041,0xffd876)
+
+    // Hooked upper mandible, the thin dark mouth line and lower bill.
+    const corner:Point=[side*.14,-.054,.214],lip:Point=[side*.089,-.057,.385]
+    const ridge:Point=[0,.107,.245],nose:Point=[0,.033,.46],hook:Point=[0,-.138,.55]
+    s.face(side<0?0xffd164:0xffa332,corner,ridge,nose,lip)
+    s.face(0xffde76,lip,nose,[0,-.039,.52])
+    s.face(0x8e3724,lip,[0,-.039,.52],hook)
+    s.face(0x48142b,corner,lip,hook,[0,-.11,.36])
+    s.face(0xde7020,corner,[0,-.11,.36],[0,-.14,.401],[0,-.158,.199])
+    s.face(0x744021,[side*.075,.021,.313],[side*.049,.043,.32],[side*.042,.033,.352])
+  }
+  for(let i=-3;i<=3;i++){
+    const f=i/3,k=Math.abs(f)
+    s.stroke([f*.122,.113,.1],[f*.3,.375-.19*k,-.343],[f*.36,.742-.56*k,-.89+.22*k],
+      [.074+.04*(1-k),.004,.03],i%2===0?Coat.Copper:Coat.Flight,.5+.45*f,9,.085)
+    if(k<.99)s.stroke([f*.113,.115,.141],[f*.229,.45-.14*k,-.299],
+      [f*.35,.715-.46*k,-.84+.22*k],[.044,.01,.017],Coat.Sun,.5+.35*f,8,.041)
+  }
+  s.stroke([0,.085,.279],[0,.305,.213],[0,.47,-.07],[.074,0,0],Coat.Sun,.5,8)
+  const face=s.part(ink,Joint.Crown)
+  const eyes=iris.part(ink)
+  face.name='phoenix-head'
+  face.add(eyes)
+  return {face,eyes}
+}
+
+function legs(ink:Ink,tier:number){
+  const s=new Plumage(tier)
+  for(const side of [-1,1]){
+    const x=.189*side
+    s.spar([x,.032,-.09],[x,-.302,-.147],.138,.078,0x8c1832,0xd03827,7)
+    s.spar([x,-.298,-.147],[x,-.732,.06],.056,.042,0x933422,0xff9031)
+    for(let j=0;j<4;j++){
+      const a=j/3
+      s.spar([x,-.47-.044*j,-.072+.022*j],[x,-.49-.044*j,-.059+.022*j],.06-.014*a,.059-.013*a,0x913321,0xffc14a)
+    }
+    for(const q of [-1,0,1,2]){
+      const toe:Point=[x+side*(q===2?.047:.119*q),-.771,q===2?-.14:.32-.067*Math.abs(q)]
+      s.spar([x,-.711,.061],toe,.043,.024,0xae4820,0xffb136)
+      s.spar(toe,[toe[0]+side*.012,-.807,toe[2]+(q===2?-.045:.04)],.028,.004,0x482237,0xffe89a)
+    }
+  }
+  return s.part(ink)
+}
+
+export function giftFeather(){
+  const brush=new Plumage(2)
+  brush.stroke([0,-.49,0],[-.186,.14,.026],[.139,.62,0],[.165,-.025,.013],Coat.Gift,.6,21,.037)
+  brush.spar([.026,-.604,.014],[-.04,-.237,.036],.012,.006,0xf18e34,0xfff2a6)
+  const mesh=brush.part(enamel(2))
+  mesh.name='phoenix-gift'
+  return mesh
+}
+
+export function firebird(v:Live,tier:number){
+  const ink=enamel(tier)
+  const bird=new T.Group(),neck=throat(ink,tier),claws=legs(ink,tier)
+  const {face,eyes}=head(ink,tier)
+  neck.position.y=.179
+  face.position.set(0,.779,.222)
+  neck.add(face)
+  claws.position.y=-.44
+  bird.name='caldera-guardian'
+  bird.add(breast(ink,tier),neck,wings(ink,tier),claws,train(ink,tier))
+  v.root.add(bird)
+  return (p:PhoenixPose)=>{
+    bird.position.set(p.x,p.y,p.z)
+    bird.rotation.set(p.pitch,p.yaw,p.roll,'YXZ')
+    bird.scale.setScalar(p.scale)
+    const t=p.time
+    const bow=p.bow
+    neck.rotation.set(.17+.064*Math.sin(t*1.89)+.84*bow-.12*p.fold,.27*p.gaze,.034*Math.sin(t*2))
+    face.rotation.set(-.09+.49*bow+.026*Math.sin(t*1.47),.69*p.gaze,-.08*p.gaze)
+    eyes.scale.y=1-.95*T.MathUtils.smoothstep(Math.cos(t*1.334+1),.98,.999)
+    claws.rotation.x=1.36*(1-p.feet)
+    ink.motion.set(t,p.beat,p.flap,p.fold)
+    ink.light.set(p.glow,p.ash,p.feet,0)
   }
 }

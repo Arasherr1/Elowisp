@@ -56,7 +56,11 @@ function audit(root:Scene){
 it.each([0,1,2,3])('separates the two landscape builders at shared gate index %i',i=>{
   const build=(depth:boolean)=>{
     const scene=new Scene(),p=profiles[11+i]
-    if(depth){
+    if(depth && i===3){
+      // The caldera now has its own landscape. Audit its actual buffers.
+      const run=new Run(depths[i],1)
+      depthsView(run.journey as Depths,scene,2)(false)
+    }else if(depth){
       const v=new Live(2),g=new Grove(5,2,54)
       relief(v,g,i,realms[i].palette)
       g.finish(v.root,true)

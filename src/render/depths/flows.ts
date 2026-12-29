@@ -6,14 +6,14 @@ import { Shape,tau,type Point } from '../obstacles/carving'
 
 // Ribbons carry signed distance across the flow and arc length downstream.
 // The last two attributes identify pools and break points at rock shelves.
-// Springs, spillways and basins all share one opaque draw per scene.
+// The springs and basins share one opaque draw in Luminous Caverns.
 class Falls {
   private points:number[]=[]
   private flow:number[]=[]
   private index:number[]=[]
   private spray:number[]=[]
   private drops:Point[]=[]
-  constructor(private v:Live,private hot=false){}
+  constructor(private v:Live){}
 
   basin([x,y,z]:Point,w:number,d:number,source=false){
     const base=this.points.length/3
@@ -60,11 +60,11 @@ class Falls {
         const margin=(.16+.09*Math.cos(phase+3*length*a+sign))/width
         next.push(cut(sign*.79,-.067),cut(sign*(1+margin),-.14),cut(sign*(1.3+margin),-.75))
         if(!i)continue
-        banks.face(this.hot?0x632433:0x284366,prev[k],prev[k+1],next[k+1],next[k])
-        banks.face(this.hot?0x2d1121:0x101637,prev[k+1],prev[k+2],next[k+2],next[k+1])
+        banks.face(0x284366,prev[k],prev[k+1],next[k+1],next[k])
+        banks.face(0x101637,prev[k+1],prev[k+2],next[k+2],next[k+1])
       }
       // Seepage gathers under the sloping edges and breaks into drips.
-      if(!this.hot && Math.abs(v.x)>.73 && i>5 && i%4===0){
+      if(Math.abs(v.x)>.73 && i>5 && i%4===0){
         const lip=cut(-Math.sign(v.x),-.15)
         this.seep(banks,lip,.13+.47*Math.sin(i*7.82+phase)**2)
       }
@@ -103,13 +103,13 @@ class Falls {
         void main(){
           vec2 tile=floor(p.xy*vec2(15.,18.));
           float grain=fract(.73*tile.x+.41*tile.y+.071*tile.x*tile.y);
-          ${this.hot?magma:springWater}
+          ${springWater}
           gl_FragColor=vec4(c,1.);
         }`
     }))
-    mesh.name=this.hot?'basalt-overflows':'spring-overflows'
+    mesh.name='spring-overflows'
     v.root.add(mesh)
-    const rng=random(this.hot?5640:5641),points:number[]=[],seed:number[]=[]
+    const rng=random(5641),points:number[]=[],seed:number[]=[]
     const count=[5,12,21][v.detail]
     for(let i=0;i<this.spray.length;i+=3)for(let j=0;j<count;j++){
       points.push(this.spray[i],this.spray[i+1]+.04,this.spray[i+2]+.13)
@@ -124,7 +124,6 @@ class Falls {
     sparks.setAttribute('seed',new T.Float32BufferAttribute(seed,3))
     v.root.add(new T.Points(sparks,new T.ShaderMaterial({
       uniforms:{clock:v.clock,enabled:v.enabled},
-      defines:this.hot?{FIRE:1}:{},
       vertexShader:`
         attribute vec3 seed;
         uniform float clock,enabled;
@@ -132,15 +131,10 @@ class Falls {
         void main(){
           vec3 q=position;
           float t=fract(seed.x+clock*(1.2+seed.y*.64));
-          #ifdef FIRE
-            t=fract(seed.x+clock*(.43+seed.y*.41));
-            q+=vec3((seed.y-.5)*1.72+.14*sin(seed.z*11.+t*4.),t*(.43+seed.z*.86),.14*t);
-          #else
-            if(seed.z<0.){
-              t=fract(seed.x+clock*(.75+.35*seed.y));
-              q.y-=1.43*t*t;
-            }else q+=vec3((seed.y-.5)*(.29+t*1.59),4.*t*(1.-t)*(.09+seed.z*.41),.25*t);
-          #endif
+          if(seed.z<0.){
+            t=fract(seed.x+clock*(.75+.35*seed.y));
+            q.y-=1.43*t*t;
+          }else q+=vec3((seed.y-.5)*(.29+t*1.59),4.*t*(1.-t)*(.09+seed.z*.41),.25*t);
           fade=enabled*min(1.,6.*min(t,1.-t));
           vec4 view=modelViewMatrix*vec4(q,1.);
           gl_PointSize=clamp((.71+abs(seed.z))*36./max(1.,-view.z),1.,4.);
@@ -150,11 +144,7 @@ class Falls {
         varying float fade;
         void main(){
           if(fade<.21)discard;
-          #ifdef FIRE
-            gl_FragColor=vec4(1.,.47*fade,.15,1.);
-          #else
-            gl_FragColor=vec4(vec3(.64,.92,1.)*(.5+.46*fade),1.);
-          #endif
+          gl_FragColor=vec4(vec3(.64,.92,1.)*(.5+.46*fade),1.);
         }`
     })))
   }
@@ -191,32 +181,10 @@ const springWater=`
   }
 `
 
-const magma=`
-  float heat;
-  if(f.z>.5){
-    vec2 h=f.xy;
-    float d=length(h)+.07*sin(h.y*13.+clock+h.x*5.);
-    float blister=sin(h.x*12.+clock*1.3+sin(h.y*9.-clock))*sin(h.y*11.+h.x*5.);
-    heat=1.-.67*d+.21*blister+.11*grain;
-    if(f.z<1.5&&d>.77+.071*blister)discard;
-  }else{
-    // Dark islands on a viscous core shear faster in the center.
-    float s=f.y-clock*.73;
-    float u=f.x+.13*sin(3.2*s)+.044*sin(7.2*s+f.x*2.);
-    float roll=sin(11.*u+1.7*sin(2.25*s+u));
-    float crust=sin(4.7*u+sin(s*3.))*sin(s*3.8+1.6*roll);
-    heat=.94-.67*abs(u)+.21*roll-.48*smoothstep(.27,.8,crust)+.07*grain;
-    if(abs(u)>.96)heat*=.43;
-  }
-  vec3 c=heat<.18?vec3(.23,.055,.115):heat<.36?vec3(.52,.114,.095):
-    heat<.55?vec3(.84,.24,.072):heat<.77?vec3(.99,.43,.102):
-    heat<.96?vec3(1.,.67,.2):vec3(1.,.857,.47);
-`
-
 // Chisel a tilted neck out of a mass of fractured stone. The seams follow
 // shared facet edges instead of floating in front of the cliff.
-function outcrop(s:Shape,r:()=>number,x:number,z:number,top:number,w:number,d:number,lean:number,hot=false){
-  const rock=hot?[0x150e1b,0x22101e,0x311626,0x481e2d]:[0x0b1028,0x111939,0x18254b,0x263764]
+function outcrop(s:Shape,r:()=>number,x:number,z:number,top:number,w:number,d:number,lean:number){
+  const rock=[0x0b1028,0x111939,0x18254b,0x263764]
   const bands=[0,.3+r()*.13,.58+r()*.16,.92,1]
   const base=Array.from({length:9},()=>.84+r()*.23)
   let previous:Point[]=[]
@@ -233,7 +201,7 @@ function outcrop(s:Shape,r:()=>number,x:number,z:number,top:number,w:number,d:nu
       s.face(under,previous[j],previous[k],ring[k])
       s.face(i===4?rock[3]:side,previous[j],ring[j],ring[k])
       if(j===1 || j===3){
-        const tint=hot?[0x60172a,0xda4d23,0xfa7d30]:[0x111a36,0x253766,0x3b547d]
+        const tint=[0x111a36,0x253766,0x3b547d]
         const [ax,ay,az]=previous[j],[bx,by,bz]=ring[j]
         const a:Point=[ax,ay,az+.03],b:Point=[bx,by,bz+.033]
         const m:Point=[ax*.28+bx*.72,ay*.28+by*.72,az*.28+bz*.72+.018]
@@ -244,7 +212,7 @@ function outcrop(s:Shape,r:()=>number,x:number,z:number,top:number,w:number,d:nu
     }
     previous=ring
   }
-  s.face(hot?0x67303a:0x345179,...previous)
+  s.face(0x345179,...previous)
 }
 
 export function spring(v:Live,g:Grove){
@@ -307,70 +275,4 @@ export function spring(v:Live,g:Grove){
   }
   v.root.add(s.mesh())
   falls.add()
-}
-
-export function caldera(v:Live){
-  const r=random(5643),s=new Shape(),falls=new Falls(v,true)
-  for(const [x,z,h,w,lean] of [
-    [-.82,-10.4,8.52,1.26,.76],[7.25,-12.5,5.88,.77,-.96],
-    [16,-11.8,9.7,1.47,1.14],[25.6,-10.7,7.72,1.1,-.92],
-    [35,-11.5,10.76,1.37,.87],[42.65,-13.4,6.51,.64,-.78],[51.18,-10.3,11.56,1.12,.73]
-  ]){
-    outcrop(s,r,x,z,h,1.1+w*.97,1.91,-lean*.69,true)
-    for(const side of [-1,1]){
-      for(let i=0;i<3;i++){
-        const q=x+side*(1.34+.48*i+w*.27),f=h*(.9-.2*i)*(.63+r()*.45)
-        outcrop(s,r,q,z+1.24-i*.66,f,.54+.12*r(),.66,.42*side,true)
-      }
-    }
-    const vent:Point=[x,h+.174,z+1.03],pool:Point=[x-lean,-.508,z+3.41]
-    const split:Point=[x+lean*.47,h*.78,z+2.29]
-    falls.basin(vent,.44+w*.91,1.01,true)
-    falls.pour([[x,h+.037,z+1.88],[x+.11,h-.25,z+2.26],split,
-      [x-lean*.54,h*.57,z+2.49],[x+lean*.53,h*.32,z+2.77],
-      [pool[0],.61,z+3.25],pool],w,s,[vent,pool],x)
-    if(w>=1.1)falls.pour([split,[x+lean*1.18,h*.6,z+2.13],[x+lean*.93,h*.43,z+2.36],
-      [x+lean*1.62,h*.24,z+2.36],[x+lean*1.69,-.55,z+2.62]],.248,s,[],x)
-    falls.basin(pool,w*1.9,1.67)
-  }
-  v.root.add(s.mesh())
-  falls.add()
-  // Rafts of cooling clinker. Keep the low-frequency plate boundaries
-  // independent from the hot filaments circulating in the exposed gaps.
-  const field=new T.Mesh(new T.PlaneGeometry(110,39).rotateX(-Math.PI/2),new T.ShaderMaterial({
-    uniforms:{clock:v.clock,rise:v.rise},
-    vertexShader:`varying vec2 p;
-      void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`
-      uniform float clock,rise;
-      varying vec2 p;
-      void main(){
-        vec2 q=p+vec2(.094*clock,.068*sin(p.x+clock*.38));
-        vec2 plates=q*vec2(.84,1.29);
-        plates+=.11*sin(plates.yx*3.2)+.028*sin(q.yx*11.+clock*.59);
-        vec2 cell=floor(plates),d=fract(plates);
-        float first=8.,second=8.;
-        for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){
-          vec2 k=vec2(x,y);
-          vec2 jitter=fract((cell+k)*mat2(.427,.649,.292,.567));
-          vec2 delta=k-d+.24+.52*jitter;
-          float a=dot(delta,delta);
-          second=min(second,max(first,a));
-          first=min(first,a);
-        }
-        float cut=second-first;
-        float heat=sin(q.x*1.31+sin(q.y*3.8))+.34*sin(q.x*2.53+q.y*4.+clock*.52);
-        float crust=sin(q.x*5.2+q.y*7.+sin(q.y*12.));
-        float band=cut-.062*heat-.024*crust+.03;
-        vec3 c=band<-.006?vec3(1.,.71,.21):band<.047?vec3(.98,.39,.074):
-          band<.11?vec3(.74,.188,.064):band<.19?vec3(.41,.101,.125):
-          band<.29?vec3(.258,.068,.104):crust+heat>.82?vec3(.195,.061,.093):vec3(.118,.05,.084);
-        float wake=sin(q.x*.86+q.y*.73)+.62*cos(q.y*2.1);
-        c*=wake<-.69?.53:wake<.51?.74:.97;
-        if(p.y>5.)c*=.75;
-        gl_FragColor=vec4(c*(1.-.09*rise),1.);
-      }`
-  }))
-  field.position.set(25,-.545,0)
-  v.root.add(field)
 }
