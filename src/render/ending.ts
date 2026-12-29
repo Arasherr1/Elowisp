@@ -24,6 +24,9 @@ export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean,ember?:
     ? new T.Vector3(exit.x,exit.y+19.9,exit.z+28.2)
     : deep?new T.Vector3(exit.x+.25,start.y+3.1,start.z+4.2)
     : new T.Vector3(exit.x+(dawn?1.43:0),start.y,start.z-1.5)
+  // The last Song sends the singer back through the submerged arch.
+  // Use absolute movie time so rotation and seeking cannot restart the turn.
+  const singer=deep&&run.level.number===14?scene.getObjectByName('tide-singer'):undefined
   const age={value:0}
   const rand=random(901)
   const geometry=new T.BufferGeometry()
@@ -69,6 +72,7 @@ export function ending(run:Run,scene:T.Scene,camera:View,reduced:boolean,ember?:
   return {duration,update(seconds:number){
     age.value=Math.min(1,seconds/duration)
     if(reduced)return false
+    if(singer)singer.userData.farewell=age.value
     if(dawn){
       const step=T.MathUtils.smootherstep(seconds,0,2.35)
       player.facing.x=1

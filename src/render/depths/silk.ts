@@ -9,9 +9,38 @@ function between(a:Point,b:Point,t:number):Point{
 
 // Branch to branch. Each fan of spokes runs out to the same four
 // anchored sides as its connecting threads. No hanging target rings.
+// A shattered bobbin surrounds each loom. Two tapered stone rails cradle
+// the silk, with their missing segments facing different chambers.
+function reliquary(out:Shape,center:Point,w:number,h:number,index:number){
+  const [x,y,z]=center
+  const point=(a:number,s:number,k:number):Point=>[
+    x+w*Math.cos(a)*s,y+h*Math.sin(a)*s,z-1.7+k+.44*Math.sin(a+.6)]
+  for(let i=0;i<54;i++){
+    const a=tau*i/54,b=tau*(i+.953)/54
+    if(Math.sin(2*a+index*1.4)>.76||Math.cos(7*a+index)>.91)continue
+    const inner=.956+.022*Math.sin(5*a)
+    out.face(0x411633,point(a,inner,0),point(b,inner,0),point(b,1.11,0),point(a,1.11,0))
+    out.face(0x260d26,point(a,inner,0),point(b,inner,0),point(b,inner,-.42),point(a,inner,-.42))
+    out.face(0x792744,point(a,inner,0),point(b,inner,0),point(b,inner+.016,.023),point(a,inner+.016,.023))
+    out.face(0x69183a,point(a,1.06,.018),point(b,1.06,.018),point(b,1.09,.029),point(a,1.09,.029))
+    if(i%3===0)out.face(0xbb5068,point(a,1.028,.037),point((a+b)*.5,1.06,.05),
+      point(b,1.028,.037),point((a+b)*.5,1,.05))
+  }
+}
 export function loom(v:Live){
   const xyz:number[]=[],thread:number[]=[]
-  const bark=new Shape()
+  const bark=new Shape(),stones=new Shape()
+  const detail=v.ultra?3:v.detail
+  function pearl(p:Point,size:number,t:number){
+    const [x,y,z]=p
+    // Facet glints use the same deformation as the suspended threads.
+    const points:Point[]=[[x,y+size,z],[x-size*.74,y,z],[x,y-size*1.47,z],[x+size*.74,y,z]]
+    for(let i=0;i<4;i++){
+      xyz.push(...points[i],...points[(i+1)%4],x,y-size*.21,z+size)
+      const c=[1.29,.78,.55,.91][i]
+      thread.push(c,t,c,t,c,t)
+    }
+  }
   function cord(a:Point,b:Point,w:number,light:number,u:number,end=u){
     const angle=Math.atan2(b[1]-a[1],b[0]-a[0])
     const x=-Math.sin(angle)*w,y=Math.cos(angle)*w
@@ -30,6 +59,7 @@ export function loom(v:Live){
     const r=random(5630+index)
     const center:Point=[x,y,z]
     const anchors:Point[]=[]
+    reliquary(stones,center,w,h,index)
     const hero=w>5
     const count=hero?28:20
     for(const side of [1,-1]){
@@ -40,6 +70,25 @@ export function loom(v:Live){
       bark.spar(knee,high,.52,.34,0x200d17,0x361528)
       bark.spar(high,[high[0]-side*.77,17,z-2.6],.39,.88,0x170b17,0x2b0f1d)
       anchors.push(knee,high)
+      // Coiling bark, split at the knee, bound together with short silk lashings.
+      for(let j=0;j<3;j++){
+        let prev=foot
+        for(let k=1;k<=12;k++){
+          const a=k*.71+j*tau/3
+          const q=k<=6?between(foot,knee,k/6):between(knee,high,(k-6)/6)
+          q[0]+=.73*Math.cos(a)
+          q[2]+=.62*Math.sin(a)
+          bark.spar(prev,q,.28-k*.012,.27-k*.012,0x220e23,0x551635,4)
+          if(k===4||k===9){
+            const tip:Point=[q[0]-side*(.71+j*.52),q[1]+.52,q[2]+.82]
+            bark.spar(q,tip,.23,.081,0x361029,0x842241)
+            const end:Point=[tip[0]-.14*side,tip[1]-1.21-.21*j,tip[2]]
+            cord(tip,end,.019,.51,1)
+            pearl(end,.081+j*.031,1)
+          }
+          prev=q
+        }
+      }
     }
     // Insert tie points on the bent perimeter cables, then draw the web
     // toward these fixed positions. The first hub is high and off centre.
@@ -57,6 +106,12 @@ export function loom(v:Live){
         const corner=anchors[(Math.cos(a)<0?2:0)+Number(Math.sin(a)>.27)]
         cord(p,corner,.036,.55,1,1.13)
       }else cord(between(center,p,.115),p,.022,.38,.115,1)
+      if(i%4===1){
+        const a=between(center,p,.26),k=between(center,p,.421),b=between(center,p,.67)
+        k[0]+=.077;k[2]+=.062
+        cord(a,k,.014,.57,.26,.421)
+        cord(k,b,.016,.63,.421,.67)
+      }
     }
     const rings=[.115,.168,.26,.39,.53,.67,.763,.89,1]
     for(let i=0;i<count;i++){
@@ -81,6 +136,18 @@ export function loom(v:Live){
           if(i%3===0)cord(p,[p[0]+.048,p[1]-.097,p[2]+.04],.057,.99,t)
         }
         if(t===.39 && i%5===0)cord(k,between(k,center,.072),.041,.81,t)
+        if((braid&&i%4===1)||(t===.53&&i%5===0)){
+          const tip:Point=[k[0]+.037,k[1]-(.09+.31*t),k[2]+.017]
+          cord(k,tip,.012,.76,t)
+          pearl(tip,.062+t*.082,t)
+        }
+        if(detail>0&&t>.45&&i%2===1){
+          const sag:Point=[k[0]+.061,k[1]-.12-.038*(i%5),k[2]+.021]
+          cord(p,sag,.013,.37,t)
+          cord(sag,q,.013,.51,t)
+          if(detail>1)pearl(sag,.062,t)
+          if(detail>2)cord(k,sag,.011,.33,t)
+        }
       }
     }
     for(let i=0;i<count;i+=4){
@@ -100,15 +167,26 @@ export function loom(v:Live){
       varying float light;
       void main(){
         float glint=smoothstep(.72,1.,sin(thread.y*9.-clock*1.31+position.x*.32));
-        light=thread.x*(.8+.11*rise+.13*glint);
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        vec3 q=position;
+        // A shallow travelling bow. Taper it to zero at the load ties.
+        float bow=1.-smoothstep(.36,1.,thread.y);
+        q.z+=.15*bow*sin(clock*1.65+q.x*.74);
+        q.y+=.079*bow*sin(clock*1.35+q.x*.54+q.y*.17);
+        light=thread.x*(.69+.12*rise+.25*glint);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);
       }`,
     fragmentShader:`varying float light;
       void main(){
-        gl_FragColor=vec4(mix(vec3(.21,.074,.115),vec3(1.,.825,.818),min(1.,light)),1.);
+        vec3 c=mix(vec3(.25,.053,.121),vec3(.94,.36,.47),min(1.,light*1.45));
+        c=mix(c,vec3(1.,.89,.91),smoothstep(.41,1.,light));
+        gl_FragColor=vec4(c,1.);
       }`
   }))
-  v.root.add(lace,bark.mesh())
+  const roots=bark.mesh(),spool=stones.mesh()
+  roots.userData.surface='bark'
+  spool.userData.surface='carved'
+  lace.name='silk-canopy'
+  v.root.add(lace,roots,spool)
 }
 
 // Folded, tapered filaments. Rails share the tangent of each joint,
@@ -210,5 +288,7 @@ export function coral(v:Live,sea:boolean){
     }
     for(let k=0;k<2;k++)cluster(s,[x+(k?-.48:.92),-.63,z+.68],.77,seed(),v.detail)
   }
-  v.root.add(s.mesh())
+  const garden=s.mesh()
+  garden.userData.surface=sea?'coral':'petal'
+  v.root.add(garden)
 }
