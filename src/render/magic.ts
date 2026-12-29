@@ -210,10 +210,12 @@ export function lily(marsh=false){
     uniforms,side:T.DoubleSide,
     vertexShader:`
       attribute vec3 folded,paint;
+      varying vec2 leafPose;
       varying vec3 rgb;
       uniform float openness,warning,drift;
       void main(){
         rgb=paint;
+        leafPose=position.xz;
         // Fold only the flower in warning. The pad stays full width for as
         // long as it is safe to stand on, even with reduced effects enabled.
         bool pad=gl_VertexID<${petalsStart};
@@ -228,9 +230,19 @@ export function lily(marsh=false){
       }`,
     fragmentShader:bayer+`
       uniform float brightness;
+      varying vec2 leafPose;
       varying vec3 rgb;
       void main(){
         vec3 c=rgb*brightness;
+        vec2 leaf=floor(leafPose*36.)/36.;
+        float r=length(leaf);
+        if(r>.22 && brightness<=1.){
+          float branch=fract((atan(leaf.y,leaf.x)+.09*r)*2.5465);
+          float ribs=abs(branch-.5);
+          if(ribs<.042 || fract(10.*r+1.76*ribs)<.081)c*=vec3(1.09,1.14,1.03);
+          vec2 dew=fract(leaf*vec2(3.,4.)+floor(leaf.y*4.)*.39);
+          if(length(dew-.52)<.13)c=mix(c,vec3(.69,.96,.84),dew.y>.52?.72:.23);
+        }
         if(brightness>1. && pattern()<.18) c=mix(c,vec3(1.,.95,.64),.64);
         gl_FragColor=vec4(c,1.);
       }`

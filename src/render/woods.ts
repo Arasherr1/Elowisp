@@ -183,6 +183,10 @@ export function woods(data:SaveData,detail=2,explore=false) {
   sky.frustumCulled=false
   sky.renderOrder=-1
   const front=batch(foreground)
+  front.userData.surface='leaf'
+  const canopy=batch(backdrop)
+  canopy.userData.surface='leaf'
+  for(const cap of living)cap.userData.surface='cap'
   const center = { value:new T.Vector3(-1,-1,42) }
   if(!explore)front.material.onBeforeCompile = shader => {
     shader.uniforms.center = center
@@ -204,5 +208,5 @@ export function woods(data:SaveData,detail=2,explore=false) {
         diffuseColor.rgb*=shade<.23?.70:shade>.79?1.27:1.;
       `)
   }
-  return { chunks:[sky,batch(backdrop),clearing,front,...living],center,relight:()=>caps.forEach(fn=>fn()) }
+  return { chunks:[sky,canopy,clearing,front,...living],center,relight:()=>caps.forEach(fn=>fn()) }
 }

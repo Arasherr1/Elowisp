@@ -4,14 +4,16 @@ import type { Preferences } from '../game/settings'
 export type Detail = 0 | 1 | 2
 export type Preference = Preferences['quality']
 
-// Ultra shares the high geometry budget by default. Ember explicitly
-// opts in to finer tiers. Neither tier affects collision geometry.
-export function budget(detail:Detail,reduced:boolean){
-  const fx=reduced?0:detail
+// Keep the collision-independent three-step mesh builders intact. Specialised
+// painters and animated assets can opt into a fourth authoring budget.
+export function budget(detail:Detail,reduced:boolean,ultra=false){
+  const tier=ultra && detail===2?3:detail
+  const fx=reduced?0:tier
   return {
-    geometry:detail, vegetation:[.42,.72,1][detail], particles:[64,192,448][detail],
-    water:fx,creature:[720,1700,3200][detail],atmosphere:fx>0,
-    halo:fx===2,shadows:detail>0, post:false
+    tier,geometry:detail, vegetation:[.42,.72,1,1.26][tier], particles:[64,192,448,576][tier],
+    texels:[12,18,24,32][tier], background:[1,2,3,4][tier], lighting:[0,1,2,2][tier],
+    reflections:fx, water:fx, lava:tier, creature:tier, skinWidth:[144,224,320,512][tier],atmosphere:fx>0,
+    halo:fx>=2,shadows:detail>0, post:false
   }
 }
 

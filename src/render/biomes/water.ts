@@ -123,7 +123,7 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
   const colors=g.p.water.map(rgb)
   const geometry=new T.PlaneGeometry(g.end+64,45).rotateX(-Math.PI/2).translate(g.end/2,-.58,-3)
   const material=new T.ShaderMaterial({
-    defines:{DEPTHS:Number(depths),SEA:Number(g.p===palettes[14]),ICE:Number(g.id===6),MARSH:Number(g.p===palettes[7]),CAVE:Number(g.id===5)},
+    defines:{CURRENT:g.quality,REFLECTIONS:g.quality,RAIN:Number(g.p===palettes[11]),LUNAR:Number(g.p===palettes[13]),DEPTHS:Number(depths),SEA:Number(g.p===palettes[14]),ICE:Number(g.id===6),MARSH:Number(g.p===palettes[7]),CAVE:Number(g.id===5 && g.p!==palettes[14] && g.p!==palettes[13])},
     uniforms:{...breeze,sunSide:{value:g.sun},eddies:{value:waveTile()},bed:{value:bed.texture()},star:{value:star},dawn:dawn??{value:0},
       scale:{value:new T.Vector2(density/bed.width,density/bed.height)},
       water:{value:colors},sky:{value:rgb(g.p.sky[2])},leaf:{value:rgb(g.p.trees[1])},
@@ -132,7 +132,7 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
       varying vec2 p;
       void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:current+`
-      uniform float time,dawn,sunSide;
+      uniform float time,dawn,sunSide,decorations;
       uniform sampler2D bed,eddies;
       uniform vec2 scale;
       uniform vec3 water[5],sky,leaf,mineral,star;
@@ -150,9 +150,21 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
         #elif ICE == 1
           t=0.;
         #endif
-        vec2 flow=p-vec2(.39*t,.055*t);
+        // A perpendicular undercurrent reaches the rain channels. The tide
+        // crosses the moon's reflection broadside. Neither moves the banks.
+        #if RAIN == 1
+          vec2 flow=p-vec2(.07*t,.53*t);
+        #elif LUNAR == 1 || SEA == 1
+          vec2 flow=p+vec2(.42*t,-.047*t);
+        #else
+          vec2 flow=p-vec2(.39*t,.055*t);
+        #endif
         float curl=texture2D(eddies,flow*vec2(.11,.21)).r-.5;
-        float cap=texture2D(eddies,flow*vec2(.27,.86)+vec2(.024*t,.03*curl)).r-.5;
+        #if CURRENT > 0
+          float cap=texture2D(eddies,flow*vec2(.27,.86)+vec2(.024*t,.03*curl)).r-.5;
+        #else
+          float cap=curl*.61;
+        #endif
         vec3 w=waves(p+vec2(curl*.6,curl*.38+.091*cap),t,shore.a);
         #if SEA == 1
           // Let the water settle as the echo dissolves. Damping the waves
@@ -161,7 +173,11 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
           cap*=1.-.58*dawn;
         #endif
         vec2 offset=vec2(.17*w.x+.095*w.y+.052*w.z,.12*w.y+.054*w.z);
-        vec4 bent=texture2D(bed,uvBed+offset*scale);
+        #if REFLECTIONS > 0
+          vec4 bent=texture2D(bed,uvBed+offset*scale);
+        #else
+          vec4 bent=shore;
+        #endif
         float glitter=w.y*.44+w.z*.39+cap*.74;
         float channel=sin(.48*p.x-.87*p.y-.22*t+w.x*.54);
         float depth=.41+.14*channel+.05*w.x+.51*shore.r+.29*curl-.32*smoothstep(4.,9.,p.y);
@@ -185,6 +201,33 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
           c=mix(c,water[0],.21+.23*step(.36,eddy));
           if(reflection>.77)c=mix(c,water[4],eddy>.32?.32:.09);
           glitter*=.78;
+        #endif
+        #if CURRENT > 0 && ICE == 0
+          // Interference reveals submerged gravel in the shallows. Keep
+          // light out of occupied shadows and the dark bases of the pillars.
+          vec2 lattice=floor((p+offset*.41)*19.)/19.;
+          float caustic=texture2D(eddies,lattice*.27+vec2(-.012,.055)*t).r;
+          float vein=abs(caustic-.52+.17*curl);
+          float rays=(1.-step(.041,vein))*.22+(1.-step(.1,vein))*.08;
+          c=mix(c,water[3],rays*(.31+shore.r*.79)*(1.-shore.a));
+          #if CURRENT == 3
+            float flicker=texture2D(eddies,lattice.yx*.48-.056*t).r;
+            if(vein<.058 && flicker>.69 && shore.a<.19)c=mix(c,water[4],.28);
+          #endif
+          #if RAIN == 1 || MARSH == 1 || CAVE == 1
+            vec2 cell=p*.89;
+            vec2 seed=texture2D(eddies,(floor(cell)+.5)/128.).rr;
+            float age=fract(seed.x*53.+t*(.46+.64*seed.y));
+            vec2 q=fract(cell)-.5+vec2(seed.x-.5,fract(seed.y*29.)-.5)*.35;
+            float rainRing=abs(length(q)-age*.33);
+            if(rainRing<.021 && (RAIN==1 || seed.x>.73) && decorations>.5 && age<.92)
+              c=mix(c,water[4],(.46-.33*age)*(1.-shore.a));
+          #endif
+        #endif
+        #if LUNAR == 1
+          float disc=abs(p.x-cameraPosition.x+1.8+offset.x*1.2+.37*curl);
+          float taper=.61+smoothstep(-6.,5.,p.y)*.91;
+          if(disc<taper && w.y+glitter>.43)c=mix(c,vec3(.75,.78,1.),disc<taper*.48?.44:.19);
         #endif
         // Reflected celestial light and overlapping facets, broken at eddies.
         float glade=smoothstep(-.5,.77,channel+.29*w.x-.014*p.y*sunSide);
@@ -223,6 +266,7 @@ export function water(g:Grove,bed:Riverbed,scene:T.Group,star:T.Vector3,dawn?:{v
         gl_FragColor=vec4(c,1.);
       }`
   })
+  material.userData.current=true
   scene.add(new T.Mesh(geometry,material))
 }
 

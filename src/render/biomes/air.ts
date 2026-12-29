@@ -39,7 +39,14 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
           if(stage>=14){
             // A veil of starlight above the horizon, fading at first light.
             float veil=smoothstep(2.6,8.,y);
-            float lane=abs(p.y-6.4+.23*p.x+seed.r*1.73);
+            float lane=abs(p.y-9.7+2.13*sin(p.x*.105)+seed.r*1.73);
+            // The curved dust lane threads the sky even when the upper
+            // clouds fall outside landscape framing.
+            vec4 dust=texture2D(field,vec2(p.x*.074,lane*.17));
+            float nebula=(1.-smoothstep(.14,2.32,lane))*dust.r;
+            vec3 tint=stage==14?vec3(.32,.38,.84):vec3(.53,.32,.61);
+            c=mix(c,tint,band(nebula,9.)*.48);
+            if(nebula>.22&&dust.a>.947)c=mix(c,sky[3],.43);
             c=mix(c,sky[0],veil*(stage==15?.63:.19));
             if(lane<2.8)c=mix(c,sky[3],band((1.-lane/2.8)*seed.b,8.)*.19);
             if(star>.989)c=mix(c,sky[3],veil*(star>.996?.91:.54));
@@ -51,7 +58,13 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
           offset.y+=4.8*(1.-dawn);
           r=length(offset);
           vec3 newDay=mix(vec3(1.,.78,.61),vec3(.52,.54,.78),height);
+          vec3 firstRay=mix(vec3(.97,.54,.46),vec3(.5,.35,.67),height);
+          c=mix(c,firstRay,.26*progress*(1.-dawn));
           c=mix(c,newDay,dawn);
+          // A stepped fan of light emerges from the first visible sliver.
+          float rays=cos(17.*atan(offset.x,max(.01,offset.y))+.74*seed.r);
+          float rayMask=step(.74,rays)*(1.-smoothstep(2.,12.,r));
+          c=mix(c,vec3(1.,.87,.65),dawn*rayMask*.23);
         }
         float disk=stage==14?3.55:stage==4?1.36:stage==7?2.42:1.72;
         float strength=stage==12?.19:stage==15?dawn:stage==8?.29:stage==11?dawn:1.;
@@ -59,9 +72,17 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
         float glow=band(1.-smoothstep(disk,9.3,r),12.);
         c=mix(c,sunColor,strength*(r<disk?.97:glow*.39));
         if(stage==14 && r<disk){
-          vec4 dust=texture2D(field,floor(offset*6.)/64.);
+          vec2 q=floor(offset*13.)/13.;
+          vec4 dust=texture2D(field,q*.135);
+          float mare=length(q-vec2(-.39,.22))+.39*dust.g;
           float lunar=length(offset-vec2(.57,.86))+.47*(dust.r-.5);
           c=mix(vec3(.55,.61,.82),sky[3],lunar>3.55?.28:dust.r>.64?.69:.98);
+          if(dust.r>.54 && mare<3.1)c*=vec3(.84,.84,.93);
+          // Paired flooded basins and the bright sunward crater rim.
+          float pits=min(length(q-vec2(-1.17,1.24))-.59,
+            min(length(q-vec2(-1.81,.46))-.34,length(q-vec2(.73,-1.89))-.46));
+          if(pits<0.)c*=vec3(.81,.87,.96);
+          if(pits>=0. && pits<.12)c=vec3(.97,.98,1.);
           if(r>disk-.12)c=vec3(.94,.95,1.);
         }
         // Long anvils and smaller sunlit cumulus. The base is flatter than
@@ -81,6 +102,13 @@ export function sky(scene:T.Group,end:number,uniforms:Light) {
           c=mix(c,sky[3],stage==11?.09:.37);
         float deck=p.y-7.43-1.58*vapour.r;
         deck+=feather*.31;
+        if(stage>=14){
+          float belt=p.y-5.86+.53*seed.r-.85*feather;
+          if(belt>-.11 && belt<.16+vapour.b*.41 && vapour.r>.43){
+            vec3 vapourLight=mix(vec3(.7,.71,.96),vec3(1.,.8,.54),dawn);
+            c=mix(c,vapourLight,belt<.12?.21:.42);
+          }
+        }
         if(stage==2)deck*=1.41;
         float edge=abs(deck-.55)-.64-vapour.r*1.53+.31*vapour.g;
         edge+=.39*abs(vapour.b-.51);

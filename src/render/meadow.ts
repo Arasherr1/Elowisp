@@ -97,12 +97,14 @@ export function banks(g:Grove,lands:Land[],scene:T.Group,stage:number){
         for(let i=0;i<count;i++) {
           const k=(i+1)%count
           const tone=row===5&&rand()<.25&&!stone?p.grass[2]:layers[row-1][2]
-          face(tone,previous[i],previous[k],ring[k],ring[i])
+          g.surface(row<3?'plain':row===5&&!stone?'moss':'stone',tone,previous[i],previous[k],ring[k],ring[i])
         }
       }
       previous=ring
       if (row===5) {
-        for(let i=0;i<count;i++)face(stone?0x97999e:p.grass[2],[x,y,z],ring[i],ring[(i+1)%count])
+        const ground=stone?'stone':stage===6||stage===11?'ice':stage===5||stage===10?'crystal':
+          stage===13?'wood':stage>=12?'carved':stage===8?'moss':'soil'
+        for(let i=0;i<count;i++)g.surface(ground,stone?0x97999e:p.grass[2],[x,y,z],ring[i],ring[(i+1)%count])
       }
     }
     // Use a private seed to keep all shoreline flowers and landmarks fixed.
